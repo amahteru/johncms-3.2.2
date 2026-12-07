@@ -59,8 +59,11 @@ switch ($act) {
         if (!$error) {
             $newhash = password_hash($newpass, PASSWORD_DEFAULT);
             db_query("UPDATE `users` SET `password` = ? WHERE `id` = ? LIMIT 1", array ($newhash, $user['id']));
-            if ($user['id'] == $user_id && isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
-                setcookie('cups', md5($newhash), time() + 3600 * 24 * 365, str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))));
+            if ($user['id'] == $user_id) {
+                $_SESSION['ups'] = $newhash;
+                if (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
+                    setcookie('cups', md5($newhash), time() + 3600 * 24 * 365, str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))));
+            }
             echo '<div class="gmenu"><p><b>密码修改成功</b><br />';
             echo '</p></div>';
         }

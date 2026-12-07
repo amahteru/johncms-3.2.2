@@ -88,7 +88,7 @@ while ($mass = $mess->fetch()) {
 
         if (stristr($mass['text'], "<a href=")) {
             $mass['text'] = preg_replace(
-            '#<a href=\'((https?|ftp)://)([[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)\'>[[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)</a>#i',
+            '#<a href=\'((https?|ftp)://)([[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)\'>[[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?</a>#i',
             '<a href=\'$1$3\'>$3</a>', $mass['text']);
         }
         else {

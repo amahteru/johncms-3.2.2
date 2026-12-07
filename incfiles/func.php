@@ -150,7 +150,7 @@ function stlib() {
 
 function wch($id = false, $mod = false) {
     global $realtime;
-    $place = $mod ? "LIKE 'chat%'" : "= 'chat," . intval($id) . "'";
+    $place = $mod ? "LIKE 'chat%'" : ($id ? "= 'chat," . intval($id) . "'" : "= 'chat'");
     return db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` >= ? AND `place` " . $place, array ($realtime - 300))->fetchColumn();
 }
 
