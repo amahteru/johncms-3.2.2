@@ -22,9 +22,9 @@ if ($rights != 9)
 $error = false;
 if ($id && $id != $user_id) {
     // Получаем данные юзера
-    $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $user = mysql_fetch_assoc($req);
+    $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount()) {
+        $user = $req->fetch();
         if ($user['rights'] > $datauser['rights'])
             $error = 'Вы не можете удалять старшего Вас по должности';
         if ($user['immunity'])
@@ -40,23 +40,23 @@ else {
 
 if (!$error) {
     //TODO: После доработки модулей, переделать запросы на User ID и чистку Чата
-    $req_a = mysql_query("SELECT * FROM `gallery` WHERE `type` = 'al' AND `user` = '1' AND `avtor` = '" . $user['name'] . "' LIMIT 1");
-    if (mysql_num_rows($req_a)) {
-        $res_a = mysql_fetch_assoc($req_a);
+    $req_a = db_query("SELECT * FROM `gallery` WHERE `type` = 'al' AND `user` = '1' AND `avtor` = ? LIMIT 1", array ($user['name']));
+    if ($req_a->rowCount()) {
+        $res_a = $req_a->fetch();
         $album = 1;
-        $images_count = mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `refid` = '" . $res_a['id'] . "' AND `type` = 'ft'"), 0);
+        $images_count = db_query("SELECT COUNT(*) FROM `gallery` WHERE `refid` = ? AND `type` = 'ft'", array ($res_a['id']))->fetchColumn();
     }
     else {
         $album = 0;
         $images_count = 0;
     }
-    $comm_gal = mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `avtor` = '" . $user['name'] . "' AND `type` = 'km'"), 0);
-    $comm_lib = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `avtor` = '" . $user['name'] . "' AND `type` = 'komm'"), 0);
-    $comm_dl = mysql_result(mysql_query("SELECT COUNT(*) FROM `download` WHERE `avtor` = '" . $user['name'] . "' AND `type` = 'komm'"), 0);
+    $comm_gal = db_query("SELECT COUNT(*) FROM `gallery` WHERE `avtor` = ? AND `type` = 'km'", array ($user['name']))->fetchColumn();
+    $comm_lib = db_query("SELECT COUNT(*) FROM `lib` WHERE `avtor` = ? AND `type` = 'komm'", array ($user['name']))->fetchColumn();
+    $comm_dl = db_query("SELECT COUNT(*) FROM `download` WHERE `avtor` = ? AND `type` = 'komm'", array ($user['name']))->fetchColumn();
     $comm_count = $comm_gal + $comm_lib + $comm_dl;
-    $guest_count = mysql_result(mysql_query("SELECT COUNT(*) FROM `guest` WHERE `user_id` = '" . $user['id'] . "'"), 0);
-    $forumt_count = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = '" . $user['id'] . "' AND `type` = 't' AND `close` != '1'"), 0);
-    $forump_count = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = '" . $user['id'] . "' AND `type` = 'm'  AND `close` != '1'"), 0);
+    $guest_count = db_query("SELECT COUNT(*) FROM `guest` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
+    $forumt_count = db_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = ? AND `type` = 't' AND `close` != '1'", array ($user['id']))->fetchColumn();
+    $forump_count = db_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = ? AND `type` = 'm'  AND `close` != '1'", array ($user['id']))->fetchColumn();
     echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Удаление пользователя</div>';
     // Выводим краткие данные
     echo '<div class="rmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
@@ -65,57 +65,57 @@ if (!$error) {
             // Удаляем личный альбом
             if ($album && isset ($_POST['gallery'])) {
                 if ($images_count) {
-                    $req = mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `refid` = '" . $res_a['id'] . "' AND `type` = 'ft'");
-                    while ($res = mysql_fetch_assoc($req)) {
+                    $req = db_query("SELECT COUNT(*) FROM `gallery` WHERE `refid` = ? AND `type` = 'ft'", array ($res_a['id']));
+                    while ($res = $req->fetch()) {
                         if (file_exists('../gallery/foto/' . $res['name']))
                             unlink('../gallery/foto/' . $res['name']);
                     }
                 }
-                mysql_query("DELETE FROM `gallery` WHERE `refid` = '" . $res_a['id'] . "'");
-                mysql_query("DELETE FROM `gallery` WHERE `id` = '" . $res_a['id'] . "'");
-                mysql_query("OPTIMIZE TABLE `gallery`");
+                db_query("DELETE FROM `gallery` WHERE `refid` = ?", array ($res_a['id']));
+                db_query("DELETE FROM `gallery` WHERE `id` = ?", array ($res_a['id']));
+                db_query("OPTIMIZE TABLE `gallery`");
             }
             // Удаляем почту
-            mysql_query("DELETE FROM `privat` WHERE `user` = '" . $user['name'] . "'");
-            mysql_query("DELETE FROM `privat` WHERE `author` = '" . $user['name'] . "' AND `type` = 'out' AND `chit` = 'no'");
-            mysql_query("OPTIMIZE TABLE `privat`");
+            db_query("DELETE FROM `privat` WHERE `user` = ?", array ($user['name']));
+            db_query("DELETE FROM `privat` WHERE `author` = ? AND `type` = 'out' AND `chit` = 'no'", array ($user['name']));
+            db_query("OPTIMIZE TABLE `privat`");
            // Удаляем карму
-            mysql_query("DELETE FROM `karma_users` WHERE `karma_user` = '" . $user['id'] . "'");
+            db_query("DELETE FROM `karma_users` WHERE `karma_user` = ?", array ($user['id']));
             // Удаляем комментарии
             if ($comm_count && isset ($_POST['comments'])) {
                 if ($comm_gal) {
                     // Удаляем из Галреи
-                    mysql_query("DELETE FROM `gallery` WHERE `avtor` = '" . $user['name'] . "' AND `type` = 'km'");
-                    mysql_query("OPTIMIZE TABLE `gallery`");
+                    db_query("DELETE FROM `gallery` WHERE `avtor` = ? AND `type` = 'km'", array ($user['name']));
+                    db_query("OPTIMIZE TABLE `gallery`");
                 }
                 if ($comm_lib) {
                     // Удаляем из Библиотеки
-                    mysql_query("DELETE FROM `lib` WHERE `avtor` = '" . $user['name'] . "' AND `type` = 'komm'");
-                    mysql_query("OPTIMIZE TABLE `lib`");
+                    db_query("DELETE FROM `lib` WHERE `avtor` = ? AND `type` = 'komm'", array ($user['name']));
+                    db_query("OPTIMIZE TABLE `lib`");
                 }
                 if ($comm_dl) {
                     // Удаляем из Загрузок
-                    mysql_query("DELETE FROM `download` WHERE `avtor` = '" . $user['name'] . "' AND `type` = 'komm'");
-                    mysql_query("OPTIMIZE TABLE `download`");
+                    db_query("DELETE FROM `download` WHERE `avtor` = ? AND `type` = 'komm'", array ($user['name']));
+                    db_query("OPTIMIZE TABLE `download`");
                 }
             }
             // Удаляем посты в Гостевой
             if ($guest_count && isset ($_POST['guest'])) {
-                mysql_query("DELETE FROM `guest` WHERE `user_id` = '" . $user['id'] . "'");
-                mysql_query("OPTIMIZE TABLE `guest`");
+                db_query("DELETE FROM `guest` WHERE `user_id` = ?", array ($user['id']));
+                db_query("OPTIMIZE TABLE `guest`");
             }
             // Скрываем темы на форуме
             if ($forumt_count && isset ($_POST['forumt'])) {
-                mysql_query("UPDATE `forum` SET `close` = '1', `close_who` = '$login' WHERE `type` = 't' AND `user_id` = '" . $user['id'] . "'");
+                db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `type` = 't' AND `user_id` = ?", array ($login, $user['id']));
             }
             // Скрываем посты на форуме
             if (isset ($_POST['forump'])) {
-                mysql_query("UPDATE `forum` SET `close` = '1', `close_who` = '$login' WHERE `type` = 'm' AND `user_id` = '" . $user['id'] . "'");
+                db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `type` = 'm' AND `user_id` = ?", array ($login, $user['id']));
             }
             // Удаляем пользователя
-            mysql_query("DELETE FROM `cms_ban_users` WHERE `user_id` = '" . $user['id'] . "'");
-            mysql_query("OPTIMIZE TABLE `cms_ban_users`");
-            mysql_query("DELETE FROM `users` WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+            db_query("DELETE FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']));
+            db_query("OPTIMIZE TABLE `cms_ban_users`");
+            db_query("DELETE FROM `users` WHERE `id` = ? LIMIT 1", array ($user['id']));
             echo '<div class="rmenu"><p><h3>Пользователь удален!</h3></p></div>';
             break;
 

@@ -45,11 +45,11 @@ if ($search && !$error) {
     $search_db = rus_lat(mb_strtolower($search));
     $search_db = strtr($search_db, array('_' => '\\_', '%' => '\\%', '*' => '%'));
     $search_db = '%' . $search_db . '%';
-    $req = mysql_query("SELECT COUNT(*) FROM `users` WHERE `name_lat` LIKE '" . mysql_real_escape_string($search_db) . "'");
-    $total = mysql_result($req, 0);
+    $req = db_query("SELECT COUNT(*) FROM `users` WHERE `name_lat` LIKE ?", array ($search_db));
+    $total = $req->fetchColumn();
     if ($total > 0) {
-        $req = mysql_query("SELECT * FROM `users` WHERE `name_lat` LIKE '" . mysql_real_escape_string($search_db) . "' ORDER BY `name` ASC LIMIT $start, $kmess");
-        while ($res = mysql_fetch_array($req)) {
+        $req = db_query("SELECT * FROM `users` WHERE `name_lat` LIKE ? ORDER BY `name` ASC LIMIT " . $start . ", " . $kmess, array ($search_db));
+        while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo show_user($res, 1, ($rights >= 6 ? 2 : 0));
             echo '</div>';

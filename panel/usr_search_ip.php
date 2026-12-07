@@ -80,11 +80,11 @@ if ($search && !$error) {
     // Выводим результаты поиска                              //
     ////////////////////////////////////////////////////////////
     echo '<div class="phdr">Результаты запроса</div>';
-    $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `ip` BETWEEN $ip1 AND $ip2"), 0);
+    $total = db_query("SELECT COUNT(*) FROM `users` WHERE `ip` BETWEEN " . $ip1 . " AND " . $ip2)->fetchColumn();
     if ($total) {
-        $req = mysql_query("SELECT * FROM `users` WHERE `ip` BETWEEN $ip1 AND $ip2 ORDER BY `name` ASC LIMIT $start, $kmess");
+        $req = db_query("SELECT * FROM `users` WHERE `ip` BETWEEN " . $ip1 . " AND " . $ip2 . " ORDER BY `name` ASC LIMIT " . $start . ", " . $kmess);
         $i = 0;
-        while ($res = mysql_fetch_array($req)) {
+        while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo show_user($res, 1, ($rights >= 6 ? 2 : 0));
             echo '</div>';

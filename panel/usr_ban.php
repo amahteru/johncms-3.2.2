@@ -29,16 +29,16 @@ switch ($mod) {
                 $term = isset ($_POST['term']) && $_POST['term'] == 1 ? 1 : 0;
                 if ($term) {
                     // Очищаем таблицу Банов
-                    mysql_query("TRUNCATE TABLE `cms_ban_users`");
+                    db_query("TRUNCATE TABLE `cms_ban_users`");
                     echo '<div class="gmenu"><p>Таблица Банов очищена.<br />Удалена вся история нарушений</p></div>';
                 }
                 else {
                     // Разбаниваем активные Баны
-                    $req = mysql_query("SELECT * FROM `cms_ban_users` WHERE `ban_time` > '" . $realtime . "'");
-                    while ($res = mysql_fetch_array($req)) {
+                    $req = db_query("SELECT * FROM `cms_ban_users` WHERE `ban_time` > ?", array ($realtime));
+                    while ($res = $req->fetch()) {
                         $ban_left = $res['ban_time'] - $realtime;
                         if ($ban_left < 2592000) {
-                            mysql_query("UPDATE `cms_ban_users` SET `ban_time`='$realtime', `ban_raz`='--Амнистия--' WHERE `id` = '" . $res['id'] . "'");
+                            db_query("UPDATE `cms_ban_users` SET `ban_time`=?, `ban_raz`='--Амнистия--' WHERE `id` = ?", array ($realtime, $res['id']));
                         }
                     }
                     echo '<div class="gmenu"><p>Разбанены все пользователи, которые имели активные Баны (кроме банов &quot;До отмены&quot;)</p></div>';
@@ -68,15 +68,15 @@ switch ($mod) {
         else
             echo 'Срок | <a href="index.php?act=usr_ban&amp;count">Нарушения</a></p></div>';
         $sort = isset ($_GET['count']) ? 'bancount' : 'bantime';
-        $req = mysql_query("SELECT `user_id` FROM `cms_ban_users` GROUP BY `user_id`");
-        $total = mysql_num_rows($req);
-        $req = mysql_query("SELECT COUNT(`cms_ban_users`.`user_id`) AS `bancount`, MAX(`cms_ban_users`.`ban_time`) AS `bantime`, `users`.*
+        $req = db_query("SELECT `user_id` FROM `cms_ban_users` GROUP BY `user_id`");
+        $total = $req->rowCount();
+        $req = db_query("SELECT COUNT(`cms_ban_users`.`user_id`) AS `bancount`, MAX(`cms_ban_users`.`ban_time`) AS `bantime`, `users`.*
         FROM `cms_ban_users` LEFT JOIN `users` ON `cms_ban_users`.`user_id` = `users`.`id`
         GROUP BY `user_id`
-        ORDER BY `$sort` DESC
-        LIMIT $start, $kmess");
-        if (mysql_num_rows($req)) {
-            while ($res = mysql_fetch_array($req)) {
+        ORDER BY `" . $sort . "` DESC
+        LIMIT " . $start . ", " . $kmess);
+        if ($req->rowCount()) {
+            while ($res = $req->fetch()) {
                 echo '<div class="' . ($res['bantime'] > $realtime ? 'r' : '') . 'menu">';
                 echo show_user($res, 0, 2, ' [' . $res['bancount'] . ']&nbsp;<a href="../str/users_ban.php?id='.$res['id'].'">&gt;&gt;</a>');
                 echo '</div>';

@@ -89,11 +89,11 @@ if ($rights < 9)
                 ////////////////////////////////////////////////////////////
                 // Проверка на конфликты адресов                          //
                 ////////////////////////////////////////////////////////////
-                $req = mysql_query("SELECT * FROM `cms_ban_ip` WHERE ('" . $ip1 . "' BETWEEN `ip1` AND `ip2`) OR ('" . $ip2 . "' BETWEEN `ip1` AND `ip2`) OR (`ip1` >= '" . $ip1 . "' AND `ip2` <= '" . $ip2 . "')");
-                $total = @mysql_num_rows($req);
+                $req = db_query("SELECT * FROM `cms_ban_ip` WHERE (? BETWEEN `ip1` AND `ip2`) OR (? BETWEEN `ip1` AND `ip2`) OR (`ip1` >= ? AND `ip2` <= ?)", array ($ip1, $ip2, $ip1, $ip2));
+                $total = $req->rowCount();
                 if ($total > 0) {
                     echo '<div class="rmenu"><p>Данные записи конфликтуют с введенными Вами адресами IP</p></div>';
-                    while ($res = mysql_fetch_array($req)) {
+                    while ($res = $req->fetch()) {
                         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                         $ip = $res['ip1'] == $res['ip2'] ? long2ip($res['ip1']) : long2ip($res['ip1']) . ' - ' . long2ip($res['ip2']);
                         echo '<a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $res['id'] . '">' . $ip . '</a>';
@@ -206,14 +206,14 @@ if ($rights < 9)
             require_once("../incfiles/end.php");
             exit;
         }
-        mysql_query("INSERT INTO `cms_ban_ip` SET
-        `ip1` = '$ip1',
-        `ip2` = '$ip2',
-        `ban_type` = '$ban_term',
-        `link` = '" . check($ban_url) . "',
-        `who` = '$login',
-        `reason` = '" . check($reason) . "',
-        `date` = '$realtime'");
+        db_query("INSERT INTO `cms_ban_ip` SET
+        `ip1` = ?,
+        `ip2` = ?,
+        `ban_type` = ?,
+        `link` = ?,
+        `who` = ?,
+        `reason` = ?,
+        `date` = ?", array ($ip1, $ip2, $ban_term, check($ban_url), $login, check($reason), $realtime));
         echo '<p>Бан добавлен в базу.</p>';
         echo '<p><a href="index.php?act=sys_ipban">Продолжить</a><br /><a href="index.php">Админ панель</a></p>';
         break;
@@ -223,7 +223,7 @@ if ($rights < 9)
         // Очистка таблицы банов по IP                            //
         ////////////////////////////////////////////////////////////
         if (isset($_GET['yes'])) {
-            mysql_query("TRUNCATE TABLE `cms_ban_ip`;");
+            db_query("TRUNCATE TABLE `cms_ban_ip`");
             echo '<p>Таблица IP банов успешно очищена.<br />Разбанены все адреса.</p>';
             echo '<p><a href="index.php?act=sys_ipban">Продолжить</a><br /><a href="index.php">Админ панель</a></p>';
         } else {
@@ -238,7 +238,7 @@ if ($rights < 9)
             ////////////////////////////////////////////////////////////
             // Поиск адреса по ссылке (ID)                            //
             ////////////////////////////////////////////////////////////
-            $req = mysql_query("SELECT * FROM `cms_ban_ip` WHERE `id` = '" . $id . "' LIMIT 1");
+            $req = db_query("SELECT * FROM `cms_ban_ip` WHERE `id` = ? LIMIT 1", array ($id));
             $ip = '';
         } elseif (isset($_POST['ip'])) {
             ////////////////////////////////////////////////////////////
@@ -250,19 +250,19 @@ if ($rights < 9)
                 require_once("../incfiles/end.php");
                 exit;
             }
-            $req = mysql_query("SELECT * FROM `cms_ban_ip` WHERE '" . $ip . "' BETWEEN `ip1` AND `ip2` LIMIT 1");
+            $req = db_query("SELECT * FROM `cms_ban_ip` WHERE ? BETWEEN `ip1` AND `ip2` LIMIT 1", array ($ip));
         } else {
             echo '<p>ОШИБКА!<br /><a href="index.php">В Админку</a></p>';
             require_once("../incfiles/end.php");
             exit;
         }
-        if (mysql_num_rows($req) != 1) {
+        if ($req->rowCount() != 1) {
             echo '<p>Такого адреса нет в базе.</p>';
             echo '<p><a href="index.php?act=sys_ipban">Назад</a><br /><a href="index.php">В Админку</a></p>';
             require_once("../incfiles/end.php");
             exit;
         } else {
-            $res = mysql_fetch_array($req);
+            $res = $req->fetch();
             $ip = $res['ip1'] == $res['ip2'] ? '<b>' . long2ip($res['ip1']) . '</b>' : '[<b>' . long2ip($res['ip1']) . '</b>] - [<b>' . long2ip($res['ip2']) . '</b>]';
             echo '<div class="rmenu"><p>' . $ip . '</p></div>';
             echo '<div class="menu"><p><u>Тип бана</u><br />';
@@ -295,13 +295,13 @@ if ($rights < 9)
         ////////////////////////////////////////////////////////////
         if ($id) {
             if (isset($_GET['yes'])) {
-                mysql_query("DELETE FROM `cms_ban_ip` WHERE `id`='$id' LIMIT 1");
-                mysql_query("OPTIMIZE TABLE `cms_ban_ip`");
+                db_query("DELETE FROM `cms_ban_ip` WHERE `id`=? LIMIT 1", array ($id));
+                db_query("OPTIMIZE TABLE `cms_ban_ip`");
                 echo '<p>Бан успешно удален из базы</p>';
                 echo '<p><a href="index.php?act=sys_ipban">Продолжить</a><br /><a href="index.php">Админ панель</a></p>';
             } else {
-                $req = mysql_query("SELECT * FROM `cms_ban_ip` WHERE `id`='" . $id . "' LIMIT 1");
-                if (mysql_num_rows($req) != 1) {
+                $req = db_query("SELECT * FROM `cms_ban_ip` WHERE `id`=? LIMIT 1", array ($id));
+                if ($req->rowCount() != 1) {
                     echo '<p>Такого адреса нет в базе.</p>';
                     echo '<p><a href="index.php?act=sys_ipban">Назад</a><br /><a href="index.php">Админ панель</a></p>';
                     require_once("../incfiles/end.php");
@@ -332,12 +332,12 @@ if ($rights < 9)
         // Вывод общего списка забаненных IP                      //
         ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Бан по IP</div>';
-        $req = mysql_query("SELECT COUNT(*) FROM `cms_ban_ip`");
-        $total = mysql_result($req, 0);
+        $req = db_query("SELECT COUNT(*) FROM `cms_ban_ip`");
+        $total = $req->fetchColumn();
         if ($total > 0) {
             $start = isset($_GET['page']) ? $page * $kmess - $kmess : $start;
-            $req = mysql_query("SELECT * FROM `cms_ban_ip` ORDER BY `id` ASC LIMIT " . $start . "," . $kmess . ";");
-            while ($res = mysql_fetch_array($req)) {
+            $req = db_query("SELECT * FROM `cms_ban_ip` ORDER BY `id` ASC LIMIT " . $start . "," . $kmess . "");
+            while ($res = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $ip = $res['ip1'] == $res['ip2'] ? long2ip($res['ip1']) : long2ip($res['ip1']) . ' - ' . long2ip($res['ip2']);
                 echo '<a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $res['id'] . '">' . $ip . '</a>';

@@ -25,17 +25,17 @@ switch ($mod) {
         // Предварительный просмотр счетчиков                     //
         ////////////////////////////////////////////////////////////
         if ($id) {
-            $req = mysql_query("SELECT * FROM `cms_counters` WHERE `id` = '$id' LIMIT 1");
-            if (mysql_num_rows($req)) {
+            $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
+            if ($req->rowCount()) {
                 if (isset ($_GET['go']) && $_GET['go'] == 'on') {
-                    mysql_query("UPDATE `cms_counters` SET `switch` = '1' WHERE `id` = '$id'");
-                    $req = mysql_query("SELECT * FROM `cms_counters` WHERE `id` = '$id' LIMIT 1");
+                    db_query("UPDATE `cms_counters` SET `switch` = '1' WHERE `id` = ?", array ($id));
+                    $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
                 }
                 elseif (isset ($_GET['go']) && $_GET['go'] == 'off') {
-                    mysql_query("UPDATE `cms_counters` SET `switch` = '0' WHERE `id` = '$id'");
-                    $req = mysql_query("SELECT * FROM `cms_counters` WHERE `id` = '$id' LIMIT 1");
+                    db_query("UPDATE `cms_counters` SET `switch` = '0' WHERE `id` = ?", array ($id));
+                    $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
                 }
-                $res = mysql_fetch_array($req);
+                $res = $req->fetch();
                 echo '<div class="phdr"><b>Просмотр счетчика</b></div>';
                 echo '<div class="menu">' . ($res['switch'] == 1 ? '<font color="#00AA00">[ON]</font>' : '<font color="#FF0000">[OFF]</font>') . '&nbsp;<b>' . $res['name'] . '</b></div>';
                 echo ($res['switch'] == 1 ? '<div class="gmenu">' : '<div class="rmenu">') . '<p><u>Вариант-1</u><br />' . $res['link1'] . '</p>';
@@ -65,17 +65,17 @@ switch ($mod) {
         // Перемещение счетчика на одну позицию вверх             //
         ////////////////////////////////////////////////////////////
         if ($id) {
-            $req = mysql_query("SELECT `sort` FROM `cms_counters` WHERE `id` = '$id' LIMIT 1");
-            if (mysql_num_rows($req)) {
-                $res = mysql_fetch_assoc($req);
+            $req = db_query("SELECT `sort` FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
+            if ($req->rowCount()) {
+                $res = $req->fetch();
                 $sort = $res['sort'];
-                $req = mysql_query("SELECT * FROM `cms_counters` WHERE `sort` < '$sort' ORDER BY `sort` DESC LIMIT 1");
-                if (mysql_num_rows($req)) {
-                    $res = mysql_fetch_assoc($req);
+                $req = db_query("SELECT * FROM `cms_counters` WHERE `sort` < ? ORDER BY `sort` DESC LIMIT 1", array ($sort));
+                if ($req->rowCount()) {
+                    $res = $req->fetch();
                     $id2 = $res['id'];
                     $sort2 = $res['sort'];
-                    mysql_query("UPDATE `cms_counters` SET `sort` = '$sort2' WHERE `id` = '$id'");
-                    mysql_query("UPDATE `cms_counters` SET `sort` = '$sort' WHERE `id` = '$id2'");
+                    db_query("UPDATE `cms_counters` SET `sort` = ? WHERE `id` = ?", array ($sort2, $id));
+                    db_query("UPDATE `cms_counters` SET `sort` = ? WHERE `id` = ?", array ($sort, $id2));
                 }
             }
         }
@@ -87,17 +87,17 @@ switch ($mod) {
         // Перемещение счетчика на одну позицию вниз              //
         ////////////////////////////////////////////////////////////
         if ($id) {
-            $req = mysql_query("SELECT `sort` FROM `cms_counters` WHERE `id` = '$id' LIMIT 1");
-            if (mysql_num_rows($req)) {
-                $res = mysql_fetch_assoc($req);
+            $req = db_query("SELECT `sort` FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
+            if ($req->rowCount()) {
+                $res = $req->fetch();
                 $sort = $res['sort'];
-                $req = mysql_query("SELECT * FROM `cms_counters` WHERE `sort` > '$sort' ORDER BY `sort` ASC LIMIT 1");
-                if (mysql_num_rows($req)) {
-                    $res = mysql_fetch_assoc($req);
+                $req = db_query("SELECT * FROM `cms_counters` WHERE `sort` > ? ORDER BY `sort` ASC LIMIT 1", array ($sort));
+                if ($req->rowCount()) {
+                    $res = $req->fetch();
                     $id2 = $res['id'];
                     $sort2 = $res['sort'];
-                    mysql_query("UPDATE `cms_counters` SET `sort` = '$sort2' WHERE `id` = '$id'");
-                    mysql_query("UPDATE `cms_counters` SET `sort` = '$sort' WHERE `id` = '$id2'");
+                    db_query("UPDATE `cms_counters` SET `sort` = ? WHERE `id` = ?", array ($sort2, $id));
+                    db_query("UPDATE `cms_counters` SET `sort` = ? WHERE `id` = ?", array ($sort, $id2));
                 }
             }
         }
@@ -113,10 +113,10 @@ switch ($mod) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        $req = mysql_query("SELECT * FROM `cms_counters` WHERE `id` = '$id'");
-        if (mysql_num_rows($req) == 1) {
+        $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ?", array ($id));
+        if ($req->rowCount() == 1) {
             if (isset ($_POST['submit'])) {
-                mysql_query("DELETE FROM `cms_counters` WHERE `id` = '$id' LIMIT 1");
+                db_query("DELETE FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
                 echo '<p>Счетчик удален!<br/><a href="index.php?act=mod_counters">Продолжить</a></p>';
                 require_once ("../incfiles/end.php");
                 exit;
@@ -124,7 +124,7 @@ switch ($mod) {
             else {
                 echo '<form action="index.php?act=mod_counters&amp;mod=del&amp;id=' . $id . '" method="post">';
                 echo '<div class="phdr"><b>Удаление счетчика</b></div>';
-                $res = mysql_fetch_array($req);
+                $res = $req->fetch();
                 echo '<div class="menu">Счетчик:<br /><b>' . $res['name'] . '</b></div>';
                 echo '<div class="rmenu"><p>Вы действительно хотите его удалить?</p><p><input type="submit" value="Удалить" name="submit" /></p></div>';
                 echo '<div class="phdr"><a href="index.php?act=mod_counters">Не удалять (отмена)</a></div></form>';
@@ -174,9 +174,9 @@ switch ($mod) {
             $mode = 0;
             if ($id) {
                 // запрос к базе, если счетчик редактируется
-                $req = mysql_query("SELECT * FROM `cms_counters` WHERE `id` = '" . $id . "' LIMIT 1");
-                if (mysql_num_rows($req) > 0) {
-                    $res = mysql_fetch_array($req);
+                $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
+                if ($req->rowCount() > 0) {
+                    $res = $req->fetch();
                     $name = $res['name'];
                     $link1 = htmlspecialchars($res['link1']);
                     $link2 = htmlspecialchars($res['link2']);
@@ -218,36 +218,36 @@ switch ($mod) {
         }
         if ($id) {
             // Режим редактирования
-            $req = mysql_query("SELECT * FROM `cms_counters` WHERE `id` = '$id'");
-            if (mysql_num_rows($req) != 1) {
+            $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ?", array ($id));
+            if ($req->rowCount() != 1) {
                 echo display_error('Неверные данные');
                 require_once ("../incfiles/end.php");
                 exit;
             }
-            mysql_query("UPDATE `cms_counters` SET
-			`name` = '" . check($name) . "',
-			`link1` = '" . mysql_real_escape_string($link1) . "',
-			`link2` = '" . mysql_real_escape_string($link2) . "',
-			`mode` = '" . $mode . "'
-			WHERE `id` = '" . $id . "'");
+            db_query("UPDATE `cms_counters` SET
+			`name` = ?,
+			`link1` = ?,
+			`link2` = ?,
+			`mode` = ?
+			WHERE `id` = ?", array (check($name), $link1, $link2, $mode, $id));
         }
         else {
             // Получаем значение сортировки
-            $req = mysql_query("SELECT `sort` FROM `cms_counters` ORDER BY `sort` DESC LIMIT 1");
-            if (mysql_num_rows($req) > 0) {
-                $res = mysql_fetch_array($req);
+            $req = db_query("SELECT `sort` FROM `cms_counters` ORDER BY `sort` DESC LIMIT 1");
+            if ($req->rowCount() > 0) {
+                $res = $req->fetch();
                 $sort = $res['sort'] + 1;
             }
             else {
                 $sort = 1;
             }
             // Режим добавления
-            mysql_query("INSERT INTO `cms_counters` SET
-			`name` = '" . check($name) . "',
-			`sort` = '$sort',
-			`link1` = '" . mysql_real_escape_string($link1) . "',
-			`link2` = '" . mysql_real_escape_string($link2) . "',
-			`mode` = '$mode'");
+            db_query("INSERT INTO `cms_counters` SET
+			`name` = ?,
+			`sort` = ?,
+			`link1` = ?,
+			`link2` = ?,
+			`mode` = ?", array (check($name), $sort, $link1, $link2, $mode));
         }
         echo '<div class="gmenu"><p>Счетчик успешно ' . ($id ? 'изменен' : 'добавлен') . '</p></div>';
         break;
@@ -257,9 +257,9 @@ switch ($mod) {
         // Вывод списка счетчиков                                 //
         ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Управление счетчиками</div>';
-        $req = mysql_query("SELECT * FROM `cms_counters` ORDER BY `sort` ASC");
-        if (mysql_num_rows($req)) {
-            while ($res = mysql_fetch_assoc($req)) {
+        $req = db_query("SELECT * FROM `cms_counters` ORDER BY `sort` ASC");
+        if ($req->rowCount()) {
+            while ($res = $req->fetch()) {
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                 echo '<img src="../images/' . ($res['switch'] == 1 ? 'green' : 'red') . '.gif" width="16" height="16" class="left"/>&nbsp;';
                 echo '<a href="index.php?act=mod_counters&amp;mod=view&amp;id=' . $res['id'] . '"><b>' . $res['name'] . '</b></a><br />';

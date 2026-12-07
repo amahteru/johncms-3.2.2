@@ -20,10 +20,10 @@ if ($rights < 7)
     die('Error: restricted access');
 if ($rights == 9 && $do == 'clean') {
     if (isset($_GET['yes'])) {
-        mysql_query("TRUNCATE TABLE `karma_users`");
-        mysql_query("OPTIMIZE TABLE `karma_users`");
-        mysql_query("UPDATE `users` SET `karma`='0', `plus_minus`='0|0'");
-        mysql_query("OPTIMIZE TABLE `users`");
+        db_query("TRUNCATE TABLE `karma_users`");
+        db_query("OPTIMIZE TABLE `karma_users`");
+        db_query("UPDATE `users` SET `karma`='0', `plus_minus`='0|0'");
+        db_query("OPTIMIZE TABLE `users`");
         echo '<div class="gmenu">Карма сброшена</div>';
     }
     else {
@@ -41,7 +41,7 @@ if (isset($_POST['submit'])) {
     $settings['on'] = isset($_POST['on']) ? 1 : 0;
     $settings['adm'] = isset($_POST['adm']) ? 1 : 0;
     $settings['karma_time'] = $settings['time'] ? $settings['karma_time'] * 3600 : $settings['karma_time'] * 86400;
-    mysql_query("UPDATE `cms_settings` SET `val` = '" . mysql_real_escape_string(serialize($settings)) . "' WHERE `key` = 'karma'");
+    db_query("UPDATE `cms_settings` SET `val` = ? WHERE `key` = 'karma'", array (serialize($settings)));
     echo '<div class="rmenu">Настройки сохранены</div>';
 }
 $settings['karma_time'] = $settings['time'] ? $settings['karma_time'] / 3600 : $settings['karma_time'] / 86400;

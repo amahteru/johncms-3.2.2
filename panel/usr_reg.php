@@ -19,8 +19,8 @@ defined('_IN_JOHNADM') or die('Error: restricted access');
 echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Подтверждение регистраций</div>';
 switch ($mod) {
     case 'approve' :
-        if (mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `id` = '$id'"), 0)) {
-            mysql_query("UPDATE `users` SET `preg` = '1', `regadm` = '$login' WHERE `id` = '$id'");
+        if (db_query("SELECT COUNT(*) FROM `users` WHERE `id` = ?", array ($id))->fetchColumn()) {
+            db_query("UPDATE `users` SET `preg` = '1', `regadm` = ? WHERE `id` = ?", array ($login, $id));
             echo '<div class="menu"><p>Регистрация подтверждена<br /><a href="index.php?act=usr_reg">Вернуться</a></p></div>';
         }
         else {
@@ -29,10 +29,10 @@ switch ($mod) {
         break;
 
     default :
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `preg` = '0'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `users` WHERE `preg` = '0'")->fetchColumn();
         if ($total) {
-            $req = mysql_query("SELECT * FROM `users` WHERE `preg` = '0' ORDER BY `id` DESC LIMIT $start,$kmess");
-            while ($res = mysql_fetch_assoc($req)) {
+            $req = db_query("SELECT * FROM `users` WHERE `preg` = '0' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess);
+            while ($res = $req->fetch()) {
                 $link = '<a href="index.php?act=usr_reg&amp;mod=approve&amp;id=' . $res['id'] . '">Подтвердить</a> | <span class="red"><a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">Удалить</a></span>';
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 echo show_user($res, 0, 2, ' ID:' . $res['id'], 0, $link);

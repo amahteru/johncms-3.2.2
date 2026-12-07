@@ -36,7 +36,7 @@ if (!empty ($set['news'])) {
             exit;
         }
         $settings = array('view' => $view, 'size' => $size, 'quantity' => $quantity, 'days' => $days, 'breaks' => $breaks, 'smileys' => $smileys, 'tags' => $tags, 'kom' => $kom);
-        mysql_query("UPDATE `cms_settings` SET `val` = '" . serialize($settings) . "' WHERE `key` = 'news'");
+        db_query("UPDATE `cms_settings` SET `val` = ? WHERE `key` = 'news'", array (serialize($settings)));
         header("location: index.php?act=mod_news&set");
     }
     else {
@@ -65,7 +65,7 @@ if (!empty ($set['news'])) {
 }
 else {
     $settings = serialize(array('view' => '1', 'size' => '200', 'quantity' => '5', 'days' => '3', 'breaks' => '1', 'smileys' => '0', 'tags' => '0', 'kom' => '1'));
-    mysql_query("INSERT INTO `cms_settings` SET `key` = 'news', `val` = '" . $settings . "'");
+    db_query("INSERT INTO `cms_settings` SET `key` = 'news', `val` = ?", array ($settings));
     echo '<div class="menu"><p>Настройки модуля не заданы, будут использованы значения по умолчанию.<br /></p></div><div class="bmenu"><a href="index.php?act=mod_news">Продолжить</a></div>';
 }
 

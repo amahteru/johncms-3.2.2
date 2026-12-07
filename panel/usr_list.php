@@ -35,11 +35,11 @@ switch ($sort) {
         echo 'ID | <a href="index.php?act=usr_list&amp;sort=nick">Ник</a> | <a href="index.php?act=usr_list&amp;sort=ip">IP</a></p></div>';
         $order = '`id` ASC';
 }
-$req = mysql_query("SELECT COUNT(*) FROM `users`");
-$total = mysql_result($req, 0);
-$req = mysql_query("SELECT * FROM `users` WHERE `preg` = 1 ORDER BY $order LIMIT " . $start . "," . $kmess);
+$req = db_query("SELECT COUNT(*) FROM `users`");
+$total = $req->fetchColumn();
+$req = db_query("SELECT * FROM `users` WHERE `preg` = 1 ORDER BY " . $order . " LIMIT " . $start . "," . $kmess);
 $i = 0;
-while ($res = mysql_fetch_array($req)) {
+while ($res = $req->fetch()) {
     $link = '';
     if($rights >= 7)
         $link .= '<a href="../str/my_data.php?id=' . $res['id'] . '">Изменть</a> | <a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">Удалить</a> | ';

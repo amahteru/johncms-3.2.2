@@ -27,20 +27,19 @@ if ($rights < 7) {
 echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Права доступа</div>';
 if (isset ($_POST['submit'])) {
     // Записываем настройки в базу
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['reg']) ? intval($_POST['reg']) : 0) . "' WHERE `key`='mod_reg'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['forum']) ? intval($_POST['forum']) : 0) . "' WHERE `key`='mod_forum'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['chat']) ? intval($_POST['chat']) : 0) . "' WHERE `key`='mod_chat'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['guest']) ? intval($_POST['guest']) : 0) . "' WHERE `key`='mod_guest'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['lib']) ? intval($_POST['lib']) : 0) . "' WHERE `key`='mod_lib'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['gal']) ? intval($_POST['gal']) : 0) . "' WHERE `key`='mod_gal'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['down']) ? intval($_POST['down']) : 0) . "' WHERE `key`='mod_down'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['libcomm']) ? intval($_POST['libcomm']) : 0) . "' WHERE `key`='mod_lib_comm'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['galcomm']) ? intval($_POST['galcomm']) : 0) . "' WHERE `key`='mod_gal_comm'");
-    mysql_query("UPDATE `cms_settings` SET `val`='" . (isset ($_POST['downcomm']) ? intval($_POST['downcomm']) : 0) . "' WHERE `key`='mod_down_comm'");
-    $req = mysql_query("SELECT * FROM `cms_settings`");
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_reg'", array (isset ($_POST['reg']) ? intval($_POST['reg']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_forum'", array (isset ($_POST['forum']) ? intval($_POST['forum']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_chat'", array (isset ($_POST['chat']) ? intval($_POST['chat']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_guest'", array (isset ($_POST['guest']) ? intval($_POST['guest']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_lib'", array (isset ($_POST['lib']) ? intval($_POST['lib']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_gal'", array (isset ($_POST['gal']) ? intval($_POST['gal']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_down'", array (isset ($_POST['down']) ? intval($_POST['down']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_lib_comm'", array (isset ($_POST['libcomm']) ? intval($_POST['libcomm']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_gal_comm'", array (isset ($_POST['galcomm']) ? intval($_POST['galcomm']) : 0));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_down_comm'", array (isset ($_POST['downcomm']) ? intval($_POST['downcomm']) : 0));
+    $req = db_query("SELECT * FROM `cms_settings`");
     $set = array();
-    while ($res = mysql_fetch_row($req)) $set[$res[0]] = $res[1];
-    mysql_free_result($req);
+    while ($res = $req->fetch(PDO::FETCH_NUM)) $set[$res[0]] = $res[1];
     echo '<div class="rmenu">Сайт настроен</div>';
 }
 

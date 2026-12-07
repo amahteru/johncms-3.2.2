@@ -28,7 +28,7 @@ $array = array(2 => 'font-weight: bold;', 3 => 'font-style:italic;', 4 => 'text-
 $from = isset ($_GET['from']) ? $_GET['from'] : '';
 switch ($from) {
     case 'recovery' :
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = '" . $id . "'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = ?", array ($id))->fetchColumn();
         if ($total == 0) {
             echo '<p>Вы ничего не выбрали<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a></p>';
             require_once ("../incfiles/end.php");
@@ -36,7 +36,7 @@ switch ($from) {
 
         }
         if (isset ($_GET['yes'])) {
-            mysql_query("UPDATE `cms_ads` SET `to`='0' WHERE `id`='" . $id . "';");
+            db_query("UPDATE `cms_ads` SET `to`='0' WHERE `id`=?", array ($id));
             header('Location: ' . $_SESSION['prd'] . '');
         }
         else {
@@ -48,7 +48,7 @@ switch ($from) {
         break;
 
     case 'to' :
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = '" . $id . "'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = ?", array ($id))->fetchColumn();
         if ($total == 0) {
             echo '<p>Вы ничего не выбрали<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a></p>';
             require_once ("../incfiles/end.php");
@@ -56,7 +56,7 @@ switch ($from) {
 
         }
         if (isset ($_GET['yes'])) {
-            mysql_query("UPDATE `cms_ads` SET `to`='1' WHERE `id`='" . $id . "';");
+            db_query("UPDATE `cms_ads` SET `to`='1' WHERE `id`=?", array ($id));
             header('Location: ' . $_SESSION['prd'] . '');
         }
         else {
@@ -68,7 +68,7 @@ switch ($from) {
         break;
 
     case 'del' :
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = '" . $id . "'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = ?", array ($id))->fetchColumn();
         if ($total == 0) {
             echo '<p>Вы ничего не выбрали для удаления<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a></p>';
             require_once ("../incfiles/end.php");
@@ -76,7 +76,7 @@ switch ($from) {
 
         }
         if (isset ($_GET['yes'])) {
-            mysql_query("DELETE FROM `cms_ads` WHERE `id`='" . $id . "';");
+            db_query("DELETE FROM `cms_ads` WHERE `id`=?", array ($id));
             header('Location: ' . $_SESSION['prd'] . '');
         }
         else {
@@ -88,8 +88,8 @@ switch ($from) {
         break;
 
     case 'edit' :
-        $req = mysql_query("SELECT * FROM `cms_ads` WHERE `id` = '$id' LIMIT 1");
-        if (!mysql_num_rows($req)) {
+        $req = db_query("SELECT * FROM `cms_ads` WHERE `id` = ? LIMIT 1", array ($id));
+        if (!$req->rowCount()) {
             echo '<p>Вы ничего не выбрали для изменения<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a></p>';
             require_once ("../incfiles/end.php");
             exit;
@@ -115,7 +115,7 @@ switch ($from) {
                 $type = 0;
             $mesto = mb_substr(abs(intval($_POST['mesto'])), 0, 2);
             if (!empty ($mesto)) {
-                $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `mesto` = '" . $mesto . "' AND `type` = '$type' AND `id` != '$id'"), 0);
+                $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `mesto` = ? AND `type` = ? AND `id` != ?", array ($mesto, $type, $id))->fetchColumn();
                 if ($total != 0)
                     $error = $error . '<div>Данное место занято.</div>';
 
@@ -127,8 +127,8 @@ switch ($from) {
                 require_once ("../incfiles/end.php");
                 exit;
             }
-            $link = mysql_real_escape_string(trim($_POST['link']));
-            $name = mysql_real_escape_string(trim($_POST['name']));
+            $link = trim($_POST['link']);
+            $name = trim($_POST['name']);
             $font_1 = isset ($_POST['font_1']) ? 2 : 0;
             $font_2 = isset ($_POST['font_2']) ? 3 : 0;
             $font_3 = isset ($_POST['font_3']) ? 4 : 0;
@@ -139,34 +139,34 @@ switch ($from) {
             $day = abs(intval($_POST['day']));
             $layout = abs(intval($_POST['layout']));
             if ($mesto == 0) {
-                $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads`"), 0);
-                $req = mysql_query("SELECT `mesto` FROM `cms_ads` ORDER BY `mesto` DESC LIMIT 1");
-                if (mysql_num_rows($req) > 0) {
-                    $res = mysql_fetch_array($req);
+                $total = db_query("SELECT COUNT(*) FROM `cms_ads`")->fetchColumn();
+                $req = db_query("SELECT `mesto` FROM `cms_ads` ORDER BY `mesto` DESC LIMIT 1");
+                if ($req->rowCount() > 0) {
+                    $res = $req->fetch();
                     $mesto = $res['mesto'] + 1;
                 }
                 else {
                     $mesto = 1;
                 }
             }
-            mysql_query("UPDATE `cms_ads` SET
-              `type`='" . $type . "',
-              `view`='" . $view . "',
-              `font`='" . $font . "',
-              `mesto`='" . $mesto . "',
-              `link`='" . $link . "',
-              `name`='" . $name . "',
-              `color`='" . $color . "',
-              `count_link`='" . $count . "',
-              `day`='" . $day . "',
-              `layout`='" . $layout . "',
+            db_query("UPDATE `cms_ads` SET
+              `type`=?,
+              `view`=?,
+              `font`=?,
+              `mesto`=?,
+              `link`=?,
+              `name`=?,
+              `color`=?,
+              `count_link`=?,
+              `day`=?,
+              `layout`=?,
                `to`='0',
-              `time`='" . $realtime . "' WHERE `id` = '" . $id . "';");
-            mysql_query("UPDATE `users` SET `lastpost` = '" . $realtime . "' WHERE `id` = '" . $user_id . "'");
+              `time`=? WHERE `id` = ?", array ($type, $view, $font, $mesto, $link, $name, $color, $count, $day, $layout, $realtime, $id));
+            db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             echo 'Cылка успешно изменена<br /><a href="' . $_SESSION['prd'] . '">Продолжить</a>';
         }
         else {
-            $arr = mysql_fetch_array($req);
+            $arr = $req->fetch();
             echo '<div class="phdr"><b>Редактирование ссылки</b></div>
             <form action="index.php?act=mod_ads&amp;from=edit&amp;id=' . $id . '" method="post">
             <div class="menu"><b>Ссылка:</b><br /><input type="text" name="link" value="' . htmlentities($arr['link'], ENT_QUOTES, 'UTF-8') . '"/><br />
@@ -239,7 +239,7 @@ switch ($from) {
                 $type = 0;
             $mesto = mb_substr(abs(intval($_POST['mesto'])), 0, 2);
             if (!empty ($mesto)) {
-                $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `mesto` = '" . $mesto . "' AND `type` = '" . $type . "'"), 0);
+                $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `mesto` = ? AND `type` = ?", array ($mesto, $type))->fetchColumn();
                 if ($total != 0)
                     $error = $error . '<div>Данное место занято.</div>';
 
@@ -258,8 +258,8 @@ switch ($from) {
                 require_once ("../incfiles/end.php");
                 exit;
             }
-            $link = mysql_real_escape_string(trim($_POST['link']));
-            $name = mysql_real_escape_string(trim($_POST['name']));
+            $link = trim($_POST['link']);
+            $name = trim($_POST['name']);
             $font_1 = isset ($_POST['font_1']) ? 2 : 0;
             $font_2 = isset ($_POST['font_2']) ? 3 : 0;
             $font_3 = isset ($_POST['font_3']) ? 4 : 0;
@@ -270,32 +270,30 @@ switch ($from) {
             $day = abs(intval($_POST['day']));
             $layout = abs(intval($_POST['layout']));
             if ($mesto == 0) {
-                $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads`"), 0);
-                $req = mysql_query("SELECT `mesto` FROM `cms_ads` ORDER BY `mesto` DESC LIMIT 1");
-                if (mysql_num_rows($req) > 0) {
-                    $res = mysql_fetch_array($req);
+                $total = db_query("SELECT COUNT(*) FROM `cms_ads`")->fetchColumn();
+                $req = db_query("SELECT `mesto` FROM `cms_ads` ORDER BY `mesto` DESC LIMIT 1");
+                if ($req->rowCount() > 0) {
+                    $res = $req->fetch();
                     $mesto = $res['mesto'] + 1;
                 }
                 else {
                     $mesto = 1;
                 }
             }
-            mysql_query("INSERT INTO `cms_ads` SET
-              `type`='" . $type . "',
-              `view`='" . $view . "',
-              `font`='" . $font . "',
-              `mesto`='" . $mesto . "',
-              `link`='" . $link
-            . "',
-              `name`='" . $name . "',
-              `color`='" . $color . "',
-              `count_link`='" . $count . "',
-              `day`='" . $day . "',
-              `layout`='" . $layout .
-            "',
+            db_query("INSERT INTO `cms_ads` SET
+              `type`=?,
+              `view`=?,
+              `font`=?,
+              `mesto`=?,
+              `link`=?,
+              `name`=?,
+              `color`=?,
+              `count_link`=?,
+              `day`=?,
+              `layout`=?,
                `to`='0',
-              `time`='" . $realtime . "';");
-            mysql_query("UPDATE `users` SET `lastpost` = '" . $realtime . "' WHERE `id` = '" . $user_id . "'");
+              `time`=?", array ($type, $view, $font, $mesto, $link, $name, $color, $count, $day, $layout, $realtime));
+            db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             $type_array = array('up_1', 'up_2', 'down_2', 'down_1');
             echo 'Cылка успешно добавлена<br /><a href="index.php?act=mod_ads&amp;from=active&amp;' . $type_array[$type] . '">Продолжить</a>';
         }
@@ -350,17 +348,17 @@ switch ($from) {
 
     case 'down' :
         if ($id) {
-            $req = mysql_query("SELECT `mesto`, `type` FROM `cms_ads` WHERE `id` = '" . $id . "'");
-            if (mysql_num_rows($req) > 0) {
-                $res = mysql_fetch_array($req);
+            $req = db_query("SELECT `mesto`, `type` FROM `cms_ads` WHERE `id` = ?", array ($id));
+            if ($req->rowCount() > 0) {
+                $res = $req->fetch();
                 $mesto = $res['mesto'];
-                $req = mysql_query("SELECT * FROM `cms_ads` WHERE `mesto` > '" . $mesto . "' AND `type` = '" . $res['type'] . "' ORDER BY `mesto` ASC");
-                if (mysql_num_rows($req) > 0) {
-                    $res = mysql_fetch_array($req);
+                $req = db_query("SELECT * FROM `cms_ads` WHERE `mesto` > ? AND `type` = ? ORDER BY `mesto` ASC", array ($mesto, $res['type']));
+                if ($req->rowCount() > 0) {
+                    $res = $req->fetch();
                     $id2 = $res['id'];
                     $mesto2 = $res['mesto'];
-                    mysql_query("UPDATE `cms_ads` SET `mesto` = '" . $mesto2 . "' WHERE `id` = '" . $id . "'");
-                    mysql_query("UPDATE `cms_ads` SET `mesto` = '" . $mesto . "' WHERE `id` = '" . $id2 . "'");
+                    db_query("UPDATE `cms_ads` SET `mesto` = ? WHERE `id` = ?", array ($mesto2, $id));
+                    db_query("UPDATE `cms_ads` SET `mesto` = ? WHERE `id` = ?", array ($mesto, $id2));
                 }
             }
         }
@@ -369,17 +367,17 @@ switch ($from) {
 
     case 'up' :
         if ($id) {
-            $req = mysql_query("SELECT `mesto`, `type` FROM `cms_ads` WHERE `id` = '" . $id . "'");
-            if (mysql_num_rows($req) > 0) {
-                $res = mysql_fetch_array($req);
+            $req = db_query("SELECT `mesto`, `type` FROM `cms_ads` WHERE `id` = ?", array ($id));
+            if ($req->rowCount() > 0) {
+                $res = $req->fetch();
                 $mesto = $res['mesto'];
-                $req = mysql_query("SELECT * FROM `cms_ads` WHERE `mesto` < '" . $mesto . "' AND `type` = '" . $res['type'] . "' ORDER BY `mesto` DESC");
-                if (mysql_num_rows($req) > 0) {
-                    $res = mysql_fetch_array($req);
+                $req = db_query("SELECT * FROM `cms_ads` WHERE `mesto` < ? AND `type` = ? ORDER BY `mesto` DESC", array ($mesto, $res['type']));
+                if ($req->rowCount() > 0) {
+                    $res = $req->fetch();
                     $id2 = $res['id'];
                     $mesto2 = $res['mesto'];
-                    mysql_query("UPDATE `cms_ads` SET `mesto` = '" . $mesto2 . "' WHERE `id` = '" . $id . "'");
-                    mysql_query("UPDATE `cms_ads` SET `mesto` = '" . $mesto . "' WHERE `id` = '" . $id2 . "'");
+                    db_query("UPDATE `cms_ads` SET `mesto` = ? WHERE `id` = ?", array ($mesto2, $id));
+                    db_query("UPDATE `cms_ads` SET `mesto` = ? WHERE `id` = ?", array ($mesto, $id2));
                 }
             }
         }
@@ -387,14 +385,14 @@ switch ($from) {
         break;
 
     case 'view' :
-        $req = mysql_query("SELECT * FROM `cms_ads` WHERE `id` = '$id' LIMIT 1");
-        if (!mysql_num_rows($req)) {
+        $req = db_query("SELECT * FROM `cms_ads` WHERE `id` = ? LIMIT 1", array ($id));
+        if (!$req->rowCount()) {
             echo '<p>Вы ничего не выбрали для просмотра<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a></p>';
             require_once ("../incfiles/end.php");
             exit;
 
         }
-        $arr = mysql_fetch_array($req);
+        $arr = $req->fetch();
         echo '<div class="phdr"><b>Просмотр сылки</b></div><div class="b">
             <b>Сылка:</b> <a href="' . htmlentities($arr['link'], ENT_QUOTES, 'UTF-8') . '">' . htmlentities($arr['link'], ENT_QUOTES, 'UTF-8') .
         '</a><br />
@@ -475,10 +473,10 @@ switch ($from) {
 
         }
         echo '</div><div class="gmenu"><a href="index.php?act=mod_ads&amp;from=addlink">Добавить ссылку</a></div>';
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '0' AND `type` = '$sort'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '0' AND `type` = ?", array ($sort))->fetchColumn();
         if ($total > 0) {
-            $req = mysql_query("SELECT * FROM `cms_ads` WHERE `to` = '0' AND `type` = '" . $_SESSION['abs_link'] . "' ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess);
-            while ($arr = mysql_fetch_array($req)) {
+            $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '0' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($_SESSION['abs_link']));
+            while ($arr = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $name = explode("|", $arr['name']);
                 $count = count($name);
@@ -552,10 +550,10 @@ switch ($from) {
 
         }
         echo '</div><div class="gmenu"><a href="index.php?act=mod_ads&amp;from=addlink">Добавить ссылку</a></div>';
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '1' AND `type` = '$sort'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '1' AND `type` = ?", array ($sort))->fetchColumn();
         if ($total > 0) {
-            $req = mysql_query("SELECT * FROM `cms_ads` WHERE `to` = '1' AND `type` = '" . $_SESSION['abs_link'] . "' ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess);
-            while ($arr = mysql_fetch_array($req)) {
+            $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '1' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($_SESSION['abs_link']));
+            while ($arr = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $name = explode("|", $arr['name']);
                 $count = count($name);
@@ -592,20 +590,20 @@ switch ($from) {
             $cl = isset ($_POST['cl']) ? intval($_POST['cl']) : '';
             switch ($cl) {
                 case '1' :
-                    mysql_query("DELETE FROM `cms_ads` WHERE `to`='0';");
-                    mysql_query("OPTIMIZE TABLE `cms_ads`;");
+                    db_query("DELETE FROM `cms_ads` WHERE `to`='0'");
+                    db_query("OPTIMIZE TABLE `cms_ads`");
                     header('location: index.php?act=mod_ads');
                     break;
 
                 case '2' :
-                    mysql_query("DELETE FROM `cms_ads`;");
-                    mysql_query("OPTIMIZE TABLE `cms_ads`;");
+                    db_query("DELETE FROM `cms_ads`");
+                    db_query("OPTIMIZE TABLE `cms_ads`");
                     header('location: index.php?act=mod_ads');
                     break;
 
                 default :
-                    mysql_query("DELETE FROM `cms_ads` WHERE `to`='1';");
-                    mysql_query("OPTIMIZE TABLE `cms_ads`;");
+                    db_query("DELETE FROM `cms_ads` WHERE `to`='1'");
+                    db_query("OPTIMIZE TABLE `cms_ads`");
                     header('location: index.php?act=mod_ads');
             }
         }
@@ -625,9 +623,9 @@ switch ($from) {
     default :
         echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Реклама</div>';
         echo '<div class="gmenu"><a href="index.php?act=mod_ads&amp;from=addlink">Добавить ссылку</a></div>';
-        $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '0'"), 0);
+        $count = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '0'")->fetchColumn();
         echo '<div class="menu"><a href="index.php?act=mod_ads&amp;from=active">Активные ссылки</a> (' . $count . ')</div>';
-        $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '1'"), 0);
+        $count = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '1'")->fetchColumn();
         echo '<div class="menu"><a href="index.php?act=mod_ads&amp;from=noactive">Скрытые ссылки</a> (' . $count . ')</div>';
         echo '<div class="phdr"><a href="index.php?act=mod_ads&amp;from=clean">Очистить список</a></div>';
         echo '<p><a href="index.php">Админ-панель</a></p>';

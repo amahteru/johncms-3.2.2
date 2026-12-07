@@ -44,7 +44,7 @@ if (isset($_POST['submit']) || isset($_POST['save'])) {
         $set_af['dayto'] = 17;
     if ($set_af['dayto'] > 23)
         $set_af['dayto'] = 23;
-    mysql_query("UPDATE `cms_settings` SET `val` = '" . serialize($set_af) . "' WHERE `key` = 'antiflood' LIMIT 1");
+    db_query("UPDATE `cms_settings` SET `val` = ? WHERE `key` = 'antiflood' LIMIT 1", array (serialize($set_af)));
     echo '<div class="rmenu">Сайт настроен</div>';
 } elseif (empty($set_af) || isset($_GET['reset'])) {
     // Устанавливаем настройки по умолчанию (если не заданы в системе)
@@ -54,8 +54,8 @@ if (isset($_POST['submit']) || isset($_POST['save'])) {
     $set_af['night'] = 30;
     $set_af['dayfrom'] = 10;
     $set_af['dayto'] = 22;
-    @mysql_query("DELETE FROM `cms_settings` WHERE `key` = 'antiflood' LIMIT 1");
-    mysql_query("INSERT INTO `cms_settings` SET `key` = 'antiflood', `val` = '" . serialize($set_af) . "'");
+    db_query("DELETE FROM `cms_settings` WHERE `key` = 'antiflood' LIMIT 1");
+    db_query("INSERT INTO `cms_settings` SET `key` = 'antiflood', `val` = ?", array (serialize($set_af)));
 }
 echo '<form action="index.php?act=sys_flood" method="post">';
 echo '<div class="gmenu"><p><h3>Режим работы</h3><table cellspacing="2">

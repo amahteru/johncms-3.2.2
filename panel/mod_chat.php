@@ -26,8 +26,8 @@ switch ($mod) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        $typ = mysql_query("select * from `chat` where id='" . $id . "';");
-        $ms = mysql_fetch_array($typ);
+        $typ = db_query("select * from `chat` where id=?", array ($id));
+        $ms = $typ->fetch();
         if ($ms['type'] != "r") {
             echo "Ошибка!<br/><a href='chat.php?'>В управление чатом</a><br/>";
             require_once ("../incfiles/end.php");
@@ -36,11 +36,11 @@ switch ($mod) {
         switch ($ms['type']) {
             case 'r' :
                 if (isset ($_GET['yes'])) {
-                    $mes = mysql_query("select * from `chat` where refid='" . $id . "';");
-                    while ($mes1 = mysql_fetch_array($mes)) {
-                        mysql_query("delete from `chat` where `id`='" . $mes1['id'] . "';");
+                    $mes = db_query("select * from `chat` where refid=?", array ($id));
+                    while ($mes1 = $mes->fetch()) {
+                        db_query("delete from `chat` where `id`=?", array ($mes1['id']));
                     }
-                    mysql_query("delete from `chat` where `id`='" . $id . "';");
+                    db_query("delete from `chat` where `id`=?", array ($id));
                     header("Location: index.php?act=mod_chat");
                 }
                 else {
@@ -70,30 +70,30 @@ switch ($mod) {
             if ($tr == "in") {
                 $nr = "Интим";
             }
-            $q = mysql_query("select * from `chat` where type='r' order by realid desc;");
-            $q1 = mysql_num_rows($q);
+            $q = db_query("select * from `chat` where type='r' order by realid desc");
+            $q1 = $q->rowCount();
             if ($q1 == 0) {
                 $rid = 1;
             }
             else {
-                while ($arr = mysql_fetch_array($q)) {
+                while ($arr = $q->fetch()) {
                     $arr1[] = $arr['realid'];
                 }
                 $rid = $arr1[0] + 1;
             }
-            mysql_query("INSERT INTO `chat` SET
-            `realid` = '$rid',
+            db_query("INSERT INTO `chat` SET
+            `realid` = ?,
             `type` = 'r',
-            `dpar` = '$tr',
-            `text` = '$nr'");
+            `dpar` = ?,
+            `text` = ?", array ($rid, $tr, $nr));
             header("Location: index.php?act=mod_chat");
         }
         else {
             echo "Добавление комнаты:<br/><form action='index.php?act=mod_chat&amp;mod=add' method='post'>Тип комнаты<br/><select name='tr'><option value=''>простая</option>";
-            $v = mysql_query("select * from `chat` where type='r' and dpar='vik';");
-            $v1 = mysql_num_rows($v);
-            $a = mysql_query("select * from `chat` where type='r' and dpar='in';");
-            $a1 = mysql_num_rows($a);
+            $v = db_query("select * from `chat` where type='r' and dpar='vik'");
+            $v1 = $v->rowCount();
+            $a = db_query("select * from `chat` where type='r' and dpar='in'");
+            $a1 = $a->rowCount();
             if ($v1 == 0) {
                 echo "<option value='vik'>викторина</option>";
             }
@@ -111,8 +111,8 @@ switch ($mod) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        $typ = mysql_query("select * from `chat` where id='" . $id . "';");
-        $ms = mysql_fetch_array($typ);
+        $typ = db_query("select * from `chat` where id=?", array ($id));
+        $ms = $typ->fetch();
         if ($ms['type'] != "r") {
             echo "Ошибка!<br/><a href='chat.php?'>В управление чатом</a><br/>";
             require_once ("../incfiles/end.php");
@@ -132,15 +132,15 @@ switch ($mod) {
             if ($tr == "in") {
                 $nr = "Интим";
             }
-            mysql_query("update `chat` set  dpar='" . $tr . "',text='" . $nr . "' where id='" . $id . "';");
+            db_query("update `chat` set  dpar=?,text=? where id=?", array ($tr, $nr, $id));
             header("Location: index.php?act=mod_chat");
         }
         else {
             echo "Изменить комнату<br/><form action='index.php?act=mod_chat&amp;mod=edit&amp;id=" . $id . "' method='post'>Тип комнаты<br/><select name='tr'>";
-            $v = mysql_query("select * from `chat` where type='r' and dpar='vik';");
-            $v1 = mysql_num_rows($v);
-            $a = mysql_query("select * from `chat` where type='r' and dpar='in';");
-            $a1 = mysql_num_rows($a);
+            $v = db_query("select * from `chat` where type='r' and dpar='vik'");
+            $v1 = $v->rowCount();
+            $a = db_query("select * from `chat` where type='r' and dpar='in'");
+            $a1 = $a->rowCount();
             if (empty ($ms['dpar'])) {
                 echo "<option value=''>простая</option>";
                 if ($v1 == 0) {
@@ -174,17 +174,17 @@ switch ($mod) {
         // Перемещение комнаты на одну позицию вверх              //
         ////////////////////////////////////////////////////////////
         if ($id) {
-            $req = mysql_query("SELECT `realid` FROM `chat` WHERE `type` = 'r' AND `id` = '$id' LIMIT 1");
-            if (mysql_num_rows($req)) {
-                $res = mysql_fetch_assoc($req);
+            $req = db_query("SELECT `realid` FROM `chat` WHERE `type` = 'r' AND `id` = ? LIMIT 1", array ($id));
+            if ($req->rowCount()) {
+                $res = $req->fetch();
                 $sort = $res['realid'];
-                $req = mysql_query("SELECT * FROM `chat` WHERE `type` = 'r' AND `realid` < '$sort' ORDER BY `realid` DESC LIMIT 1");
-                if (mysql_num_rows($req)) {
-                    $res = mysql_fetch_assoc($req);
+                $req = db_query("SELECT * FROM `chat` WHERE `type` = 'r' AND `realid` < ? ORDER BY `realid` DESC LIMIT 1", array ($sort));
+                if ($req->rowCount()) {
+                    $res = $req->fetch();
                     $id2 = $res['id'];
                     $sort2 = $res['realid'];
-                    mysql_query("UPDATE `chat` SET `realid` = '$sort2' WHERE `id` = '$id'");
-                    mysql_query("UPDATE `chat` SET `realid` = '$sort' WHERE `id` = '$id2'");
+                    db_query("UPDATE `chat` SET `realid` = ? WHERE `id` = ?", array ($sort2, $id));
+                    db_query("UPDATE `chat` SET `realid` = ? WHERE `id` = ?", array ($sort, $id2));
                 }
             }
         }
@@ -196,17 +196,17 @@ switch ($mod) {
         // Перемещение комнаты на одну позицию вниз               //
         ////////////////////////////////////////////////////////////
         if ($id) {
-            $req = mysql_query("SELECT `realid` FROM `chat` WHERE `type` = 'r' AND `id` = '$id' LIMIT 1");
-            if (mysql_num_rows($req)) {
-                $res = mysql_fetch_assoc($req);
+            $req = db_query("SELECT `realid` FROM `chat` WHERE `type` = 'r' AND `id` = ? LIMIT 1", array ($id));
+            if ($req->rowCount()) {
+                $res = $req->fetch();
                 $sort = $res['realid'];
-                $req = mysql_query("SELECT * FROM `chat` WHERE `type` = 'r' AND `realid` > '$sort' ORDER BY `realid` ASC LIMIT 1");
-                if (mysql_num_rows($req)) {
-                    $res = mysql_fetch_assoc($req);
+                $req = db_query("SELECT * FROM `chat` WHERE `type` = 'r' AND `realid` > ? ORDER BY `realid` ASC LIMIT 1", array ($sort));
+                if ($req->rowCount()) {
+                    $res = $req->fetch();
                     $id2 = $res['id'];
                     $sort2 = $res['realid'];
-                    mysql_query("UPDATE `chat` SET `realid` = '$sort2' WHERE `id` = '$id'");
-                    mysql_query("UPDATE `chat` SET `realid` = '$sort' WHERE `id` = '$id2'");
+                    db_query("UPDATE `chat` SET `realid` = ? WHERE `id` = ?", array ($sort2, $id));
+                    db_query("UPDATE `chat` SET `realid` = ? WHERE `id` = ?", array ($sort, $id2));
                 }
             }
         }
@@ -217,9 +217,9 @@ switch ($mod) {
         ////////////////////////////////////////////////////////////
         // Список комнат Чата                                     //
         ////////////////////////////////////////////////////////////
-        $req = mysql_query("SELECT * FROM `chat` WHERE `type` = 'r' ORDER BY `realid`");
+        $req = db_query("SELECT * FROM `chat` WHERE `type` = 'r' ORDER BY `realid`");
         $i = 0;
-        while ($res = mysql_fetch_assoc($req)) {
+        while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo '<b>' . $res['text'] . '</b><br />';
             echo '<div class="sub"><a href="index.php?act=mod_chat&amp;mod=up&amp;id=' . $res['id'] . '">Вверх</a> | ';
