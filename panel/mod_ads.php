@@ -99,7 +99,7 @@ switch ($from) {
             $error = '';
             if (empty ($_POST['link']) || empty ($_POST['name']))
                 $error = '<div>Не заполнено обязательное поле.</div>';
-            $old = ($rights > 0 || $dostsadm = 1) ? 15 : 30;
+            $old = $rights > 0 ? 15 : 30;
             $spam = $lastpost > ($realtime - $old) ? 1 : false;
             if ($spam)
                 $error = $error . '<div><b>Антифлуд!</b><br /> Порог ' . $old . ' секунд.</div>';
@@ -230,7 +230,7 @@ switch ($from) {
             $error = '';
             if (empty ($_POST['link']) || empty ($_POST['name']))
                 $error = '<div>Не заполнено обязательное поле.</div>';
-            $old = ($rights > 0 || $dostsadm = 1) ? 15 : 30;
+            $old = $rights > 0 ? 15 : 30;
             $spam = $datauser['lastpost'] > ($realtime - $old) ? 1 : false;
             if ($spam)
                 $error = $error . '<div><b>Антифлуд!</b><br /> Порог ' . $old . ' секунд.</div>';

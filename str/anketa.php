@@ -156,7 +156,7 @@ if (!empty($user['mail']) && (($id && $user['mailvis']) || !$id || $rights >= 7)
     $out .= ($user['mailvis'] ? '' : '<span class="gray"> [скрыт]</span>') . '</li>';
 }
 if (!empty($user['icq']))
-    $out .= '<li><span class="gray">ICQ:</span>&nbsp;<img src="http://web.icq.com/whitepages/online?icq=' . $user['icq'] . '&amp;img=5" width="18" height="18" alt="icq" align="middle"/>&nbsp;' . $user['icq'] . '</li>';
+    $out .= '<li><span class="gray">ICQ:</span>&nbsp;' . $user['icq'] . '</li>';
 if (!empty($user['skype']))
     $out .= '<li><span class="gray">Skype:</span>&nbsp;' . $user['skype'] . '</li>';
 if (!empty($user['jabber']))

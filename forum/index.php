@@ -21,7 +21,7 @@ require_once('../incfiles/core.php');
 // Настройки форума                                       //
 ////////////////////////////////////////////////////////////
 if ($user_id)
-    $set_forum = unserialize($datauser['set_forum']);
+    $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
 // Настроки по-умолчанию
 if (!isset($set_forum) || empty($set_forum))
     $set_forum = array (

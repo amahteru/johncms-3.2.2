@@ -22,7 +22,7 @@ $textl = 'Админ панель';
 require_once ('../incfiles/core.php');
 
 if ($rights < 1) {
-    header('Location: http://gazenwagen.com/?err');
+    header('Location: ' . $home);
     exit;
 }
 

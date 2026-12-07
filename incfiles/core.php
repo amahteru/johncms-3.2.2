@@ -64,21 +64,16 @@ $req = mysql_query("SELECT `ban_type`, `link` FROM `cms_ban_ip` WHERE '" . $ipl 
 if (mysql_num_rows($req) > 0) {
     $res = mysql_fetch_array($req);
     switch ($res['ban_type']) {
+        case 3 :
+            // Закрытие регистрации
+            $regban = true;
+            break;
         case 2 :
             if (!empty ($res['link'])) {
                 // Редирект по ссылке
                 header("Location: " . $res['link']);
                 exit;
             }
-            else {
-                header("Location: http://gazenwagen.com");
-                exit;
-            }
-            break;
-        case 3 :
-            // Закрытие регистрации
-            $regban = true;
-            break;
         default :
             // Полный запрет доступа к сайту
             header("HTTP/1.0 404 Not Found");
@@ -92,7 +87,6 @@ if (mysql_num_rows($req) > 0) {
 $user_id = false;
 $user_ps = false;
 // Временно оставляем старые переменные
-$dostsadm = 0;
 $dostadm = 0;
 $dostsmod = 0;
 $dostlmod = 0;

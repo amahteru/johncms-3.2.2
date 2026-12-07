@@ -95,20 +95,6 @@ function forum_new($mod = 0) {
     }
 }
 
-function dnews() {
-    ////////////////////////////////////////////////////////////
-    // Дата последней новости                                 //
-    ////////////////////////////////////////////////////////////
-    global $set_user;
-    $req = mysql_query("SELECT `time` FROM `news` ORDER BY `time` DESC LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $res = mysql_fetch_array($req);
-        return date("H:i/d.m.y", $res['time'] + $set_user['sdvig'] * 3600);
-    } else {
-        return false;
-    }
-}
-
 function kuser() {
     ////////////////////////////////////////////////////////////
     // Колличество зарегистрированных пользователей           //
@@ -443,22 +429,6 @@ function timecount($var) {
         $str = gmdate('G:i:s', $var);
     }
     return $str;
-}
-
-function formatsize($size) {
-    ////////////////////////////////////////////////////////////
-    // Форматирование размера файлов                          //
-    ////////////////////////////////////////////////////////////
-    if ($size >= 1073741824) {
-        $size = round($size / 1073741824 * 100) / 100 . ' Gb';
-    }  elseif ($size >= 1048576) {
-        $size = round($size / 1048576 * 100) / 100 . ' Mb';
-    }  elseif ($size >= 1024) {
-        $size = round($size / 1024 * 100) / 100 . ' Kb';
-    } else {
-        $size = $size . ' b';
-    }
-    return $size;
 }
 
 function check($str) {

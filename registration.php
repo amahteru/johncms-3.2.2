@@ -21,7 +21,7 @@ $rootpath = '';
 require_once('incfiles/core.php');
 require_once('incfiles/head.php');
 
-if (!$set['mod_reg']) {
+if (!empty($regban) || !$set['mod_reg']) {
     echo '<p>Регистрация закрыта.</p>';
     require_once("incfiles/end.php");
     exit;

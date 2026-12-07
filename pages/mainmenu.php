@@ -35,6 +35,5 @@ echo '<div class="phdr"><b>Полезное</b></div>';
 echo '<div class="menu"><a href="download/">Загрузки</a> (' . dload() . ')</div>';
 echo '<div class="menu"><a href="library/">Библиотека</a> (' . stlib() . ')</div>';
 echo '<div class="menu"><a href="gallery/">Галерея</a> (' . fgal() . ')</div>';
-echo '<div class="phdr"><a href="http://gazenwagen.com">Ф Газенвагенъ</a></div>';
 
 ?>

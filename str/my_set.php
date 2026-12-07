@@ -33,7 +33,7 @@ switch ($act) {
         // Настройки форума                                       //
         ////////////////////////////////////////////////////////////
         $set_forum = array();
-        $set_forum = unserialize($datauser['set_forum']);
+        $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
         echo '<div class="phdr"><b>Настройки Форума</b></div>';
         echo '<div class="bmenu"><small>Данные настройки влияют на отображение информации Форума</small></div>';
         if (isset ($_POST['submit'])) {
@@ -98,7 +98,7 @@ switch ($act) {
         "дьявольское", "сварливое", "счастливое", "горячее", "влюблённое", "невинное", "вдохновлённое", "одинокое", "скрытое", "задумчивое",
         "психоделическое", "расслабленое", "грустное", "испуганное", "шокированное", "потрясенное", "хитрое", "усталое", "утомленное");
         $set_chat = array();
-        $set_chat = unserialize($datauser['set_chat']);
+        $set_chat = $datauser['set_chat'] ? unserialize($datauser['set_chat']) : false;
         echo '<div class="phdr"><b>Настройки Чата</b></div>';
         echo '<div class="bmenu"><small>Индивидуальная настройка Чата</small></div>';
         if (isset ($_POST['submit'])) {
@@ -167,7 +167,7 @@ switch ($act) {
         // Общие настройки                                        //
         ////////////////////////////////////////////////////////////
         $set_user = array();
-        $set_user = unserialize($datauser['set_user']);
+        $set_user = $datauser['set_user'] ? unserialize($datauser['set_user']) : false;
         echo '<div class="phdr"><b>Общие настройки</b></div>';
         echo '<div class="bmenu"><small>Данные настройки влияют на весь сайт и все его модули</small></div>';
         if (isset ($_POST['submit'])) {

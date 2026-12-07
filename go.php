@@ -61,7 +61,7 @@ switch ($adres) {
         break;
 
     default :
-        header("location: http://gazenwagen.com");
+        header("location: $home");
         break;
 }
 

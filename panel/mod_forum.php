@@ -23,7 +23,7 @@ if ($rights < 7) {
 }
 
 // Задаем пользовательские настройки форума
-$set_forum = unserialize($datauser['set_forum']);
+$set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
 if (!isset ($set_forum) || empty ($set_forum))
     $set_forum = array('farea' => 0, 'upfp' => 0, 'farea_w' => 20, 'farea_h' => 4, 'postclip' => 1, 'postcut' => 2);
 

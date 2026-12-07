@@ -65,7 +65,7 @@ $preview = "$savelist";
 $preview = explode("|", $preview);
 
 $count = count($preview) - 1;
-echo "<br/>Всего файлов: $count<br/>Вес распакованного архива: $obkb кб<br/>Вы можете скачать отдельные файлы из этого архива<hr/>";
+echo '<b>' . htmlentities($adrfile['name'], ENT_QUOTES, 'UTF-8') . '</b>' . "<br/>Всего файлов: $count<br/>Вес распакованного архива: $obkb кб<br/>Вы можете скачать отдельные файлы из этого архива<hr/>";
 
 if (empty ($_GET['page'])) {
     $page = 1;

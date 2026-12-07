@@ -294,7 +294,6 @@ switch ($_GET['act']) {
         '<h2>Добро пожаловать в JohnCMS</h2><ul>
 		<li>Перед началом инсталляции, настоятельно рекомендуем ознакомиться с инструкцией, в файле <a href="../install.txt">install.txt</a><br />
         Список изменений, в сравнении с предыдущей версией, находится в файле <a href="../version.txt">version.txt</a></li>
-        <li>Дополнительную информацию Вы можете получить на официальном сайте проекта <a href="http://johncms.com">johncms.com</a>,<br />или на доп. сайте поддержки <a href="http://gazenwagen.com">gazenwagen.com</a>.</li>
         <li>Установка и использование скриптов JohnCMS, означает полное согласие с условиями <a href="../license.txt">лицензии</a></li>';
         echo '</ul><hr /><a class="button" href="index.php?act=check">Начать установку</a>';
         break;

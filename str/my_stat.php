@@ -40,7 +40,7 @@ if (mysql_num_rows($req_u)) {
                     case 'f' :
                         // Переход на нужную страницу Форума
                         $set_forum = array();
-                        $set_forum = unserialize($datauser['set_forum']);
+                        $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
                         if (empty ($set_forum))
                             $set_forum['upfp'] = 0;
                         $req = mysql_query("SELECT * FROM `forum` WHERE `id` = '$doid' AND `type` = 'm' LIMIT 1");

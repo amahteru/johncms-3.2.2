@@ -65,7 +65,7 @@ if (!empty ($cms_ads[3]))
 // Данный копирайт нельзя убирать в течение 60 дней       //
 // с момента установки скриптов                           //
 ////////////////////////////////////////////////////////////
-echo '<div><small><a href="http://johncms.com">JohnCMS</a></small></div>';
+echo '<div><small>JohnCMS</small></div>';
 echo '</div></body></html>';
 
 ?>

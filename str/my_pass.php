@@ -78,8 +78,8 @@ switch ($act) {
             $newhash = password_hash($newpass, PASSWORD_DEFAULT);
             mysql_query("UPDATE `users` SET `password` = '" . mysql_real_escape_string($newhash) . "' WHERE `id` = '" . $user['id'] . "' LIMIT 1");
             // Проверяем и записываем COOKIES
-            if (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
-                setcookie('cups', md5($newhash), time() + 3600 * 24 * 365);
+            if ($user['id'] == $user_id && isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
+                setcookie('cups', md5($newhash), time() + 3600 * 24 * 365, str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))));
             echo '<div class="gmenu"><p><b>Пароль успешно изменен</b><br />';
             if ($autologin) {
                 // Показываем ссылку на Автологин

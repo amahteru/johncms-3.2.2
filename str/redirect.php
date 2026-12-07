@@ -27,7 +27,7 @@ if (mysql_num_rows($req)) {
     header('Location: ' . $res['link']);
 }
 else {
-    header("Location: http://gazenwagen.com/index.php?act=404");
+    header("Location: $home");
 }
 
 ?>

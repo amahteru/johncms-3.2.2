@@ -18,7 +18,6 @@ define('_IN_JOHNCMS', 1);
 
 $textl = 'Пароль';
 require_once('../incfiles/core.php');
-require_once('../incfiles/char.php');
 require_once('../incfiles/head.php');
 
 function passgen($length) {

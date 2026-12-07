@@ -113,7 +113,7 @@ if (!empty ($_SESSION['uid'])) {
                 echo "Дата добавления: $dtime<br/>";
                 if (($userr['mailact'] ?? null) == 1) {
                     if (!empty ($userr['icq'])) {
-                        echo '<img src="http://web.icq.com/whitepages/online?icq=' . $userr['icq'] . '&amp;img=5" alt=""/> ICQ:' . $userr['icq'] . ' <br/> ';
+                        echo 'ICQ:' . $userr['icq'] . ' <br/> ';
                     }
                     if (!empty ($userr['mail'])) {
                         echo "E-mail:";
