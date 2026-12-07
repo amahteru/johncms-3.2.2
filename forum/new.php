@@ -160,6 +160,7 @@ if ($user_id) {
                 OR `forum`.`time` > `cms_forum_rdm`.`time`)
                 ORDER BY `forum`.`time` DESC
                 LIMIT " . $start . "," . $kmess);
+                $i = 0;
                 while ($res = mysql_fetch_array($req)) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     $q3 = mysql_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `type`='r' AND `id`='" . $res['refid'] . "'");

@@ -221,7 +221,7 @@ switch ($tip) {
                     }
                     $text = tags($mass['text']);
                     if ($set_user['smileys'])
-                        $text = smileys($text, (empty($mass['from']) || ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
+                        $text = smileys($text, ($mass['from'] != "Умник" && ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
                     if ($mass['to'] == $login) {
                         echo '<b>';
                     }

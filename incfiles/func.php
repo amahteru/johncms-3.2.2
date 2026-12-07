@@ -159,7 +159,7 @@ function stlib() {
     ////////////////////////////////////////////////////////////
     // Статистика библиотеки                                  //
     ////////////////////////////////////////////////////////////
-    global $realtime, $rights;
+    global $realtime, $rights, $home;
     $countf = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '1'"), 0);
     $old = $realtime - (3 * 24 * 3600);
     $countf1 = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `time` > '" . $old . "' AND `type` = 'bk' AND `moder` = '1'"), 0);

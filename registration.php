@@ -110,11 +110,10 @@ if (isset($_POST['submit'])) {
         echo "Ваш id: " . $usid . "<br/>";
         echo "Ваш логин: " . $reg_nick . "<br/>";
         echo "Ваш Пароль: " . $reg_pass . "<br/>";
-        echo "Ссылка для автовхода:<br/><input type='text' value='" . $home . "/login.php?id=" . $usid . "&amp;p=" . $reg_pass . "' /><br/>";
         if ($set['mod_reg'] == 1) {
             echo 'Пожалуйста,ожидайте подтверждения Вашей регистрации администратором<br/>';
         } else {
-            echo "<br /><a href='login.php?id=" . $usid . "&amp;p=" . $reg_pass . "'>ВХОД</a><br/><br/>";
+            echo "<br /><a href='login.php'>ВХОД</a><br/><br/>";
         }
     } else {
         echo '<div class="rmenu"><p><b>ОШИБКА!</b><br />' . $error . '</p></div>';

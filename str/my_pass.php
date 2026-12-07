@@ -56,7 +56,6 @@ switch ($act) {
         $oldpass = isset ($_POST['oldpass']) ? trim($_POST['oldpass']) : '';
         $newpass = isset ($_POST['newpass']) ? trim($_POST['newpass']) : '';
         $newconf = isset ($_POST['newconf']) ? trim($_POST['newconf']) : '';
-        $autologin = isset ($_POST['autologin']) ? 1 : 0;
         if ($rights >= 7) {
             if (!$newpass || !$newconf)
                 $error[] = 'Нужно заполнить все поля формы';
@@ -81,12 +80,6 @@ switch ($act) {
             if ($user['id'] == $user_id && isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
                 setcookie('cups', md5($newhash), time() + 3600 * 24 * 365, str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))));
             echo '<div class="gmenu"><p><b>Пароль успешно изменен</b><br />';
-            if ($autologin) {
-                // Показываем ссылку на Автологин
-                echo '</p><p>Ссылка на Автологин:<br /><input type="text" value="' . $home . '/login.php?id=' . $user['id'] . '&amp;p=' . $newpass . '" /><br />';
-                echo
-                '</p><p><b>Внимание!</b><br />В целях безопасности, никогда не используйте Автологин в ненадежных местах (интернет-кафе, чужие компьютеры и др.)';
-            }
             echo '</p></div>';
         }
         else {
@@ -101,7 +94,6 @@ switch ($act) {
         if (!$id || $rights < 7)
             echo '<div class="menu"><p>Введите старый пароль:<br /><input type="password" name="oldpass" /></p></div>';
         echo '<div class="gmenu"><p>Введите новый пароль:<br /><input type="password" name="newpass" /><br />Повторите пароль:<br /><input type="password" name="newconf" />';
-        echo '</p><p><input type="checkbox" value="1" name="autologin" />&nbsp;Показать ссылку на Автологин';
         echo '</p><p><input type="submit" value="Сохранить" name="submit" />';
         echo '</p></div></form>';
         echo '<div class="phdr"><small>Длина пароля мин. 3, макс. 10 символов, разрешены буквы Латинского алфавита и цифры.</small></div>';

@@ -42,6 +42,7 @@ if ($id) {
         if ($total) {
             $req =
                 mysql_query("SELECT * FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > $onltime AND `place` = 'forum,$id' ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT $start, $kmess");
+            $i = 0;
             while ($res = mysql_fetch_assoc($req)) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $set_user['avatar'] = 0;

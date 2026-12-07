@@ -35,6 +35,7 @@ if ($rights == 5 || $rights >= 6) {
     $total = mysql_result($req, 0);
     if ($total > 0) {
         $req = mysql_query("SELECT * FROM `lib` WHERE `type` = 'bk' AND `moder` = '0' LIMIT " . $start . "," . $kmess);
+        $i = 0;
         while ($res = mysql_fetch_array($req)) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
             $vr = $res['time'] + $set_user['sdvig'] * 3600;

@@ -211,7 +211,7 @@ if ($id && $id != $user_id) {
     $igns = mysql_query("select * from `privat` where me='" . $login . "' and ignor='" . $user['name'] . "'");
     $ignss = mysql_num_rows($igns);
     if ($igns != 1) {
-        if ($user['rights'] == 0 && $user['name'] != $nickadmina && $user['name'] != $nickadmina) {
+        if ($user['rights'] == 0) {
             echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;add=1'>Добавить в игнор</a><br/>";
         }
     } else {

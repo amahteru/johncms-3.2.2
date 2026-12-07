@@ -98,7 +98,7 @@ while ($mass = mysql_fetch_array($mess)) {
         echo "($vr1)<br/>";
         $text = tags($mass['text']);
         if ($set_user['smileys'])
-            $text = smileys($text, (empty($mass['from']) || ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
+            $text = smileys($text, ($mass1['rights'] ?? null) >= 1 ? 1 : 0);
         echo $text . '<br/>';
         if ($rights >= 6) {
             echo '<div class="func"><a href="index.php?act=delmes&amp;id=' . $mass['id'] . '">Удалить</a><br />' . $mass['ip'] . ' - ' . $mass['soft'] . '</div>';

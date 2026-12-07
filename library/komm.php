@@ -81,7 +81,7 @@ while ($mass = mysql_fetch_array($mess)) {
     }
     echo "($vr1)<br/>";
     if ($set_user['smileys']) {
-        $tekst = smileys($mass['text'], (empty($mass['from']) || ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
+        $tekst = smileys($mass['text'], ($mass1['rights'] ?? null) >= 1 ? 1 : 0);
     }
     else {
         $tekst = $mass['text'];

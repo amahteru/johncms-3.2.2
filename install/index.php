@@ -14,6 +14,9 @@
 
 define('_IN_JOHNCMS', 1);
 require_once ('../incfiles/mysql_compat.php');
+session_start();
+if (file_exists('../incfiles/db.php') && empty($_SESSION['install']))
+    die('Система уже установлена. Для повторной установки удалите файл incfiles/db.php');
 
 echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">' . "\n";
 echo '<html xmlns="http://www.w3.org/1999/xhtml">' . "\n";
@@ -30,7 +33,7 @@ li { padding-bottom: 6px; }
 </head><body>";
 echo '<h2 class="green">JohnCMS v.3.2.2</h2>Установка системы<hr />';
 
-switch ($_GET['act']) {
+switch ($_GET['act'] ?? '') {
     case 'set' :
         ////////////////////////////////////////////////////////////
         // Создание таблиц в базе данных MySQL                    //
@@ -102,11 +105,10 @@ switch ($_GET['act']) {
             echo '<span class="green">Oк</span> - викторина импортирована (' . $i . ' вопросов)</ul>';
             echo '<br /><h2 class="green">Установка завершена</h2>';
             // Установка ДЕМО данных
-            echo '<ul>При желании, Вы можете установить <a href="index.php?act=demo&amp;id=' . $user_id . '&amp;ps=' . $_POST['wpassadmina'] .
-            '">Демо данные</a><br />Это может быть полезно для начинающих сайтостроителей.<br />В базу будут внесены некоторые исходные настроики и материалы.</ul>';
+            echo '<ul>При желании, Вы можете установить <a href="index.php?act=demo">Демо данные</a><br />Это может быть полезно для начинающих сайтостроителей.<br />В базу будут внесены некоторые исходные настроики и материалы.</ul>';
             echo
             '<br /><h2 class="red">Не забудьте:</h2><ul><li>Сменить права к папке incfiles на 755</li><li>Сменить права на файл incfiles/db.php 644</li><li>Удалить папку install с сайта</li></ul>';
-            echo '<hr /><a href="../login.php?id=' . $user_id . '&amp;p=' . $_POST['wpassadmina'] . '">Вход на сайт</a>';
+            echo '<hr /><a href="../login.php">Вход на сайт</a>';
         }
         else {
             // Если были ошибки, выводим их
@@ -144,7 +146,7 @@ switch ($_GET['act']) {
             echo '<br /><span class="red">Error!</span><br />В процессе установки ДЕМО данных возникли ошибки.<br />';
         }
         echo "Поздравляем! Установка закончена.<br />Не забудьте:<br />1) Сменить права к папке incfiles на 755<br />2) Сменить права на файл incfiles/db.php 644<br />3) Удалить папку install с сайта.<br />";
-        echo "<p style='step'><a class='button' href='../login.php?id=" . $_GET['id'] . "&amp;p=" . $_GET['ps'] . "'>Вход на сайт</a></p>";
+        echo "<p style='step'><a class='button' href='../login.php'>Вход на сайт</a></p>";
         break;
 
     case "admin" :
@@ -160,6 +162,7 @@ switch ($_GET['act']) {
         $fp = @ fopen("../incfiles/db.php", "w");
         fputs($fp, $text);
         fclose($fp);
+        $_SESSION['install'] = 1;
         echo '<p>Создаем Администратора системы</p>';
         echo '<form method="post" action="index.php?act=set">';
         echo '<p><b>Ваш ник</b><br/><input name="wnickadmina" maxlength="50" value="Admin" /></p>';

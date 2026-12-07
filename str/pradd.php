@@ -414,7 +414,7 @@ if ($user_id) {
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])
-                $text = smileys($text, (empty($massiv1['from']) || ($massiv11['rights'] ?? null) >= 1) ? 1 : 0);
+                $text = smileys($text, ($mass['rights'] ?? null) >= 1 ? 1 : 0);
             echo "<p>От <a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[author]</a><br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
             echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>Тема: $massiv1[temka]<br/></div>Текст: $text</p>";
@@ -512,7 +512,7 @@ if ($user_id) {
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])
-                $text = smileys($text, (empty($massiv1['from']) || ($massiv11['rights'] ?? null) >= 1) ? 1 : 0);
+                $text = smileys($text, $rights >= 1 ? 1 : 0);
             echo "<p>Для <a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[user]</a><br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
             echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>Тема: $massiv1[temka]<br/></div>Текст: $text</p>";
