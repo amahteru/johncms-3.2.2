@@ -25,7 +25,7 @@ if ($_GET['id'] == "") {
 $id = intval(trim($_GET['id']));
 $typ = mysql_query("select * from `download` where id='" . $id . "';");
 $ms = mysql_fetch_array($typ);
-if ($ms[type] != "file") {
+if ($ms['type'] != "file") {
     echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
@@ -36,8 +36,8 @@ if ($_SESSION['rat'] == $id) {
     exit;
 }
 $rat = intval(check($_POST['rat']));
-if (!empty ($ms[soft])) {
-    $rt = explode(",", $ms[soft]);
+if (!empty ($ms['soft'])) {
+    $rt = explode(",", $ms['soft']);
     $rt1 = $rt[0] + $rat;
     $rt2 = $rt[1] + 1;
     $rat1 = "$rt1,$rt2";

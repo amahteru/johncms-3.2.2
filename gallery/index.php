@@ -422,7 +422,7 @@ else {
                 $sizs = GetImageSize("foto/$ms[name]");
                 $fwidth = $sizs[0];
                 $fheight = $sizs[1];
-                $vrf = $ms[time] + $set_user['sdvig'] * 3600;
+                $vrf = $ms['time'] + $set_user['sdvig'] * 3600;
                 $vrf1 = date("d.m.y / H:i", $vrf);
                 echo "<p>Подпись: $ms[text]<br/>";
                 if ($set['mod_gal_comm'] || $rights >= 7) {

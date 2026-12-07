@@ -41,7 +41,7 @@ if ($rights == 4 || $rights >= 6) {
             mysql_query("insert into `download` values(0,'" . $cat . "','" . $droot . "','" . $realtime . "','" . $drn . "','cat','','','','" . $rusn . "','');");
             $categ = mysql_query("select * from `download` where type = 'cat' and name='$drn' and refid = '" . $cat . "';");
             $newcat = mysql_fetch_array($categ);
-            echo "&#187;<a href='?cat=" . $newcat[id] . "'>В папку</a><br/>";
+            echo "&#187;<a href='?cat=" . $newcat['id'] . "'>В папку</a><br/>";
         }
         else {
             echo "Ошибка<br/>";

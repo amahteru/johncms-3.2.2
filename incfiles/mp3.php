@@ -165,8 +165,6 @@ class MP3_Id
         if ($this->debug)
             print ($this->debugbeg . "_read_v1()<HR>\n");
 
-        $mqr = get_magic_quotes_runtime();
-        set_magic_quotes_runtime(0);
 
         if (!($f = @fopen($this->file, 'rb')))
         {
@@ -180,7 +178,6 @@ class MP3_Id
 
         $r = fread($f, 128);
         fclose($f);
-        set_magic_quotes_runtime($mqr);
 
         if ($this->debug)
         {
@@ -278,8 +275,6 @@ class MP3_Id
 
         $newtag = $this->_encode_v1();
 
-        $mqr = get_magic_quotes_runtime();
-        set_magic_quotes_runtime(0);
 
         $r = fread($f, 128);
 
@@ -299,7 +294,6 @@ class MP3_Id
             fwrite($f, $newtag);
         }
         fclose($f);
-        set_magic_quotes_runtime($mqr);
 
         if ($this->debug)
             print ($this->debugend);
@@ -349,8 +343,6 @@ class MP3_Id
             return PEAR::raiseError('Unable to see to end - 128 of ' . $file, PEAR_MP3_ID_RE);
         }
 
-        $mqr = get_magic_quotes_runtime();
-        set_magic_quotes_runtime(0);
 
         $r = fread($f, 128);
 
@@ -366,7 +358,6 @@ class MP3_Id
                 print (' new: ' . filesize($this->file));
         }
         fclose($f);
-        set_magic_quotes_runtime($mqr);
 
         if ($this->debug)
             print ($this->debugend);
@@ -380,8 +371,6 @@ class MP3_Id
 
         $file = $this->file;
 
-        $mqr = get_magic_quotes_runtime();
-        set_magic_quotes_runtime(0);
 
         if (!($f = fopen($file, 'rb')))
         {
@@ -410,7 +399,7 @@ class MP3_Id
             $frameoffset = ftell($f);
 
             $r = fread($f, 4);
-            $bits = sprintf("%'08b%'08b%'08b%'08b", ord($r{0}), ord($r{1}), ord($r{2}), ord($r{3}));
+            $bits = sprintf("%'08b%'08b%'08b%'08b", ord($r[0]), ord($r[1]), ord($r[2]), ord($r[3]));
         } while (!$bits[8] and !$bits[9] and !$bits[10]);
         if ($this->debug)
             print ('Bits: ' . $bits . "\n");
@@ -460,7 +449,7 @@ class MP3_Id
                     print ('Encoding Header: ' . $r . "\n");
 
                 $r = fread($f, 4);
-                $vbrbits = sprintf("%'08b", ord($r{3}));
+                $vbrbits = sprintf("%'08b", ord($r[3]));
 
                 if ($this->debug)
                     print ('XING Header Bits: ' . $vbrbits . "\n");
@@ -535,7 +524,6 @@ class MP3_Id
         }
 
         fclose($f);
-        set_magic_quotes_runtime($mqr);
 
         if ($bits[11] == 0)
         {

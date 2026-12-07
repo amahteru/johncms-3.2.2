@@ -42,20 +42,20 @@ else {
 }
 while ($arr = mysql_fetch_array($q)) {
     if ($i >= $start && $i < $end) {
-        if ($arr[sex] == "m") {
+        if ($arr['sex'] == "m") {
             $pol = "<img src='../images/m.gif' alt=''/>";
         }
-        elseif ($arr[sex] == "zh") {
+        elseif ($arr['sex'] == "zh") {
             $pol = "<img src='../images/f.gif' alt=''/>";
         }
 
-        if (empty ($_SESSION['uid']) || $_SESSION['uid'] == $arr[id]) {
+        if (empty ($_SESSION['uid']) || $_SESSION['uid'] == $arr['id']) {
             print "$pol <b>$arr[name]</b>";
         }
         else {
-            print "$pol <a href='pradd.php?adr=" . $arr[id] . "&amp;act=write&amp;bir'>$arr[name]</a>";
+            print "$pol <a href='pradd.php?adr=" . $arr['id'] . "&amp;act=write&amp;bir'>$arr[name]</a>";
         }
-        switch ($arr[rights]) {
+        switch ($arr['rights']) {
             case 7 :
                 echo ' Adm ';
                 break;
@@ -79,7 +79,7 @@ while ($arr = mysql_fetch_array($q)) {
                 break;
         }
 
-        $ontime = $arr[lastdate];
+        $ontime = $arr['lastdate'];
         $ontime2 = $ontime + 300;
         if ($realtime > $ontime2) {
             echo " [Off]<br/>";

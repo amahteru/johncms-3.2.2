@@ -42,7 +42,7 @@ if ($rights == 4 || $rights >= 6) {
     }
     else {
         echo "<form action='?act=ren&amp;cat=" . $cat . "' method='post'>";
-        echo "Отображать каталог как: <br/><input type='text' name='newrus' value='" . $adrdir[text] . "'/><br/>";
+        echo "Отображать каталог как: <br/><input type='text' name='newrus' value='" . $adrdir['text'] . "'/><br/>";
         echo "<input type='submit' name='submit' value='Изменить'/></form><br/>";
     }
 }

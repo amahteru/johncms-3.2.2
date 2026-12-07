@@ -99,7 +99,7 @@ switch ($tip) {
                 mysql_query("update `chat` set otv='4' where id='" . $prov['id'] . "';");
             }
 
-            if ($prov['otv'] == "5" && $prov[time] < intval($realtime - 15))                // Пауза перед новым вопросом
+            if ($prov['otv'] == "5" && $prov['time'] < intval($realtime - 15))                // Пауза перед новым вопросом
 
                 {
                 $v = mysql_query("select * from `vik` ;");

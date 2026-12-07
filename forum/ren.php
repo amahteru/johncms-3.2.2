@@ -27,7 +27,7 @@ if ($rights == 3 || $rights >= 6) {
 
     $typ = mysql_query("select * from `forum` where id='" . $id . "';");
     $ms = mysql_fetch_array($typ);
-    if ($ms[type] != "t") {
+    if ($ms['type'] != "t") {
         require_once ("../incfiles/head.php");
         echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
         require_once ("../incfiles/end.php");
@@ -43,7 +43,7 @@ if ($rights == 3 || $rights >= 6) {
         $nn = check(trim($_POST['nn']));
         ##
 
-        $pt = mysql_query("select * from `forum` where type='t' and refid='" . $ms[refid] . "' and text='" . $nn . "';");
+        $pt = mysql_query("select * from `forum` where type='t' and refid='" . $ms['refid'] . "' and text='" . $nn . "';");
         if (mysql_num_rows($pt) != 0) {
             require_once ("../incfiles/head.php");
             echo "Ошибка!Тема с таким названием уже есть в этом разделе<br/><a href='index.php?act=ren&amp;id=" . $id . "'>Повторить</a><br/>";
@@ -55,7 +55,7 @@ if ($rights == 3 || $rights >= 6) {
     }
     else {
         require_once ("../incfiles/head.php");
-        echo "<form action='index.php?act=ren&amp;id=" . $id . "' method='post'>Переименование темы:<br/><input type='text' name='nn' value='" . $ms[text] . "'/><br/><input type='submit' name='submit' value='Ok!'/></form>";
+        echo "<form action='index.php?act=ren&amp;id=" . $id . "' method='post'>Переименование темы:<br/><input type='text' name='nn' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='Ok!'/></form>";
     }
 }
 else {

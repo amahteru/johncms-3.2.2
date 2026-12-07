@@ -13,6 +13,7 @@
 */
 
 define('_IN_JOHNCMS', 1);
+require_once ('../incfiles/mysql_compat.php');
 
 echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">' . "\n";
 echo '<html xmlns="http://www.w3.org/1999/xhtml">' . "\n";
@@ -41,7 +42,6 @@ switch ($_GET['act']) {
         mysql_select_db($db_name) or die('cannot connect to db</div></body></html>');
         mysql_query("SET NAMES 'utf8'", $connect);
         $error = '';
-        @ set_magic_quotes_runtime(0);
         // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/install.sql', 'r'), filesize('data/install.sql'));
         $pieces = split_sql($query);
@@ -62,7 +62,7 @@ switch ($_GET['act']) {
             $par = trim($_POST['wpassadmina']);
             $par1 = md5(md5($par));
             $meil = trim($_POST['wemailadmina']);
-            $hom = trim($_POST[whome]);
+            $hom = trim($_POST['whome']);
             $brow = $_SERVER["HTTP_USER_AGENT"];
             $ip = $_SERVER["REMOTE_ADDR"];
 
@@ -126,7 +126,6 @@ switch ($_GET['act']) {
         mysql_select_db($db_name) or die('cannot connect to db');
         mysql_query("SET NAMES 'utf8'", $connect);
         $error = '';
-        @ set_magic_quotes_runtime(0);
         // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/demo.sql', 'r'), filesize('data/demo.sql'));
         $pieces = split_sql($query);
@@ -225,12 +224,12 @@ switch ($_GET['act']) {
 
         // Проверка загрузки необходимых расширений PHP
         echo '</ul><br /><h2>Расширения PHP</h2><ul>';
-        if (extension_loaded('mysql')) {
-            echo '<div><span class="green">OK</span> - mysql</div>';
+        if (extension_loaded('mysqli')) {
+            echo '<div><span class="green">OK</span> - mysqli</div>';
         }
         else {
             $err = 1;
-            echo '<div><span class="red">ОШИБКА! - расширение "mysql" не загружено</span></div>';
+            echo '<div><span class="red">ОШИБКА! - расширение "mysqli" не загружено</span></div>';
         }
         if (extension_loaded('gd')) {
             echo '<div><span class="green">OK</span> - gd</div>';
@@ -335,7 +334,7 @@ echo '</body></html>';
 
 function split_sql($sql) {
     $sql = trim($sql);
-    $sql = ereg_replace("\n#[^\n]*\n", "\n", $sql);
+    $sql = preg_replace("/\n#[^\n]*\n/", "\n", $sql);
     $buffer = array();
     $ret = array();
     $in_string = false;

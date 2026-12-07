@@ -69,7 +69,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (eregi("[^a-z0-9.()+_-]", $fname)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
             echo "В названии изображения $fname присутствуют недопустимые символы<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -117,7 +117,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (eregi("[^a-z0-9.()+_-]", $tmp_name)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
             echo "В названии изображения $tmp_name присутствуют недопустимые символы<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
             require_once ('../incfiles/end.php');
             exit;

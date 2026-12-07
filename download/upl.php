@@ -58,7 +58,7 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (eregi("[^a-z0-9.()+_-]", $scrname)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $scrname)) {
             echo "В названии изображения $scrname присутствуют недопустимые символы<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -69,14 +69,14 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (eregi("[^a-z0-9.()+_-]", $fname)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
             echo
             "В названии файла <b>$fname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
             . $cat . "'>Повторить</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (eregi("[^a-z0-9.()+_-]", $newname)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
             echo
             "В новом названии файла <b>$newname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
             . $cat . "'>Повторить</a><br/>";
@@ -128,7 +128,7 @@ if ($rights == 4 || $rights >= 6) {
                 $tmp_name1 = $array1[0];
                 $filebas64 = $array1[1];
             }
-            if (eregi("[^a-z0-9.()+_-]", $tmp_name1)) {
+            if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name1)) {
                 echo
                 "В названии файла <b>$tmp_name1</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
                 . $cat . "'>Повторить</a></div>";
@@ -176,14 +176,14 @@ if ($rights == 4 || $rights >= 6) {
             }
         }
         $uploaddir = "$loaddir";
-        if (eregi("[^a-z0-9.()+_-]", $tmp_name)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
             echo
             "В названии файла <b>$tmp_name</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
             . $cat . "'>Повторить</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (eregi("[^a-z0-9.()+_-]", $newname)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
             echo
             "В новом названии файла <b>$newname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
             . $cat . "'>Повторить</a><br/>";

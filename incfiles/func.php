@@ -223,7 +223,7 @@ function tags($var = '') {
     ////////////////////////////////////////////////////////////
     // Обработка ссылок и тэгов BBCODE в тексте               //
     ////////////////////////////////////////////////////////////
-    $var = preg_replace(array ('#\[php\](.*?)\[\/php\]#se'), array ("''.highlight('$1').''"), str_replace("]\n", "]", $var));
+    $var = preg_replace_callback('#\[php\](.*?)\[\/php\]#s', function ($m) { return highlight($m[1]); }, str_replace("]\n", "]", $var));
     $var = preg_replace('#\[b\](.*?)\[/b\]#si', '<span style="font-weight: bold;">\1</span>', $var);
     $var = preg_replace('#\[i\](.*?)\[/i\]#si', '<span style="font-style:italic;">\1</span>', $var);
     $var = preg_replace('#\[u\](.*?)\[/u\]#si', '<span style="text-decoration:underline;">\1</span>', $var);
@@ -387,8 +387,8 @@ function unhtmlentities($string) {
     // Декодирование htmlentities, PHP4совместимый режим      //
     ////////////////////////////////////////////////////////////
     $string = str_replace('&amp;', '&', $string);
-    $string = preg_replace('~&#x0*([0-9a-f]+);~ei', 'chr(hexdec("\\1"))', $string);
-    $string = preg_replace('~&#0*([0-9]+);~e', 'chr(\\1)', $string);
+    $string = preg_replace_callback('~&#x0*([0-9a-f]+);~i', function ($m) { return chr(hexdec($m[1]) % 256); }, $string);
+    $string = preg_replace_callback('~&#0*([0-9]+);~', function ($m) { return chr((int) $m[1] % 256); }, $string);
     $trans_tbl = get_html_translation_table(HTML_ENTITIES);
     $trans_tbl = array_flip($trans_tbl);
     return strtr($string, $trans_tbl);

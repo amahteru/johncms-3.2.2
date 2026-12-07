@@ -25,7 +25,7 @@ if (!empty ($_SESSION['uid'])) {
     $id = intval($_GET['id']);
     $type = mysql_query("select * from `gallery` where id='" . $id . "';");
     $ms = mysql_fetch_array($type);
-    if ($ms[type] != "rz") {
+    if ($ms['type'] != "rz") {
         echo "Ошибка!";
         require_once ("../incfiles/end.php");
         exit;

@@ -26,7 +26,7 @@ if ($rights == 4 || $rights >= 6) {
     $id = intval(trim($_GET['id']));
     $typ = mysql_query("select * from `download` where id='" . $id . "';");
     $ms = mysql_fetch_array($typ);
-    if ($ms[type] != "komm") {
+    if ($ms['type'] != "komm") {
         require_once ("../incfiles/head.php");
         echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
         require_once ('../incfiles/end.php');

@@ -24,26 +24,6 @@ mb_internal_encoding('UTF-8');
 if (!isset ($rootpath))
     $rootpath = '../';
 
-if (get_magic_quotes_gpc()) {
-    // Удаляем слэши, если открыт magic_quotes_gpc
-    $in = array(& $_GET, & $_POST, & $_COOKIE);
-    while (list($k, $v) = each($in)) {
-        foreach ($v as $key => $val) {
-            if (!is_array($val)) {
-                $in[$k][$key] = stripslashes($val);
-                continue;
-            }
-            $in[] = & $in[$k][$key];
-        }
-    }
-    unset ($in);
-    if (!empty ($_FILES)) {
-        foreach ($_FILES as $k => $v) {
-            $_FILES[$k]['name'] = stripslashes((string) $v['name']);
-        }
-    }
-}
-
 ////////////////////////////////////////////////////////////
 // Получаем и фильтруем основные переменные для системы   //
 ////////////////////////////////////////////////////////////
@@ -72,6 +52,7 @@ session_start();
 ////////////////////////////////////////////////////////////
 // Подключаемся к базе данных                             //
 ////////////////////////////////////////////////////////////
+require_once ($rootpath . 'incfiles/mysql_compat.php');
 require_once ($rootpath . 'incfiles/db.php');
 $connect = @ mysql_pconnect($db_host, $db_user, $db_pass) or die('cannot connect to server');
 @ mysql_select_db($db_name) or die('cannot connect to db');

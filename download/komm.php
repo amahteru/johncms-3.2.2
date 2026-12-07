@@ -61,18 +61,18 @@ while ($mass = mysql_fetch_array($mess)) {
         else {
             $div = "<div class='b'>";
         }
-        $uz = @ mysql_query("select * from `users` where name='" . check($mass[avtor]) . "';");
+        $uz = @ mysql_query("select * from `users` where name='" . check($mass['avtor']) . "';");
         $mass1 = @ mysql_fetch_array($uz);
         echo "$div";
-        if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1[id])) {
-            echo "<a href='anketa.php?id=" . $mass1[id] . "'>$mass[avtor]</a>";
+        if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
+            echo "<a href='anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";
         }
         else {
             echo "$mass[avtor]";
         }
         $vr = $mass['time'] + $set_user['sdvig'] * 3600;
         $vr1 = date("d.m.Y / H:i", $vr);
-        switch ($mass1[rights]) {
+        switch ($mass1['rights']) {
             case 7 :
                 echo ' Adm ';
                 break;
@@ -86,7 +86,7 @@ while ($mass = mysql_fetch_array($mess)) {
                 echo ' Kil ';
                 break;
         }
-        $ontime = $mass1[lastdate];
+        $ontime = $mass1['lastdate'];
         $ontime2 = $ontime + 300;
         if ($realtime > $ontime2) {
             echo " [Off]";
@@ -95,17 +95,17 @@ while ($mass = mysql_fetch_array($mess)) {
             echo " [ON]";
         }
         echo "($vr1)<br/>";
-        $mass['text'] = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class=\'d\'>\1<br/></div>', $mass[text]);
-        $mass['text'] = preg_replace('#\[b\](.*?)\[/b\]#si', '<b>\1</b>', $mass[text]);
-        $mass['text'] = eregi_replace("\\[l\\]([[:alnum:]_=:/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\\?[[:alnum:]?+.&_=/%]*)?)?)\\[l/\\]((.*)?)\\[/l\\]", "<a href='http://\\1'>\\6</a>", $mass[text]);
+        $mass['text'] = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class=\'d\'>\1<br/></div>', $mass['text']);
+        $mass['text'] = preg_replace('#\[b\](.*?)\[/b\]#si', '<b>\1</b>', $mass['text']);
+        $mass['text'] = preg_replace('#\[l\]([[:alnum:]_=:/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+.&_=/%]*)?)?)\[l/\]((.*)?)\[/l\]#i', '<a href=\'http://$1\'>$6</a>', $mass['text']);
 
-        if (stristr($mass[text], "<a href=")) {
-            $mass[text] = eregi_replace(
-            "\\<a href\\='((https?|ftp)://)([[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\\?[[:alnum:]?+&_=/%]*)?)?)'>[[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\\?[[:alnum:]?+&_=/%]*)?)?)</a>",
-            "<a href='\\1\\3'>\\3</a>", $mass[text]);
+        if (stristr($mass['text'], "<a href=")) {
+            $mass['text'] = preg_replace(
+            '#<a href=\'((https?|ftp)://)([[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)\'>[[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)</a>#i',
+            '<a href=\'$1$3\'>$3</a>', $mass['text']);
         }
         else {
-            $mass[text] = eregi_replace("((https?|ftp)://)([[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\\?[[:alnum:]?+&_=/%]*)?)?)", "<a href='\\1\\3'>\\3</a>", $mass[text]);
+            $mass['text'] = preg_replace('#((https?|ftp)://)([[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)#i', '<a href=\'$1$3\'>$3</a>', $mass['text']);
         }
         if ($set_user['smileys']) {
             $tekst = smileys($mass['text'], ($mass['from'] == $nickadmina || $mass['from'] == $nickadmina2 || $mass1['rights'] >= 1) ? 1 : 0);

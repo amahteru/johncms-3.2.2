@@ -39,7 +39,7 @@ if ($user_id && !$ban['1'] && !$ban['10'] && ($set['mod_down_comm'] || $rights <
             exit;
         }
         $msg = check(trim($_POST['msg']));
-        if ($_POST[msgtrans] == 1) {
+        if ($_POST['msgtrans'] == 1) {
             $msg = trans($msg);
         }
         $msg = mb_substr($msg, 0, 500);

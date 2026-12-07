@@ -32,15 +32,15 @@ if ($rights == 4 || $rights >= 6) {
         require_once ('../incfiles/end.php');
         exit;
     }
-    $refd = mysql_query("select * from `download` where type = 'cat' and id = '" . $adrfile[refid] . "';");
+    $refd = mysql_query("select * from `download` where type = 'cat' and id = '" . $adrfile['refid'] . "';");
     $refd1 = mysql_fetch_array($refd);
     unlink("$adrfile[adres]/$adrfile[name]");
-    mysql_query("delete from `download` where id='" . $adrfile[id] . "' LIMIT 1;");
+    mysql_query("delete from `download` where id='" . $adrfile['id'] . "' LIMIT 1;");
     echo "Файл удалён<br/>";
 }
 else {
     echo "Нет доступа!";
 }
-echo "&#187;<a href='?cat=" . $refd1[id] . "'>В папку</a><br/>";
+echo "&#187;<a href='?cat=" . $refd1['id'] . "'>В папку</a><br/>";
 
 ?>

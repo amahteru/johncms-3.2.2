@@ -279,7 +279,7 @@ switch ($act) {
                         $fpst = $datauser['postchat'] + 1;
                     }
                     mysql_query("update `users` set  postchat='" . $fpst . "' where id='" . intval($_SESSION['uid']) . "';");
-                    if ($th1[dpar] == "vik") {
+                    if ($th1['dpar'] == "vik") {
                         $protv = mysql_query("select * from `chat` where dpar='vop' and type='m' order by time desc;");
                         while ($protv2 = mysql_fetch_array($protv)) {
                             $prr[] = $protv2['id'];

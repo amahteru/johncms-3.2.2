@@ -52,7 +52,7 @@ if ($rights == 4 || $rights >= 6) {
                 require_once ('../incfiles/end.php');
                 exit;
             }
-            if (eregi("[^a-z0-9.()+_-]", $scrname)) {
+            if (preg_match('/[^a-z0-9.()+_-]/i', $scrname)) {
                 echo "В названии изображения $scrname присутствуют недопустимые символы<br/><a href='?act=screen&amp;file=" . $file . "'>Повторить</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
@@ -75,7 +75,7 @@ if ($rights == 4 || $rights >= 6) {
                 $tmp_name = $array [0];
                 $filebase64 = $array [1];
             }
-            if (eregi("[^a-z0-9.()+_-]", $tmp_name)) {
+            if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
                 echo
                 "В названии файла <b>$tmp_name</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=screen&amp;file="
                 . $file . "'>Повторить</a></div>";
@@ -125,7 +125,7 @@ if ($rights == 4 || $rights >= 6) {
         }
     }
     else {
-        if (!empty ($adrfile[screen])) {
+        if (!empty ($adrfile['screen'])) {
             echo "Заменить скриншот<br/>";
         }
         else {

@@ -31,8 +31,8 @@ if ($rights == 4 || $rights >= 6) {
         require_once ('../incfiles/end.php');
         exit;
     }
-    $tf = format($adrfile[name]);
-    $stn = str_replace("$tf", "", $adrfile[name]);
+    $tf = format($adrfile['name']);
+    $stn = str_replace("$tf", "", $adrfile['name']);
     if (isset ($_POST['submit'])) {
         if (!empty ($_POST['newf'])) {
             $newf = check(trim($_POST['newf']));
@@ -40,7 +40,7 @@ if ($rights == 4 || $rights >= 6) {
         else {
             $newf = $stn;
         }
-        if (eregi("[^a-z0-9.()+_-]", $newf)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $newf)) {
             echo
             "В новом названии файла <b>$newn</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=renf&amp;file="
             . $file . "'>Повторить</a><br/>";

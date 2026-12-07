@@ -42,7 +42,7 @@ if ($rights == 5 || $rights >= 6) {
             $ftip = format($fname);
             $ftip = strtolower($ftip);
             if ($fname != "") {
-                if (eregi("[^a-z0-9.()+_-]", $fname)) {
+                if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
                     echo
                     "В названии файла <b>$fname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>Повторить</a><br/>";
@@ -114,7 +114,7 @@ if ($rights == 5 || $rights >= 6) {
                     $filebase64 = $array [1];
                 }
                 $ftip = strtolower(format($tmp_name));
-                if (eregi("[^a-z0-9.()+_-]", $tmp_name)) {
+                if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
                     echo
                     "В названии файла <b>$fname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>Повторить</a><br/>";

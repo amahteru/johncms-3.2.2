@@ -33,7 +33,7 @@ if ($rights == 4 || $rights >= 6) {
         $opis = check(trim($_POST['opis']));
         $newn = check(trim($_POST['newn']));
         $tipf = format($url);
-        if (eregi("[^a-z0-9.()+_-]", $newn)) {
+        if (preg_match('/[^a-z0-9.()+_-]/i', $newn)) {
             echo
             "В новом названии файла <b>$newn</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=import&amp;cat="
             . $cat . "'>Повторить</a><br/>";

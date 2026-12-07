@@ -98,7 +98,7 @@ switch ($res['type']) {
                     exit;
                 }
                 // Проверка на запрещенные символы
-                if (eregi("[^a-z0-9.()+_-]", $fname)) {
+                if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
                     echo '<p><b>ОШИБКА!</b></p><p>В названии файла присутствуют недопустимые символы.<br />';
                     echo 'Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br />Запрещены пробелы.';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
@@ -189,7 +189,7 @@ switch ($res['type']) {
         else {
             echo '<div class="phdr"><b>Добавление файла</b></div>';
             echo '<div class="gmenu"><form action="index.php?act=addfile&amp;id=' . $id . '" method="post" enctype="multipart/form-data"><p>';
-            if (!eregi("Opera/8.01", $agent)) {
+            if (!stripos($agent, 'Opera/8.01') !== false) {
                 echo '<input type="file" name="fail"/>';
             }
             else {

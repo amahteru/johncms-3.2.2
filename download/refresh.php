@@ -23,7 +23,7 @@ if ($rights == 4 || $rights >= 6) {
         if ($file1 != "." && $file1 != ".." && $file1 != "index.php") {
             $ob = mysql_query("select * from `download` where type = 'cat' and refid = ''  ;");
             while ($ob1 = mysql_fetch_array($ob)) {
-                $drt[] = $ob1[name];
+                $drt[] = $ob1['name'];
             }
             if (!in_array($file1, $drt)) {
                 if (is_dir("$loadroot/$file1")) {
@@ -45,14 +45,14 @@ if ($rights == 4 || $rights >= 6) {
                     $obn2 = mysql_query("select * from `download` where name = '" . check(trim($file)) . "' and adres = '" . $pap . "' ;");
 
                     while ($obndir = mysql_fetch_array($obn2)) {
-                        $fod[] = $obndir[name];
+                        $fod[] = $obndir['name'];
                     }
                     if (!in_array($file, $fod)) {
                         if (is_dir("$dirop/$file")) {
-                            mysql_query("insert into `download` values(0,'" . $obn1[id] . "','" . $pap . "','" . $realtime . "','" . $file . "','cat','','','','" . $file . "','');");
+                            mysql_query("insert into `download` values(0,'" . $obn1['id'] . "','" . $pap . "','" . $realtime . "','" . $file . "','cat','','','','" . $file . "','');");
                         }
                         if (is_file("$dirop/$file")) {
-                            mysql_query("insert into `download` values(0,'" . $obn1[id] . "','" . $pap . "','" . $realtime . "','" . $file . "','file','','','','','');");
+                            mysql_query("insert into `download` values(0,'" . $obn1['id'] . "','" . $pap . "','" . $realtime . "','" . $file . "','file','','','','','');");
                         }
                     }
                     $fod = array();                    ########## 7.02.08
@@ -68,7 +68,7 @@ if ($rights == 4 || $rights >= 6) {
     $idd = 0;
     while ($deld1 = mysql_fetch_array($deld)) {
         if (!is_dir("$deld1[adres]/$deld1[name]")) {
-            mysql_query("delete from `download` where id='" . $deld1[id] . "' LIMIT 1;");
+            mysql_query("delete from `download` where id='" . $deld1['id'] . "' LIMIT 1;");
             $idd = $idd + 1;
         }
     }
@@ -76,7 +76,7 @@ if ($rights == 4 || $rights >= 6) {
     $idf = 0;
     while ($delf1 = mysql_fetch_array($delf)) {
         if (!is_file("$delf1[adres]/$delf1[name]")) {
-            mysql_query("delete from `download` where id='" . $delf1[id] . "' LIMIT 1;");
+            mysql_query("delete from `download` where id='" . $delf1['id'] . "' LIMIT 1;");
             $idf = $idf + 1;
         }
     }

@@ -24,7 +24,7 @@ require_once('../incfiles/head.php');
 function passgen($length) {
     $vals = "abcdefghijklmnopqrstuvwxyz0123456789";
     for ($i = 1; $i <= $length; $i++) {
-        $result .= $vals{rand(0, strlen($vals))};
+        $result .= $vals[rand(0, strlen($vals) - 1)];
     }
     return $result;
 }

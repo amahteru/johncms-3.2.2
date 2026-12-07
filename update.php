@@ -31,6 +31,7 @@ li { padding-bottom: 6px; }
 echo '<h2 class="green">JohnCMS v.3.1.0</h2>Обновление с версии 3.0.0<hr />';
 
 // Подключаемся к базе данных
+require_once('incfiles/mysql_compat.php');
 require_once('incfiles/db.php');
 require_once('incfiles/func.php');
 $connect = mysql_connect($db_host, $db_user, $db_pass) or die('cannot connect to server</body></html>');

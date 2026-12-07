@@ -73,7 +73,7 @@ while ($mass = mysql_fetch_array($mess)) {
         else {
             echo "$mass[avtor]";
         }
-        $vr = $mass[time] + $set_user['sdvig'] * 3600;
+        $vr = $mass['time'] + $set_user['sdvig'] * 3600;
         $vr1 = date("d.m.Y / H:i", $vr);
         switch ($mass1['rights']) {
             case 7 :

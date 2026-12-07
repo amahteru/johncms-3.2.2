@@ -46,13 +46,13 @@ if (($list = $zip->listContent()) == 0) {
 for ($i = 0; $i < sizeof($list); $i++) {
     for (reset($list[$i]); $key = key($list[$i]); next($list[$i])) {
         $zfilesize = strstr($listcontent, "--size");
-        $zfilesize = ereg_replace("--size:", "", $zfilesize);
-        $zfilesize = @ ereg_replace("$zfilesize", "$zfilesize|", $zfilesize);
+        $zfilesize = str_replace('--size:', '', $zfilesize);
+        $zfilesize = $zfilesize . '|';
         $sizelist .= "$zfilesize";
         $listcontent = "[$i]--$key:" . $list[$i][$key] . "";
         $zfile = strstr($listcontent, "--filename");
-        $zfile = ereg_replace("--filename:", "", $zfile);
-        $zfile = @ ereg_replace("$zfile", "$zfile|", $zfile);
+        $zfile = str_replace('--filename:', '', $zfile);
+        $zfile = $zfile . '|';
         $savelist .= "$zfile";
     }
 }
@@ -65,8 +65,8 @@ $sizefiles = explode("|", $sizelist);
 $selectfile = explode("|", $savelist);
 $f = $_GET['f'];
 $path = $selectfile[$f];
-$fname = ereg_replace(".*[\\/]", "", $path);
-$zdir = ereg_replace("[\\/]?[^\\/]*$", "", $path);
+$fname = preg_replace('#.*[\\\\/]#', '', $path);
+$zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
 $tfl = strtolower(format($fname));
 $df = array("asp", "aspx", "shtml", "htd", "php", "php3", "php4", "php5", "phtml", "htt", "cfm", "tpl", "dtd", "hta", "pl", "js", "jsp");
 if (!in_array($tfl, $df)) {
