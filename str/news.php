@@ -53,6 +53,7 @@ switch ($do
                     if (!empty ($_POST['pf']) && ($_POST['pf'] != '0')) {
                         $pf = intval($_POST['pf']);
                         $rz = $_POST['rz'];
+                        $arr = array();
                         $pr = mysql_query("SELECT * FROM `forum` WHERE `refid` = '$pf' AND `type` = 'r'");
                         while ($pr1 = mysql_fetch_array($pr)) {
                             $arr[] = $pr1['id'];

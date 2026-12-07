@@ -189,7 +189,7 @@ switch ($res['type']) {
         else {
             echo '<div class="phdr"><b>Добавление файла</b></div>';
             echo '<div class="gmenu"><form action="index.php?act=addfile&amp;id=' . $id . '" method="post" enctype="multipart/form-data"><p>';
-            if (!stripos($agent, 'Opera/8.01') !== false) {
+            if (stripos($agent, 'Opera/8.01') === false) {
                 echo '<input type="file" name="fail"/>';
             }
             else {

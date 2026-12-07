@@ -23,6 +23,8 @@ if (empty ($_GET['n'])) {
     exit;
 }
 $n = $_GET['n'];
+$a = array();
+$b = array();
 $o = opendir("temtemp");
 while ($f = readdir($o)) {
     if ($f != "." && $f != ".." && $f != "index.php" && $f != ".htaccess") {
@@ -32,7 +34,7 @@ while ($f = readdir($o)) {
         $b[] = $f1;
     }
 }
-$tt = count($a ?? array());
+$tt = count($a);
 if (!in_array($n, $b)) {
     require_once ("../incfiles/head.php");
     echo "Ошибка!<br/><a href='?'>В форум</a><br/>";

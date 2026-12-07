@@ -382,18 +382,6 @@ function trans($str) {
     return $str;
 }
 
-function unhtmlentities($string) {
-    ////////////////////////////////////////////////////////////
-    // Декодирование htmlentities, PHP4совместимый режим      //
-    ////////////////////////////////////////////////////////////
-    $string = str_replace('&amp;', '&', $string);
-    $string = preg_replace_callback('~&#x0*([0-9a-f]+);~i', function ($m) { return chr(hexdec($m[1]) % 256); }, $string);
-    $string = preg_replace_callback('~&#0*([0-9]+);~', function ($m) { return chr((int) $m[1] % 256); }, $string);
-    $trans_tbl = get_html_translation_table(HTML_ENTITIES);
-    $trans_tbl = array_flip($trans_tbl);
-    return strtr($string, $trans_tbl);
-}
-
 function pagenav($base_url, $start, $max_value, $num_per_page) {
     ////////////////////////////////////////////////////////////
     // Функция постраничной навигации                         //

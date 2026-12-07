@@ -160,7 +160,6 @@ class scaner {
         '../incfiles/head.php',
         '../incfiles/index.php',
         '../incfiles/mp3.php',
-        '../incfiles/pear.php',
         '../library/addkomm.php',
         '../library/del.php',
         '../library/edit.php',

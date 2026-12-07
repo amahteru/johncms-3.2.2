@@ -21,6 +21,7 @@ if ($rights == 4 || $rights >= 6) {
     $dropen = opendir("$loadroot");
     while (($file1 = readdir($dropen))) {
         if ($file1 != "." && $file1 != ".." && $file1 != "index.php") {
+            $drt = array();
             $ob = mysql_query("select * from `download` where type = 'cat' and refid = ''  ;");
             while ($ob1 = mysql_fetch_array($ob)) {
                 $drt[] = $ob1['name'];
@@ -42,6 +43,7 @@ if ($rights == 4 || $rights >= 6) {
             while (($file = readdir($diropen))) {
                 if ($file != "." && $file != ".." && $file != "index.php") {
                     $pap = "$obn1[adres]/$obn1[name]";
+                    $fod = array();
                     $obn2 = mysql_query("select * from `download` where name = '" . check(trim($file)) . "' and adres = '" . $pap . "' ;");
 
                     while ($obndir = mysql_fetch_array($obn2)) {
