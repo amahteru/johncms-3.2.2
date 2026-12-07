@@ -25,7 +25,7 @@ if ($rights >= 6) {
     $id = intval(trim($_GET['id']));
     $typ = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $typ->fetch();
-    if ($ms['type'] != "ft") {
+    if (($ms['type'] ?? null) != "ft") {
         echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
         require_once ('../incfiles/end.php');
         exit;

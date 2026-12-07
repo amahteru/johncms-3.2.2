@@ -40,9 +40,9 @@ if (empty ($id)) {
 else {
     $req = db_query("SELECT * FROM `lib` WHERE `id`= ? LIMIT 1", array ($id));
     $zag = $req->fetch();
-    $hdr = $zag['type'] == 'bk' ? $zag['name'] : $zag['text'];
-    $hdr = htmlentities(mb_substr($hdr, 0, 30), ENT_QUOTES, 'UTF-8');
-    $textl = mb_strlen($zag['type'] == 'bk' ? $zag['name'] : $zag['text']) > 30 ? $hdr . '...' : $hdr;
+    $title = ($zag['type'] ?? null) == 'bk' ? $zag['name'] : ($zag['text'] ?? '');
+    $hdr = htmlentities(mb_substr($title, 0, 30), ENT_QUOTES, 'UTF-8');
+    $textl = mb_strlen($title) > 30 ? $hdr . '...' : $hdr;
 }
 require_once ("../incfiles/head.php");
 

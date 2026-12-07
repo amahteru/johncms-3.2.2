@@ -222,7 +222,7 @@ if ($user_id) {
             if (!empty ($_GET['adr'])) {
                 $messages = db_query("select * from `users` where id=?", array (intval($_GET['adr'])));
                 $user = $messages->fetch();
-                $adresat = $user['name'];
+                $adresat = $user['name'] ?? null;
                 $tema = "Привет, $adresat!";
                 $ign = db_query("select * from `privat` where me=? and ignor=?", array ($adresat, $login));
                 $ign1 = $ign->rowCount();
@@ -365,7 +365,7 @@ if ($user_id) {
             $mess1 = db_query("select * from `privat` where user=? and type='in' and chit='yes'", array ($login));
             while ($mas1 = $mess1->fetch()) {
                 $delid = $mas1['id'];
-                $delfile = $mas1['attach'];
+                $delfile = $mas1['attach'] ?? null;
                 if (!empty ($delfile)) {
                     if (file_exists("../pratt/$delfile")) {
                         unlink("../pratt/$delfile");
@@ -383,7 +383,7 @@ if ($user_id) {
             require_once ("../incfiles/head.php");
             $mess1 = db_query("select * from `privat` where user=? and type='in'", array ($login));
             while ($mas1 = $mess1->fetch()) {
-                $delfile = $mas1['attach'];
+                $delfile = $mas1['attach'] ?? null;
                 if (!empty ($delfile)) {
                     if (file_exists("../pratt/$delfile")) {
                         unlink("../pratt/$delfile");
@@ -438,7 +438,7 @@ if ($user_id) {
             require_once ('../incfiles/head.php');
             $mess1 = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `id` = ? LIMIT 1", array ($login, intval($_GET['del'])));
             $mas1 = $mess1->fetch();
-            $delfile = $mas1['attach'];
+            $delfile = $mas1['attach'] ?? null;
             if (!empty ($delfile)) {
                 if (file_exists("../pratt/$delfile")) {
                     unlink("../pratt/$delfile");

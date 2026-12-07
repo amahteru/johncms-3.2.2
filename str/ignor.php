@@ -49,7 +49,7 @@ if (!empty ($_SESSION['uid'])) {
                 }
                 $nk = db_query("select * from `users` where id=?", array ($id));
                 $nk1 = $nk->fetch();
-                $nik = $nk1['name'];
+                $nik = $nk1['name'] ?? null;
             }
             $add = empty($_GET['add']) ? 0 : intval($_GET['add']);
             $adc = db_query("select * from `privat` where me=? and ignor=?", array ($login, $nik));
@@ -114,7 +114,7 @@ if (!empty ($_SESSION['uid'])) {
                 $uz = db_query("select * from `users` where name=?", array ($mass['ignor']));
                 $mass1 = $uz->fetch();
                 echo '<div class="menu">' . $mass['ignor'];
-                $ontime = $mass1['lastdate'];
+                $ontime = $mass1['lastdate'] ?? null;
                 $ontime2 = $ontime + 300;
                 if ($realtime > $ontime2) {
                     echo '<font color="#FF0000"> [Off]</font>';

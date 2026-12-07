@@ -25,7 +25,7 @@ if ($_GET['id'] == "") {
 $id = intval(trim($_GET['id']));
 $typ = db_query("select * from `download` where id=?", array ($id));
 $ms = $typ->fetch();
-if ($ms['type'] != "file") {
+if (($ms['type'] ?? null) != "file") {
     echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
     require_once ('../incfiles/end.php');
     exit;

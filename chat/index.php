@@ -62,7 +62,7 @@ switch ($act) {
         if (($rights == 2 || $rights >= 6) && $id) {
             $typ = db_query("SELECT * FROM `chat` WHERE `id` = ? LIMIT 1", array ($id));
             $ms = $typ->fetch();
-            if ($ms['type'] != "r") {
+            if (($ms['type'] ?? null) != "r") {
                 require_once ("../incfiles/head.php");
                 echo "Ошибка!<br/><a href='index.php?'>В чат</a><br/>";
                 require_once ("../incfiles/end.php");
@@ -180,10 +180,10 @@ switch ($act) {
                         $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
                         $protv1 = $pro->fetch();
                         $prr = array();
-                        $ans = $protv1['realid'];
+                        $ans = $protv1['realid'] ?? null;
                         $vopr = db_query("select * from `vik` where id=?", array ($ans));
                         $vopr1 = $vopr->fetch();
-                        $answer = $vopr1['otvet'];
+                        $answer = $vopr1['otvet'] ?? null;
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (preg_match("/$answer/i", "$msg")) {
                                 $itg = $datauser['otvetov'] + 1;
@@ -282,10 +282,10 @@ switch ($act) {
                         $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
                         $protv1 = $pro->fetch();
                         $prr = array();
-                        $ans = $protv1['realid'];
+                        $ans = $protv1['realid'] ?? null;
                         $vopr = db_query("select * from `vik` where id=?", array ($ans));
                         $vopr1 = $vopr->fetch();
-                        $answer = $vopr1['otvet'];
+                        $answer = $vopr1['otvet'] ?? null;
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (preg_match("/$answer/i", "$msg")) {
                                 $itg = $datauser['otvetov'] + 1;

@@ -55,7 +55,7 @@ if (!empty ($_SESSION['uid'])) {
                 $id = intval($_GET['id']);
                 $nk = db_query("select * from `users` where id=?", array ($id));
                 $nk1 = $nk->fetch();
-                $nik = $nk1['name'];
+                $nik = $nk1['name'] ?? null;
             }
             $add = empty($_GET['add']) ? 0 : intval($_GET['add']);
             $adc = db_query("select * from `privat` where me=? and cont=?", array ($login, $nik));

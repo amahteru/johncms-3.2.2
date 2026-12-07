@@ -28,7 +28,7 @@ if (!empty ($_SESSION['uid'])) {
         $id = intval(check($_GET['id']));
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
-        if ($ms['type'] != "r") {
+        if (($ms['type'] ?? null) != "r") {
             echo "Ошибка!<br/><a href='index.php?'>В чат</a><br/>";
             require_once ("../incfiles/end.php");
             exit;

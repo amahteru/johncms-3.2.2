@@ -26,7 +26,7 @@ if ($rights == 3 || $rights >= 6) {
     $id = intval(check($_GET['id']));
     $typ = db_query("select * from `forum` where id=?", array ($id));
     $ms = $typ->fetch();
-    if ($ms['type'] != "t") {
+    if (($ms['type'] ?? null) != "t") {
         require_once ("../incfiles/head.php");
         echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
         require_once ("../incfiles/end.php");
@@ -42,7 +42,7 @@ if ($rights == 3 || $rights >= 6) {
         $razd = intval(check($_POST['razd']));
         $typ1 = db_query("select * from `forum` where id=?", array ($razd));
         $ms1 = $typ1->fetch();
-        if ($ms1['type'] != "r") {
+        if (($ms1['type'] ?? null) != "r") {
             require_once ("../incfiles/head.php");
             echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
             require_once ("../incfiles/end.php");

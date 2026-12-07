@@ -36,7 +36,7 @@ if ($flood){
 
 $type = db_query("select * from `gallery` where id=?", array ($id));
 $ms = $type->fetch();
-if ($ms['type'] != "al") {
+if (($ms['type'] ?? null) != "al") {
     echo "Ошибка!<br/><a href='index.php'>В галерею</a><br/>";
     require_once ("../incfiles/end.php");
     exit;

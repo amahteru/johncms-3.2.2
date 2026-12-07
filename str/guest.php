@@ -147,9 +147,9 @@ switch ($act) {
                 if (!empty($ps1['otvet'])) {
                     echo "<br /><b>Внимание!<br />На этот пост уже ответили.</b><br/><br/>";
                 }
-                $text = htmlentities($ps1['text'], ENT_QUOTES, 'UTF-8');
-                $otv = htmlentities($ps1['otvet'], ENT_QUOTES, 'UTF-8');
-                echo "Пост в гостевой:<br /><b>$ps1[name]:</b> $text&quot;<br/><br/><form action='guest.php?act=otvet&amp;id=" . $id .
+                $text = htmlentities($ps1['text'] ?? '', ENT_QUOTES, 'UTF-8');
+                $otv = htmlentities($ps1['otvet'] ?? '', ENT_QUOTES, 'UTF-8');
+                echo "Пост в гостевой:<br /><b>" . ($ps1['name'] ?? '') . ":</b> $text&quot;<br/><br/><form action='guest.php?act=otvet&amp;id=" . $id .
                     "' method='post'>Ответ:<br/><textarea rows='3' name='otv'>$otv</textarea><br/><input type='submit' name='submit' value='Ok!'/><br/></form><a href='guest.php?'>В гостевую</a><br/>";
             }
         }
@@ -175,7 +175,7 @@ switch ($act) {
             } else {
                 $req = db_query("SELECT * FROM `guest` WHERE `id` = ? LIMIT 1", array ($id));
                 $res = $req->fetch();
-                $text = htmlentities($res['text'], ENT_QUOTES, 'UTF-8');
+                $text = htmlentities($res['text'] ?? '', ENT_QUOTES, 'UTF-8');
                 echo '<div class="phdr"><b>Гостевая</b>: редактируем пост</div>';
                 echo '<div class="rmenu"><form action="guest.php?act=edit&amp;id=' . $id . '" method="post">
                 <textarea rows="3" name="msg">' . $text .

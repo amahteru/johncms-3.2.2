@@ -612,7 +612,7 @@ switch ($mod) {
             if (!empty ($_GET['id'])) {
                 $typ = db_query("select * from `forum` where id=?", array ($id));
                 $ms = $typ->fetch();
-                if ($ms['type'] != "f") {
+                if (($ms['type'] ?? null) != "f") {
                     echo "Ошибка!<br/><a href='forum.php?'>В управление форумом</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;

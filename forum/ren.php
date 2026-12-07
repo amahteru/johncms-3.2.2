@@ -27,7 +27,7 @@ if ($rights == 3 || $rights >= 6) {
 
     $typ = db_query("select * from `forum` where id=?", array ($id));
     $ms = $typ->fetch();
-    if ($ms['type'] != "t") {
+    if (($ms['type'] ?? null) != "t") {
         require_once ("../incfiles/head.php");
         echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
         require_once ("../incfiles/end.php");

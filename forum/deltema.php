@@ -26,7 +26,7 @@ if ($rights == 3 || $rights >= 6) {
     // Проверяем, существует ли тема
     $req = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($id));
     $res = $req->fetch();
-    if ($res['type'] != 't') {
+    if (($res['type'] ?? null) != 't') {
         require_once ("../incfiles/head.php");
         echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
         require_once ("../incfiles/end.php");

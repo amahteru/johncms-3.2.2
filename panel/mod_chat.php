@@ -28,7 +28,7 @@ switch ($mod) {
         }
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
-        if ($ms['type'] != "r") {
+        if (($ms['type'] ?? null) != "r") {
             echo "Ошибка!<br/><a href='chat.php?'>В управление чатом</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
@@ -113,7 +113,7 @@ switch ($mod) {
         }
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
-        if ($ms['type'] != "r") {
+        if (($ms['type'] ?? null) != "r") {
             echo "Ошибка!<br/><a href='chat.php?'>В управление чатом</a><br/>";
             require_once ("../incfiles/end.php");
             exit;

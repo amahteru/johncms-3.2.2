@@ -25,9 +25,9 @@ if ($rights == 5 || $rights >= 6) {
     $id = intval(trim($_GET['id']));
     $typ = db_query("select * from `lib` where id=?", array ($id));
     $ms = $typ->fetch();
-    $rid = $ms['refid'];
+    $rid = $ms['refid'] ?? null;
     if (isset ($_GET['yes'])) {
-        switch ($ms['type']) {
+        switch ($ms['type'] ?? null) {
             case "komm" :
                 db_query("delete from `lib` where `id`=?", array ($id));
                 header("location: index.php?act=komm&id=$rid");
@@ -63,7 +63,7 @@ if ($rights == 5 || $rights >= 6) {
         }
     }
     else {
-        switch ($ms['type']) {
+        switch ($ms['type'] ?? null) {
             case "komm" :
                 header("location: index.php?act=del&id=$id&yes");
                 break;
