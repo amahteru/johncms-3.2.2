@@ -31,8 +31,8 @@ $mess = mysql_query("select * from `download` where type='komm' and refid='" . $
 $countm = mysql_num_rows($mess);
 $fayl = mysql_query("select * from `download` where type='file' and id='" . $id . "';");
 $fayl1 = mysql_fetch_array($fayl);
-echo "Комментируем файл <font color='" . $clink . "'>$fayl1[name]</font><br/>";
-if ($user_id && !$ban['1'] && !$ban['10']) {
+echo "Комментируем файл <font color=''>$fayl1[name]</font><br/>";
+if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo "<a href='?act=addkomm&amp;id=" . $id . "'>Написать</a><br/>";
 }
 if (empty ($_GET['page'])) {
@@ -49,6 +49,7 @@ else {
     $end = $start + $kmess;
 }
 
+$i = 0;
 while ($mass = mysql_fetch_array($mess)) {
     if ($i >= $start && $i < $end) {
         $d = $i / 2;
@@ -108,7 +109,7 @@ while ($mass = mysql_fetch_array($mess)) {
             $mass['text'] = preg_replace('#((https?|ftp)://)([[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)#i', '<a href=\'$1$3\'>$3</a>', $mass['text']);
         }
         if ($set_user['smileys']) {
-            $tekst = smileys($mass['text'], ($mass['from'] == $nickadmina || $mass['from'] == $nickadmina2 || $mass1['rights'] >= 1) ? 1 : 0);
+            $tekst = smileys($mass['text'], (empty($mass['from']) || ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
         }
         else {
             $tekst = $mass['text'];

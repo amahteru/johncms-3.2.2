@@ -15,7 +15,7 @@
 */
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
-if (!$id || !$user_id || $ban['1'] || $ban['11']) {
+if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
     header("Location: index.php");
     exit;
 }
@@ -50,7 +50,7 @@ if (isset($_POST['submit'])) {
         $error .= '<div>Вы не ввели сообщение</div>';
     if (!$error) {
         $th = check(mb_substr($th, 0, 100));
-        if ($_POST['msgtrans'] == 1) {
+        if (($_POST['msgtrans'] ?? null) == 1) {
             $th = trans($th);
             $msg = trans($msg);
         }
@@ -92,7 +92,7 @@ if (isset($_POST['submit'])) {
         mysql_query("UPDATE `users` SET  `postforum` = '$fpst', `lastpost` = '$realtime' WHERE `id` = '$user_id'");
         // Ставим метку о прочтении
         mysql_query("INSERT INTO `cms_forum_rdm` SET  `topic_id`='$rid', `user_id`='$user_id', `time`='$realtime'");
-        if ($_POST['addfiles'] == 1)
+        if (($_POST['addfiles'] ?? null) == 1)
             header("Location: index.php?id=$postid&act=addfile");
         else
             header("Location: index.php?id=$rid");

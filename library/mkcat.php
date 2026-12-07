@@ -37,7 +37,7 @@ if ($rights == 5 || $rights >= 6) {
             exit;
         }
         $text = check($_POST['text']);
-        $user = intval($_POST['user']);
+        $user = intval($_POST['user'] ?? null);
         $typs = intval($_POST['typs']);
         mysql_query("INSERT INTO `lib` (
 				refid,

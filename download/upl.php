@@ -30,11 +30,11 @@ if ($rights == 4 || $rights >= 6) {
     $opis = check(trim($_POST['opis']));
     $fname = $_FILES['fail']['name'];
     $fsize = $_FILES['fail']['size'];
-    $scrname = $_FILES['screens']['name'];
-    $scrsize = $_FILES['screens']['size'];
+    $scrname = $_FILES['screens']['name'] ?? '';
+    $scrsize = $_FILES['screens']['size'] ?? null;
     $scsize = empty($_FILES['screens']['tmp_name']) ? false : GetImageSize($_FILES['screens']['tmp_name']);
-    $scwidth = $scsize[0];
-    $scheight = $scsize[1];
+    $scwidth = $scsize[0] ?? null;
+    $scheight = $scsize[1] ?? null;
     $ftip = format($fname);
     $ffot = strtolower($scrname);
     $dopras = array("gif", "jpg", "png");
@@ -88,7 +88,7 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if ((move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$newname.$ftip.$formfot")) == true) {
+        if (!empty($_FILES['screens']['tmp_name']) && (move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$newname.$ftip.$formfot")) == true) {
             $ch1 = "$newname.$ftip.$formfot";
             @ chmod("$ch1", 0777);
             @ chmod("$screenroot/$ch1", 0777);
@@ -100,7 +100,7 @@ if ($rights == 4 || $rights >= 6) {
             @ chmod("$ch", 0777);
             @ chmod("$loaddir/$ch", 0777);
             echo "Файл загружен!<br/>";
-            mysql_query("insert into `download` values(0,'" . $cat . "','" . $loaddir . "','" . $realtime . "','" . $ch . "','file','','','','" . $opis . "','" . $ch1 . "');");
+            mysql_query("insert into `download` values(0,'" . $cat . "','" . $loaddir . "','" . $realtime . "','" . $ch . "','file','','','','" . $opis . "','" . ($ch1 ?? '') . "');");
         }
         else {
             echo "Ошибка при загрузке файла<br/>";
@@ -111,7 +111,7 @@ if ($rights == 4 || $rights >= 6) {
         if (strlen($uploadedfile) > 0) {
             $array = explode('file=', $uploadedfile);
             $tmp_name = $array [0];
-            $filebase64 = $array [1];
+            $filebase64 = $array [1] ?? '';
         }
         $ftip = format($tmp_name);
         if (empty ($_POST['newname'])) {
@@ -219,7 +219,7 @@ if ($rights == 4 || $rights >= 6) {
                 echo 'Файл загружен!<br/>';
 
                 $ch = "$newname.$ftip";
-                mysql_query("insert into `download` values(0,'" . $cat . "','" . $loaddir . "','" . $realtime . "','" . $ch . "','file','','','','" . $opis . "','" . $ch1 . "');");
+                mysql_query("insert into `download` values(0,'" . $cat . "','" . $loaddir . "','" . $realtime . "','" . $ch . "','file','','','','" . $opis . "','" . ($ch1 ?? '') . "');");
             }
             else {
                 echo 'Ошибка при загрузке файла<br/>';

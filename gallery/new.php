@@ -35,6 +35,7 @@ else {
     $end = $start + 10;
 }
 if ($totalnew != 0) {
+    $i = 0;
     while ($newf = mysql_fetch_array($newfile)) {
         if ($i >= $start && $i < $end) {
             $d = $i / 2;
@@ -116,8 +117,6 @@ if ($totalnew != 0) {
 
                     break;
             }
-            imagedestroy($im);
-            imagedestroy($im1);
             $vrf = $newf['time'] + $set_user['sdvig'] * 3600;
             $vrf1 = date("d.m.y / H:i", $vrf);
             $kom = mysql_query("select * from `gallery` where type='km' and refid='" . $newf['id'] . "';");

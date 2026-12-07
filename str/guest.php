@@ -79,7 +79,7 @@ switch ($act) {
             $error[] = 'Вы не ввели имя';
         if (empty($_POST['msg']))
             $error[] = 'Вы не ввели сообщение';
-        if ($ban['1'] || $ban['13'])
+        if (!empty($ban['1']) || !empty($ban['13']))
             $error[] = 'Вы не можете писать в Гостевой';
         // CAPTCHA для гостей
         if (!$user_id && (empty($code) || mb_strlen($code) < 4 || $code != $_SESSION['code']))
@@ -233,7 +233,7 @@ switch ($act) {
         ////////////////////////////////////////////////////////////
         //TODO: Убрать переключение по сессии, сделать по ссылке
         if ($rights >= 1) {
-            if ($_GET['do'] == 'set') {
+            if (($_GET['do'] ?? null) == 'set') {
                 $_SESSION['ga'] = 1;
                 $textl = 'Админ-Клуб';
             } else {
@@ -250,12 +250,12 @@ switch ($act) {
             echo '<p><span class="red"><b>Гостевая закрыта!</b></span></p>';
         echo '<div class="phdr"><b>Гостевая</b></div>';
         // Форма ввода нового сообщения
-        if (($user_id || $set['mod_guest'] == 2) && !$ban['1'] && !$ban['13']) {
+        if (($user_id || $set['mod_guest'] == 2) && empty($ban['1']) && empty($ban['13'])) {
             echo '<div class="gmenu"><form action="guest.php?act=say" method="post">';
             if (!$user_id)
                 echo "Имя(max. 25):<br/><input type='text' name='name' maxlength='25'/><br/>";
             echo 'Сообщение(max. 500):<br/><textarea cols="20" rows="2" name="msg"></textarea><br/>';
-            if ($set_user['translit'])
+            if (!empty($set_user['translit']))
                 echo '<input type="checkbox" name="msgtrans" value="1" /> Транслит сообщения<br/>';
             if (!$user_id) {
                 // CAPTCHA для гостей
@@ -266,14 +266,14 @@ switch ($act) {
         } else {
             echo '<div class="rmenu">Писать могут только <a href="../login.php">авторизованные</a> посетители</div>';
         }
-        if (isset($_SESSION['ga']) && ($login == $nickadmina || $login == $nickadmina2 || $rights >= "1")) {
+        if (isset($_SESSION['ga']) && (empty($login) || $rights >= "1")) {
             $req = mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1'");
         } else {
             $req = mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0'");
         }
         $colmes = mysql_result($req, 0); // Число сообщений в гастивухе
         if ($colmes > 0) {
-            if (isset($_SESSION['ga']) && ($login == $nickadmina || $login == $nickadmina2 || $rights >= "1")) {
+            if (isset($_SESSION['ga']) && (empty($login) || $rights >= "1")) {
                 // Запрос для Админ клуба
                 echo '<div class="rmenu"><b>АДМИН-КЛУБ</b></div>';
                 $req = mysql_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
@@ -285,6 +285,7 @@ switch ($act) {
                 FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='0' ORDER BY `time` DESC LIMIT "
                     . $start . "," . $kmess);
             }
+            $i = 0;
             while ($res = mysql_fetch_assoc($req)) {
                 $text = '';
                 echo $i % 2 ? '<div class="list2">' : '<div class="list1">';

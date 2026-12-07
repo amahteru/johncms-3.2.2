@@ -55,7 +55,7 @@ switch ($res['type']) {
                 $do_file_mini = true;
                 $array = explode('file=', $_POST['fail1']);
                 $fname = strtolower($array [0]);
-                $filebase64 = $array [1];
+                $filebase64 = $array [1] ?? '';
                 $fsize = strlen(base64_decode($filebase64));
             }
             ////////////////////////////////////////////////////////////

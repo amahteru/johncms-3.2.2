@@ -36,7 +36,7 @@ if (mysql_num_rows($req) != 1) {
 }
 $mess = mysql_query("SELECT * FROM `gallery` WHERE `type` = 'km' AND `refid` = '" . $id . "' ORDER BY `time` DESC");
 $countm = mysql_num_rows($mess);
-if ($user_id && !$ban['1'] && !$ban['10']) {
+if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo "<a href='?act=addkomm&amp;id=" . $id . "'>Написать</a><br/>";
 }
 if (empty ($_GET['page'])) {
@@ -52,6 +52,7 @@ if ($countm < $start + $kmess) {
 else {
     $end = $start + $kmess;
 }
+$i = 0;
 while ($mass = mysql_fetch_array($mess)) {
     if ($i >= $start && $i < $end) {
         $d = $i / 2;
@@ -97,7 +98,7 @@ while ($mass = mysql_fetch_array($mess)) {
         echo "($vr1)<br/>";
         $text = tags($mass['text']);
         if ($set_user['smileys'])
-            $text = smileys($text, ($mass['from'] == $nickadmina || $mass['from'] == $nickadmina2 || $mass1['rights'] >= 1) ? 1 : 0);
+            $text = smileys($text, (empty($mass['from']) || ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
         echo $text . '<br/>';
         if ($rights >= 6) {
             echo '<div class="func"><a href="index.php?act=delmes&amp;id=' . $mass['id'] . '">Удалить</a><br />' . $mass['ip'] . ' - ' . $mass['soft'] . '</div>';

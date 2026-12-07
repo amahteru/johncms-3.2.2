@@ -45,7 +45,7 @@ if ($id) {
             while ($res = mysql_fetch_assoc($req)) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $set_user['avatar'] = 0;
-                echo show_user($res, 0, ($act == 'guest' || ($rights >= 1 && $rights >= $res['rights']) ? 1 : 0));
+                echo show_user($res, 0, ($act == 'guest' || ($rights >= 1 && $rights >= ($res['rights'] ?? null)) ? 1 : 0));
                 echo '</div>';
                 ++$i;
             }
@@ -66,6 +66,7 @@ if ($id) {
     $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > $onltime AND `place` LIKE 'forum%'"), 0);
     if ($total) {
         $req = mysql_query("SELECT * FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > $onltime AND `place` LIKE 'forum%' ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT $start, $kmess");
+        $i = 0;
         while ($res = mysql_fetch_assoc($req)) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             // Вычисляем местоположение
@@ -134,7 +135,7 @@ if ($id) {
                         }
                     }
             }
-            echo show_user($res, 0, ($act == 'guest' || ($rights >= 1 && $rights >= $res['rights']) ? 1 : 0), '<br /><img src="../images/info.png" width="16" height="16" align="middle" />&nbsp;' . $place);
+            echo show_user($res, 0, ($act == 'guest' || ($rights >= 1 && $rights >= ($res['rights'] ?? null)) ? 1 : 0), '<br /><img src="../images/info.png" width="16" height="16" align="middle" />&nbsp;' . $place);
             echo '</div>';
             ++$i;
         }

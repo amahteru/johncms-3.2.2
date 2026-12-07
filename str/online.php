@@ -25,6 +25,7 @@ $onltime = $realtime - 300;
 $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `" . ($act == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > '$onltime'"), 0);
 if ($total) {
     $req = mysql_query("SELECT * FROM `" . ($act == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > '$onltime' ORDER BY " . ($act == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT $start,$kmess");
+    $i = 0;
     while ($res = mysql_fetch_assoc($req)) {
         echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
         if ($user_id) {

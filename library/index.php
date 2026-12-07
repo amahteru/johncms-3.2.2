@@ -42,7 +42,7 @@ else {
     $zag = mysql_fetch_array($req);
     $hdr = $zag['type'] == 'bk' ? $zag['name'] : $zag['text'];
     $hdr = htmlentities(mb_substr($hdr, 0, 30), ENT_QUOTES, 'UTF-8');
-    $textl = mb_strlen($res['text']) > 30 ? $hdr . '...' : $hdr;
+    $textl = mb_strlen($zag['type'] == 'bk' ? $zag['name'] : $zag['text']) > 30 ? $hdr . '...' : $hdr;
 }
 require_once ("../incfiles/head.php");
 
@@ -91,6 +91,7 @@ else {
             if ($totalcat > 0) {
                 $total = $totalcat;
                 $req = mysql_query("SELECT `id`, `text`  FROM `lib` WHERE `type` = 'cat' AND `refid` = '" . $id . "' LIMIT " . $start . "," . $kmess);
+                $i = 0;
                 while ($cat1 = mysql_fetch_array($req)) {
                     $cat2 = mysql_query("select `id` from `lib` where type = 'cat' and refid = '" . $cat1['id'] . "'");
                     $totalcat2 = mysql_num_rows($cat2);
@@ -114,11 +115,12 @@ else {
             elseif ($totalbk > 0) {
                 $total = $totalbk;
                 $bk = mysql_query("select * from `lib` where type = 'bk' and refid = '" . $id . "' and moder='1' order by `time` desc LIMIT " . $start . "," . $kmess);
+                $i = 0;
                 while ($bk1 = mysql_fetch_array($bk)) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     $vr = $bk1['time'] + $set_user['sdvig'] * 3600;
                     $vr = date("d.m.y / H:i", $vr);
-                    echo $div . '<b><a href="index.php?id=' . $bk1['id'] . '">' . htmlentities($bk1['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';
+                    echo '<b><a href="index.php?id=' . $bk1['id'] . '">' . htmlentities($bk1['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';
                     echo htmlentities($bk1['announce'], ENT_QUOTES, 'UTF-8') . '<br />';
                     echo 'Добавил: ' . $bk1['avtor'] . ' (' . $vr . ')<br />';
                     echo 'Прочтений: ' . $bk1['count'] . '</div>';
@@ -143,10 +145,10 @@ else {
                 }
                 echo "<a href='index.php?act=edit&amp;id=" . $id . "'>Изменить категорию</a><br/>";
             }
-            if (($rights == 5 || $rights >= 6) && ($zag['ip'] == 1 || $id == 0)) {
+            if (($rights == 5 || $rights >= 6) && (($zag['ip'] ?? null) == 1 || $id == 0)) {
                 echo "<a href='index.php?act=mkcat&amp;id=" . $id . "'>Создать категорию</a><br/>";
             }
-            if ($zag['ip'] == 0 && $id != 0) {
+            if (($zag['ip'] ?? null) == 0 && $id != 0) {
                 if (($rights == 5 || $rights >= 6) || ($zag['soft'] == 1 && !empty ($_SESSION['uid']))) {
                     echo "<a href='index.php?act=write&amp;id=" . $id . "'>Написать статью</a><br/>";
                 }
@@ -159,7 +161,7 @@ else {
                 $dnam1 = mysql_fetch_array($dnam);
                 $dnam2 = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $dnam1['refid'] . "'");
                 $dnam3 = mysql_fetch_array($dnam2);
-                $catname = "$dnam3[text]";
+                $catname = $dnam3['text'] ?? '';
                 $dirid = "$dnam1[id]";
 
                 $nadir = $dnam1['refid'];
@@ -170,7 +172,7 @@ else {
                     $dnamm2 = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $dnamm1['refid'] . "'");
                     $dnamm3 = mysql_fetch_array($dnamm2);
                     $nadir = $dnamm1['refid'];
-                    $catname = $dnamm3['text'];
+                    $catname = $dnamm3['text'] ?? null;
                 }
                 echo "&#187;<a href='index.php?'>В библиотеку</a><br/>";
             }
@@ -195,7 +197,7 @@ else {
                 $simvol = 2000;                // Число символов на страницу по умолчанию
             }
             // Счетчик прочтений
-            if ($_SESSION['lib'] != $id) {
+            if (($_SESSION['lib'] ?? null) != $id) {
                 $_SESSION['lib'] = $id;
                 $libcount = intval($zag['count']) + 1;
                 mysql_query("UPDATE `lib` SET  `count` = '" . $libcount . "' WHERE `id` = '" . $id . "'");
@@ -279,7 +281,7 @@ else {
                 $dnamm2 = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $dnamm1['refid'] . "'");
                 $dnamm3 = mysql_fetch_array($dnamm2);
                 $nadir = $dnamm1['refid'];
-                $catname = $dnamm3['text'];
+                $catname = $dnamm3['text'] ?? null;
             }
             echo "&#187;<a href='index.php?'>В библиотеку</a></p>";
             break;

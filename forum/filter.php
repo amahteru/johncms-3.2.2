@@ -58,6 +58,7 @@ switch ($do
         if ($total > 0) {
             echo '<form action="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '&amp;do=set" method="post">';
             echo '<div class="phdr">Фильтрация постов</div>';
+            $i = 0;
             while ($res = mysql_fetch_array($req)) {
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                 echo '<input type="checkbox" name="users[]" value="' . $res['user_id'] . '"/>&nbsp;';

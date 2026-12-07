@@ -91,7 +91,7 @@ if (!$error && $user_pass && ($user_login || $id)) {
                     $_SESSION['uid'] = $user['id'];
                     $_SESSION['ups'] = md5(md5($user_pass));
                     mysql_query("UPDATE `users` SET `sestime` = '$realtime' WHERE `id` = '" . $user['id'] . "'");
-                    $set_user = unserialize($user['set_user']);
+                    $set_user = empty($user['set_user']) ? array() : unserialize($user['set_user']);
                     if ($user['lastdate'] < ($realtime - 3600) && $set_user['digest'])
                         header('Location: ' . $home . '/index.php?act=digest&last=' . $user['lastdate']);
                     else
@@ -117,7 +117,7 @@ if ($display_form) {
     if ($error)
         echo display_error($error);
     echo '<div class="gmenu"><form action="login.php" method="post">' .
-        'Имя:<br/><input type="text" name="n" value="' . htmlentities($user_login, ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>' .
+        'Имя:<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>' .
         'Пароль:<br/><input type="password" name="p" maxlength="20"/><br/>' .
         '<input type="checkbox" name="mem" value="1" checked="checked"/>Запомнить меня<br/>' .
         '<input type="submit" value="Вход"/></form></div>' .

@@ -65,6 +65,7 @@ else {
                     $end = $start + 10;
                 }
                 echo '<p><b>' . $ms['text'] . '</b></p><hr />';
+                $i = 0;
                 while ($al1 = mysql_fetch_array($al)) {
                     if ($i >= $start && $i < $end) {
                         $fot = mysql_query("select * from `gallery` where type='ft' and  refid='" . $al1['id'] . "';");
@@ -182,6 +183,7 @@ else {
                 else {
                     $end = $start + 10;
                 }
+                $i = 0;
                 while ($fot1 = mysql_fetch_array($fot)) {
                     if ($i >= $start && $i < $end) {
                         $d = $i / 2;
@@ -263,8 +265,6 @@ else {
 
                                 break;
                         }
-                        imagedestroy($im);
-                        imagedestroy($im1);
                         $fotsz = filesize("foto/$ms[name]");
                         $vrf = $fot1['time'] + $set_user['sdvig'] * 3600;
                         $vrf1 = date("d.m.y / H:i", $vrf);
@@ -348,7 +348,7 @@ else {
                 }
                 $rz = mysql_query("select * from `gallery` where type='rz' and  id='" . $ms['refid'] . "';");
                 $rz1 = mysql_fetch_array($rz);
-                if (($user_id && $rz1['user'] == 1 && $ms['text'] == $login && !$ban['1'] && !$ban['14']) || $rights >= 6) {
+                if (($user_id && $rz1['user'] == 1 && $ms['text'] == $login && empty($ban['1']) && empty($ban['14'])) || $rights >= 6) {
                     echo "<a href='index.php?act=upl&amp;id=" . $id . "'>Выгрузить фото</a><br/>";
                 }
                 if ($rights >= 6) {
@@ -415,8 +415,6 @@ else {
 
                         break;
                 }
-                imagedestroy($im);
-                imagedestroy($im1);
                 $fotsz = filesize("foto/$ms[name]");
                 $fotsz = round($fotsz / 1024, 2);
                 $sizs = GetImageSize("foto/$ms[name]");

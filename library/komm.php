@@ -39,11 +39,12 @@ $article = mysql_fetch_array($req);
 $req = mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'komm' AND `refid` = '" . $id . "'");
 $countm = mysql_result($req, 0);
 echo '<div class="phdr">Комментируем статью:<br /><b>' . htmlentities($article['name'], ENT_QUOTES, 'UTF-8') . '</b></div>';
-if ($user_id && !$ban['1'] && !$ban['10']) {
+if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo '<div class="gmenu"><a href="index.php?act=addkomm&amp;id=' . $id . '">Написать</a></div>';
 }
 // Запрос списка комментариев
 $mess = mysql_query("SELECT * FROM `lib` WHERE `type` = 'komm' AND `refid` = '" . $id . "' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
+$i = 0;
 while ($mass = mysql_fetch_array($mess)) {
     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
     $uz = mysql_query("select * from `users` where name='" . check($mass['avtor']) . "';");
@@ -80,7 +81,7 @@ while ($mass = mysql_fetch_array($mess)) {
     }
     echo "($vr1)<br/>";
     if ($set_user['smileys']) {
-        $tekst = smileys($mass['text'], ($mass['from'] == $nickadmina || $mass['from'] == $nickadmina2 || $mass1['rights'] >= 1) ? 1 : 0);
+        $tekst = smileys($mass['text'], (empty($mass['from']) || ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
     }
     else {
         $tekst = $mass['text'];

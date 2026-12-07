@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if (!$user_id || $ban['1'] || $ban['14']) {
+if (!$user_id || !empty($ban['1']) || !empty($ban['14'])) {
     header("location: index.php");
     exit;
 }
@@ -75,7 +75,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             exit;
         }
         if ($rz1['user'] == 1 && $ms['text'] == $login) {
-            $fname = "$_SESSION[pid].$fname";
+            $fname = ($_SESSION['pid'] ?? '') . ".$fname";
         }
         if (file_exists("foto/$fname")) {
             $fname = "$realtime.$fname";
@@ -97,7 +97,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         if (strlen($uploadedfile) > 0) {
             $array = explode('file=', $uploadedfile);
             $tmp_name = $array [0];
-            $filebase64 = $array [1];
+            $filebase64 = $array [1] ?? '';
         }
         $ffail = strtolower($tmp_name);
         $fftip = format($ffail);
@@ -124,7 +124,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         }
         if (strlen($filebase64) > 0) {
             if ($rz1['user'] == 1 && $ms['text'] == $login) {
-                $tmp_name = "$_SESSION[pid].$tmp_name";                ####7.02.08
+                $tmp_name = ($_SESSION['pid'] ?? '') . ".$tmp_name";                ####7.02.08
             }
             if (file_exists("foto/$fname")) {
                 $tmp_name = "$realtime.$tmp_name";

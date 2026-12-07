@@ -157,7 +157,7 @@ if (!$error) {
                     exit;
                 }
                 $msg = mysql_real_escape_string(trim($_POST['msg']));
-                if ($_POST['msgtrans'] == 1) {
+                if (($_POST['msgtrans'] ?? null) == 1) {
                     $msg = trans($msg);
                 }
                 mysql_query("UPDATE `forum` SET

@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if (!$id || !$user_id || $ban['1'] || $ban['11']) {
+if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
     header("Location: index.php");
     exit;
 }
@@ -50,7 +50,7 @@ switch ($tip) {
         }
         if (isset ($_POST['submit']) && !empty ($_POST['msg'])) {
             $msg = trim($_POST['msg']);
-            if ($_POST['msgtrans'] == 1) {
+            if (($_POST['msgtrans'] ?? null) == 1) {
                 $msg = trans($msg);
             }
             // Проверяем, не повторяется ли сообщение?
@@ -89,7 +89,7 @@ switch ($tip) {
             mysql_query("UPDATE `users` SET `postforum`='" . ($datauser['postforum'] + 1) . "', `lastpost` = '$realtime' WHERE `id` = '$user_id'");
             // Вычисляем, на какую страницу попадает добавляемый пост
             $page = $set_forum['upfp'] ? 1 : ceil(mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = '$id'" . ($rights >= 7 ? '' : " AND `close` != '1'")), 0) / $kmess);
-            if ($_POST['addfiles'] == 1)
+            if (($_POST['addfiles'] ?? null) == 1)
                 header("Location: index.php?id=$fadd&act=addfile");
             else
                 header("Location: index.php?id=$id&page=$page");
@@ -142,7 +142,7 @@ switch ($tip) {
                 exit;
             }
             $msg = trim($_POST['msg']);
-            if ($_POST['msgtrans'] == 1) {
+            if (($_POST['msgtrans'] ?? null) == 1) {
                 $msg = trans($msg);
             }
             $to = $type1['from'];

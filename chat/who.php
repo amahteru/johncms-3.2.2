@@ -33,7 +33,7 @@ if (!empty ($_SESSION['uid'])) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        echo "Кто в комнате <font color='" . $cntem . "'>$ms[text]</font><hr/>";
+        echo "Кто в комнате <font color=''>$ms[text]</font><hr/>";
         $onltime = $realtime - 300;
         $i = 0;
         $q = mysql_query("SELECT * FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat,$id'");
@@ -80,7 +80,7 @@ if (!empty ($_SESSION['uid'])) {
         $uz = array();
         $kom = mysql_query("select * from `chat` where type='r' order by realid ;");
         while ($mass = mysql_fetch_array($kom)) {
-            echo "<a href='index.php?id=" . $mass['id'] . "'><font color='" . $cntem . "'>$mass[text]</font></a><br/>";
+            echo "<a href='index.php?id=" . $mass['id'] . "'><font color=''>$mass[text]</font></a><br/>";
 
             $q = mysql_query("SELECT `name` FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat,$mass[id]'");
             while ($arr = mysql_fetch_array($q)) {

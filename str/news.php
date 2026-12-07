@@ -50,6 +50,7 @@ switch ($do
                     }
                     $name = check($_POST['name']);
                     $text = trim($_POST['text']);
+                    $rid = '';
                     if (!empty ($_POST['pf']) && ($_POST['pf'] != '0')) {
                         $pf = intval($_POST['pf']);
                         $rz = $_POST['rz'];
@@ -225,6 +226,7 @@ switch ($do
         $req = mysql_query("SELECT COUNT(*) FROM `news`");
         $total = mysql_result($req, 0);
         $req = mysql_query("SELECT * FROM `news` ORDER BY `time` DESC LIMIT " . $start . "," . $kmess . ";");
+        $i = 0;
         while ($nw1 = mysql_fetch_array($req)) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
             $text = $nw1['text'];

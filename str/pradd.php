@@ -20,13 +20,13 @@ $textl = 'Почта(письма)';
 require_once ("../incfiles/core.php");
 
 if ($user_id) {
-    $msg = check(trim($_POST['msg']));
-    if ($_POST['msgtrans'] == 1) {
+    $msg = check(trim($_POST['msg'] ?? ''));
+    if (($_POST['msgtrans'] ?? null) == 1) {
         $msg = trans($msg);
     }
-    $foruser = check(trim($_POST['foruser']));
-    $tem = check(trim($_POST['tem']));
-    $idm = intval($_POST['idm']);
+    $foruser = check(trim($_POST['foruser'] ?? ''));
+    $tem = check(trim($_POST['tem'] ?? ''));
+    $idm = intval($_POST['idm'] ?? null);
     $act = isset ($_GET['act']) ? $_GET['act'] : '';
     switch ($act) {
         case 'send' :
@@ -42,7 +42,7 @@ if ($user_id) {
                 require_once ("../incfiles/end.php");
                 exit;
             }
-            if ($ban['1'] || $ban['3'])
+            if (!empty($ban['1']) || !empty($ban['3']))
                 exit;
             require_once ("../incfiles/head.php");
             $ign = mysql_query("select * from `privat` where me='" . $foruser . "' and ignor='" . $login . "';");
@@ -73,7 +73,7 @@ if ($user_id) {
                         $do_file_mini = true;
                         $array = explode('file=', $_POST['fail1']);
                         $fname = strtolower($array [0]);
-                        $filebase64 = $array [1];
+                        $filebase64 = $array [1] ?? '';
                         $fsize = strlen(base64_decode($filebase64));
                     }
                     // Обработка файла (если есть)
@@ -208,7 +208,7 @@ if ($user_id) {
             ////////////////////////////////////////////////////////////
             // Форма для отправки привата                             //
             ////////////////////////////////////////////////////////////
-            if ($ban['1'] || $ban['3'])
+            if (!empty($ban['1']) || !empty($ban['3']))
                 exit;
             // Проверка на спам
             $old = ($rights > 0) ? 10 : 30;
@@ -414,7 +414,7 @@ if ($user_id) {
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])
-                $text = smileys($text, ($massiv1['from'] == $nickadmina || $massiv1['from'] == $nickadmina2 || $massiv11['rights'] >= 1) ? 1 : 0);
+                $text = smileys($text, (empty($massiv1['from']) || ($massiv11['rights'] ?? null) >= 1) ? 1 : 0);
             echo "<p>От <a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[author]</a><br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
             echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>Тема: $massiv1[temka]<br/></div>Текст: $text</p>";
@@ -470,6 +470,7 @@ if ($user_id) {
             $req = mysql_query("SELECT * FROM `privat` WHERE `author` = '$login' AND `type` = 'out' ORDER BY `id` DESC LIMIT $start,$kmess");
             echo '<div class="phdr"><b>Отправленные письма</b></div>';
             echo "<form action='pradd.php?act=delch' method='post'>";
+            $i = 0;
             while ($res = mysql_fetch_assoc($req)) {
                 if ($res['chit'] == "no") {
                     echo '<div class="gmenu">';
@@ -511,7 +512,7 @@ if ($user_id) {
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])
-                $text = smileys($text, ($massiv1['from'] == $nickadmina || $massiv1['from'] == $nickadmina2 || $massiv11['rights'] >= 1) ? 1 : 0);
+                $text = smileys($text, (empty($massiv1['from']) || ($massiv11['rights'] ?? null) >= 1) ? 1 : 0);
             echo "<p>Для <a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[user]</a><br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
             echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>Тема: $massiv1[temka]<br/></div>Текст: $text</p>";

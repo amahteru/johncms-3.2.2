@@ -186,6 +186,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 echo '</div>';
                 $req = mysql_query("SELECT `id`, `text`, `soft` FROM `forum` WHERE `type`='r' AND `refid`='$id' ORDER BY `realid`");
                 $total = mysql_num_rows($req);
+                $i = 0;
                 while ($res = mysql_fetch_assoc($req)) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     $coltem = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = '" . $res['id'] . "'"), 0);
@@ -215,10 +216,11 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 echo '<div class="phdr">';
                 echo '<a href="index.php">Форум</a> &gt;&gt; <a href="index.php?id=' . $type1['refid'] . '">' . $forum1['text'] . '</a> &gt;&gt; <b>' . $type1['text'] . '</b>';
                 echo '</div>';
-                if ($user_id && !$ban['1'] && !$ban['11']) {
+                if ($user_id && empty($ban['1']) && empty($ban['11'])) {
                     echo '<div class="gmenu"><form action="index.php?act=nt&amp;id=' . $id . '" method="post"><input type="submit" value="Новая тема" /></form></div>';
                 }
                 $q1 = mysql_query("SELECT * FROM `forum` WHERE `type`='t'" . ($rights >= 7 ? '' : " AND `close`!='1'") . " AND `refid`='$id' ORDER BY `vip` DESC, `time` DESC LIMIT $start, $kmess");
+                $i = 0;
                 while ($mass = mysql_fetch_assoc($q1)) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     $nikuser = mysql_query("SELECT `from` FROM `forum` WHERE `type` = 'm' AND `close` != '1' AND `refid` = '" . $mass['id'] . "' ORDER BY `time` DESC LIMIT 1");
@@ -344,7 +346,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                             echo '<img src="vote_img.php?img=' . $count_vote . '" alt="Рейтинг: ' . $count_vote . '%" /><br />';
                         }
                         echo '</small></div><div class="bmenu">Всего голосов: ';
-                        if ($datauser['rights'] > 6)
+                        if (($datauser['rights'] ?? null) > 6)
                             echo '<a href="index.php?act=users&amp;id=' . $id . '">' . $topic_vote['count'] . '</a>';
                         else
                             echo $topic_vote['count'];
@@ -568,7 +570,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 if ($rights == 3 || $rights >= 6) {
                     echo '<p><div class="func">';
-                    echo $topic_vote > 0 ? '<a href="index.php?act=editvote&amp;id=' . $id . '">Изменить опрос</a><br/><a href="index.php?act=delvote&amp;id=' . $id . '">Удалить опрос</a><br/>'
+                    echo !empty($topic_vote) ? '<a href="index.php?act=editvote&amp;id=' . $id . '">Изменить опрос</a><br/><a href="index.php?act=delvote&amp;id=' . $id . '">Удалить опрос</a><br/>'
                         : '<a href="index.php?act=addvote&amp;id=' . $id . '">Добавить опрос</a><br/>';
                     echo "<a href='index.php?act=ren&amp;id=" . $id . "'>Переименовать тему</a><br/>";
                     // Закрыть - открыть тему
@@ -611,6 +613,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
         echo '<div class="phdr">';
         echo '<b>Форум</b></div>';
         $req = mysql_query("SELECT `id`, `text`, `soft` FROM `forum` WHERE `type`='f' ORDER BY `realid`");
+        $i = 0;
         while ($res = mysql_fetch_array($req)) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type`='r' and `refid`='" . $res['id'] . "'"), 0);

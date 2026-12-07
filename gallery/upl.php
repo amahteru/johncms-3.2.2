@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if (!$user_id || $ban['1'] || $ban['14']) {
+if (!$user_id || !empty($ban['1']) || !empty($ban['14'])) {
     header("location: index.php");
     exit;
 }

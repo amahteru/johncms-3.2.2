@@ -159,12 +159,13 @@ switch ($tip) {
         $colmes = mysql_result($req, 0);
         $req = mysql_query("SELECT * FROM `chat` WHERE `refid` = '" . $id . "' AND `type` = 'm' ORDER BY `time` DESC LIMIT $start," . $set_chat['chmes']);
         $i = 0;
+        $lr = 0;
         while ($mass = mysql_fetch_array($req)) {
             $ign = mysql_query("SELECT COUNT(*) FROM `privat` WHERE `me` = '" . $login . "' AND `ignor` = '" . $mass['from'] . "'");
             $ign1 = mysql_result($ign, 0);
             $als = mysql_query("select * from `users` where name='" . $mass['from'] . "';");
             $als1 = mysql_fetch_array($als);
-            $psw = $als1['alls'];
+            $psw = $als1['alls'] ?? null;
             if (($mass['dpar'] != 1 || $mass['to'] == $login || $mass['from'] == $login || $rights == 9) && ($ign1 == 0 || $rights == 2 || $rights >= 6)) {
                 if ($type1['dpar'] != 'in' || $psw == $datauser['alls']) {
                     if ($mass['from'] != "Умник") {
@@ -174,14 +175,14 @@ switch ($tip) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     if ($mass['from'] != "Умник") {
                         if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
-                            echo "<a href='index.php?act=say&amp;id=" . $mass['id'] . "'><b><font color='" . $conik . "'>$mass[from]</font></b></a> ";
+                            echo "<a href='index.php?act=say&amp;id=" . $mass['id'] . "'><b><font color=''>$mass[from]</font></b></a> ";
                         }
                         else {
-                            echo "<b><font color='" . $csnik . "'>$mass[from]</font></b>";
+                            echo "<b><font color=''>$mass[from]</font></b>";
                         }
                     }
                     else {
-                        echo "<b><font color='" . $conik . "'>$mass[from]</font></b>";
+                        echo "<b><font color=''>$mass[from]</font></b>";
                     }
                     $vrp = $mass['time'] + $set_user['sdvig'] * 3600;
                     $vr = date("H:i", $vrp);                    // Время поста
@@ -220,7 +221,7 @@ switch ($tip) {
                     }
                     $text = tags($mass['text']);
                     if ($set_user['smileys'])
-                        $text = smileys($text, ($mass['from'] == $nickadmina || $mass['from'] == $nickadmina2 || $mass1['rights'] >= 1) ? 1 : 0);
+                        $text = smileys($text, (empty($mass['from']) || ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
                     if ($mass['to'] == $login) {
                         echo '<b>';
                     }

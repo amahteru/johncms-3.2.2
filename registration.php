@@ -21,7 +21,7 @@ $rootpath = '';
 require_once('incfiles/core.php');
 require_once('incfiles/head.php');
 
-if ($regban || !$set['mod_reg']) {
+if (!$set['mod_reg']) {
     echo '<p>Регистрация закрыта.</p>';
     require_once("incfiles/end.php");
     exit;
@@ -30,14 +30,14 @@ echo '<div class="phdr">Регистрация на сайте</div>';
 
 function regform() {
     echo '<form action="registration.php" method="post"><div class="gmenu"><p>';
-    echo '<b>Логин:</b><br/><input type="text" name="nick" maxlength="15" value="' . check($_POST['nick']) . '" /><br />';
+    echo '<b>Логин:</b><br/><input type="text" name="nick" maxlength="15" value="' . check($_POST['nick'] ?? '') . '" /><br />';
     echo '<small>Мин. 2, макс. 15 символов.<br />Разрешены буквы Русского и Латинского алфавита,<br />цифры и знаки - = @ ! ? ~ _ ( ) [ ] . * (кроме нуля)</small></p>';
     echo '<p><b>Пароль:</b><br/><input type="text" name="password" maxlength="20" /><br/>';
     echo '<small>Мин. 3, макс. 10 символов.<br />Разрешены буквы Латинского алфавита и цифры.</small></p>';
     echo '<p><b>Пол:</b><br/><select name="sex"><option value="?">-?-</option><option value="m">Муж.</option><option value="zh">Жен.</option></select></p></div>';
-    echo '<div class="menu"><p>Имя:<br/><input type="text" name="imname" maxlength="30" value="' . check($_POST['imname']) . '" /><br />';
+    echo '<div class="menu"><p>Имя:<br/><input type="text" name="imname" maxlength="30" value="' . check($_POST['imname'] ?? '') . '" /><br />';
     echo '<small>Макс. 30 символов.</small></p>';
-    echo '<p>О себе: <small>(макс. 500 символов)</small><br/><textarea rows="3" name="about">' . check($_POST['about']) . '</textarea></p></div>';
+    echo '<p>О себе: <small>(макс. 500 символов)</small><br/><textarea rows="3" name="about">' . check($_POST['about'] ?? '') . '</textarea></p></div>';
     echo '<div class="gmenu"><p>Если Вы не видите рисунок с кодом, включите поддержку графики в настройках браузера и обновите страницу.<br />';
     echo '<img src="captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />';
     echo 'Код с картинки:<br/><input type="text" size="5" maxlength="5"  name="kod"/></p></div>';

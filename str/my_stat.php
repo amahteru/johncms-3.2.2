@@ -70,6 +70,7 @@ if (mysql_num_rows($req_u)) {
                     $arr[$arrid] = $res['refid'];
                 }
                 krsort($arr);
+                $i = 0;
                 foreach ($arr as $key => $val) {
                     $req_t = mysql_query("SELECT * FROM `forum` WHERE `id` = '" . $val . "' AND `type` = 't' LIMIT 1");
                     $res_t = mysql_fetch_assoc($req_t);
@@ -99,6 +100,7 @@ if (mysql_num_rows($req_u)) {
                 echo '<div class="gmenu">Пользователь: <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
             $req = mysql_query("SELECT * FROM `guest` WHERE `user_id` = '$user' AND `adm` = '0' ORDER BY `id` DESC LIMIT 10");
             if (mysql_num_rows($req)) {
+                $i = 0;
                 while ($res = mysql_fetch_array($req)) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';

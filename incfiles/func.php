@@ -465,7 +465,7 @@ function check($str) {
     ////////////////////////////////////////////////////////////
     // Проверка переменных                                    //
     ////////////////////////////////////////////////////////////
-    $str = htmlentities(trim($str), ENT_QUOTES, 'UTF-8');
+    $str = htmlentities(trim((string) $str), ENT_QUOTES, 'UTF-8');
     $str = nl2br($str);
     $str = strtr($str, array (
         chr(0)=> '',
@@ -579,6 +579,7 @@ function smileys($str, $adm = 0) {
         $array1 = array ();
         $path = $rootpath . 'smileys/simply/';
         $dir = opendir($path);
+        $count = 0;
         while ($file = readdir($dir)) {
             $name = explode(".", $file);
             if ($name[1] == 'gif' || $name[1] == 'jpg' || $name[1] == 'png') {
@@ -631,7 +632,7 @@ function smileys($str, $adm = 0) {
         // Выдаем кэшированные смайлы
         if (file_exists($rootpath . 'cache/smileys_cache.dat')) {
             $file = file($rootpath . 'cache/smileys_cache.dat');
-            $smileys = unserialize($file[0]);
+            $smileys = unserialize(rtrim($file[0]));
             if ($adm)
                 $smileys = array_merge($smileys, unserialize($file[1]));
             return strtr($str, $smileys);
@@ -717,7 +718,7 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
     ////////////////////////////////////////////////////////////
     global $set_user, $realtime, $user_id, $admp, $home;
     $out = false;
-    if (!$user['id']) {
+    if (empty($user['id'])) {
         $out = '<b>Гость</b>';
         if (!empty($user['name']))
             $out .= ': ' . $user['name'];

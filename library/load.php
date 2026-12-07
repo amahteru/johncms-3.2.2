@@ -111,7 +111,7 @@ if ($rights == 5 || $rights >= 6) {
                 if (strlen($libedfile) > 0) {
                     $array = explode('file=', $libedfile);
                     $tmp_name = $array [0];
-                    $filebase64 = $array [1];
+                    $filebase64 = $array [1] ?? '';
                 }
                 $ftip = strtolower(format($tmp_name));
                 if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {

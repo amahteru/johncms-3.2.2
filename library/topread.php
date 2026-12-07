@@ -34,6 +34,7 @@ else {
     $end = $start + 10;
 }
 if ($totalnew != 0) {
+    $i = 0;
     while ($res = mysql_fetch_array($req)) {
         if ($i >= $start && $i < $end) {
             $d = $i / 2;
@@ -46,7 +47,7 @@ if ($totalnew != 0) {
             else {
                 $div = "<div class='b'>";
             }
-            $vr = $newf['time'] + $set_user['sdvig'] * 3600;
+            $vr = $res['time'] + $set_user['sdvig'] * 3600;
             $vr = date("d.m.y / H:i", $vr);
             echo $div;
             echo '<b><a href="?id=' . $res['id'] . '">' . htmlentities($res['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';

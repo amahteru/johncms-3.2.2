@@ -24,7 +24,7 @@ require_once ("../incfiles/head.php");
 // Принимаем данные, выводим форму поиска                 //
 ////////////////////////////////////////////////////////////
 $search = isset ($_POST['search']) ? trim($_POST['search']) : '';
-$search = $search ? $search : rawurldecode(trim($_GET['search']));
+$search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
 
 echo '<div class="phdr"><b>Поиск пользователя</b></div>';
 echo '<form action="users_search.php" method="post"><div class="gmenu"><p>';

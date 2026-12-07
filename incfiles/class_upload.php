@@ -1919,6 +1919,7 @@ class upload {
      * @var array
      */
     var $language;
+    var $lang;
 
     /**
      * Init or re-init all the processing variables to their default values

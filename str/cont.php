@@ -57,9 +57,7 @@ if (!empty ($_SESSION['uid'])) {
                 $nk1 = mysql_fetch_array($nk);
                 $nik = $nk1['name'];
             }
-            if (!empty ($_GET['add'])) {
-                $add = intval($_GET['add']);
-            }
+            $add = empty($_GET['add']) ? 0 : intval($_GET['add']);
             $adc = mysql_query("select * from `privat` where me='" . $login . "' and cont='" . $nik . "';");
             $adc1 = mysql_num_rows($adc);
             $addc = mysql_query("select * from `users` where name='" . $nik . "';");
@@ -67,7 +65,7 @@ if (!empty ($_SESSION['uid'])) {
             if ($add == 1) {
                 if ($adc1 == 0) {
                     if ($addc1 == 1) {
-                        mysql_query("insert into `privat` values(0,'" . $foruser . "','','" . $realtime . "','','','','','0','" . $login . "','" . $nik . "','','');");
+                        mysql_query("insert into `privat` values(0,'','','" . $realtime . "','','','','','0','" . $login . "','" . $nik . "','','');");
                         echo "Контакт добавлен<br/>";
                     }
                     else {
@@ -113,7 +111,7 @@ if (!empty ($_SESSION['uid'])) {
                     echo "Девушка<br/>";
                 }
                 echo "Дата добавления: $dtime<br/>";
-                if ($userr['mailact'] == 1) {
+                if (($userr['mailact'] ?? null) == 1) {
                     if (!empty ($userr['icq'])) {
                         echo '<img src="http://web.icq.com/whitepages/online?icq=' . $userr['icq'] . '&amp;img=5" alt=""/> ICQ:' . $userr['icq'] . ' <br/> ';
                     }

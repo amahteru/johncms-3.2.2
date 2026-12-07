@@ -243,7 +243,7 @@ switch ($mod) {
         else {
             // Форма ввода
             echo '<div class="phdr"><b>Добавить ' . ($id ? 'раздел' : 'категорию') . '</b></div>';
-            echo '<div class="bmenu">В категорию: ' . $cat_name . '</div>';
+            echo '<div class="bmenu">В категорию: ' . ($cat_name ?? '') . '</div>';
             echo '<form action="index.php?act=mod_forum&amp;mod=add' . ($id ? '&amp;id=' . $id : '') . '" method="post"><div class="gmenu"><p>';
             echo '<b>Название:</b><br /><input type="text" name="name" /><br /><small>Мин. 2, макс. 30 символов</small><br />';
             echo '<b>Описание:</b><br /><textarea name="desc" cols="24" rows="4"></textarea><br /><small>Мин. 2, макс. 500 симолов<br />Описание не обязательно</small><br />';
@@ -389,6 +389,7 @@ switch ($mod) {
             echo '<div class="bmenu"><b>' . $res['text'] . '</b> | Список разделов</div>';
             $req = mysql_query("SELECT * FROM `forum` WHERE `refid` = '$id' AND `type` = 'r' ORDER BY `realid` ASC");
             if (mysql_num_rows($req)) {
+                $i = 0;
                 while ($res = mysql_fetch_assoc($req)) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     echo '<b>' . $res['text'] . '</b>';
@@ -410,6 +411,7 @@ switch ($mod) {
             ////////////////////////////////////////////////////////////
             echo '<div class="bmenu">Список категорий</div>';
             $req = mysql_query("SELECT * FROM `forum` WHERE `type` = 'f' ORDER BY `realid` ASC");
+            $i = 0;
             while ($res = mysql_fetch_assoc($req)) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 echo '<a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $res['id'] . '"><b>' . $res['text'] . '</b></a> ';
@@ -643,6 +645,7 @@ switch ($mod) {
                 echo '<div class="phdr"><a href="index.php?act=mod_forum"><b>Управление Форумом</b></a> | Модераторvы</div>';
                 echo '<div class="bmenu">Выберите категорию</div>';
                 $q = mysql_query("select * from `forum` where type='f' order by realid;");
+                $i = 0;
                 while ($q1 = mysql_fetch_array($q)) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     echo '<a href="index.php?act=mod_forum&amp;mod=moders&amp;id=' . $q1['id'] . '">' . $q1['text'] . '</a></div>';

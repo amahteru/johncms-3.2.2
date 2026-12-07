@@ -36,7 +36,7 @@ if (!empty ($set['meta_key']))
 if (!empty ($set['meta_desc']))
     echo "\n" . '<meta name="description" content="' . $set['meta_desc'] . '" />';
 echo "\n" . '<link rel="alternate" type="application/rss+xml" title="RSS | Новости ресурса" href="' . $home . '/rss/rss.php" />';
-echo "\n" . '<title>' . $textl . '</title>';
+echo "\n" . '<title>' . ($textl ?? '') . '</title>';
 echo "\n" . '<link rel="stylesheet" href="' . $home . '/theme/' . $set_user['skin'] . '/style.css" type="text/css" />';
 echo "\n" . '</head><body>';
 

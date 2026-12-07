@@ -181,8 +181,7 @@ if ($user_id && $user_ps) {
         $datauser = mysql_fetch_assoc($req);
         if ($user_ps === $datauser['password']) {
             // Получаем общие настройки пользователя
-            $set_user = array();
-            $set_user = unserialize($datauser['set_user']);
+            $set_user = empty($datauser['set_user']) ? array() : (unserialize($datauser['set_user']) ?: array());
             if (empty ($set_user)) {
                 // Задаем пользовательские настройки по-умолчанию
                 $set_user['avatar'] = 1;

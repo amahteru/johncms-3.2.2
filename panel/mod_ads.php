@@ -96,6 +96,7 @@ switch ($from) {
 
         }
         if (isset ($_POST['submit'])) {
+            $error = '';
             if (empty ($_POST['link']) || empty ($_POST['name']))
                 $error = '<div>Не заполнено обязательное поле.</div>';
             $old = ($rights > 0 || $dostsadm = 1) ? 15 : 30;
@@ -226,6 +227,7 @@ switch ($from) {
 
     case 'addlink' :
         if (isset ($_POST['submit'])) {
+            $error = '';
             if (empty ($_POST['link']) || empty ($_POST['name']))
                 $error = '<div>Не заполнено обязательное поле.</div>';
             $old = ($rights > 0 || $dostsadm = 1) ? 15 : 30;
@@ -445,7 +447,7 @@ switch ($from) {
         elseif (isset ($_GET['up_1']))
             $_SESSION['abs_link'] = 0;
         echo '<div class="phdr"><b>Активные ссылки</b></div><div class="bmenu">';
-        $sort = $_SESSION['abs_link'] ? intval($_SESSION['abs_link']) : 0;
+        $sort = !empty($_SESSION['abs_link']) ? intval($_SESSION['abs_link']) : 0;
         switch ($sort) {
             case '3' :
                 echo
@@ -521,7 +523,7 @@ switch ($from) {
                     if (isset ($_GET['up_1']))
                         $_SESSION['abs_link'] = 0;
                     echo '<div class="phdr"><b>Активные ссылки</b></div><div class="bmenu">';
-        $sort = $_SESSION['abs_link'] ? intval($_SESSION['abs_link']) : 0;
+        $sort = !empty($_SESSION['abs_link']) ? intval($_SESSION['abs_link']) : 0;
         switch ($sort) {
             case '3' :
                 echo '<a href="index.php?act=mod_ads&amp;from=noactive&amp;up_1">Над логотипом</a> | ';

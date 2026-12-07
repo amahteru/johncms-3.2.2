@@ -307,7 +307,7 @@ while ($nadir != "" && $nadir != "0") {
     $dnamm2 = mysql_query("select * from `download` where type = 'cat' and id = '" . $dnamm1['refid'] . "';");
     $dnamm3 = mysql_fetch_array($dnamm2);
     $nadir = $dnamm1['refid'];
-    $dirname = $dnamm3['text'];
+    $dirname = $dnamm3['text'] ?? null;
 }
 echo "&#187;<a href='?'>В загрузки</a><br/>";
 

@@ -15,8 +15,6 @@
 */
 
 define('_IN_JOHNCMS', 1);
-session_name('SESID');
-session_start();
 $headmod = 'ignor';
 $textl = 'Игнор-лист';
 require_once ("../incfiles/core.php");
@@ -53,16 +51,14 @@ if (!empty ($_SESSION['uid'])) {
                 $nk1 = mysql_fetch_array($nk);
                 $nik = $nk1['name'];
             }
-            if (!empty ($_GET['add'])) {
-                $add = intval($_GET['add']);
-            }
+            $add = empty($_GET['add']) ? 0 : intval($_GET['add']);
             $adc = mysql_query("select * from `privat` where me='" . $login . "' and ignor='" . $nik . "';");
             $adc1 = mysql_num_rows($adc);
             $addc = mysql_query("select * from `users` where name='" . $nik . "';");
             $addc2 = mysql_fetch_array($addc);
             $addc1 = mysql_num_rows($addc);
             if ($add == 1) {
-                if ($addc2['rights'] >= 1 || $nik == $nickadmina || $nik == $nickadmina) {
+                if (($addc2['rights'] ?? null) >= 1 || empty($nik)) {
                     echo '<p>Администрацию нельзя в игнор!!!<br/><a href="ignor.php">В список</a></p>';
                     require_once ("../incfiles/end.php");
                     exit;

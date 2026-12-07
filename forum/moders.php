@@ -19,7 +19,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 $headmod = 'forummod';
 require_once ("../incfiles/head.php");
 if (empty ($_GET['id'])) {
-    echo "<font color='" . $cdinf . "'>Модераторы по подфорумам</font><hr/>";
+    echo "<font color=''>Модераторы по подфорумам</font><hr/>";
     $f = mysql_query("select * from `forum` where type='f'  order by realid;");
     while ($f1 = mysql_fetch_array($f)) {
         $mod = mysql_query("select * from `forum` where type='a' and refid='" . $f1['id'] . "';");

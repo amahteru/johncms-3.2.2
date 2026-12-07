@@ -25,7 +25,7 @@ if ($headmod != "mainpage" || ($headmod == 'mainpage' && $act))
     echo '<a href=\'' . $home . '\'>На главную</a><br/>';
 
 // Меню быстрого перехода
-if ($set_user['quick_go']) {
+if (!empty($set_user['quick_go'])) {
     echo '<form action="' . $home . '/go.php" method="post">';
     echo '<div><select name="adres" style="font-size:x-small">
 	<option selected="selected">Быстрый переход</option>
@@ -48,12 +48,12 @@ echo '</div><div class="footer">' . usersonline() . '</div>';
 ////////////////////////////////////////////////////////////
 echo '<div style="text-align:center">';
 echo '<p><b>' . $copyright . '</b></p>';
-if (!$user_id || ($user_id && $set_user['gzip']))
+if (!$user_id || ($user_id && !empty($set_user['gzip'])))
     zipcount();// Индикатор сжатия
-if (!$user_id || ($user_id && $set_user['online']))
+if (!$user_id || ($user_id && !empty($set_user['online'])))
     timeonline();// Время, проведенное в онлайне
-if (!$user_id || ($user_id && $set_user['movings']))
-    echo 'Переходов: ' . $movings;// Счетчик перемещений по сайту
+if (!$user_id || ($user_id && !empty($set_user['movings'])))
+    echo 'Переходов: ' . ($movings ?? '');// Счетчик перемещений по сайту
 counters();// Счетчики каталогов
 
 // Рекламный блок сайта

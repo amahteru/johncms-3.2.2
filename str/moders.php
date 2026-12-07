@@ -20,6 +20,8 @@ $headmod = "moders";
 require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
+$sw = $adm = $smd = $lmod = $dmod = $fmod = $cmod = $kil = 0;
+
 echo '<div class="phdr"><b>Администрация ресурса</b></div>';
 
 // Супервайзоры

@@ -211,6 +211,7 @@ else {
     ////////////////////////////////////////////////////////////
     echo '<div class="phdr"><b>Последние 10 тем</b></div>';
     $req = mysql_query("SELECT * FROM `forum` WHERE `type` = 't' AND `close`!='1' ORDER BY `time` DESC LIMIT 10");
+    $i = 0;
     while ($arr = mysql_fetch_array($req)) {
         $q3 = mysql_query("select `id`, `refid`, `text` from `forum` where type='r' and id='" . $arr['refid'] . "'");
         $razd = mysql_fetch_array($q3);

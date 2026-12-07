@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if ($user_id && !$ban['1'] && !$ban['10'] && ($set['mod_gal_comm'] || $rights >= 7)) {
+if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_gal_comm'] || $rights >= 7)) {
     if ($_GET['id'] == "") {
         echo "Не выбрано фото<br/><a href='index.php'>В галерею</a><br/>";
         require_once ('../incfiles/end.php');
@@ -37,7 +37,7 @@ if ($user_id && !$ban['1'] && !$ban['10'] && ($set['mod_gal_comm'] || $rights >=
             exit;
         }
         $msg = check(trim($_POST['msg']));
-        if ($_POST['msgtrans'] == 1) {
+        if (($_POST['msgtrans'] ?? null) == 1) {
             $msg = trans($msg);
         }
         $msg = mb_substr($msg, 0, 500);

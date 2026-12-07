@@ -74,7 +74,7 @@ switch ($act) {
 
     default :
         if (empty ($_SESSION['refsm'])) {
-            $_SESSION['refsm'] = htmlspecialchars($_SERVER['HTTP_REFERER']);
+            $_SESSION['refsm'] = htmlspecialchars($_SERVER['HTTP_REFERER'] ?? '');
         }
         echo '<div class="phdr"><b>Каталог аватаров</b></div>';
         $dir = glob($rootpath . 'avatars/*', GLOB_ONLYDIR);

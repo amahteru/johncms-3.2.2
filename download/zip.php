@@ -65,7 +65,7 @@ $preview = "$savelist";
 $preview = explode("|", $preview);
 
 $count = count($preview) - 1;
-echo "<b>$arch</b><br/>Всего файлов: $count<br/>Вес распакованного архива: $obkb кб<br/>Вы можете скачать отдельные файлы из этого архива<hr/>";
+echo "<br/>Всего файлов: $count<br/>Вес распакованного архива: $obkb кб<br/>Вы можете скачать отдельные файлы из этого архива<hr/>";
 
 if (empty ($_GET['page'])) {
     $page = 1;
@@ -92,7 +92,7 @@ for ($i = $start; $i < $end; $i++) {
         echo "$zdir/$fname";
     }
     else {
-        echo $zdir . '/<a href="' . $PHP_SELF . '?act=arc&amp;file=' . $file . '&amp;f=' . $i . '&amp;start=' . $start . '">' . $fname . '</a>';
+        echo $zdir . '/<a href="?act=arc&amp;file=' . $file . '&amp;f=' . $i . '&amp;start=' . $start . '">' . $fname . '</a>';
     }
     if ($sizefiles[$i] != "0") {
         $sizekb = round($sizefiles[$i] / 1024, 2);

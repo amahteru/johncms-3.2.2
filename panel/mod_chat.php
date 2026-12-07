@@ -218,6 +218,7 @@ switch ($mod) {
         // Список комнат Чата                                     //
         ////////////////////////////////////////////////////////////
         $req = mysql_query("SELECT * FROM `chat` WHERE `type` = 'r' ORDER BY `realid`");
+        $i = 0;
         while ($res = mysql_fetch_assoc($req)) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo '<b>' . $res['text'] . '</b><br />';

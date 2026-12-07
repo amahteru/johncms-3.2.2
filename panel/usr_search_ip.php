@@ -18,7 +18,7 @@ defined('_IN_JOHNADM') or die('Error: restricted access');
 
 $error = array ();
 $search = isset($_POST['search']) ? trim($_POST['search']) : '';
-$search = $search ? $search : rawurldecode(trim($_GET['search']));
+$search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
 if (isset($_GET['ip']))
     $search = long2ip(intval($_GET['ip']));
 
@@ -83,6 +83,7 @@ if ($search && !$error) {
     $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `ip` BETWEEN $ip1 AND $ip2"), 0);
     if ($total) {
         $req = mysql_query("SELECT * FROM `users` WHERE `ip` BETWEEN $ip1 AND $ip2 ORDER BY `name` ASC LIMIT $start, $kmess");
+        $i = 0;
         while ($res = mysql_fetch_array($req)) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo show_user($res, 1, ($rights >= 6 ? 2 : 0));

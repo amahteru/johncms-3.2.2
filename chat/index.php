@@ -24,7 +24,7 @@ require_once ("../incfiles/core.php");
 $error = '';
 if (!$set['mod_chat'] && !$rights < 7)
     $error = 'Чат закрыт';
-elseif ($ban['1'] || $ban['12'])
+elseif (!empty($ban['1']) || !empty($ban['12']))
     $error = 'Для Вас доступ в Чат закрыт';
 elseif (!$user_id)
     $error = 'Доступ в Чат открыт только <a href="../login.php">авторизованным</a> посетителям';
@@ -38,8 +38,7 @@ if ($error) {
 ////////////////////////////////////////////////////////////
 // Настройки Чата                                         //
 ////////////////////////////////////////////////////////////
-$set_chat = array();
-$set_chat = unserialize($datauser['set_chat']);
+$set_chat = empty($datauser['set_chat']) ? array() : (unserialize($datauser['set_chat']) ?: array());
 if (empty ($set_chat)) {
     $set_chat['refresh'] = 20;
     $set_chat['chmes'] = 10;
@@ -158,7 +157,7 @@ switch ($act) {
                     // Принимаем сообщение и записываем в базу
                     $msg = check(trim($_POST['msg']));
                     $msg = mb_substr($msg, 0, 500);
-                    if ($_POST['msgtrans'] == 1) {
+                    if (($_POST['msgtrans'] ?? null) == 1) {
                         $msg = trans($msg);
                     }
                     $agn = strtok($agn, ' ');
@@ -264,7 +263,7 @@ switch ($act) {
                     $nas = check($_POST['nas']);
                     $msg = check(trim($_POST['msg']));
                     $msg = mb_substr($msg, 0, 500);
-                    if ($_POST['msgtrans'] == 1) {
+                    if (($_POST['msgtrans'] ?? null) == 1) {
                         $msg = trans($msg);
                     }
                     mysql_query("insert into `chat` values(0,'" . $th . "','','m','" . $realtime . "','" . $login . "','" . $to . "','" . $priv . "','" . $msg . "','" . $ipp . "','" . mysql_real_escape_string($agn) . "','" . $nas . "','');"

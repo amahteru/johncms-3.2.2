@@ -27,7 +27,7 @@ echo '<div class="phdr"><b>Поиск по форуму</b></div>';
 // Принимаем данные, выводим форму поиска                 //
 ////////////////////////////////////////////////////////////
 $search = isset ($_POST['search']) ? trim($_POST['search']) : '';
-$search = $search ? $search : rawurldecode(trim($_GET['search']));
+$search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
 $search = preg_replace("/[^\w\x7F-\xFF\s]/", " ", $search);
 $search_t = isset ($_REQUEST['t']) ? 1 : 0;
 
