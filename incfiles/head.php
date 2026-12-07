@@ -51,7 +51,7 @@ if (!empty ($cms_ads[0]))
 
 echo '<div><img src="' . $home . '/theme/' . $set_user['skin'] . '/images/logo.gif" alt=""/></div>';
 
-echo '<div class="header">你好 ' . ($user_id ? '<b> ' . $login . '</b>!' : '游客！') . '</div>';
+echo '<div class="header">你好，' . ($user_id ? '<b>' . $login . '</b>！' : '游客！') . '</div>';
 
 echo '<div class="tmn">';
 echo ($headmod != "mainpage" || ($headmod == 'mainpage' && $act)) ? '<a href=\'' . $home . '\'>首页</a> | ' : '';
@@ -129,12 +129,12 @@ else {
 }
 
 if (isset ($ban))
-    echo '<div class="alarm">封禁&nbsp;<a href="' . $home . '/str/users_ban.php">详情</a></div>';
+    echo '<div class="alarm">账号已被封禁&nbsp;<a href="' . $home . '/str/users_ban.php">查看详情</a></div>';
 
 if ($headmod != "pradd" && $user_id) {
     $countnew = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
     if ($countnew > 0) {
-        echo "<div class=\"rmenu\" style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有新私信： $countnew</font></b></a></div>";
+        echo "<div class=\"rmenu\" style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有新私信：$countnew</font></b></a></div>";
     }
 }
 

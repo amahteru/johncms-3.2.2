@@ -3,11 +3,11 @@
 define('_IN_JOHNCMS', 1);
 session_start();
 if (file_exists('../incfiles/db.php') && empty($_SESSION['install']))
-    die('系统已安装。如需重新安装，请删除文件 incfiles/db.php');
+    die('系统已安装。如需重新安装，请先删除 incfiles/db.php 文件');
 
 echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">' . "\n";
 echo '<html xmlns="http://www.w3.org/1999/xhtml">' . "\n";
-echo "<title>JohnCMS 3.2.2 - 安装</title>
+echo "<title>JohnCMS 3.2.2 - 安装向导</title>
 <style type='text/css'>
 body {font-family: Arial, Helvetica, sans-serif; font-size: small; color: #000000; background-color: #FFFFFF}
 h2{ margin: 0; padding: 0; padding-bottom: 4px; }
@@ -61,14 +61,14 @@ switch ($_GET['act'] ?? '') {
 			`rights`='9',
 			`ip`=?,
 			`browser`=?,
-			`preg`='1'", array ($log, $latlog, $par1, time(), time(), $meil, $hom, $ip, $brow))->rowCount() or die('创建管理员时出错</div></body></html>');
+			`preg`='1'", array ($log, $latlog, $par1, time(), time(), $meil, $hom, $ip, $brow))->rowCount() or die('管理员配置失败</div></body></html>');
             $user_id = $db->lastInsertId();
-            echo '<span class="green">OK</span> - 管理员已设置<br />';
+            echo '<span class="green">OK</span> - 管理员已配置<br />';
 
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='emailadmina'", array ($meil));
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='copyright'", array (trim($_POST['wcopyright'])));
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='homeurl'", array ($hom));
-            echo '<span class="green">OK</span> - 设置已导入<br />';
+            echo '<span class="green">OK</span> - 系统设置已导入<br />';
 
             $file = file("data/vopros.txt");
             $count = count($file);
@@ -79,16 +79,16 @@ switch ($_GET['act'] ?? '') {
 				`otvet`=?
 				", array (trim($tx[0]), trim($tx[1])));
             }
-            echo '<span class="green">OK</span> - 问答题库已导入（' . $i . ' 个问题）</ul>';
+            echo '<span class="green">OK</span> - 问答题库已导入（共 ' . $i . ' 道题）</ul>';
             echo '<br /><h2 class="green">安装完成</h2>';
-            echo '<ul>如有需要，您可以安装 <a href="index.php?act=demo">演示数据</a><br />这对刚开始建站的用户可能有帮助。<br />将向数据库写入一些初始设置和内容。</ul>';
+            echo '<ul>如有需要，您还可以安装 <a href="index.php?act=demo">演示数据</a><br />这对刚开始建站的用户很有帮助。<br />将在数据库中写入部分初始内容与演示板块。</ul>';
             echo
-            '<br /><h2 class="red">别忘了：</h2><ul><li>修改 incfiles 文件夹权限为 755</li><li>修改 incfiles/db.php 文件权限为 644</li><li>删除网站中的 install 文件夹</li></ul>';
+            '<br /><h2 class="red">请勿忘记：</h2><ul><li>将 incfiles 目录权限改为 755</li><li>将 incfiles/db.php 文件权限改为 644</li><li>删除网站中的 install 目录</li></ul>';
             echo '<hr /><a href="../login.php">进入网站</a>';
         }
         else {
             echo $error;
-            echo '<br /><span class="red">Error!</span><br />创建数据表时出错。<br />无法继续。';
+            echo '<br /><span class="red">错误！</span><br />创建数据表时发生错误。<br />无法继续安装。';
         }
         break;
 
@@ -112,9 +112,9 @@ switch ($_GET['act'] ?? '') {
         }
         else {
             echo $error;
-            echo '<br /><span class="red">Error!</span><br />安装演示数据时出现错误。<br />';
+            echo '<br /><span class="red">错误！</span><br />安装演示数据时发生错误。<br />';
         }
-        echo "恭喜！安装完成。<br />别忘了：<br />1) 修改 incfiles 文件夹权限为 755<br />2) 修改 incfiles/db.php 文件权限为 644<br />3) 删除网站中的 install 文件夹。<br />";
+        echo "恭喜！安装已全部完成。<br />请勿忘记：<br />1) 将 incfiles 目录权限改为 755<br />2) 将 incfiles/db.php 文件权限改为 644<br />3) 删除网站中的 install 目录。<br />";
         echo "<p style='step'><a class='button' href='../login.php'>进入网站</a></p>";
         break;
 
@@ -131,20 +131,20 @@ switch ($_GET['act'] ?? '') {
         $_SESSION['install'] = 1;
         echo '<p>创建系统管理员</p>';
         echo '<form method="post" action="index.php?act=set">';
-        echo '<p><b>您的昵称</b><br/><input name="wnickadmina" maxlength="50" value="Admin" /></p>';
-        echo '<p><b>您的密码</b><br/><input name="wpassadmina" maxlength="50" value="password" /></p>';
-        echo '<p><b>您的 e-mail</b><br/><input name="wemailadmina" maxlength="50" /></p>';
-        echo '<p><b>版权信息</b><br/><input name="wcopyright" maxlength="100" /></p>';
-        echo '<p><b>网站首页</b> 末尾不带斜杠<br/><input name="whome" maxlength="100" value="http://' . $_SERVER["SERVER_NAME"] . '" /></p>';
+        echo '<p><b>管理员昵称</b><br/><input name="wnickadmina" maxlength="50" value="Admin" /></p>';
+        echo '<p><b>管理员密码</b><br/><input name="wpassadmina" maxlength="50" value="password" /></p>';
+        echo '<p><b>管理员邮箱</b><br/><input name="wemailadmina" maxlength="50" /></p>';
+        echo '<p><b>站点版权信息</b><br/><input name="wcopyright" maxlength="100" /></p>';
+        echo '<p><b>站点首页地址</b>（末尾不要加斜杠）<br/><input name="whome" maxlength="100" value="http://' . $_SERVER["SERVER_NAME"] . '" /></p>';
         echo '<hr /><input value="继续" type="submit" class="button" /></form>';
         break;
 
     case 'db' :
         echo '<form action="index.php?act=admin" method="post">';
         echo
-        '<p>请在下方填写数据库连接设置 MySQL.<br />如果不确定，请联系您的主机服务商。</p>';
+        '<p>请在下方填写 MySQL 数据库连接参数。<br />如果不确定，请联系您的主机服务商。</p>';
         echo '<p><b>服务器地址</b><br /><input type="text" name="host" value="localhost"/></p>';
-        echo '<p><b>数据库名</b><br /><input type="text" name="name" value="johncms"/></p>';
+        echo '<p><b>数据库名称</b><br /><input type="text" name="name" value="johncms"/></p>';
         echo '<p><b>用户名</b><br /><input type="text" name="user" value="root"/></p>';
         echo '<p><b>MySQL 密码</b><br /><input type="text" name="pass"/></p>';
         echo '<hr /><input type="submit" class="button" value="继续"/></form>';
@@ -152,32 +152,32 @@ switch ($_GET['act'] ?? '') {
 
     case 'check' :
         $err = false;
-        echo '<h2>设置 PHP</h2><ul>';
+        echo '<h2>PHP 配置检查</h2><ul>';
         if (version_compare(phpversion(), '8.0.0', '>=')) {
-            echo '<div><span class="green">OK</span> - 版本 PHP ' . phpversion() . '</div>';
+            echo '<div><span class="green">OK</span> - PHP 版本 ' . phpversion() . '</div>';
         }
         else {
             $err = 1;
-            echo '<div><span class="red">错误！- 版本 PHP ' . phpversion() . ' 已过时，系统不支持。</span></div>';
+            echo '<div><span class="red">错误！- PHP 版本 ' . phpversion() . ' 过旧，系统不支持。</span></div>';
         }
         if (ini_get('arg_separator.output') == '&amp;') {
             echo '<div><span class="green">OK</span> - arg_separator.output "&amp;amp;"</div>';
         }
         else {
             $err = 2;
-            echo '<div><span class="red">注意！ - arg_separator.output "' . htmlentities(ini_get('arg_separator.output')) . '"</span><br />';
+            echo '<div><span class="red">注意！- arg_separator.output "' . htmlentities(ini_get('arg_separator.output')) . '"</span><br />';
             echo
-            '<span class="gray">您可以继续安装，但强烈建议将此参数设为 "&amp;amp;",<br /> 否则以下内容中的超链接将无法正确处理： xHTML.</span></div>';
+            '<span class="gray">您可以继续安装，但强烈建议将该参数设为 "&amp;amp;"，<br />否则 xHTML 中的超链接可能无法正确处理。</span></div>';
         }
 
-        echo '</ul><br /><h2>扩展 PHP</h2><ul>';
+        echo '</ul><br /><h2>PHP 扩展检查</h2><ul>';
         foreach (array('pdo_mysql', 'gd', 'zlib', 'zip', 'iconv') as $ext) {
             if (extension_loaded($ext)) {
                 echo '<div><span class="green">OK</span> - ' . $ext . '</div>';
             }
             else {
                 $err = 1;
-                echo '<div><span class="red">错误！- 扩展 "' . $ext . '" 未加载</span></div>';
+                echo '<div><span class="red">错误！- 未加载扩展 "' . $ext . '"</span></div>';
             }
         }
         if (extension_loaded('mbstring')) {
@@ -185,11 +185,11 @@ switch ($_GET['act'] ?? '') {
         }
         else {
             $err = 1;
-            echo '<div><span class="red">错误！- 扩展 "mbstring" 未加载</span><br />';
+            echo '<div><span class="red">错误！- 未加载扩展 "mbstring"</span><br />';
             echo
-            '<span class="gray">如果您在本地使用以下环境测试网站： "Denwer", 该环境默认未启用此扩展。<br />';
+            '<span class="gray">如果您在本地使用 Denwer 环境测试站点，其默认配置未启用此扩展。<br />';
             echo
-            '您需要（对于 Denwer）打开文件 php.ini, 它位于文件夹 /usr/local/php5 （或 php4，取决于版本），然后修改这一行 ;extension=php_mbstring.dll 删除行首的分号。</span></div>';
+            '请在 Denwer 的 /usr/local/php5（或 php4，视版本而定）目录中打开 php.ini，找到 ;extension=php_mbstring.dll 这一行并去掉行首分号。</span></div>';
         }
 
         function permissions($filez) {
@@ -202,7 +202,7 @@ switch ($_GET['act'] ?? '') {
         'download/mp3temp/', 'download/upl/');
         foreach ($arr as $v) {
             if (permissions($v) < 777) {
-                $cherr = $cherr . '<div class="smenu"><span class="red">错误！ - ' . $v . '</span><br /><span class="gray">需要设置访问权限 777。</span></div>';
+                $cherr = $cherr . '<div class="smenu"><span class="red">错误！- ' . $v . '</span><br /><span class="gray">需要将访问权限设为 777。</span></div>';
                 $err = 1;
             }
             else {
@@ -213,7 +213,7 @@ switch ($_GET['act'] ?? '') {
         $arr = array('library/java/textfile.txt', 'library/java/META-INF/MANIFEST.MF');
         foreach ($arr as $v) {
             if (permissions($v) < 666) {
-                $cherr = $cherr . '<div class="smenu"><span class="red">错误！ - ' . $v . '</span><br/><span class="gray">需要设置访问权限 666。</span></div>';
+                $cherr = $cherr . '<div class="smenu"><span class="red">错误！- ' . $v . '</span><br/><span class="gray">需要将访问权限设为 666。</span></div>';
                 $err = 1;
             }
             else {
@@ -221,32 +221,32 @@ switch ($_GET['act'] ?? '') {
             }
         }
 
-        echo '</ul><br /><h2>访问权限</h2><ul>';
+        echo '</ul><br /><h2>目录与文件权限</h2><ul>';
         echo $cherr;
         echo '</ul><hr />';
         switch ($err) {
             case '1' :
-                echo '<span class="red">注意！</span> 存在严重错误！<br />修复之前无法继续安装。';
+                echo '<span class="red">注意！</span>存在严重错误！<br />修复这些错误之前无法继续安装。';
                 echo '<p clss="step"><a class="button" href="index.php?act=check">重新检查</a></p>';
                 break;
 
             case '2' :
                 echo
-                '<span class="red">注意！</span> 配置存在问题！<br />您可以继续安装，但不保证系统能正常运行。';
+                '<span class="red">注意！</span>配置存在警告项！<br />您可以继续安装，但无法保证系统完全正常运行。';
                 echo '<p class="step"><a class="button" href="index.php?act=check">重新检查</a> <a class="button" href="index.php?act=db">继续安装</a></p>';
                 break;
 
             default :
-                echo '<span class="green">很好！</span><br />所有设置都正确。<p><a class="button" href="index.php?act=db">继续安装</a></p>';
+                echo '<span class="green">检查通过！</span><br />所有配置均符合要求。<p><a class="button" href="index.php?act=db">继续安装</a></p>';
         }
         break;
 
     default :
         echo
         '<h2>欢迎使用 JohnCMS</h2><ul>
-		<li>开始安装前，强烈建议先阅读以下文件中的说明： <a href="../install.txt">install.txt</a><br />
-        与上一版本相比的更新内容见文件 <a href="../version.txt">version.txt</a></li>
-        <li>安装和使用本程序 JohnCMS, 即表示完全同意以下条款： <a href="../license.txt">许可协议</a></li>';
+		<li>开始安装前，强烈建议先阅读安装说明文件 <a href="../install.txt">install.txt</a><br />
+        相较上一版本的更新日志位于 <a href="../version.txt">version.txt</a></li>
+        <li>安装和使用 JohnCMS 程序即表示您完全同意 <a href="../license.txt">许可协议</a> 条款</li>';
         echo '</ul><hr /><a class="button" href="index.php?act=check">开始安装</a>';
         break;
 }

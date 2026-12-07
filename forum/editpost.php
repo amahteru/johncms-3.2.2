@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 require_once ('../incfiles/head.php');
 
 if (!$user_id || !$id) {
-    echo display_error('数据有误');
+    echo display_error('数据不正确');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -22,20 +22,20 @@ if ($req->rowCount()) {
             if ($req_u->rowCount()) {
                 $res_u = $req_u->fetch();
                 if ($res_u['rights'] > $datauser['rights'])
-                    $error = '您不能修改职位比您高的用户的帖子<br /><a href="' . $link . '">返回</a>';
+                    $error = '您不能编辑职位高于您的用户的帖子<br /><a href="' . $link . '">返回</a>';
             }
         }
     }
     else {
         if ($res['user_id'] != $user_id)
-            $error = '您正在试图修改别人的帖子<br /><a href="' . $link . '">返回</a>';
+            $error = '您正在尝试编辑他人的帖子<br /><a href="' . $link . '">返回</a>';
         if (!$error) {
             $req_m = db_query("SELECT * FROM `forum` WHERE `refid` = ? ORDER BY `id` DESC LIMIT 1", array ($res['refid']));
             $res_m = $req_m->fetch();
             if ($res_m['user_id'] != $user_id)
-                $error = '您的帖子已不是最后一帖，无法再修改<br /><a href="' . $link . '">返回</a>';
+                $error = '您的帖子已不是最新回复，无法编辑<br /><a href="' . $link . '">返回</a>';
             elseif ($res['time'] < $realtime - 300)
-                $error = '帖子发布已超过 5 分钟，无法再编辑<br /><a href="' . $link . '">返回</a>';
+                $error = '帖子发布已超过 5 分钟，无法编辑<br /><a href="' . $link . '">返回</a>';
         }
     }
 }
@@ -98,22 +98,22 @@ if (!$error) {
             break;
 
         case 'del' :
-            echo '<div class="phdr"><b>论坛：</b> 删除帖子</div>';
+            echo '<div class="phdr"><b>论坛：</b>删除帖子</div>';
             echo '<div class="rmenu"><p>';
             if ($posts == 1)
-                echo '注意！<br />这是该主题的最后一帖。如果删除，主题本身也将被 ' . ($rights >= 7 ? '隐藏' : '删除') . ' <br />';
-            echo '确定要删除吗？';
+                echo '注意！<br />这是该主题的最后一个帖子。如果将其删除，主题本身也将被' . ($rights >= 7 ? '隐藏' : '删除') . '<br />';
+            echo '您确定要删除吗？';
             echo '</p><p><a href="' . $link . '">不删除</a> | <a href="index.php?act=editpost&amp;do=delete&amp;id=' . $id . '">删除</a>';
             if ($rights == 9)
                 echo ' | <a href="index.php?act=editpost&amp;do=delete&amp;hide&amp;id=' . $id . '">隐藏</a>';
             echo '</p></div>';
-            echo '<div class="phdr"><small>删除后，论坛发帖数将扣减一分</small></div>';
+            echo '<div class="phdr"><small>如果删除，论坛发帖计数将减少 1</small></div>';
             break;
 
         default :
             if (isset ($_POST['submit'])) {
                 if (empty ($_POST['msg'])) {
-                    echo display_error('您没有输入消息！<br/><a href="index.php?act=editpost&amp;id=' . $id . '">重试</a>');
+                    echo display_error('您未输入内容！<br/><a href="index.php?act=editpost&amp;id=' . $id . '">重试</a>');
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -130,11 +130,11 @@ if (!$error) {
                 header('Location: index.php?id=' . $res['refid'] . '&page=' . $page);
             }
             else {
-                echo '<div class="phdr"><b>论坛：</b> 编辑帖子</div>';
+                echo '<div class="phdr"><b>论坛：</b>编辑帖子</div>';
                 echo '<div class="rmenu"><form action="?act=editpost&amp;id=' . $id . '&amp;start=' . $start . '" method="post">';
                 echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg">' . htmlentities($res['text'], ENT_QUOTES, 'UTF-8') . '</textarea><br/>';
                 if ($set_user['translit'])
-                    echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
+                    echo '<input type="checkbox" name="msgtrans" value="1" /> 转写内容<br/>';
                 echo "<input type='submit' title='点击发送' name='submit' value='发送'/></form></div>";
                 echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
                 echo '<p><a href="' . $link . '">返回</a></p>';

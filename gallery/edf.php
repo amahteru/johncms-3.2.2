@@ -23,7 +23,7 @@ if ($rights >= 6) {
     }
     else {
         echo "编辑说明<br/><form action='index.php?act=edf&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] .
-        "'/><br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
+        "'/><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
     }
 }
 else {

@@ -21,7 +21,7 @@ echo '</head><body><div>';
 $newl = db_query("select * from `privat` where user = ? and type = 'in' and chit = 'no'", array ($login));
 $countnew = $newl->rowCount();
 if ($countnew > 0) {
-    echo "<div><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有新私信： $countnew</font></b></a></div>";
+    echo "<div><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有新私信：$countnew</font></b></a></div>";
 }
 
 ?>

@@ -7,7 +7,7 @@ switch ($mod) {
     case 'approve' :
         if (db_query("SELECT COUNT(*) FROM `users` WHERE `id` = ?", array ($id))->fetchColumn()) {
             db_query("UPDATE `users` SET `preg` = '1', `regadm` = ? WHERE `id` = ?", array ($login, $id));
-            echo '<div class="menu"><p>注册已审核通过<br /><a href="index.php?act=usr_reg">返回</a></p></div>';
+            echo '<div class="menu"><p>注册已通过审核<br /><a href="index.php?act=usr_reg">返回</a></p></div>';
         }
         else {
             echo display_error('该用户不存在');
@@ -27,12 +27,12 @@ switch ($mod) {
             }
         }
         else {
-            echo '<div class="menu"><p>没有待审核的注册</p></div>';
+            echo '<div class="menu"><p>暂无待审核的注册申请</p></div>';
         }
-        echo '<div class="phdr">共计： ' . $total . '</div>';
+        echo '<div class="phdr">总计：' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('index.php?act=usr_reg&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php?act=usr_reg" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+            echo '<p><form action="index.php?act=usr_reg" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
         }
         echo '<p><a href="index.php">管理面板</a></p>';
 }

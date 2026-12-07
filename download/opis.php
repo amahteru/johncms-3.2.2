@@ -22,13 +22,13 @@ if ($rights == 4 || $rights >= 6) {
     if (isset ($_POST['submit'])) {
         $newt = check(trim($_POST['newt']));
         db_query("update `download` set `text`=? where `id`=?", array ($newt, $file));
-        echo "描述已修改 <br/>";
+        echo "描述已修改<br/>";
     }
     else {
         $str = str_replace("<br/>", "\r\n", $adrfile['text']);
         echo "<form action='?act=opis&amp;file=" . $file . "' method='post'>";
         echo '描述：<br/><textarea cols="20" rows="4" name="newt">' . $str . '</textarea><br/>';
-        echo "<input type='submit' name='submit' value='修改'/></form><br/>";
+        echo "<input type='submit' name='submit' value='编辑'/></form><br/>";
     }
 }
 else {

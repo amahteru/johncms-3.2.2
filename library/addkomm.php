@@ -17,13 +17,13 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
     $flood = antiflood();
     if ($flood){
         require_once ('../incfiles/head.php');
-        echo display_error('您发言过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="?act=komm&amp;id=' . $id . '">返回</a>');
+        echo display_error('您不能如此频繁地发表消息<br />请等待 ' . $flood . ' 秒。', '<a href="?act=komm&amp;id=' . $id . '">返回</a>');
         require_once ('../incfiles/end.php');
         exit;
     }
     if (isset ($_POST['submit'])) {
         if ($_POST['msg'] == "") {
-            echo "您没有输入消息！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
+            echo "您未输入消息！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -50,9 +50,9 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
         echo '<p>评论添加成功<br />';
     }
     else {
-        echo "<p>发表评论<br/><br/><form action='?act=addkomm&amp;id=" . $id .
+        echo "<p>撰写评论<br/><br/><form action='?act=addkomm&amp;id=" . $id .
         "' method='post'>
-内容（最多 500）<br/>
+消息（最多 500 字符）<br/>
 <textarea rows='3' name='msg'></textarea><br/><br/>
 <input type='checkbox' name='msgtrans' value='1' /> 转写<br/>
 <input type='submit' name='submit' value='添加' />

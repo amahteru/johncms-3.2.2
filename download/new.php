@@ -66,14 +66,14 @@ if ($total > 0) {
         echo "[$pat1]</div>";
         ++$i;
     }
-    echo '<div class="phdr">共计： ' . $total . '</div>';
+    echo '<div class="phdr">共计：' . $total . '</div>';
     if ($total > 10) {
         echo '<p>' . pagenav('index.php?act=new&amp;', $start, $total, $kmess) . '</p>';
-        echo '<p><form action="index.php" method="get"><input type="hidden" value="new" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+        echo '<p><form action="index.php" method="get"><input type="hidden" value="new" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
     }
 }
 else {
-    echo "最近三天没有新文件<br/>";
+    echo "最近三天内没有新文件<br/>";
 }
 echo "<p><a href='index.php?'>返回分类</a></p>";
 

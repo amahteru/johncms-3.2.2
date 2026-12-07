@@ -20,7 +20,7 @@ if ($user_id) {
             $old = ($rights > 0) ? 10 : 30;
             if ($datauser['lastpost'] > ($realtime - $old)) {
                 require_once ("../incfiles/head.php");
-                echo "<p><b>防刷屏！</b><br />您发言过于频繁<br/>间隔 $old 秒<br/><br/><a href='c'>返回</a></p>";
+                echo "<p><b>防刷屏限制！</b><br />发送过于频繁<br/>请等待 $old 秒<br/><br/><a href='c'>返回</a></p>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -30,7 +30,7 @@ if ($user_id) {
             $ign = db_query("select * from `privat` where me=? and ignor=?", array ($foruser, $login));
             $ign1 = $ign->rowCount();
             if ($ign1 != 0) {
-                echo "您不能给以下用户发私信： $foruser ,因为您在对方的黑名单中！！！<br/><a href='../index.php?act=cab'>返回私信</a><br/>";
+                echo "您无法向 $foruser 发送私信，因为您在对方的黑名单中！<br/><a href='../index.php?act=cab'>返回私信</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -66,16 +66,16 @@ if ($user_id) {
                             exit;
                         }
                         if (count($ext) != 2) {
-                            echo '<p><b>错误！</b></p><p>文件名不正确！<br />';
-                            echo '只允许上传有文件名且只有一个扩展名的文件 (<b>name.ext</b>).<br />';
-                            echo '禁止上传没有文件名、没有扩展名或带双重扩展名的文件。';
+                            echo '<p><b>错误！</b></p><p>文件名格式不正确！<br />';
+                            echo '仅允许发送包含文件名和单一扩展名的文件（<b>name.ext</b>）。<br />';
+                            echo '禁止发送无文件名、无扩展名或包含双扩展名的文件。';
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a></p>';
                             require_once ('../incfiles/end.php');
                             exit;
                         }
                         if (!in_array($ext[1], $al_ext)) {
-                            echo '<p><b>错误！</b></p><p>禁止的文件类型！<br />';
-                            echo '只允许上传以下扩展名的文件：<br />';
+                            echo '<p><b>错误！</b></p><p>不支持的文件类型！<br />';
+                            echo '仅允许发送以下扩展名的文件：<br />';
                             echo implode(', ', $al_ext);
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a></p>';
                             require_once ('../incfiles/end.php');
@@ -88,8 +88,8 @@ if ($user_id) {
                             exit;
                         }
                         if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
-                            echo '<p><b>错误！</b></p><p>文件名 "<b>' . $fname . '</b>" 含有非法字符。<br />';
-                            echo '只允许使用拉丁字母、数字和部分符号（.()+_-）<br />不允许包含空格。';
+                            echo '<p><b>错误！</b></p><p>文件名“<b>' . $fname . '</b>”包含不允许的字符。<br />';
+                            echo '仅允许使用英文字母、数字及部分符号 ( .()+_- )<br />禁止包含空格。';
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a></p>';
                             require_once ('../incfiles/end.php');
                             exit;
@@ -101,10 +101,10 @@ if ($user_id) {
                             if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "../pratt/$fname")) == true) {
                                 @ chmod("$fname", 0777);
                                 @ chmod("../pratt/$fname", 0777);
-                                echo '文件已附加！<br/>';
+                                echo '附件上传成功！<br/>';
                             }
                             else {
-                                echo '附加文件时出错。<br/>';
+                                echo '附件上传失败。<br/>';
                             }
                         }
                         elseif ($do_file_mini) {
@@ -120,10 +120,10 @@ if ($user_id) {
                                     fclose($fid);
                                 }
                                 if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                                    echo '文件已附加。<br/>';
+                                    echo '附件上传成功。<br/>';
                                 }
                                 else {
-                                    echo '附加文件时出错。<br/>';
+                                    echo '附件上传失败。<br/>';
                                 }
                             }
                         }
@@ -145,7 +145,7 @@ if ($user_id) {
                 }
             }
             else {
-                echo "没有输入用户名或内容！<br/>";
+                echo "请输入收件人用户名和私信内容！<br/>";
             }
             break;
 
@@ -175,7 +175,7 @@ if ($user_id) {
             $old = ($rights > 0) ? 10 : 30;
             if ($datauser['lastpost'] > ($realtime - $old)) {
                 require_once ("../incfiles/head.php");
-                echo "<p><b>防刷屏！</b><br />您发言过于频繁<br/>间隔 $old 秒<br/><br/><a href='../index.php?act=cab'>返回</a></p>";
+                echo "<p><b>防刷屏限制！</b><br />发送过于频繁<br/>请等待 $old 秒<br/><br/><a href='../index.php?act=cab'>返回</a></p>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -184,11 +184,11 @@ if ($user_id) {
                 $messages = db_query("select * from `users` where id=?", array (intval($_GET['adr'])));
                 $user = $messages->fetch();
                 $adresat = $user['name'] ?? null;
-                $tema = "你好, $adresat!";
+                $tema = "你好，{$adresat}！";
                 $ign = db_query("select * from `privat` where me=? and ignor=?", array ($adresat, $login));
                 $ign1 = $ign->rowCount();
                 if ($ign1 != 0) {
-                    echo "您不能给以下用户发私信： $adresat ,因为您在对方的黑名单中！！！<br/><a href='../index.php?act=cab'>返回私信</a><br/>";
+                    echo "您无法向 $adresat 发送私信，因为您在对方的黑名单中！<br/><a href='../index.php?act=cab'>返回私信</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
@@ -220,7 +220,7 @@ if ($user_id) {
             if (isset ($_GET['bir'])) {
                 $tema = "生日快乐！！！";
             }
-            echo "写私信<br/>";
+            echo "发送私信<br/>";
             echo "<form action='pradd.php?act=send' method='post' enctype='multipart/form-data'>收件人：";
             if (!empty ($_GET['adr'])) {
                 echo " $adresat<br/>";
@@ -230,10 +230,10 @@ if ($user_id) {
                 echo "<br/><input type='text' name='foruser'/>";
             }
             echo " <br/>主题：<br/><input type='text' name='tem' value='" . $tema .
-            "'/><br/> 内容：<br/><textarea rows='5' name='msg'></textarea><br/>添加附件（最大 $flsz KB）：<br/><input type='file' name='fail'/><hr/>添加附件（Opera Mini）：<br/><input name='fail1' value =''/>&nbsp;<br/>
+            "'/><br/> 消息内容：<br/><textarea rows='5' name='msg'></textarea><br/>添加附件（最大 $flsz KB）：<br/><input type='file' name='fail'/><hr/>添加附件（Opera Mini）：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a><hr/>";
             if ($set_user['translit'])
-                echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
+                echo '<input type="checkbox" name="msgtrans" value="1" /> 消息转写<br/>';
             echo "<input type='hidden' name='idm' value='" . $id . "'/><input type='submit' value='发送' /></form>";
             echo "<a href='pradd.php?act=trans'>转写</a><br/><a href='smile.php'>表情</a><br/>";
             break;
@@ -246,11 +246,11 @@ if ($user_id) {
                 foreach ($dc as $delid) {
                     db_query("DELETE FROM `privat` WHERE (`user` = ? OR `author` = ?) AND `id`=?", array ($login, $login, intval($delid)));
                 }
-                echo "所选私信已删除<br/><a href='" . $prd . "'>返回</a><br/>";
+                echo "已删除选中的私信<br/><a href='" . $prd . "'>返回</a><br/>";
             }
             else {
                 if (empty ($_POST['delch'])) {
-                    echo "您没有选择要删除的私信<br/><a href='pradd.php?act=in'>返回</a><br/>";
+                    echo "您尚未选择要删除的私信<br/><a href='pradd.php?act=in'>返回</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
@@ -259,7 +259,7 @@ if ($user_id) {
                 }
                 $_SESSION['dc'] = $dc;
                 $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
-                echo "确定要删除这些私信吗？<br/><a href='pradd.php?act=delch&amp;yes'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER")) . "'>否</a><br/>";
+                echo "确定要删除选中的私信吗？<br/><a href='pradd.php?act=delch&amp;yes'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER")) . "'>否</a><br/>";
             }
             break;
 
@@ -270,7 +270,7 @@ if ($user_id) {
                 $_SESSION['refpr'] = htmlspecialchars(getenv("HTTP_REFERER"));
                 $total = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
                 $req = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess, array ($login));
-                echo '<div class="phdr">新的收件</div>';
+                echo '<div class="phdr">未读私信</div>';
             }
             else {
                 $total = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in'", array ($login))->fetchColumn();
@@ -285,7 +285,7 @@ if ($user_id) {
                 else {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 }
-                echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/><a href="pradd.php?id=' . $res['id'] . '&amp;act=readmess">发件人： ' . $res['author'] . '</a>';
+                echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/><a href="pradd.php?id=' . $res['id'] . '&amp;act=readmess">发件人：' . $res['author'] . '</a>';
                 $vrp = $res['time'] + $set_user['sdvig'] * 3600;
                 echo '&nbsp;<span class="gray">(' . date("d.m.y H:i", $vrp) . ')<br/>主题：</span> ' . $res['temka'] . '<br/>';
                 if (!empty ($res['attach'])) {
@@ -298,17 +298,17 @@ if ($user_id) {
                 ++$i;
             }
             if ($total > 0) {
-                echo '<div class="rmenu"><input type="submit" value="删除选中项"/></div>';
+                echo '<div class="rmenu"><input type="submit" value="删除所选"/></div>';
             }
             echo '</form>';
-            echo '<div class="phdr">共计： ' . $total . '</div>';
+            echo '<div class="phdr">总计：' . $total . '</div>';
             if ($total > $kmess) {
                 echo '<p>' . pagenav('pradd.php?act=in&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="pradd.php?act=in" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                echo '<p><form action="pradd.php?act=in" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
             }
             if ($total > 0) {
-                echo "<a href='pradd.php?act=delread'>删除已读</a><br/>";
-                echo "<a href='pradd.php?act=delin'>删除全部收件</a><br/>";
+                echo "<a href='pradd.php?act=delread'>删除已读私信</a><br/>";
+                echo "<a href='pradd.php?act=delin'>清空收件箱</a><br/>";
             }
             break;
 
@@ -325,7 +325,7 @@ if ($user_id) {
                 }
                 db_query("delete from `privat` where `id`=?", array (intval($delid)));
             }
-            echo "已读私信已删除<br/>";
+            echo "已删除所有已读私信<br/>";
             break;
 
         case 'delin' :
@@ -340,7 +340,7 @@ if ($user_id) {
                 }
             }
             db_query("DELETE FROM `privat` WHERE `user` = ? AND `type` = 'in'", array ($login));
-            echo "收件已删除<br/>";
+            echo "收件箱已清空<br/>";
             break;
 
         case 'readmess' :
@@ -354,18 +354,18 @@ if ($user_id) {
             $newl = db_query("select * from `privat` where user = ? and type = 'in' and chit = 'no'", array ($login));
             $countnew = $newl->rowCount();
             if ($countnew > 0) {
-                echo "<div style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有新私信： $countnew</font></b></a></div>";
+                echo "<div style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有 $countnew 封未读私信</font></b></a></div>";
             }
             $mass = db_query("select * from `users` where `name`=?", array ($massiv1['author']))->fetch();
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])
                 $text = smileys($text, ($mass['rights'] ?? null) >= 1 ? 1 : 0);
-            echo "<p>发件人 <a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[author]</a><br/>";
+            echo "<p>发件人：<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[author]</a><br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
-            echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题： $massiv1[temka]<br/></div>内容： $text</p>";
+            echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
             if (!empty ($massiv1['attach'])) {
-                echo "<p>附件： <a href='?act=load&amp;id=" . $id . "'>$massiv1[attach]</a></p>";
+                echo "<p>附件：<a href='?act=load&amp;id=" . $id . "'>$massiv1[attach]</a></p>";
             }
             echo "<hr /><p><a href='pradd.php?act=write&amp;adr=" . $mass['id'] . "&amp;id=" . $massiv1['id'] . "'>回复</a><br/><a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "'>删除</a></p>";
             $mas2 = db_query("select * from `privat` where `time`=? and author=? and type='out'", array ($massiv1['time'], $massiv1['author']))->fetch();
@@ -388,7 +388,7 @@ if ($user_id) {
                 }
             }
             db_query("DELETE FROM `privat` WHERE (`user` = ? OR `author` = ?) AND `id` = ? LIMIT 1", array ($login, $login, intval($_GET['del'])));
-            echo '消息已删除！<br/>';
+            echo '私信已删除！<br/>';
             break;
 
         case 'delout' :
@@ -398,7 +398,7 @@ if ($user_id) {
                 $delid = $mas1['id'];
                 db_query("delete from `privat` where `id`=?", array (intval($delid)));
             }
-            echo "发件已删除<br/>";
+            echo "发件箱已清空<br/>";
             break;
 
         case 'out' :
@@ -415,7 +415,7 @@ if ($user_id) {
                 else {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 }
-                echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/>收件人： <a href="pradd.php?id=' . $res['id'] . '&amp;act=readout">' . $res['user'] . '</a>';
+                echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/>收件人：<a href="pradd.php?id=' . $res['id'] . '&amp;act=readout">' . $res['user'] . '</a>';
                 $vrp = $res['time'] + $set_user['sdvig'] * 3600;
                 echo '&nbsp;<span class="gray">(' . date("d.m.y H:i", $vrp) . ')<br/>主题：</span> ' . $res['temka'] . '<br/>';
                 if (!empty ($res['attach'])) {
@@ -425,16 +425,16 @@ if ($user_id) {
                 ++$i;
             }
             if ($total > 0) {
-                echo '<div class="rmenu"><input type="submit" value="删除选中项"/></div>';
+                echo '<div class="rmenu"><input type="submit" value="删除所选"/></div>';
             }
             echo '</form>';
-            echo '<div class="phdr">共计： ' . $total . '</div>';
+            echo '<div class="phdr">总计：' . $total . '</div>';
             if ($total > $kmess) {
                 echo '<p>' . pagenav('pradd.php?act=out&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="pradd.php?act=out" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                echo '<p><form action="pradd.php?act=out" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
             }
             if ($total > 0) {
-                echo "<a href='pradd.php?act=delout'>删除全部发件</a><br/>";
+                echo "<a href='pradd.php?act=delout'>清空发件箱</a><br/>";
             }
             break;
 
@@ -447,11 +447,11 @@ if ($user_id) {
             $text = tags($text);
             if ($set_user['smileys'])
                 $text = smileys($text, $rights >= 1 ? 1 : 0);
-            echo "<p>对于 <a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[user]</a><br/>";
+            echo "<p>收件人：<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[user]</a><br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
-            echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题： $massiv1[temka]<br/></div>内容： $text</p>";
+            echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
             if (!empty ($massiv1['attach'])) {
-                echo "<p>附件： $massiv1[attach]</p>";
+                echo "<p>附件：$massiv1[attach]</p>";
             }
             echo "<hr /><p><a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "'>删除</a></p>";
             break;
@@ -463,8 +463,8 @@ if ($user_id) {
             break;
     }
 
-    echo "<p><a href='../index.php?act=cab'>返回个人中心</a><br/>";
-    echo "<a href='pradd.php?act=write'>发表</a></p>";
+    echo "<p><a href='../index.php?act=cab'>个人中心</a><br/>";
+    echo "<a href='pradd.php?act=write'>写私信</a></p>";
 }
 
 require_once ('../incfiles/end.php');

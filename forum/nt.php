@@ -9,7 +9,7 @@ if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
 $flood = antiflood();
 if ($flood) {
     require_once('../incfiles/head.php');
-    echo display_error('您发言过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="?id=' . $id . '&amp;start=' . $start . '">返回</a>');
+    echo display_error('您的发帖频率过快<br />请等待 ' . $flood . ' 秒', '<a href="?id=' . $id . '&amp;start=' . $start . '">返回</a>');
     require_once('../incfiles/end.php');
     exit;
 }
@@ -28,11 +28,11 @@ if (isset($_POST['submit'])) {
     $th = isset($_POST['th']) ? trim($_POST['th']) : '';
     $msg = isset($_POST['msg']) ? trim($_POST['msg']) : '';
     if (empty($th))
-        $error = '<div>您没有输入主题标题</div>';
+        $error = '<div>您未输入主题标题</div>';
     if (mb_strlen($th) < 2)
-        $error = '主题标题太短';
+        $error = '主题标题过短';
     if (empty($msg))
-        $error .= '<div>您没有输入消息</div>';
+        $error .= '<div>您未输入帖子内容</div>';
     if (!$error) {
         $th = check(mb_substr($th, 0, 100));
         if (($_POST['msgtrans'] ?? null) == 1) {
@@ -41,12 +41,12 @@ if (isset($_POST['submit'])) {
         }
         $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
         if (db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ? AND `text` = ?", array ($id, $th))->fetchColumn() > 0)
-            $error = '本版块中已有同名主题';
+            $error = '该板块中已存在同名主题';
         $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
         if ($req->rowCount() > 0) {
             $res = $req->fetch();
             if ($msg == $res['text'])
-                $error = '该消息已经发过了';
+                $error = '请勿重复发送相同内容';
         }
     }
     if (!$error) {
@@ -91,13 +91,13 @@ if (isset($_POST['submit'])) {
             exit;
         }
     }
-    echo '<div class="phdr">发表主题</div><div class="menu">版块： ' . $type1['text'] . '</div>';
+    echo '<div class="phdr">发表新主题</div><div class="menu">板块：' . $type1['text'] . '</div>';
     echo '<form action="index.php?act=nt&amp;id=' . $id . '" method="post">';
-    echo '<div class="gmenu"><p>标题(max. 100):<br/><input type="text" size="20" maxlength="100" name="th"/><br/>';
+    echo '<div class="gmenu"><p>标题（最多 100 字）：<br/><input type="text" size="20" maxlength="100" name="th"/><br/>';
     echo '内容：<br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br />';
     echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件';
     if ($set_user['translit'])
-        echo '<br /><input type="checkbox" name="msgtrans" value="1" /> 转写消息';
+        echo '<br /><input type="checkbox" name="msgtrans" value="1" /> 转写内容';
     echo '</p><p><input type="submit" name="submit" value="发送"/></p></div></form>';
     echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
     echo '<p><a href="?id=' . $id . '">返回</a></p>';

@@ -7,7 +7,7 @@ if (!empty ($_GET['srh'])) {
 }
 else {
     if ($_POST['srh'] == "") {
-        echo "您没有输入搜索条件！<br/><a href='?'>返回下载区</a><br/>";
+        echo "您尚未输入搜索关键词！<br/><a href='?'>返回下载区</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -24,15 +24,15 @@ else
 
 while ($array = $psk->fetch()) {
     if (stristr($array ['name'], $srh)) {
-        $res[] = "按名称找到：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
+        $res[] = "按名称匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
     }
     if (stristr($array ['text'], $srh)) {
-        $res[] = "按描述找到：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>$array[text]<br/>";
+        $res[] = "按描述匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>$array[text]<br/>";
     }
 }
 $g = count($res ?? array());
 if ($g == 0) {
-    echo "<br/>没有找到符合条件的结果<br/>";
+    echo "<br/>未找到符合您搜索条件的结果<br/>";
 }
 else {
     echo "搜索结果<br/>";
@@ -117,10 +117,10 @@ if ($g > 10) {
         echo ' <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
     echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh .
-    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
+    "'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
 }
 if ($g != 0) {
-    echo "<br/>找到匹配项： $g";
+    echo "<br/>找到匹配项：$g";
 }
 echo '<br/><a href="?">返回下载区</a><br/>';
 

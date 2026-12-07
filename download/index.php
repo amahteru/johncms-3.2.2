@@ -128,18 +128,18 @@ else {
         }
     }
     else {
-        echo '<div class="menu"><p>该分类下没有文件</p></div>';
+        echo '<div class="menu"><p>此分类下暂无文件</p></div>';
     }
     echo '<div class="phdr">';
     if ($totalcat > 0)
-        echo '文件夹： ' . $totalcat;
+        echo '文件夹：' . $totalcat;
     echo '&nbsp;&nbsp;&nbsp;';
     if ($totalfile > 0)
-        echo '文件： ' . $totalfile;
+        echo '文件：' . $totalfile;
     echo '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('index.php?cat=' . $cat . '&amp;', $start, $total, $kmess) . '</p>';
-        echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+        echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
     }
     if ($rights == 4 || $rights >= 6) {
         echo '<p><div class="func">';
@@ -159,12 +159,12 @@ else {
     }
     if (!empty ($cat))
         echo '<p><a href="index.php">返回下载区</a></p>';
-    echo "<a href='?act=preview'>图片尺寸</a><br/>";
+    echo "<a href='?act=preview'>图片预览尺寸</a><br/>";
     if (empty ($cat)) {
         echo "<form action='?act=search' method='post'>";
-        echo "搜索文件： <br/><input type='text' name='srh' size='20' maxlength='20' title='输入关键词' value=''/><br/>";
+        echo "搜索文件：<br/><input type='text' name='srh' size='20' maxlength='20' title='请输入关键词' value=''/><br/>";
 
-        echo "<input type='submit' title='点击搜索' value='查找！'/></form><br/>";
+        echo "<input type='submit' title='点击搜索' value='搜索'/></form><br/>";
     }
 }
 

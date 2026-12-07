@@ -53,10 +53,10 @@ if ($rights >= 6) {
     else {
         switch ($ms['type']) {
             case "al" :
-                echo "确定要删除相册吗 $ms[text]?<br/>";
+                echo "确定要删除相册集 $ms[text] 吗？<br/>";
                 break;
             case "rz" :
-                echo "确定要删除版块吗 $ms[text]?<br/>";
+                echo "确定要删除分类 $ms[text] 吗？<br/>";
                 break;
             default :
                 echo "错误<br/><a href='index.php'>返回相册</a><br/>";

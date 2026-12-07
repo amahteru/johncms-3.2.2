@@ -21,7 +21,7 @@ if ($rights == 4 || $rights >= 6) {
         $tipf = format($url);
         if (preg_match('/[^a-z0-9.()+_-]/i', $newn)) {
             echo
-            "新文件名 <b>$newn</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=import&amp;cat="
+            "新文件名 <b>$newn</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=import&amp;cat="
             . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -39,14 +39,14 @@ if ($rights == 4 || $rights >= 6) {
             }
         }
         else {
-            echo "错误：该目录下已存在同名文件<br/>";
+            echo "错误：该目录中已存在同名文件<br/>";
         }
     }
     else {
-        echo "通过以下地址导入： http<br/>";
+        echo "通过 HTTP 远程导入<br/>";
         echo "<form action='?act=import&amp;cat=" . $cat . "' method='post'>";
         echo
-        "请输入 URL:<br/><input type='text' name='url' value='http://'/> <br/>描述： <br/><textarea name='opis'></textarea><br/>另存为（不含扩展名）： <br/><input type='text' name='newn'/><br/>";
+        "请输入 URL：<br/><input type='text' name='url' value='http://'/> <br/>描述：<br/><textarea name='opis'></textarea><br/>另存为（不含扩展名）：<br/><input type='text' name='newn'/><br/>";
         echo "<input type='submit' name='submit' value='上传'/></form><br/>";
     }
 }

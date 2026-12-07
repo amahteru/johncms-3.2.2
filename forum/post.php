@@ -16,7 +16,7 @@ WHERE `forum`.`type` = 'm' AND `forum`.`id` = ?" . ($rights
 $res = $req->fetch();
 
 $them = db_query("SELECT * FROM `forum` WHERE `type` = 't' AND `id` = ?", array ($res['refid']))->fetch();
-echo '<div class="phdr"><b>主题：</b> ' . $them['text'] . '</div><div class="menu">';
+echo '<div class="phdr"><b>主题：</b>' . $them['text'] . '</div><div class="menu">';
 if ($res['sex'])
     echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($res['sex'] == 'm' ? 'm' : 'w') . '.png" alt=""  width="16" height="16"/>&nbsp;';
 else

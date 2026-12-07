@@ -4,7 +4,7 @@ defined('_IN_JOHNADM') or die('Error: restricted access');
 
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 用户列表</div>';
 $sort = isset ($_GET['sort']) ? trim($_GET['sort']) : '';
-echo '<div class="gmenu"><p><span class="gray">排序：</span> ';
+echo '<div class="gmenu"><p><span class="gray">排序方式：</span> ';
 switch ($sort) {
     case 'nick' :
         $sort = 'nick';
@@ -28,18 +28,18 @@ $i = 0;
 while ($res = $req->fetch()) {
     $link = '';
     if($rights >= 7)
-        $link .= '<a href="../str/my_data.php?id=' . $res['id'] . '">修改</a> | <a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">删除</a> | ';
+        $link .= '<a href="../str/my_data.php?id=' . $res['id'] . '">编辑</a> | <a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">删除</a> | ';
     $link .= '<a href="../str/users_ban.php?act=ban&amp;id=' . $res['id'] . '">封禁</a>';
     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
     echo show_user($res, 0, 2, ' ID:' . $res['id'], '', $link);
     echo '</div>';
     ++$i;
 }
-echo '<div class="phdr">共计： ' . $total . '</div>';
+echo '<div class="phdr">总计：' . $total . '</div>';
 if ($total > $kmess) {
     echo '<p>' . pagenav('index.php?act=usr_list&amp;sort=' . $sort . '&amp;', $start, $total, $kmess) . '</p>';
-    echo '<p><form action="index.php?act=usr_list&amp;sort=' . $sort . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+    echo '<p><form action="index.php?act=usr_list&amp;sort=' . $sort . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
 }
-echo '<p><a href="index.php?act=usr_search">查找用户</a><br /><a href="index.php">管理面板</a></p>';
+echo '<p><a href="index.php?act=usr_search">搜索用户</a><br /><a href="index.php">管理面板</a></p>';
 
 ?>

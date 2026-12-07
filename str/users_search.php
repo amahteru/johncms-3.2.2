@@ -2,14 +2,14 @@
 
 define('_IN_JOHNCMS', 1);
 
-$textl = '查找用户';
+$textl = '搜索用户';
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
 
 $search = isset ($_POST['search']) ? trim($_POST['search']) : '';
 $search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
 
-echo '<div class="phdr"><b>查找用户</b></div>';
+echo '<div class="phdr"><b>搜索用户</b></div>';
 echo '<form action="users_search.php" method="post"><div class="gmenu"><p>';
 echo '<input type="text" name="search" value="' . checkout($search) . '" />';
 echo '<input type="submit" value="搜索" name="submit" /><br />';
@@ -17,12 +17,12 @@ echo '</p></div></form>';
 
 $error = false;
 if (!empty ($search) && (mb_strlen($search) < 2 || mb_strlen($search) > 20))
-    $error = '<div>昵称长度不正确。最少 2 个，最多 20 个字符。</div>';
+    $error = '<div>昵称长度不符合要求，须为 2 至 20 个字符。</div>';
 if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", rus_lat(mb_strtolower($search))))
-    $error .= '<div>含有非法字符</div>';
+    $error .= '<div>包含不允许的字符</div>';
 
 if ($search && !$error) {
-    echo '<div class="phdr">查询结果</div>';
+    echo '<div class="phdr">搜索结果</div>';
     $search_db = rus_lat(mb_strtolower($search));
     $search_db = strtr($search_db, array('_' => '\\_', '%' => '\\%', '*' => '%'));
     $search_db = '%' . $search_db . '%';
@@ -38,13 +38,13 @@ if ($search && !$error) {
         }
     }
     else {
-        echo '<div class="menu"><p>没有找到符合条件的结果</p></div>';
+        echo '<div class="menu"><p>未找到符合条件的用户</p></div>';
     }
-    echo '<div class="phdr">共找到： ' . $total . '</div>';
+    echo '<div class="phdr">共找到：' . $total . '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('users_search.php?' . ($search_t ? 't=1&amp;' : '') . 'search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
         echo '<p><form action="users_search.php" method="post"><input type="hidden" name="search" value="' . checkout($search) .
-        '" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+        '" /><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
     }
     echo '<p><a href="users_search.php">重新搜索</a></p>';
 }
@@ -52,9 +52,9 @@ else {
     if ($error)
         echo '<div class="rmenu"><p>错误！<br />' . $error . '</p></div>';
     echo '<div class="phdr"><small>';
-    echo '按用户昵称搜索 (NickName) 不区分大小写，也就是说, <b>UsEr</b> 和 <b>user</b> 搜索结果相同。';
+    echo '按用户昵称（NickName）搜索，不区分大小写，例如 <b>UsEr</b> 与 <b>user</b> 的搜索结果相同。';
     echo
-    '<br />搜索词会被转写，例如要查找昵称 ДИМА，您可以输入 dima, 结果是一样的。';
+    '<br />搜索词会自动转写，例如要查找昵称 ДИМА，输入 dima 也能得到相同结果。';
     echo '</small></div>';
 }
 

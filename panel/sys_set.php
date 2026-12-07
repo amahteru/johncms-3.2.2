@@ -20,21 +20,21 @@ if (isset ($_POST['submit'])) {
     $req = db_query("SELECT * FROM `cms_settings`");
     $set = array();
     while ($res = $req->fetch(PDO::FETCH_NUM)) $set[$res[0]] = $res[1];
-    echo '<div class="rmenu">网站设置已保存</div>';
+    echo '<div class="rmenu">设置已保存</div>';
 }
 echo '<form action="index.php?act=sys_set" method="post"><div class="menu"><p>';
-echo '<h3>时钟设置</h3>';
-echo '&nbsp;<input type="text" name="sdvigclock" size="2" maxlength="2" value="' . $set['sdvigclock'] . '"/> 时差（±12）<br />';
+echo '<h3>时间设置</h3>';
+echo '&nbsp;<input type="text" name="sdvigclock" size="2" maxlength="2" value="' . $set['sdvigclock'] . '"/> 时差偏移 (+-12)<br />';
 echo '&nbsp;<span style="font-weight:bold; background-color:#CCC">' . date("H:i") . '</span> 系统时间';
 echo '</p><p><h3>系统功能</h3>';
-echo '&nbsp;网站地址（末尾不带斜杠）：<br/>&nbsp;<input type="text" name="homeurl" value="' . htmlentities($set['homeurl']) . '"/><br/>';
-echo '&nbsp;网站版权：<br/>&nbsp;<input type="text" name="copyright" value="' . htmlentities($set['copyright'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
-echo '&nbsp;E-mail 网站：<br/>&nbsp;<input name="madm" maxlength="50" value="' . htmlentities($set['emailadmina']) . '"/><br />';
+echo '&nbsp;站点地址（末尾不带斜杠）：<br/>&nbsp;<input type="text" name="homeurl" value="' . htmlentities($set['homeurl']) . '"/><br/>';
+echo '&nbsp;站点版权：<br/>&nbsp;<input type="text" name="copyright" value="' . htmlentities($set['copyright'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
+echo '&nbsp;站点邮箱：<br/>&nbsp;<input name="madm" maxlength="50" value="' . htmlentities($set['emailadmina']) . '"/><br />';
 echo '&nbsp;最大文件大小（KB）：<br />&nbsp;<input type="text" name="flsz" value="' . intval($set['flsz']) . '"/><br />';
 echo '&nbsp;<input name="gz" type="checkbox" value="1" ' . ($set['gzip'] ? 'checked="checked"' : '') . ' />&nbsp;GZIP 压缩';
 echo '</p><p><h3>META 标签</h3>';
 echo '&nbsp;关键词：<br />&nbsp;<textarea cols="20" rows="4" name="meta_key">' . $set['meta_key'] . '</textarea><br />';
-echo '&nbsp;描述：<br />&nbsp;<textarea cols="20" rows="4" name="meta_desc">' . $set['meta_desc'] . '</textarea>';
+echo '&nbsp;站点描述：<br />&nbsp;<textarea cols="20" rows="4" name="meta_desc">' . $set['meta_desc'] . '</textarea>';
 echo '</p><p><h3>界面主题</h3>&nbsp;<select name="skindef">';
 $dir = opendir('../theme');
 while ($skindef = readdir($dir)) {

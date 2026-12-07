@@ -60,7 +60,7 @@ class mainpage {
                         $mes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['kom']));
                         $komm = $mes->fetchColumn() - 1;
                         if ($komm >= 0)
-                            $news .= '<br /><a href="../forum/?id=' . $res['kom'] . '">讨论</a> (' . $komm . ')';
+                            $news .= '<br /><a href="../forum/?id=' . $res['kom'] . '">参与讨论</a> (' . $komm . ')';
                     }
                     $news .= '</div>';
                     ++$i;

@@ -27,7 +27,7 @@ if ($rights == 4 || $rights >= 6) {
             db_query("insert into `download` values(0,?,?,?,?,'cat','','','',?,'')", array ($cat, $droot, $realtime, $drn, $rusn));
             $categ = db_query("select * from `download` where type = 'cat' and name=? and refid = ?", array ($drn, $cat));
             $newcat = $categ->fetch();
-            echo "&#187;<a href='?cat=" . $newcat['id'] . "'>返回文件夹</a><br/>";
+            echo "&#187;<a href='?cat=" . $newcat['id'] . "'>进入文件夹</a><br/>";
         }
         else {
             echo "错误<br/>";

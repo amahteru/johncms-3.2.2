@@ -39,14 +39,14 @@ $siz = filesize("$adrfile[adres]/$adrfile[name]");
 $siz = round($siz / 1024, 2);
 $filtime = filemtime("$adrfile[adres]/$adrfile[name]");
 $filtime = date("d.m.Y", $filtime);
-echo "文件： $adrfile[name]<br/>大小：$siz KB<br/>上传于：$filtime<br/>";
+echo "文件：$adrfile[name]<br/>大小：$siz KB<br/>上传日期：$filtime<br/>";
 $graf = array("gif", "jpg", "png");
 $prg = strtolower(format($adrfile['name']));
 if (in_array($prg, $graf)) {
     $sizsf = GetImageSize("$adrfile[adres]/$adrfile[name]");
     $widthf = $sizsf[0];
     $heightf = $sizsf[1];
-    echo "尺寸 $widthf*$heightf px<br/>";
+    echo "尺寸：$widthf*$heightf px<br/>";
     $namefile = $adrfile['name'];
     $infile = "$adrfile[adres]/$namefile";
 
@@ -125,16 +125,16 @@ if ($prg == "mp3") {
     $result = $id3->study();
 
     echo '<p>';
-    echo '演唱者： <b>' . $id3->artists . '</b><br />';
-    echo '专辑： <b>' . $id3->album . '</b><br />';
-    echo '发行年份： <b>' . $id3->year . '</b><br />';
-    echo '曲名： <b>' . $id3->name . '</b>';
+    echo '艺术家：<b>' . $id3->artists . '</b><br />';
+    echo '专辑：<b>' . $id3->album . '</b><br />';
+    echo '发行年份：<b>' . $id3->year . '</b><br />';
+    echo '曲目：<b>' . $id3->name . '</b>';
     echo '</p>';
 
     echo "声道：" . $id3->getTag('mode') . "<br/>";
     if ($id3->getTag('bitrate') != 0) {
-        echo "比特率： " . $id3->getTag('bitrate') . " kbps<br/>
-时长： " . $id3->getTag('length') . "<br/>";
+        echo "比特率：" . $id3->getTag('bitrate') . " kbps<br/>
+时长：" . $id3->getTag('length') . "<br/>";
     }
     else {
         echo "无法识别编码格式<br/>";
@@ -148,7 +148,7 @@ else {
 }
 
 if (!empty ($adrfile['ip'])) {
-    echo "下载次数： $adrfile[ip]<br/>";
+    echo "下载次数：$adrfile[ip]<br/>";
 }
 
 if (!empty ($adrfile['soft'])) {
@@ -156,14 +156,14 @@ if (!empty ($adrfile['soft'])) {
 
     $rat = $rating[0] / $rating[1];
     $rat = round($rat, 2);
-    echo "平均评分： $rat<br/>评分人数： $rating[1] 人<br/>";
+    echo "平均评分：$rat<br/>评价人数：$rating[1] 人<br/>";
 }
 
 echo "评分：<br/><form action='index.php?act=rat&amp;id=" . $file . "' method='post'><select name='rat'>";
 for ($i = 10; $i >= 1;--$i) {
     echo "<option>$i</option>";
 }
-echo "</select><input type='submit' value='Ok!'/></form><br/>";
+echo "</select><input type='submit' value='确定'/></form><br/>";
 if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
     if (empty ($adrfile['screen'])) {
         echo "暂无截图<br/>";

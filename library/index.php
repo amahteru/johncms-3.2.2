@@ -45,7 +45,7 @@ else {
             $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
             $res = $req->fetchColumn();
             if ($res > 0)
-                echo '<div class="rmenu">待审核 <a href="index.php?act=moder">' . $res . '</a> 篇文章</div>';
+                echo '<div class="rmenu">有 <a href="index.php?act=moder">' . $res . '</a> 篇文章等待审核</div>';
         }
         $old = $realtime - (3 * 24 * 3600);
         $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `time` > ? AND `type`='bk' AND `moder`='1'", array ($old));
@@ -53,7 +53,7 @@ else {
         echo '<div class="gmenu"><p>';
         if ($res > 0)
             echo '<a href="index.php?act=new">最新文章</a> (' . $res . ')<br/>';
-        echo '<a href="index.php?act=topread">最多阅读</a></p></div>';
+        echo '<a href="index.php?act=topread">热门文章</a></p></div>';
         $id = 0;
         $tip = "cat";
     }
@@ -79,10 +79,10 @@ else {
                     $bk2 = db_query("select `id` from `lib` where type = 'bk' and refid = ? and moder='1'", array ($cat1['id']));
                     $totalbk2 = $bk2->rowCount();
                     if ($totalcat2 != 0) {
-                        $kol = "$totalcat2 类";
+                        $kol = "$totalcat2 个分类";
                     }
                     elseif ($totalbk2 != 0) {
-                        $kol = "$totalbk2 篇";
+                        $kol = "$totalbk2 篇文章";
                     }
                     else {
                         $kol = "0";
@@ -91,7 +91,7 @@ else {
                     echo '<a href="index.php?id=' . $cat1['id'] . '">' . $cat1['text'] . '</a>(' . $kol . ')</div>';
                     ++$i;
                 }
-                echo '<div class="phdr">分类总数： ' . $totalcat . '</div>';
+                echo '<div class="phdr">分类总数：' . $totalcat . '</div>';
             }
             elseif ($totalbk > 0) {
                 $total = $totalbk;
@@ -103,11 +103,11 @@ else {
                     $vr = date("d.m.y / H:i", $vr);
                     echo '<b><a href="index.php?id=' . $bk1['id'] . '">' . htmlentities($bk1['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';
                     echo htmlentities($bk1['announce'], ENT_QUOTES, 'UTF-8') . '<br />';
-                    echo '作者： ' . $bk1['avtor'] . ' (' . $vr . ')<br />';
-                    echo '阅读次数： ' . $bk1['count'] . '</div>';
+                    echo '发布者：' . $bk1['avtor'] . ' (' . $vr . ')<br />';
+                    echo '阅读次数：' . $bk1['count'] . '</div>';
                     ++$i;
                 }
-                echo '<div class="phdr">文章总数： ' . $totalbk . '</div>';
+                echo '<div class="phdr">文章总数：' . $totalbk . '</div>';
             }
             else {
                 $total = 0;
@@ -115,7 +115,7 @@ else {
             echo '<p>';
             if ($total > $kmess) {
                 echo '<p>' . pagenav('index.php?id=' . $id . '&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
             }
             if (($rights == 5 || $rights >= 6) && $id != 0) {
                 $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
@@ -123,14 +123,14 @@ else {
                 if ($ct1 == 0) {
                     echo "<a href='index.php?act=del&amp;id=" . $id . "'>删除分类</a><br/>";
                 }
-                echo "<a href='index.php?act=edit&amp;id=" . $id . "'>修改分类</a><br/>";
+                echo "<a href='index.php?act=edit&amp;id=" . $id . "'>编辑分类</a><br/>";
             }
             if (($rights == 5 || $rights >= 6) && (($zag['ip'] ?? null) == 1 || $id == 0)) {
                 echo "<a href='index.php?act=mkcat&amp;id=" . $id . "'>创建分类</a><br/>";
             }
             if (($zag['ip'] ?? null) == 0 && $id != 0) {
                 if (($rights == 5 || $rights >= 6) || ($zag['soft'] == 1 && !empty ($_SESSION['uid']))) {
-                    echo "<a href='index.php?act=write&amp;id=" . $id . "'>写文章</a><br/>";
+                    echo "<a href='index.php?act=write&amp;id=" . $id . "'>撰写文章</a><br/>";
                 }
                 if ($rights == 5 || $rights >= 6) {
                     echo "<a href='index.php?act=load&amp;id=" . $id . "'>上传文章</a><br/>";
@@ -160,8 +160,8 @@ else {
                 echo "<a href='index.php?act=symb'>设置</a><br/>";
                 echo "<form action='?act=search' method='post'>";
                 echo
-                "搜索文章： <br/><input type='text' name='srh' value=''/><br/>搜索方式：<br/><select name='mod'><option value='1'>按标题</option><option value='2'>按正文</option></select><br/>";
-                echo "<input type='submit' value='查找！'/></form><br/>";
+                "搜索文章：<br/><input type='text' name='srh' value=''/><br/>搜索方式：<br/><select name='mod'><option value='1'>按标题</option><option value='2'>按正文</option></select><br/>";
+                echo "<input type='submit' value='搜索'/></form><br/>";
             }
             echo '</p>';
             break;
@@ -227,7 +227,7 @@ else {
             echo '<hr /><p>';
             if ($pages > 1) {
                 echo '<p>' . pagenav('index.php?id=' . $id . '&amp;', $start, $pages, 1) . '</p>';
-                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
             }
             if ($rights == 5 || $rights >= 6) {
                 echo '<p><a href="index.php?act=edit&amp;id=' . $id . '">编辑</a><br/>';

@@ -14,9 +14,9 @@ while ($mass = $q->fetch()) {
     echo '<a href="index.php?id=' . $mass['id'] . '">' . $mass['text'] . '</a> (' . wch($mass['id']) . ')</div>';
     ++$i;
 }
-echo '<div class="bmenu">大厅里 (' . wch() . ')</div>';
-echo '<p><a href="who.php">谁在聊天室？ (' . wch(0, 1) . ')</a><br/>';
-echo '<a href="index.php?act=moders&amp;id=' . $id . '">版主</a><br/>';
+echo '<div class="bmenu">大厅人数 (' . wch() . ')</div>';
+echo '<p><a href="who.php">谁在聊天室？(' . wch(0, 1) . ')</a><br/>';
+echo '<a href="index.php?act=moders&amp;id=' . $id . '">聊天室版主</a><br/>';
 echo "<a href='../str/usset.php?act=chat'>聊天室设置</a></p>";
 require_once ('../incfiles/end.php');
 

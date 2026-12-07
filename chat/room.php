@@ -14,7 +14,7 @@ switch ($tip) {
             if (empty ($_SESSION['intim'])) {
                 require_once ("../incfiles/head.php");
                 echo "<form action='index.php?act=pass&amp;id=" . $id .
-                "' method='post'><br/>密码 (max. 10):<br/><input type='text' name='parol' size='10' maxlength='10'/><input type='submit' name='submit' value='Ok!'/></form><p><a href='index.php'>大厅</a></p>";
+                "' method='post'><br/>密码（最多 10 位）：<br/><input type='text' name='parol' size='10' maxlength='10'/><input type='submit' name='submit' value='Ok!'/></form><p><a href='index.php'>返回大厅</a></p>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -53,7 +53,7 @@ switch ($tip) {
                     $c = "$c*";
                 }
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm',?,'智多星','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, '提示 ' . $c));
+'0', ?,'', 'm',?,'智多星','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, '提示：' . $c));
                 db_query("update `chat` set otv=? where id=?", array ($e, $prov['id']));
             }
 
@@ -72,7 +72,7 @@ switch ($tip) {
                     $c = "$c*";
                 }
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm',?,'智多星','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, '第二次提示 ' . $c));
+'0', ?,'', 'm',?,'智多星','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, '第二次提示：' . $c));
                 db_query("update `chat` set otv='4' where id=?", array ($prov['id']));
             }
 
@@ -116,7 +116,7 @@ switch ($tip) {
         require_once ('chat_header.php');
         if ($set_chat['carea']) {
             echo "<form action='index.php?act=say&amp;id=" . $id . "' method='post'><textarea cols='" . $set_chat['carea_w'] . "' rows='" . $set_chat['carea_h'] .
-            "' title='请输入消息内容' name='msg'></textarea><br/>";
+            "' title='输入消息内容' name='msg'></textarea><br/>";
             if ($set_user['translit'])
                 echo "<input type='checkbox' name='msgtrans' value='1' /> 转写消息<br/>";
             echo "<input type='submit' title='点击发送' name='submit' value='发言'/><br/></form>";
@@ -209,7 +209,7 @@ switch ($tip) {
                 }
             }
         }
-        echo '<div class="title2"><a href="who.php?id=' . $id . '">谁在聊天室(' . wch($id) . '/' . wch(0, 1) . ')</a></div>';
+        echo '<div class="title2"><a href="who.php?id=' . $id . '">谁在聊天室 (' . wch($id) . '/' . wch(0, 1) . ')</a></div>';
         if ($colmes > $set_chat['chmes']) {
             echo '<p>' . pagenav('?id=' . $id . '&amp;', $start, $colmes, $set_chat['chmes']) . '</p>';
             echo '<p><form action="index.php" method="get">

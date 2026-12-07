@@ -42,11 +42,11 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
         echo "剪辑文件 $muz1[name]<br/><input type='hidden' name='url' value='" . $mp3 . "'/>";
     }
     else {
-        echo "链接： MP3:<br/><input type='text' title='请输入 URL' name='url' value='http://'/><br/>";
+        echo "MP3 链接：<br/><input type='text' title='请输入 URL' name='url' value='http://'/><br/>";
         echo "<input type='submit' name='a' value='信息'/><br/>";
     }
     if (!empty ($mp3) && $id3->getTag('bitrate') == "0") {
-        echo "无法识别编码格式<br/>只能按大小剪辑<br/>";
+        echo "无法识别编码格式<br/>仅支持按大小剪辑<br/>";
     }
     echo "<input type='hidden' name='fid' value='" . $id . "'/>剪辑方式：<br/>
 <select title='选择方式' name='way'>
@@ -55,12 +55,12 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
         echo "<option value='time'>按时间</option>";
     }
     echo "</select><br/>
-开始位置（KB 或秒）：<br/>
-<input type='text' title='片段开头' name='s'/><br/>
+起始位置（KB 或秒）：<br/>
+<input type='text' title='片段起点' name='s'/><br/>
 <input type='hidden' name='rnd' value='" . $rand .
     "'/>
 结束位置（KB 或秒）：<br/>
-<input type='text' title='片段结尾' name='p'/><br/>
+<input type='text' title='片段终点' name='p'/><br/>
 <input type='submit' name='a' value='剪辑'/>
 </form>";
 
@@ -76,20 +76,20 @@ else {
     $way = check(trim($_POST['way']));
     $error = 0;
     if (!preg_match('/^(http:\/\/)([a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z;]{2,3}))|(([0-9]{1,3}\.){3}([0-9]{1,3}))((\/|\?)[a-z0-9~#%&\'_\+=:;\?\.-])(.mp3)$/i', $url)) {
-        print "这不是 MP3!<br/>";
+        print "这不是 MP3 文件！<br/>";
         $error = 1;
     }
     if ($a != "信息") {
         if (!isset ($s) || empty ($s)) {
-            print "您没有输入开始位置！<br/> ";
+            print "您尚未输入起始数值！<br/> ";
             $error = 2;
         }
         if (!isset ($p) || empty ($p)) {
-            print "您没有输入结束位置！<br/> ";
+            print "您尚未输入结束数值！<br/> ";
             $error = 2;
         }
         if ($error == 2) {
-            echo "<a href='?act=cut&amp;id=" . $fid . "'>请改正！</a><br/>";
+            echo "<a href='?act=cut&amp;id=" . $fid . "'>修改！</a><br/>";
         }
     }
     if ($error == 0) {
@@ -148,10 +148,10 @@ else {
                 if (!empty ($_SESSION['rand'])) {
                     $fp = fopen($randintval, "xb");
                     if (!fwrite($fp, $filefp) === false) {
-                        print "文件剪辑成功！<br/>链接 5 分钟内有效<br/>
+                        print "文件剪辑成功！<br/>链接有效期为 5 分钟<br/>
 <a href='?act=mp3&amp;r=" . $randint . "'>下载</a><br/>";
 
-                        echo "<a href='?act=cut'>再剪一次！</a><br/>";
+                        echo "<a href='?act=cut'>再剪一个！</a><br/>";
                         unset ($_SESSION['rand']);
                     }
                 }

@@ -7,12 +7,12 @@ if (!empty ($_POST['srh'])) {
     $srh = trim($_POST['srh']);
 }
 else {
-    echo "您没有输入搜索条件！<br/><a href='?'>返回分类</a><br/>";
+    echo "您未输入搜索条件！<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 if (mb_strlen($_POST['srh']) < 2) {
-    echo "搜索词至少需要 2 个字符。<br/><a href='?'>返回分类</a><br/>";
+    echo "搜索关键词不能少于 2 个字符。<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -70,11 +70,11 @@ while ($array = $psk->fetch()) {
 }
 $g = count($res);
 if ($g == 0) {
-    echo "<br/>没有找到符合条件的结果<br/>";
+    echo "<br/>未找到符合条件的结果<br/>";
 }
 else {
     $srh = htmlentities($srh, ENT_QUOTES, 'UTF-8');
-    echo "<b>搜索结果</b><br/><br/>搜索条件： <b>$srh</b><br/>搜索方式： ";
+    echo "<b>搜索结果</b><br/><br/>搜索关键词：<b>$srh</b><br/>搜索方式：";
 
     if ($mod == 1) {
         echo "按标题<hr/>";
@@ -163,11 +163,11 @@ if ($g > 10) {
     if ($g > $start + 10) {
         echo ' <a href="index.php?act=search&amp;mod=' . $mod . '&amp;srh=' . $srh . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
-    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh . "'/><input type='hidden' name='mod' value='" . $mod .
-    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
+    echo "<form action='index.php'>跳转到页面：<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh . "'/><input type='hidden' name='mod' value='" . $mod .
+    "'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
 }
 if ($g != 0) {
-    echo "<br/>找到匹配项： $g";
+    echo "<br/>找到匹配项：$g";
 }
 echo '<br/><a href="?">返回分类</a><br/>';
 

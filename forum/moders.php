@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 $headmod = 'forummod';
 require_once ("../incfiles/head.php");
 if (empty ($_GET['id'])) {
-    echo "<font color=''>各版块版主</font><hr/>";
+    echo "<font color=''>各分区版主</font><hr/>";
     $f = db_query("select * from `forum` where type='f'  order by realid");
     while ($f1 = $f->fetch()) {
         $mod = db_query("select * from `forum` where type='a' and refid=?", array ($f1['id']));
@@ -66,7 +66,7 @@ else {
     }
     $mod = db_query("select * from `forum` where type='a' and refid=?", array ($mid));
     $mod2 = $mod->rowCount();
-    echo "子论坛版主 <font color='" . $cntem . "'>$pfr</font><br/><br/>";
+    echo "分区版主 <font color='" . $cntem . "'>$pfr</font><br/><br/>";
     if ($mod2 != 0) {
         while ($mod1 = $mod->fetch()) {
             $uz = db_query("select * from `users` where name=?", array ($mod1['from']));
@@ -91,7 +91,7 @@ else {
         echo '<hr/>';
     }
     else {
-        echo '未指定<br/>';
+        echo '暂未指定<br/>';
     }
 }
 echo "<a href='index.php?id=" . $id . "'>返回</a><br/>";

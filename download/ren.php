@@ -28,8 +28,8 @@ if ($rights == 4 || $rights >= 6) {
     }
     else {
         echo "<form action='?act=ren&amp;cat=" . $cat . "' method='post'>";
-        echo "目录显示名称： <br/><input type='text' name='newrus' value='" . $adrdir['text'] . "'/><br/>";
-        echo "<input type='submit' name='submit' value='修改'/></form><br/>";
+        echo "目录显示名称：<br/><input type='text' name='newrus' value='" . $adrdir['text'] . "'/><br/>";
+        echo "<input type='submit' name='submit' value='编辑'/></form><br/>";
     }
 }
 else {

@@ -40,7 +40,7 @@ if (isset ($_POST['submit'])) {
             $text = $type1['text'] . "\r\n\r\n";
             while ($arr = $tema->fetch()) {
                 $txt_tmp = str_replace("[c]", "引用：{", $arr['text']);
-                $txt_tmp = str_replace("[/c]", "}-回复：", $txt_tmp);
+                $txt_tmp = str_replace("[/c]", "} - 回复：", $txt_tmp);
                 $txt_tmp = str_replace("&quot;", "\"", $txt_tmp);
                 $txt_tmp = str_replace("[l]", "", $txt_tmp);
                 $txt_tmp = str_replace("[l/]", "-", $txt_tmp);
@@ -57,7 +57,7 @@ if (isset ($_POST['submit'])) {
             fclose($fp);
             @ chmod("$fp", 0777);
             @ chmod("temtemp/$num.txt", 0777);
-            echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
+            echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>下载链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
             break;
 
         case 2 :
@@ -93,7 +93,7 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
                 $text = "$text $stroka";
                 ++$i;
             }
-            $text = $text . '<p>本主题下载自网站论坛： <b>' . $copyright . '</b></p></body></html>';
+            $text = $text . '<p>本主题下载自站点论坛：<b>' . $copyright . '</b></p></body></html>';
             $num = "$realtime$id";
             $fp = fopen("temtemp/$num.htm", "a+");
             flock($fp, LOCK_EX);
@@ -103,12 +103,12 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
             fclose($fp);
             @ chmod("$fp", 0777);
             @ chmod("temtemp/$num.htm", 0777);
-            echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
+            echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>下载链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
             break;
     }
 }
 else {
-    echo "<p>选择格式<br/><form action='?act=tema&amp;id=" . $id .
+    echo "<p>选择下载格式<br/><form action='?act=tema&amp;id=" . $id .
     "' method='post'><br/><select name='mod'>
 	<option value='1'>.txt</option>
 	<option value='2'>.htm</option>

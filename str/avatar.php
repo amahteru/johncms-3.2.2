@@ -8,7 +8,7 @@ require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    display_error('仅限注册用户');
+    display_error('仅限注册用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -31,7 +31,7 @@ switch ($act) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        echo '<div class="phdr">头像： <b>' . htmlentities(file_get_contents($rootpath . 'avatars/' . $id . '/name.dat'), ENT_QUOTES, 'utf-8') . '</b></div>';
+        echo '<div class="phdr">头像：<b>' . htmlentities(file_get_contents($rootpath . 'avatars/' . $id . '/name.dat'), ENT_QUOTES, 'utf-8') . '</b></div>';
         $array = glob($rootpath . 'avatars/' . $id . '/*.png');
         $total = count($array);
         $end = $start + $kmess;
@@ -45,13 +45,13 @@ switch ($act) {
             }
         }
         else {
-            echo '该分类下没有头像！<br/>';
+            echo '该分类下暂无头像！<br/>';
         }
-        echo '<div class="phdr">共计： ' . $total . '</div>';
+        echo '<div class="phdr">共 ' . $total . ' 个</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('avatar.php?act=cat&amp;id=' . $id . '&amp;', $start, $total, $kmess) . '</p>';
             echo '<p><form action="avatar.php" method="get"><input type="hidden" value="cat" name="act" /><input type="hidden" value="' . $id .
-            '" name="id" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+            '" name="id" /><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
         }
         echo '<p><a href="avatar.php">返回分类</a></p>';
         break;
@@ -60,7 +60,7 @@ switch ($act) {
         if (empty ($_SESSION['refsm'])) {
             $_SESSION['refsm'] = htmlspecialchars($_SERVER['HTTP_REFERER'] ?? '');
         }
-        echo '<div class="phdr"><b>头像库</b></div>';
+        echo '<div class="phdr"><b>头像图库</b></div>';
         $dir = glob($rootpath . 'avatars/*', GLOB_ONLYDIR);
         $total_dir = count($dir);
         for ($i = 0; $i < $total_dir; $i++) {

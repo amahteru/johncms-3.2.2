@@ -11,7 +11,7 @@ if ($rights >= 6) {
     }
     else {
         echo
-        "添加版块。<br/><form action='index.php?act=razd' method='post'>输入名称：<br/><input type='text' name='text'/><br/><input type='checkbox' name='user' value='1'/>用于用户相册<br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php'>返回相册</a><br/>";
+        "添加分类。<br/><form action='index.php?act=razd' method='post'>请输入名称：<br/><input type='text' name='text'/><br/><input type='checkbox' name='user' value='1'/>用于用户个人相册<br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php'>返回相册</a><br/>";
     }
 }
 else {

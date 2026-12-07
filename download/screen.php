@@ -33,12 +33,12 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             if ($scwidth > 320 || $scheight > 320) {
-                echo "图片尺寸不得超过 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
+                echo "图片尺寸不能超过 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
             if (preg_match('/[^a-z0-9.()+_-]/i', $scrname)) {
-                echo "图片名称 $scrname 含有非法字符<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
+                echo "图片名称 $scrname 中包含非法字符<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -48,7 +48,7 @@ if ($rights == 4 || $rights >= 6) {
                 $ch1 = "$filnam.$formfot";
                 @ chmod("$ch1", 0777);
                 @ chmod("$screenroot/$ch1", 0777);
-                echo "截图已上传！<br/>";
+                echo "截图上传成功！<br/>";
                 db_query("update `download` set screen=? where id=?", array ($ch1, $file));
             }
         }
@@ -62,7 +62,7 @@ if ($rights == 4 || $rights >= 6) {
             }
             if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
                 echo
-                "文件名 <b>$tmp_name</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=screen&amp;file="
+                "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=screen&amp;file="
                 . $file . "'>重试</a></div>";
                 require_once ('../incfiles/end.php');
                 exit;
@@ -94,12 +94,12 @@ if ($rights == 4 || $rights >= 6) {
                     $widthf = $sizsf[0];
                     $heightf = $sizsf[1];
                     if ($widthf > 320 || $heightf > 320) {
-                        echo "图片尺寸不得超过 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
+                        echo "图片尺寸不能超过 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                         unlink("$FileName");
                         require_once ('../incfiles/end.php');
                         exit;
                     }
-                    echo '截图已上传！<br/>';
+                    echo '截图上传成功！<br/>';
                     $ch1 = "$filnam.$formfot";
                     db_query("update `download` set screen=? where id=?", array ($ch1, $file));
                 }
@@ -118,10 +118,10 @@ if ($rights == 4 || $rights >= 6) {
         }
         echo "<form action='?act=screen&amp;file=" . $file .
         "' method='post' enctype='multipart/form-data'>
-         选择文件(max. 320*320):<br/>
+         选择文件（最大 320*320）：<br/>
          <input type='file' name='screens'/><hr/>
-对于 Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
-<a href='op:fileselect'>选择文件(</a><hr/>
+适用于 Opera Mini：<br/><input name='fail1' value =''/>&nbsp;<br/>
+<a href='op:fileselect'>选择文件</a><hr/>
 <input type='submit' name='submit' value='上传'/><br/>
          </form>";
     }

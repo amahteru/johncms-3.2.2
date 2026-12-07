@@ -33,7 +33,7 @@ if ($req->rowCount()) {
 $req = db_query("SELECT * FROM `users` WHERE `rights` = '6'");
 if ($req->rowCount()) {
     $i = 0;
-    echo '<div class="bmenu">高级版主</div>';
+    echo '<div class="bmenu">超级版主</div>';
     while ($res = $req->fetch()) {
         echo ($smd % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
@@ -90,8 +90,8 @@ if ($req->rowCount()) {
         ++$kil;
     }
 }
-echo '<div class="phdr">共计： ' . ($sw + $adm + $smd + $lmod + $dmod + $fmod + $cmod + $kil) . '</div>';
-echo '<p><a href="../index.php?act=users">活跃会员</a></p>';
+echo '<div class="phdr">总计：' . ($sw + $adm + $smd + $lmod + $dmod + $fmod + $cmod + $kil) . '</div>';
+echo '<p><a href="../index.php?act=users">社区成员</a></p>';
 require_once ("../incfiles/end.php");
 
 ?>

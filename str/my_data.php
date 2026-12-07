@@ -3,12 +3,12 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'anketa';
-$textl = '编辑资料';
+$textl = '编辑个人资料';
 require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    display_error('仅限注册用户');
+    display_error('仅限注册用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -18,7 +18,7 @@ if ($id && $id != $user_id && $rights >= 7) {
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            echo display_error('您不能编辑职位比您高的用户资料');
+            echo display_error('您无权编辑职位高于您的用户的资料');
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -36,11 +36,11 @@ else {
 
 if ($id && $rights >= 7 && $act == 'reset') {
     db_query("UPDATE `users` SET `set_user` = '', `set_forum` = '', `set_chat` = '' WHERE `id` = ?", array ($user['id']));
-    echo '<div class="gmenu"><p>用户 <b>' . $user['name'] . '</b> 已恢复默认设置<br /><a href="anketa.php?id=' . $user['id'] . '">返回资料</a></p></div>';
+    echo '<div class="gmenu"><p>已为用户 <b>' . $user['name'] . '</b> 恢复默认设置<br /><a href="anketa.php?id=' . $user['id'] . '">返回个人资料</a></p></div>';
     require_once ('../incfiles/end.php');
     exit;
 }
-echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '"><b>' . ($id && $id != $user_id ? '资料' : '个人资料') . '</b></a> | 编辑</div>';
+echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '"><b>' . ($id && $id != $user_id ? '个人资料' : '我的资料') . '</b></a> | 编辑</div>';
 if (isset($_GET['delavatar'])) {
     @unlink('../files/avatar/' . $user['id'] . '.png');
     echo '<div class="rmenu">头像已删除</div>';
@@ -73,17 +73,17 @@ if (isset($_GET['delavatar'])) {
         $user['rights'] = $datauser['rights'];
     if ($rights >= 7) {
         if (mb_strlen($user['name']) < 2)
-            $error[] = '昵称最少 2 个字符';
+            $error[] = '昵称长度不能少于 2 个字符';
         $lat_nick = rus_lat(mb_strtolower($user['name']));
         if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", $lat_nick))
-            $error[] = '昵称含有非法字符<br/>';
+            $error[] = '昵称包含不允许的字符<br/>';
     }
     if ($user['dayb'] || $user['monthb'] || $user['yearofbirth']) {
         if ($user['dayb'] < 1 || $user['dayb'] > 31 || $user['monthb'] < 1 || $user['monthb'] > 12)
             $error[] = '出生日期格式不正确';
     }
     if ($user['icq'] && ($user['icq'] < 10000 || $user['icq'] > 999999999))
-        $error[] = '号码 ICQ 至少要有 5 位数字，最多 10';
+        $error[] = 'ICQ 号码必须为 5 到 10 位数字';
     if (!$error) {
         db_query("UPDATE `users` SET
         `imname` = ?,
@@ -118,10 +118,10 @@ if (isset($_GET['delavatar'])) {
 }
 echo '<form action="my_data.php?id=' . $user['id'] . '" method="post">';
 echo '<div class="gmenu"><p><ul>';
-echo '<li>用户名： <b>' . $user['name_lat'] . '</b></li>';
+echo '<li>用户名：<b>' . $user['name_lat'] . '</b></li>';
 if ($rights >= 7) {
-    echo '<li>昵称：（最少 2，最多 20）<br /><input type="text" value="' . $user['name'] . '" name="name" /></li>';
-    echo '<li>状态：（最多 50）<br /><input type="text" value="' . $user['status'] . '" name="status" /></li>';
+    echo '<li>昵称（2-20 字符）：<br /><input type="text" value="' . $user['name'] . '" name="name" /></li>';
+    echo '<li>状态（最多 50 字符）：<br /><input type="text" value="' . $user['status'] . '" name="status" /></li>';
     echo '<li><a href="my_pass.php?id=' . $id . '">修改密码</a></li>';
 }
 else {
@@ -143,8 +143,8 @@ if (file_exists(('../files/photo/' . $user['id'] . '_small.jpg'))) {
 }
 echo '<small><a href="my_images.php?act=up_photo&amp;id=' . $user['id'] . '">上传</a>' . $link . '</small></li>';
 echo '</ul></p></div>';
-echo '<div class="menu"><p><h3><img src="../images/contacts.png" width="16" height="16" class="left" />&nbsp;个人信息</h3><ul>';
-echo '<li><span class="gray">名字：</span><br /><input type="text" value="' . $user['imname'] . '" name="imname" /></li>';
+echo '<div class="menu"><p><h3><img src="../images/contacts.png" width="16" height="16" class="left" />&nbsp;基本信息</h3><ul>';
+echo '<li><span class="gray">姓名：</span><br /><input type="text" value="' . $user['imname'] . '" name="imname" /></li>';
 echo '<li><span class="gray">出生日期（日.月.年）</span><br />';
 echo '<input type="text" value="' . $user['dayb'] . '" size="2" maxlength="2" name="dayb" />.';
 echo '<input type="text" value="' . $user['monthb'] . '" size="2" maxlength="2" name="monthb" />.';
@@ -153,24 +153,24 @@ echo '<li><span class="gray">城市：</span><br /><input type="text" value="' .
 echo '<li><span class="gray">个人简介：</span><br /><textarea cols="20" rows="4" name="about">' . str_replace('<br />', "\r\n", $user['about']) . '</textarea></li>';
 echo '</ul></p>';
 echo '<p><h3><img src="../images/mail.png" width="16" height="16" class="left" />&nbsp;联系方式</h3><ul>';
-echo '<li><span class="gray">电话号码：</span><br /><input type="text" value="' . $user['mibile'] . '" name="mibile" /></li>';
-echo '<li><span class="gray">E-mail:</span><br /><small>注意！请正确填写您的电子邮箱！<br />找回的密码将发送到这个邮箱。</small><br />';
+echo '<li><span class="gray">手机号：</span><br /><input type="text" value="' . $user['mibile'] . '" name="mibile" /></li>';
+echo '<li><span class="gray">E-mail:</span><br /><small>注意！请准确填写您的电子邮箱地址！<br />找回密码时将发送到此邮箱。</small><br />';
 echo '<input type="text" value="' . $user['mail'] . '" name="mail" /><br />';
-echo '<input name="mailvis" type="checkbox" value="1" ' . ($user['mailvis'] ? 'checked="checked"' : '') . ' />&nbsp;在资料中显示</li>';
+echo '<input name="mailvis" type="checkbox" value="1" ' . ($user['mailvis'] ? 'checked="checked"' : '') . ' />&nbsp;在个人资料中显示</li>';
 echo '<li><span class="gray">ICQ:</span><br /><input type="text" value="' . $user['icq'] . '" name="icq" size="10" maxlength="10" /></li>';
 echo '<li><span class="gray">Skype:</span><br /><input type="text" value="' . $user['skype'] . '" name="skype" /></li>';
 echo '<li><span class="gray">Jabber:</span><br /><input type="text" value="' . $user['jabber'] . '" name="jabber" /></li>';
-echo '<li><span class="gray">网站：</span><br /><input type="text" value="' . $user['www'] . '" name="www" /></li>';
+echo '<li><span class="gray">个人网站：</span><br /><input type="text" value="' . $user['www'] . '" name="www" /></li>';
 echo '</ul></p></div>';
 if ($rights >= 7) {
-    echo '<div class="rmenu"><p><h3><img src="../images/settings.png" width="16" height="16" class="left" />&nbsp;设置</h3><ul>';
+    echo '<div class="rmenu"><p><h3><img src="../images/settings.png" width="16" height="16" class="left" />&nbsp;管理设置</h3><ul>';
     if ($rights == 9) {
-        echo '<li><input name="immunity" type="checkbox" value="1" ' . ($user['immunity'] ? 'checked="checked"' : '') . ' />&nbsp;<span class="green"><b>豁免权</b></span></li>';
-        echo '<li><input name="karma_off" type="checkbox" value="1" ' . ($user['karma_off'] ? 'checked="checked"' : '') . ' />&nbsp;<span class="red"><b>禁止声望投票</b></span></li>';
+        echo '<li><input name="immunity" type="checkbox" value="1" ' . ($user['immunity'] ? 'checked="checked"' : '') . ' />&nbsp;<span class="green"><b>免封禁保护</b></span></li>';
+        echo '<li><input name="karma_off" type="checkbox" value="1" ' . ($user['karma_off'] ? 'checked="checked"' : '') . ' />&nbsp;<span class="red"><b>禁用声望功能</b></span></li>';
     }
     echo '<li><a href="my_pass.php?id=' . $user['id'] . '">修改密码</a></li>';
     echo '<li><a href="my_data.php?act=reset&amp;id=' . $user['id'] . '">重置设置</a></li>';
-    echo '<li>选择性别：<br />';
+    echo '<li>性别：<br />';
     echo '<input type="radio" value="m" name="sex" ' . ($user['sex'] == 'm' ? 'checked="checked"' : '') . '/>&nbsp;男<br />';
     echo '<input type="radio" value="zh" name="sex" ' . ($user['sex'] == 'zh' ? 'checked="checked"' : '') . '/>&nbsp;女</li>';
     echo '</ul></p>';
@@ -181,7 +181,7 @@ if ($rights >= 7) {
         echo '<input type="radio" value="3" name="rights" ' . ($user['rights'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;论坛版主<br />';
         echo '<input type="radio" value="4" name="rights" ' . ($user['rights'] == 4 ? 'checked="checked"' : '') . '/>&nbsp;下载区版主<br />';
         echo '<input type="radio" value="5" name="rights" ' . ($user['rights'] == 5 ? 'checked="checked"' : '') . '/>&nbsp;文库版主<br />';
-        echo '<input type="radio" value="6" name="rights" ' . ($user['rights'] == 6 ? 'checked="checked"' : '') . '/>&nbsp;高级版主<br />';
+        echo '<input type="radio" value="6" name="rights" ' . ($user['rights'] == 6 ? 'checked="checked"' : '') . '/>&nbsp;超级版主<br />';
         if ($rights == 9) {
             echo '<input type="radio" value="7" name="rights" ' . ($user['rights'] == 7 ? 'checked="checked"' : '') . '/>&nbsp;管理员<br />';
             echo '<input type="radio" value="9" name="rights" ' . ($user['rights'] == 9 ? 'checked="checked"' : '') . '/>&nbsp;<span class="red"><b>超级管理员</b></span><br />';
@@ -192,7 +192,7 @@ if ($rights >= 7) {
 }
 echo '<div class="gmenu"><input type="submit" value="保存" name="submit" /></div>';
 echo '</form>';
-echo '<div class="phdr"><a href="anketa.php' . ($id ? '?id=' . $id : '') . '">返回资料</a></div>';
+echo '<div class="phdr"><a href="anketa.php' . ($id ? '?id=' . $id : '') . '">返回个人资料</a></div>';
 
 require_once ('../incfiles/end.php');
 

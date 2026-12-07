@@ -22,7 +22,7 @@ switch ($do
         case 'set' :
         $users = isset ($_POST['users']) ? $_POST['users'] : '';
         if (empty ($_POST['users'])) {
-            echo '<div class="rmenu"><p>您没有选择任何作者<br /><a href="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '">返回</a></p></div>';
+            echo '<div class="rmenu"><p>您尚未选择任何作者<br /><a href="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '">返回</a></p></div>';
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -40,7 +40,7 @@ switch ($do
         $total = $req->rowCount();
         if ($total > 0) {
             echo '<form action="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '&amp;do=set" method="post">';
-            echo '<div class="phdr">帖子筛选</div>';
+            echo '<div class="phdr">筛选帖子</div>';
             $i = 0;
             while ($res = $req->fetch()) {
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
@@ -49,7 +49,7 @@ switch ($do
                 ++$i;
             }
             echo
-            '<div class="phdr"><small>勾选需要的作者后点击按钮 &quot;筛选&quot;<br />筛选后只显示所选作者的帖子。</small></div>';
+            '<div class="phdr"><small>勾选需要的作者并点击“筛选”按钮<br />筛选后将仅显示所选作者发布的帖子。</small></div>';
             echo '<input type="submit" value="筛选" name="submit" /></form>';
         }
         else {

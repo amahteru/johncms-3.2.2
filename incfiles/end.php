@@ -7,7 +7,7 @@ if (!empty ($cms_ads[2]))
 
 echo '</div><div class="fmenu">';
 if ($headmod != "mainpage" || ($headmod == 'mainpage' && $act))
-    echo '<a href=\'' . $home . '\'>首页</a><br/>';
+    echo '<a href=\'' . $home . '\'>返回首页</a><br/>';
 
 if (!empty($set_user['quick_go'])) {
     echo '<form action="' . $home . '/go.php" method="post">';
@@ -32,7 +32,7 @@ if (!$user_id || ($user_id && !empty($set_user['gzip'])))
 if (!$user_id || ($user_id && !empty($set_user['online'])))
     timeonline();
 if (!$user_id || ($user_id && !empty($set_user['movings'])))
-    echo '跳转次数： ' . ($movings ?? '');
+    echo '页面跳转：' . ($movings ?? '');
 counters();
 
 if (!empty ($cms_ads[3]))

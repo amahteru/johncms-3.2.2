@@ -51,7 +51,7 @@ $preview = "$savelist";
 $preview = explode("|", $preview);
 
 $count = count($preview) - 1;
-echo '<b>' . htmlentities($adrfile['name'], ENT_QUOTES, 'UTF-8') . '</b>' . "<br/>文件总数： $count<br/>解压后大小： $obkb KB<br/>您可以单独下载压缩包中的文件<hr/>";
+echo '<b>' . htmlentities($adrfile['name'], ENT_QUOTES, 'UTF-8') . '</b>' . "<br/>文件总数：$count<br/>解压后大小：$obkb KB<br/>您可以从此压缩包中单独下载文件<hr/>";
 
 if (empty ($_GET['page'])) {
     $page = 1;
@@ -139,7 +139,7 @@ if ($count > 10) {
         echo ' <a href="index.php?act=zip&amp;file=' . $file . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
     echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='zip'/><input type='hidden' name='file' value='" . $file .
-    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
+    "'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
 }
 
 echo '<br/><br/><a href="?act=view&amp;file=' . $file . '">返回文件</a><br/>';

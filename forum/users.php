@@ -5,12 +5,12 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 require_once ('../incfiles/head.php');
 $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type` = '1' AND `topic` = ?", array ($id))->fetchColumn();
 if ($topic_vote == 0) {
-    echo '错误！！！<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a>';
+    echo '错误！<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a>';
     require_once ('../incfiles/end.php');
 }
 else {
     $topic_vote = db_query("SELECT `name`, `time`, `count` FROM `forum_vote` WHERE `type` = '1' AND `topic` = ? LIMIT 1", array ($id))->fetch();
-    echo '<div  class="phdr">参与投票的用户 &laquo;<b>' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '</b>&raquo;</div>';
+    echo '<div  class="phdr">参与投票“<b>' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '</b>”的用户</div>';
     $total = db_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `topic`=?", array ($id))->fetchColumn();
     $req = db_query("SELECT `forum_vote_us`.*, `users`.`rights`, `users`.`lastdate`, `users`.`name`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
     FROM `forum_vote_us` LEFT JOIN `users` ON `forum_vote_us`.`user` = `users`.`id`
@@ -22,12 +22,12 @@ else {
         ++$i;
     }
     if ($total == 0)
-        echo '<div class="menu">还没有人参与这个投票！</div>';
-    echo '<div class="phdr">共计： ' . $total . '</div>';
+        echo '<div class="menu">目前还没有人参与此投票！</div>';
+    echo '<div class="phdr">共计：' . $total . '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('index.php?act=users&amp;id=' . $id . '&amp;', $start, $total, $kmess) . '</p>';
         echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="users"/><input type="hidden" name="id" value="' . $id .
-        '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+        '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
     }
     echo '<p><a href="index.php?id=' . $id . '">返回主题</a></p>';
 }

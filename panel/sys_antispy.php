@@ -311,42 +311,42 @@ class scaner {
     }
 }
 
-echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 反间谍</div>';
+echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 安全扫描</div>';
 $scaner = new scaner();
 
 switch ($mod) {
     case 'scan':
         $scaner->scan();
-        echo '<div class="bmenu">按安装包扫描</div>';
+        echo '<div class="bmenu">按发行版校验</div>';
         if (count($scaner->bad_files)) {
-            echo '<div class="rmenu">与安装包不符<br /><small>注意！列表中的所有文件都需要删除，它们会威胁您网站的安全。</small></div>';
+            echo '<div class="rmenu">与原始发行版不一致<br /><small>注意！列表中的所有文件都应删除，因为它们可能对您的站点构成安全威胁。</small></div>';
             echo '<div class="menu">';
             foreach ($scaner->bad_files as $idx => $data) {
                 echo $data['file_path'] . '<br />';
             }
-            echo '</div><div class="rmenu">文件总数： ' . count($scaner->bad_files) .
-                '<br /><small>如果这些文件属于您安装的附加模块，并且您确定它们可靠，可以忽略此警告。</small></div>';
+            echo '</div><div class="rmenu">文件总数：' . count($scaner->bad_files) .
+                '<br /><small>如果检测到的文件属于您自行安装的扩展模块且确认安全可靠，可以忽略此警告。</small></div>';
         } else {
-            echo '<div class="gmenu"><h3>很好！</h3>文件列表与安装包一致</div>';
+            echo '<div class="gmenu"><h3>太棒了！</h3>文件列表与原始发行版完全一致</div>';
         }
         echo '<div class="phdr"><a href="index.php?act=sys_antispy&amp;mod=scan">重新扫描</a></div>';
         break;
 
     case 'snapscan':
         $scaner->snapscan();
-        echo '<div class="bmenu">按快照扫描</div>';
+        echo '<div class="bmenu">按快照校验</div>';
         if (count($scaner->track_files) == 0) {
             echo '<p>尚未创建文件快照。</p><p><a href="index.php?act=sys_antispy&amp;mod=snap">创建快照</a></p>';
         } else {
             if (count($scaner->bad_files)) {
-                echo '<div class="rmenu">与快照不符<br /><small>注意！！！请重点检查此列表中的所有文件。它们是在创建快照后新增或修改的。</small></div>';
+                echo '<div class="rmenu">与快照不一致<br /><small>注意！请重点检查以下列表中的所有文件，它们在创建快照后被新增或修改过。</small></div>';
                 echo '<div class="menu">';
                 foreach ($scaner->bad_files as $idx => $data) {
                     echo $data['file_path'] . '<br />';
                 }
-                echo '</div><div class="rmenu">文件总数： ' . count($scaner->bad_files) . '</div>';
+                echo '</div><div class="rmenu">文件总数：' . count($scaner->bad_files) . '</div>';
             } else {
-                echo '<div class="gmenu">很好！<br />所有文件都与之前的快照一致。</div>';
+                echo '<div class="gmenu">太棒了！<br />所有文件均与此前创建的快照一致。</div>';
             }
             echo '<div class="phdr"><a href="index.php?act=sys_antispy&amp;mod=snapscan">重新扫描</a></div>';
         }
@@ -360,22 +360,22 @@ switch ($mod) {
         } else {
             echo '<div class="bmenu">创建快照</div>';
             echo
-                '<div class="rmenu"><b>注意！！！</b><br />继续之前，请确认扫描模式下发现的所有文件 "<a href="main.php?do=antispy&amp;act=scan">安装包</a>" 和 "<a href="main.php?do=antispy&amp;act=check">按快照</a>" 可靠且没有被擅自修改。</div>';
-            echo '<div class="menu"><p>此操作会列出网站的所有脚本文件，计算校验和并存入数据库，供以后比对。</p>';
+                '<div class="rmenu"><b>注意！</b><br />继续前请确保在“<a href="main.php?do=antispy&amp;act=scan">发行版校验</a>”和“<a href="main.php?do=antispy&amp;act=check">快照校验</a>”中发现的所有文件都是可信的，且不包含未经授权的修改。</div>';
+            echo '<div class="menu"><p>此操作将记录站点中所有脚本文件的列表并计算其校验和，保存至数据库中以供后续比对。</p>';
             echo '<p><form action="index.php?act=sys_antispy&amp;mod=snap" method="post"><input type="submit" name="submit" value="创建快照" /></form></p></div>';
-            echo '<div class="phdr"><a href="index.php?act=sys_antispy">返回</a> （取消）</div>';
+            echo '<div class="phdr"><a href="index.php?act=sys_antispy">返回</a>（取消）</div>';
         }
         break;
 
     default:
         echo '<div class="menu"><p><h3>扫描模式</h3><ul>';
-        echo '<li><a href="index.php?act=sys_antispy&amp;mod=scan">安装包</a><br />';
-        echo '<small>找出 "多余的" 文件，即不属于原始安装包的文件</small></li>';
-        echo '<li><a href="index.php?act=sys_antispy&amp;mod=snapscan">按快照</a><br />';
-        echo '<small>将文件列表和校验和与之前的快照比对。<br />';
-        echo '可发现未知文件和未授权的修改。</small></li>';
+        echo '<li><a href="index.php?act=sys_antispy&amp;mod=scan">发行版校验</a><br />';
+        echo '<small>检测不属于原始发行版的“多余”文件</small></li>';
+        echo '<li><a href="index.php?act=sys_antispy&amp;mod=snapscan">快照校验</a><br />';
+        echo '<small>将当前文件列表和校验和与之前保存的快照进行比对。<br />';
+        echo '可用于发现未知文件及未经授权的修改。</small></li>';
         echo '<li><a href="index.php?act=sys_antispy&amp;mod=snap">创建快照</a><br />';
-        echo '<small>为网站所有脚本文件创建 "快照" 计算校验和并存入数据库</small></li>';
+        echo '<small>为站点中所有脚本文件生成“快照”，计算其校验和并保存至数据库</small></li>';
         echo '</ul></p></div><div class="phdr">&nbsp;</div>';
 }
 

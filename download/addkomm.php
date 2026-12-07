@@ -13,13 +13,13 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
         $flood = antiflood();
         if ($flood){
             require_once ('../incfiles/head.php');
-            echo display_error('您发言过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="index.php?act=komm&amp;id=' . $id . '">返回</a>');
+            echo display_error('您发帖过于频繁<br />请等待 ' . $flood . ' 秒', '<a href="index.php?act=komm&amp;id=' . $id . '">返回</a>');
             require_once ('../incfiles/end.php');
             exit;
         }
         if ($_POST['msg'] == "") {
             require_once ("../incfiles/head.php");
-            echo "您没有输入消息！<br/><a href='?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
+            echo "您尚未输入消息！<br/><a href='?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -41,9 +41,9 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
         require_once ("../incfiles/head.php");
         echo "发表评论<br/><br/><form action='?act=addkomm&amp;id=" . $id .
         "' method='post'>
-内容（最多 500）<br/>
+消息（最多 500 字）<br/>
 <textarea rows='3' title='请输入评论' name='msg' ></textarea><br/><br/>
-<input type='checkbox' name='msgtrans' value='1' title='勾选以转写消息' /> 转写<br/>
+<input type='checkbox' name='msgtrans' value='1' title='勾选以对消息进行转写' /> 转写<br/>
 <input type='submit' title='点击发送' name='submit' value='添加' />
   </form><br/>";
         echo "<a href='index.php?act=trans'>转写</a><br /><a href='../str/smile.php'>表情</a><br/>";
@@ -51,7 +51,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "您还没有登录！<br/>";
+    echo "您尚未登录！<br/>";
 }
 echo '<br/><br/><a href="?act=komm&amp;id=' . $id . '">返回评论</a><br/><a href="?act=view&amp;file=' . $id . '">返回文件</a><br/>';
 

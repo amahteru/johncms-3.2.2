@@ -28,7 +28,7 @@ if ($rights == 4 || $rights >= 6) {
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $newf)) {
             echo
-            "新文件名 <b>$newn</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=renf&amp;file="
+            "新文件名 <b>$newn</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=renf&amp;file="
             . $file . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -36,14 +36,14 @@ if ($rights == 4 || $rights >= 6) {
         $rn = rename("$adrfile[adres]/$adrfile[name]", "$adrfile[adres]/$newf.$tf");
         if ($rn == true) {
             $ch = "$newf.$tf";
-            echo "文件已重命名 <br/>";
+            echo "文件已重命名<br/>";
             db_query("update `download` set name=? where id=?", array ($ch, $file));
         }
     }
     else {
         echo "<form action='?act=renf&amp;file=" . $file . "' method='post'>";
-        echo "名称（不含扩展名）： <br/><input type='text' name='newf' value='" . $stn . "'/><br/>";
-        echo "<input type='submit' name='submit' value='修改'/></form><br/>";
+        echo "名称（不含扩展名）：<br/><input type='text' name='newf' value='" . $stn . "'/><br/>";
+        echo "<input type='submit' name='submit' value='编辑'/></form><br/>";
     }
 }
 else {

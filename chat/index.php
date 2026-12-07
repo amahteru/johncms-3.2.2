@@ -52,7 +52,7 @@ switch ($act) {
             }
             else {
                 require_once ("../incfiles/head.php");
-                echo '<p>确定要清空房间吗？<br/><a href="index.php?act=room&amp;id=' . $id . '&amp;yes">是</a> | <a href="index.php?id=' . $id . '">否</a></p>';
+                echo '<p>确定要清空该房间吗？<br/><a href="index.php?act=room&amp;id=' . $id . '&amp;yes">是</a> | <a href="index.php?id=' . $id . '">否</a></p>';
             }
         }
         require_once ("../incfiles/end.php");
@@ -82,7 +82,7 @@ switch ($act) {
             }
         }
         else {
-            echo "未指定<br/>";
+            echo "暂未指定<br/>";
         }
         echo "<a href='index.php?id=" . $id . "'>返回</a><br/>";
         require_once ("../incfiles/end.php");
@@ -106,7 +106,7 @@ switch ($act) {
         $old = ($rights) ? 5 : 10;
         if ($datauser['lastpost'] > ($realtime - $old)) {
             require_once ("../incfiles/head.php");
-            echo '<p><b>防刷屏！</b><br />您发言过于频繁<br/>间隔 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
+            echo '<p><b>防刷屏限制！</b><br />您发言过于频繁<br/>间隔需满 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -118,7 +118,7 @@ switch ($act) {
                 if (isset ($_POST['submit'])) {
                     if (empty ($_POST['msg'])) {
                         require_once ("../incfiles/head.php");
-                        echo "您没有输入消息！<br/><a href='index.php?act=say&amp;id=" . $id . "'>重试</a><br/>";
+                        echo "您还没有输入消息内容！<br/><a href='index.php?act=say&amp;id=" . $id . "'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
@@ -156,15 +156,15 @@ switch ($act) {
                                 $itg = $datauser['otvetov'] + 1;
                                 switch ($protv1['otv']) {
                                     case "2" :
-                                        $pods = ", 没有使用提示";
+                                        $pods = "未使用提示";
                                         $bls = 5;
                                         break;
                                     case "3" :
-                                        $pods = ", 使用了一次提示";
+                                        $pods = "使用了一次提示";
                                         $bls = 3;
                                         break;
                                     case "4" :
-                                        $pods = ", 使用了两次提示";
+                                        $pods = "使用了两次提示";
                                         $bls = 2;
                                         break;
                                 }
@@ -172,11 +172,11 @@ switch ($act) {
                                 $otvtime = $realtime - $protv1['time'];
                                 if ($datauser['sex'] == "m") {
                                     $tx =
-                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
+                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
                                 }
                                 else {
                                     $tx =
-                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
+                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
                                 }
                                 $mtim = $realtime + 1;
                                 db_query("INSERT INTO `chat` VALUES(
@@ -190,10 +190,10 @@ switch ($act) {
                 }
                 else {
                     require_once ("chat_header.php");
-                    echo '发送消息<br />(max. 500)';
+                    echo '发送消息<br />（最多 500 字）';
                     echo '<div class="title1">' . $type1['text'] . '</div>';
                     echo "<form action='index.php?act=say&amp;id=" . $id . "' method='post'><textarea cols='" . $set_chat['carea_w'] . "' rows='" . $set_chat['carea_h'] .
-                    "' title='请输入消息内容' name='msg'></textarea><br/>";
+                    "' title='输入消息内容' name='msg'></textarea><br/>";
                     if ($set_user['translit'])
                         echo "<input type='checkbox' name='msgtrans' value='1' /> 转写消息<br/>";
                     echo "<input type='submit' title='点击发送' name='submit' value='发送'/></form>";
@@ -212,13 +212,13 @@ switch ($act) {
                     $af1 = $af->rowCount();
                     if ($af1 != 0) {
                         require_once ("../incfiles/head.php");
-                        echo "防刷屏！您发言过于频繁<br/>间隔 10 秒<br/><a href='index.php?id=" . $th . "'>返回</a><br/>";
+                        echo "防刷屏限制！您发言过于频繁<br/>间隔需满 10 秒<br/><a href='index.php?id=" . $th . "'>返回</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
                     if (empty ($_POST['msg'])) {
                         require_once ("../incfiles/head.php");
-                        echo "您没有输入消息！<br/><a href='index.php?act=say&amp;id=" . $id . "'>重试</a><br/>";
+                        echo "您还没有输入消息内容！<br/><a href='index.php?act=say&amp;id=" . $id . "'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
@@ -255,15 +255,15 @@ switch ($act) {
                                 $itg = $datauser['otvetov'] + 1;
                                 switch ($protv1['otv']) {
                                     case "2" :
-                                        $pods = ", 没有使用提示";
+                                        $pods = "未使用提示";
                                         $bls = 5;
                                         break;
                                     case "3" :
-                                        $pods = ", 使用了一次提示";
+                                        $pods = "使用了一次提示";
                                         $bls = 3;
                                         break;
                                     case "4" :
-                                        $pods = ", 使用了两次提示";
+                                        $pods = "使用了两次提示";
                                         $bls = 2;
                                         break;
                                 }
@@ -271,11 +271,11 @@ switch ($act) {
                                 $otvtime = $realtime - $protv1['time'];
                                 if ($datauser['sex'] == "m") {
                                     $tx =
-                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
+                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
                                 }
                                 else {
                                     $tx =
-                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
+                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
                                 }
                                 $mtim = $realtime + 1;
                                 db_query("INSERT INTO `chat` VALUES(
@@ -304,20 +304,20 @@ switch ($act) {
                             echo "<font color='" . $cons . "'> [ON]</font><br/>";
                         }
                         if ($udat['dayb'] == $day && $udat['monthb'] == $mon) {
-                            echo "<font color='" . $cdinf . "'>今天过生日！！！</font><br/>";
+                            echo "<font color='" . $cdinf . "'>今日寿星！！！</font><br/>";
                         }
                         switch ($udat['rights']) {
                             case 7 :
                                 echo ' 管理员 ';
                                 break;
                             case 6 :
-                                echo ' 高级版主 ';
+                                echo ' 超级版主 ';
                                 break;
                             case 5 :
-                                echo ' 文库副管理员 ';
+                                echo ' 文库版主 ';
                                 break;
                             case 4 :
-                                echo ' 下载区副管理员 ';
+                                echo ' 下载区版主 ';
                                 break;
                             case 3 :
                                 echo ' 论坛版主 ';
@@ -343,30 +343,30 @@ switch ($act) {
                             echo "女生<br/>";
                         }
                         if (!empty ($udat['balans'])) {
-                            echo "游戏余额： $udat[balans] 分<br/>";
+                            echo "游戏积分：$udat[balans] 分<br/>";
                         }
                         if ($udat['ban'] == "1" && $udat['bantime'] > $realtime || $udat['ban'] == "2") {
-                            echo "<font color='" . $cdinf . "'>封禁！</font><br/>";
+                            echo "<font color='" . $cdinf . "'>已封禁！</font><br/>";
                         }
                         if (empty ($udat['nastroy'])) {
-                            $nstr = "没有心情";
+                            $nstr = "无心情";
                         }
                         else {
                             $nstr = $udat['nastroy'];
                         }
-                        echo "心情： $udat[nastroy]<br/>";
+                        echo "心情：$udat[nastroy]<br/>";
                     }
-                    echo "在房间中发言 <b>$th1[text]</b><br />给 <b>$type1[from]</b>(max. 500):<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
-                    echo "<textarea cols='40' rows='3' title='输入答案' name='msg'></textarea><br/>";
+                    echo "在房间 <b>$th1[text]</b> 中发言<br />回复 <b>$type1[from]</b>（最多 500 字）：<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
+                    echo "<textarea cols='40' rows='3' title='输入回复内容' name='msg'></textarea><br/>";
                     if ($set_user['translit'])
                         echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
                     echo '<select name="priv">';
-                    echo '<option value="0">所有人</option>';
+                    echo '<option value="0">公开</option>';
                     echo '<option value="1">悄悄话</option>';
                     echo '</select><br/>';
                     echo
                     "语气：<br/><select name='nas'>
-<option value=''>无</option>
+<option value=''>无语气</option>
 <option value='[开心地] '>开心地</option>
 <option value='[难过地] '>难过地</option>
 <option value='[惊讶地] '>惊讶地</option>
@@ -380,8 +380,8 @@ switch ($act) {
 <option value='[震惊地] '>震惊地</option>
 <option value='[沮丧地] '>沮丧地</option>
 <option value='[嘲讽地] '>嘲讽地</option>
-<option value='[躲在椅子底下] '>躲在椅子底下</option>
-<option value='[厚着脸皮] '>厚着脸皮</option>
+<option value='[笑趴了] '>笑趴了</option>
+<option value='[厚脸皮地] '>厚脸皮地</option>
 <option value='[害怕地] '>害怕地</option>
 <option value='[恶狠狠地] '>恶狠狠地</option>
 <option value='[微笑着] '>微笑着</option>
@@ -394,9 +394,9 @@ switch ($act) {
                     echo "<input type='submit' title='点击发送' name='submit' value='发送'/><br/></form>";
                     echo "<a href='index.php?act=trans'>转写</a><br/><a href='../str/smile.php'>表情</a><br/>";
                     if ($ruz != 0) {
-                        echo "<br/><a href='../str/pradd.php?act=write&amp;adr=" . $udat['id'] . "'>发私信</a><br/>";
+                        echo "<br/><a href='../str/pradd.php?act=write&amp;adr=" . $udat['id'] . "'>发送私信</a><br/>";
                         if (($rights == 2 || $rights >= 6)) {
-                            echo "<a href='../" . $admp . "/zaban.php?do=ban&amp;id=" . $udat['id'] . "&amp;chat'>踢</a><br/>";
+                            echo "<a href='../" . $admp . "/zaban.php?do=ban&amp;id=" . $udat['id'] . "&amp;chat'>踢出</a><br/>";
                         }
                     }
                     echo "<a href='index.php?id=" . $type1['refid'] . "'>返回</a><br/>";

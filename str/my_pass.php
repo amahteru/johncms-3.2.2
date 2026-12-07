@@ -8,7 +8,7 @@ require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    display_error('仅限注册用户');
+    display_error('仅限注册用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -18,7 +18,7 @@ if ($id && $id != $user_id && $rights >= 7) {
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            echo display_error('您不能修改职位比您高的用户的密码');
+            echo display_error('您无权修改职位高于您的用户的密码');
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -42,20 +42,20 @@ switch ($act) {
         $newconf = isset ($_POST['newconf']) ? trim($_POST['newconf']) : '';
         if ($rights >= 7) {
             if (!$newpass || !$newconf)
-                $error[] = '请填写所有字段';
+                $error[] = '请填写所有必填项';
         }
         else {
             if (!$oldpass || !$newpass || !$newconf)
-                $error[] = '请填写所有字段';
+                $error[] = '请填写所有必填项';
         }
         if (!$error && $rights < 7 && !pass_verify($oldpass, $user['password']))
-            $error[] = '旧密码错误';
+            $error[] = '原密码输入错误';
         if ($newpass != $newconf)
             $error[] = '两次输入的新密码不一致';
         if (preg_match("/[^\da-zA-Z_]+/", $newpass) && !$error)
-            $error[] = '新密码含有非法字符';
+            $error[] = '新密码包含不允许的字符';
         if (!$error && (strlen($newpass) < 3 || strlen($newpass) > 10))
-            $error[] = '密码长度应为 3 到 10 个字符';
+            $error[] = '密码长度须为 3 到 10 个字符';
         if (!$error) {
             $newhash = password_hash($newpass, PASSWORD_DEFAULT);
             db_query("UPDATE `users` SET `password` = ? WHERE `id` = ? LIMIT 1", array ($newhash, $user['id']));
@@ -71,15 +71,15 @@ switch ($act) {
         break;
 
     default :
-        echo '<div class="phdr"><b>修改密码：</b> ' . $user['name'] . '</div>';
+        echo '<div class="phdr"><b>修改密码：</b>' . $user['name'] . '</div>';
         echo '<form action="my_pass.php?act=change' . ($id ? '&amp;id=' . $id : '') . '" method="post">';
         if (!$id || $rights < 7)
-            echo '<div class="menu"><p>输入旧密码：<br /><input type="password" name="oldpass" /></p></div>';
-        echo '<div class="gmenu"><p>输入新密码：<br /><input type="password" name="newpass" /><br />再次输入密码：<br /><input type="password" name="newconf" />';
+            echo '<div class="menu"><p>请输入原密码：<br /><input type="password" name="oldpass" /></p></div>';
+        echo '<div class="gmenu"><p>请输入新密码：<br /><input type="password" name="newpass" /><br />确认新密码：<br /><input type="password" name="newconf" />';
         echo '</p><p><input type="submit" value="保存" name="submit" />';
         echo '</p></div></form>';
-        echo '<div class="phdr"><small>密码长度 3 到 10 个字符，只能使用拉丁字母和数字。</small></div>';
-        echo '<p><a href="anketa.php?id=' . $user['id'] . '">返回资料</a></p>';
+        echo '<div class="phdr"><small>密码长度为 3-10 个字符，仅允许使用英文字母和数字。</small></div>';
+        echo '<p><a href="anketa.php?id=' . $user['id'] . '">返回个人资料</a></p>';
 }
 
 require_once ('../incfiles/end.php');

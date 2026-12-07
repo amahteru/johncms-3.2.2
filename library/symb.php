@@ -7,11 +7,11 @@ if (isset ($_POST['submit'])) {
         $simvol = intval($_POST['simvol']);
     }
     $_SESSION['symb'] = $simvol;
-    echo "本次会话期间 <br/>每页字符数已设为： $simvol <br/>";
+    echo "当前会话的每页显示字符数<br/>已设为：$simvol <br/>";
 }
 else {
     echo "<form action='?act=symb' method='post'>
-	选择每页字符数：<br/><select name='simvol'>";
+	请选择每页显示的字符数：<br/><select name='simvol'>";
     if (!empty ($_SESSION['symb'])) {
         $realr = $_SESSION['symb'];
         echo "<option value='" . $realr . "'>" . $realr . "</option>";
@@ -23,7 +23,7 @@ else {
 <option value='3000'>3000</option>
 <option value='4000'>4000</option>
 	</select><br/>
-<input type='submit' name='submit' value='ok'/></form>";
+<input type='submit' name='submit' value='确定'/></form>";
 }
 echo "&#187;<a href='?'>返回分类</a><br/>";
 

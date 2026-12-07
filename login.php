@@ -15,13 +15,13 @@ $user_pass = isset($_POST['p']) ? check($_POST['p']) : NULL;
 $user_mem = isset($_POST['mem']) ? 1 : 0;
 $user_code = isset($_POST['code']) ? trim($_POST['code']) : NULL;
 if ($user_pass && !$user_login)
-    $error[] = '您没有输入用户名';
+    $error[] = '请输入用户名';
 if ($user_login && !$user_pass)
-    $error[] = '您没有输入密码';
+    $error[] = '请输入密码';
 if ($user_login && (mb_strlen($user_login) < 2 || mb_strlen($user_login) > 20))
-    $error[] = '用户名长度应为 2 到 20 个字符';
+    $error[] = '用户名长度须在 2 到 20 个字符之间';
 if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 15))
-    $error[] = '密码长度应为 3 到 15 个字符';
+    $error[] = '密码长度须在 3 到 15 个字符之间';
 if (!$error && $user_pass && $user_login) {
     $req = db_query("SELECT * FROM `users` WHERE `name_lat`=? LIMIT 1", array (rus_lat(mb_strtolower($user_login))));
     if ($req->rowCount()) {
@@ -52,7 +52,7 @@ if (!$error && $user_pass && $user_login) {
                     if (!empty($user['regadm']))
                         echo '您的注册申请已被拒绝。<br />原因：<br />' . $user['regadm'];
                     else
-                        echo '抱歉，您的注册申请还未审核。<br />请耐心等待。';
+                        echo '抱歉，您的注册申请尚未审核。<br />请耐心等待。';
                     echo '</p></div>';
                 } else {
                     if (($_POST['mem'] ?? null) == 1) {
@@ -76,18 +76,18 @@ if (!$error && $user_pass && $user_login) {
                     $failed_login = $user['failed_login'] + 1;
                     db_query("UPDATE `users` SET `failed_login` = ? WHERE `id` = ? LIMIT 1", array ($failed_login, $user['id']));
                 }
-                $error[] = '登录失败';
+                $error[] = '登录失败，用户名或密码错误';
             }
         }
     } else {
-        $error[] = '登录失败';
+        $error[] = '登录失败，用户名或密码错误';
     }
 }
 
 if ($display_form) {
     if ($error)
         echo display_error($error);
-    echo '<div class="gmenu"><form action="login.php" method="post">名字：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
+    echo '<div class="gmenu"><form action="login.php" method="post">用户名：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
 }
 
 require_once('incfiles/end.php');

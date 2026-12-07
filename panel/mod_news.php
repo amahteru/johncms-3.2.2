@@ -17,7 +17,7 @@ if (!empty ($set['news'])) {
         $tags = isset ($_POST['tags']) ? intval($_POST['tags']) : 0;
         $kom = isset ($_POST['kom']) ? intval($_POST['kom']) : 0;
         if ($view < 0 || $view > 3 || $size < 50 || $size > 500 || $quantity < 1 || $quantity > 15 || $days < 0 || $days > 15 || $breaks < 0 || $breaks > 1) {
-            echo '<p>错误<br />字段值超出允许范围<br /><a href="news.php">返回</a></p>';
+            echo '<p>错误！<br />输入的数值超出允许范围<br /><a href="news.php">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -31,27 +31,27 @@ if (!empty ($set['news'])) {
         }
         $settings = unserialize($set['news']);
         echo '<form action="index.php?act=mod_news" method="post">';
-        echo '<div class="menu"><p><h3>外观</h3>';
+        echo '<div class="menu"><p><h3>显示样式</h3>';
         echo '&nbsp;<input type="radio" value="1" name="view" ' . ($settings['view'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;标题 + 正文<br />';
-        echo '&nbsp;<input type="radio" value="2" name="view" ' . ($settings['view'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;标题<br />';
-        echo '&nbsp;<input type="radio" value="3" name="view" ' . ($settings['view'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;正文<br />';
+        echo '&nbsp;<input type="radio" value="2" name="view" ' . ($settings['view'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;仅标题<br />';
+        echo '&nbsp;<input type="radio" value="3" name="view" ' . ($settings['view'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;仅正文<br />';
         echo '&nbsp;<input type="radio" value="0" name="view" ' . ($settings['view'] == 0 ? 'checked="checked"' : '') . '/>&nbsp;<b>不显示</b></p>';
         echo '<p>&nbsp;<input name="breaks" type="checkbox" value="1" ' . ($settings['breaks'] ? 'checked="checked"' : '') . ' />&nbsp;换行<br />';
         echo '&nbsp;<input name="smileys" type="checkbox" value="1" ' . ($settings['smileys'] ? 'checked="checked"' : '') . ' />&nbsp;表情<br />';
         echo '&nbsp;<input name="tags" type="checkbox" value="1" ' . ($settings['tags'] ? 'checked="checked"' : '') . ' />&nbsp;标签 (BBcode)<br />';
         echo '&nbsp;<input name="kom" type="checkbox" value="1" ' . ($settings['kom'] ? 'checked="checked"' : '') . ' />&nbsp;评论</p>';
-        echo '<p><h3>文字长度</h3>&nbsp;<input type="text" size="3" maxlength="3" name="size" value="' . $settings['size'] . '" />&nbsp;(50 - 500)</p>';
-        echo '<p><h3>新闻条数</h3>&nbsp;<input type="text" size="3" maxlength="2" name="quantity" value="' . $settings['quantity'] . '" />&nbsp;(1 - 15)</p>';
-        echo '<p><h3>显示多少天？</h3><input type="text" size="3" maxlength="2" name="days" value="' . $settings['days'] . '" />&nbsp;(0 - 15)<br /><small>0 - 不限</small></p>';
-        echo '<p><input type="submit" value="保存设置" name="submit" /></p></div>';
-        echo '<div class="phdr"><a href="../str/news.php">返回新闻</a></div>';
+        echo '<p><h3>正文长度</h3>&nbsp;<input type="text" size="3" maxlength="3" name="size" value="' . $settings['size'] . '" />&nbsp;(50 - 500)</p>';
+        echo '<p><h3>新闻数量</h3>&nbsp;<input type="text" size="3" maxlength="2" name="quantity" value="' . $settings['quantity'] . '" />&nbsp;(1 - 15)</p>';
+        echo '<p><h3>显示天数</h3><input type="text" size="3" maxlength="2" name="days" value="' . $settings['days'] . '" />&nbsp;(0 - 15)<br /><small>0 表示不限制</small></p>';
+        echo '<p><input type="submit" value="保存" name="submit" /></p></div>';
+        echo '<div class="phdr"><a href="../str/news.php">前往新闻</a></div>';
         echo '</form>';
     }
 }
 else {
     $settings = serialize(array('view' => '1', 'size' => '200', 'quantity' => '5', 'days' => '3', 'breaks' => '1', 'smileys' => '0', 'tags' => '0', 'kom' => '1'));
     db_query("INSERT INTO `cms_settings` SET `key` = 'news', `val` = ?", array ($settings));
-    echo '<div class="menu"><p>模块未设置，将使用默认值。<br /></p></div><div class="bmenu"><a href="index.php?act=mod_news">继续</a></div>';
+    echo '<div class="menu"><p>模块尚未配置，将使用默认设置。<br /></p></div><div class="bmenu"><a href="index.php?act=mod_news">继续</a></div>';
 }
 
 echo '<p><a href="index.php">管理面板</a></p>';

@@ -3,13 +3,13 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'anketa';
-$textl = '编辑资料';
+$textl = '编辑个人资料';
 require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 require_once ('../incfiles/class_upload.php');
 
 if (!$user_id) {
-    display_error('仅限注册用户');
+    display_error('仅限注册用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -19,7 +19,7 @@ if ($id && $id != $user_id && $rights >= 7) {
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            echo display_error('您不能编辑职位比您高的用户资料');
+            echo display_error('您无权编辑职位高于您的用户的资料');
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -52,8 +52,8 @@ switch ($act) {
                 $handle->image_convert = 'png';
                 $handle->process('../files/avatar/');
                 if ($handle->processed) {
-                    echo '<div class="gmenu"><p>头像已上传<br /><a href="my_data.php?id=' . $user['id'] . '">继续</a></p></div>';
-                    echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">返回资料</a></div>';
+                    echo '<div class="gmenu"><p>头像上传成功<br /><a href="my_data.php?id=' . $user['id'] . '">继续</a></p></div>';
+                    echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">返回个人资料</a></div>';
                 }
                 else {
                     echo display_error($handle->error);
@@ -67,10 +67,10 @@ switch ($act) {
             echo '<input type="hidden" name="MAX_FILE_SIZE" value="' . (1024 * $flsz) . '" />';
             echo '</p><p><input type="submit" name="submit" value="上传" />';
             echo '</p></div></form>';
-            echo '<div class="phdr"><small>允许上传的文件类型 JPG, JPEG, PNG, GIF<br />文件大小不得超过 ' . $flsz . ' KB。<br />';
-            echo '无论原图分辨率是多少，都会被转换为 32x32<br />';
-            echo '新图片将替换旧图片（如果有）';
-            echo '为获得最佳效果，原图应为正方形</small></div>';
+            echo '<div class="phdr"><small>支持上传 JPG、JPEG、PNG、GIF 格式图片<br />文件大小不得超过 ' . $flsz . ' KB。<br />';
+            echo '无论原图分辨率如何，都会自动调整为 32×32 像素<br />';
+            echo '新图片将替换原有头像（如有）。<br />';
+            echo '为获得最佳效果，建议上传正方形图片</small></div>';
         }
         break;
 
@@ -98,8 +98,8 @@ switch ($act) {
                     $handle->image_convert = 'jpg';
                     $handle->process('../files/photo/');
                     if ($handle->processed) {
-                        echo '<div class="gmenu"><p>照片已上传<br /><a href="my_data.php?id=' . $user['id'] . '">继续</a></p></div>';
-                        echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">返回资料</a></div>';
+                        echo '<div class="gmenu"><p>照片上传成功<br /><a href="my_data.php?id=' . $user['id'] . '">继续</a></p></div>';
+                        echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">返回个人资料</a></div>';
                     }
                     else {
                         echo display_error($handle->error);
@@ -117,9 +117,9 @@ switch ($act) {
             echo '<input type="hidden" name="MAX_FILE_SIZE" value="' . (1024 * $flsz) . '" />';
             echo '</p><p><input type="submit" name="submit" value="上传" />';
             echo '</p></div></form>';
-            echo '<div class="phdr"><small>允许上传的文件类型 JPG, JPEG, PNG, GIF<br />文件大小不得超过 ' . $flsz . 'KB。<br />';
-            echo '无论原图分辨率是多少，都会被缩放到不超过 640x480<br />';
-            echo '新图片将替换旧图片（如果有）</small></div>';
+            echo '<div class="phdr"><small>支持上传 JPG、JPEG、PNG、GIF 格式图片<br />文件大小不得超过 ' . $flsz . ' KB。<br />';
+            echo '无论原图分辨率如何，都会自动调整至不超过 640×480 像素<br />';
+            echo '新图片将替换原有照片（如有）</small></div>';
         }
         break;
 }

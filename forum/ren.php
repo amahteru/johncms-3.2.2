@@ -31,7 +31,7 @@ if ($rights == 3 || $rights >= 6) {
         $pt = db_query("select * from `forum` where type='t' and refid=? and text=?", array ($ms['refid'], $nn));
         if ($pt->rowCount() != 0) {
             require_once ("../incfiles/head.php");
-            echo "错误！本版块中已有同名主题<br/><a href='index.php?act=ren&amp;id=" . $id . "'>重试</a><br/>";
+            echo "错误！该板块中已存在同名主题<br/><a href='index.php?act=ren&amp;id=" . $id . "'>重试</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -45,7 +45,7 @@ if ($rights == 3 || $rights >= 6) {
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "禁止访问！！！<br>";
+    echo "无权访问！<br>";
 }
 echo "<a href='index.php?'>返回论坛</a><br/>";
 

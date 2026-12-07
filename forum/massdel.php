@@ -14,7 +14,7 @@ if ($rights == 3 || $rights >= 6) {
     }
     else {
         if (empty ($_POST['delch'])) {
-            echo '<p>您没有选择要删除的内容<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
+            echo '<p>您未选择要删除的帖子<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -23,7 +23,7 @@ if ($rights == 3 || $rights >= 6) {
         }
         $_SESSION['dc'] = $dc;
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
-        echo '<p>确定要删除这些帖子吗？<br/><a href="index.php?act=massdel&amp;yes">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+        echo '<p>您确定要删除所选帖子吗？<br/><a href="index.php?act=massdel&amp;yes">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
     }
 }
 

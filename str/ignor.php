@@ -13,7 +13,7 @@ if (!empty ($_SESSION['uid'])) {
         case "add" :
             echo '<div class="phdr">加入黑名单</div>';
             echo "<form action='ignor.php?act=edit&amp;add=1' method='post'>
-	 输入昵称<br/>";
+	 请输入昵称<br/>";
             echo "<input type='text' name='nik' value='' /><br/>
  <input type='submit' value='添加' />
   </form>";
@@ -45,35 +45,35 @@ if (!empty ($_SESSION['uid'])) {
             $addc1 = $addc->rowCount();
             if ($add == 1) {
                 if (($addc2['rights'] ?? null) >= 1 || empty($nik)) {
-                    echo '<p>不能把管理人员加入黑名单！！！<br/><a href="ignor.php">返回列表</a></p>';
+                    echo '<p>不能将管理人员加入黑名单！<br/><a href="ignor.php">返回列表</a></p>';
                     require_once ("../incfiles/end.php");
                     exit;
                 }
                 if ($adc1 == 0) {
                     if ($addc1 == 1) {
                         db_query("insert into `privat` values(0,'','',?,'','','','','0',?,'',?,'')", array ($realtime, $login, $nik));
-                        echo "用户已加入黑名单<br/>";
+                        echo "已将该用户加入黑名单<br/>";
                     }
                     else {
-                        echo "数据库中没有该用户名<br/>";
+                        echo "数据库中不存在该用户名<br/>";
                     }
                 }
                 else {
-                    echo "该用户名已在您的黑名单中<br/>";
+                    echo "该用户已在您的黑名单中<br/>";
                 }
             }
             else {
                 if ($adc1 == 1) {
                     if ($addc1 == 1) {
                         db_query("delete from `privat` where me=? and ignor=?", array ($login, $nik));
-                        echo "用户已移出黑名单<br/>";
+                        echo "已将该用户移出黑名单<br/>";
                     }
                     else {
-                        echo "数据库中没有该用户名<br/>";
+                        echo "数据库中不存在该用户名<br/>";
                     }
                 }
                 else {
-                    echo "该用户名不在您的黑名单中<br/>";
+                    echo "您的黑名单中没有该用户<br/>";
                 }
             }
             echo "<p><a href='?'>返回列表</a><br />";
@@ -84,7 +84,7 @@ if (!empty ($_SESSION['uid'])) {
             $res = $req->fetch();
             if ($req->rowCount() == 1) {
                 db_query("DELETE FROM `privat` WHERE `id`=?", array ($id));
-                echo '<p>用户 <b>' . $res['ignor'] . '</b> 已移出黑名单</p>';
+                echo '<p>已将用户 <b>' . $res['ignor'] . '</b> 移出黑名单</p>';
             }
             else {
                 echo '<p>错误</p>';
@@ -110,12 +110,12 @@ if (!empty ($_SESSION['uid'])) {
                 }
                 echo ' <a href="ignor.php?act=del&amp;id=' . $mass['id'] . '">[X]</a></div>';
             }
-            echo '<p><a href="?act=add">把用户加入黑名单</a><br />';
+            echo '<p><a href="?act=add">添加用户到黑名单</a><br />';
             break;
     }
 }
 
-echo "<a href='../index.php?act=cab'>返回个人中心</a></p>";
+echo "<a href='../index.php?act=cab'>个人中心</a></p>";
 require_once ("../incfiles/end.php");
 
 ?>

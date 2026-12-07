@@ -9,7 +9,7 @@ if ($_GET['id'] == "") {
     exit;
 }
 if (!$set['mod_down_comm'] || $rights < 7) {
-    echo '<p>评论已关闭<br/><a href="index.php">返回下载区</a></p>';
+    echo '<p>评论功能已关闭<br/><a href="index.php">返回下载区</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -19,7 +19,7 @@ $fayl = db_query("select * from `download` where type='file' and id=?", array ($
 $fayl1 = $fayl->fetch();
 echo "评论文件 <font color=''>$fayl1[name]</font><br/>";
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
-    echo "<a href='?act=addkomm&amp;id=" . $id . "'>发表</a><br/>";
+    echo "<a href='?act=addkomm&amp;id=" . $id . "'>发表评论</a><br/>";
 }
 if (empty ($_GET['page'])) {
     $page = 1;
@@ -161,9 +161,9 @@ if ($countm > $kmess) {
         echo ' <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
     echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='id' value='" . $id .
-    "'/><input type='hidden' name='act' value='komm'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
+    "'/><input type='hidden' name='act' value='komm'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
 }
-echo "<br/>评论总数： $countm";
+echo "<br/>评论总数：$countm";
 echo '<br/><a href="?act=view&amp;file=' . $id . '">返回文件</a><br/>';
 
 ?>

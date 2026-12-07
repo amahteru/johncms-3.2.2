@@ -13,7 +13,7 @@ switch ($act) {
             require_once('../incfiles/end.php');
             exit;
         }
-        echo '<div class="phdr"><b>表情：</b> ' . htmlentities(file_get_contents($rootpath . 'smileys/user/' . $id . '/name.dat'), ENT_QUOTES, 'utf-8') . '</div>';
+        echo '<div class="phdr"><b>表情：</b>' . htmlentities(file_get_contents($rootpath . 'smileys/user/' . $id . '/name.dat'), ENT_QUOTES, 'utf-8') . '</div>';
         $array = array();
         $dir = opendir('../smileys/user/' . $id);
         while ($file = readdir($dir)) {
@@ -33,13 +33,13 @@ switch ($act) {
                 echo '<img src="../smileys/user/' . $id . '/' . $array[$i] . '" alt="" /> - :' . $smile . ': 或 :' . trans($smile) . ':</div>';
             }
         } else {
-            echo '该分类下没有表情！<br/>';
+            echo '该分类下暂无表情！<br/>';
         }
-        echo '<div class="phdr">共计： ' . $total . '</div>';
+        echo '<div class="phdr">总计：' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('smile.php?act=cat&amp;id=' . $id . '&amp;', $start, $total, $kmess) . '</p>';
             echo '<p><form action="smile.php" method="get"><input type="hidden" value="cat" name="act" /><input type="hidden" value="' . $id .
-                '" name="id" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                '" name="id" /><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
         }
         echo '<p><a href="smile.php">返回分类</a></p>';
         break;
@@ -50,7 +50,7 @@ switch ($act) {
             require_once('../incfiles/end.php');
             exit;
         }
-        echo '<div class="phdr"><b>表情：</b> 管理团队专用</div>';
+        echo '<div class="phdr"><b>表情：</b>管理团队专用</div>';
         $array = array();
         $dir = opendir('../smileys/admin');
         while ($file = readdir($dir)) {
@@ -70,12 +70,12 @@ switch ($act) {
                 echo '<img src="../smileys/admin/' . $array[$i] . '" alt="" /> - :' . $smile . ': 或 :' . trans($smile) . ':</div>';
             }
         } else {
-            echo '该分类下没有表情！<br/>';
+            echo '该分类下暂无表情！<br/>';
         }
-        echo '<div class="phdr">共计： ' . $total . '</div>';
+        echo '<div class="phdr">总计：' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('smile.php?act=adm&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="smile.php" method="get"><input type="hidden" value="adm" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+            echo '<p><form action="smile.php" method="get"><input type="hidden" value="adm" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
         }
         echo '<p><a href="smile.php">返回分类</a></p>';
         break;

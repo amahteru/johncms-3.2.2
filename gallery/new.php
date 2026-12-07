@@ -107,7 +107,7 @@ if ($totalnew != 0) {
             $vrf1 = date("d.m.y / H:i", $vrf);
             $kom = db_query("select * from `gallery` where type='km' and refid=?", array ($newf['id']));
             $kom1 = $kom->rowCount();
-            echo "</a><br/>添加于： $vrf1<br/>说明： $newf[text]<br/><a href='index.php?act=komm&amp;id=" . $newf['id'] . "'>评论</a> ($kom1)<br/>";
+            echo "</a><br/>上传时间：$vrf1<br/>说明：$newf[text]<br/><a href='index.php?act=komm&amp;id=" . $newf['id'] . "'>评论</a> ($kom1)<br/>";
             $al = db_query("select * from `gallery` where type = 'al' and id = ?", array ($newf['refid']));
             $al1 = $al->fetch();
             $rz = db_query("select * from `gallery` where type = 'rz' and id = ?", array ($al1['refid']));
@@ -170,12 +170,12 @@ if ($totalnew != 0) {
             echo ' <a href="index.php?act=new&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
         }
         echo
-        "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='new'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
+        "<form action='index.php'>跳转到页码：<br/><input type='hidden' name='act' value='new'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
     }
-    echo "<br/>最近 3 天的新照片总数： $totalnew";
+    echo "<br/>最近 3 天新增照片总数：$totalnew";
 }
 else {
-    echo "<br/>最近 3 天没有新照片";
+    echo "<br/>最近 3 天内没有新照片";
 }
 echo "<br/><a href='index.php?'>返回相册</a><br/>";
 

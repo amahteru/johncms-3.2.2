@@ -3,7 +3,7 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'users';
-$textl = '用户';
+$textl = '用户列表';
 require_once("../incfiles/core.php");
 require_once("../incfiles/head.php");
 
@@ -17,12 +17,12 @@ while ($res = $req->fetch()) {
     echo show_user($res, 1, (($rights > 1) ? 2 : 0)) . '</div>';
     ++$i;
 }
-echo '<div class="phdr">共计： ' . $total . '</div><p>';
+echo '<div class="phdr">总计：' . $total . '</div><p>';
 if ($total > $kmess) {
     echo '<p>' . pagenav('users.php?', $start, $total, $kmess) . '</p>';
-    echo '<p><form action="users.php" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+    echo '<p><form action="users.php" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
 }
-echo '<a href="users_search.php">查找用户</a><br /><a href="' . ($_SESSION['refsm'] ?? '') . '">返回</a></p>';
+echo '<a href="users_search.php">搜索用户</a><br /><a href="' . ($_SESSION['refsm'] ?? '') . '">返回</a></p>';
 
 require_once("../incfiles/end.php");
 

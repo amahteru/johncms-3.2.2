@@ -2,7 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-$textl = '论坛最新';
+$textl = '论坛 - 新帖';
 $headmod = 'forumnew';
 require_once ("../incfiles/head.php");
 echo '<p><a href="index.php">返回论坛</a></p>';
@@ -45,8 +45,8 @@ if ($user_id) {
                 break;
 
             case 'select' :
-            echo '<div class="phdr"><b>按时间段显示</b></div>';
-            echo '<div class="menu"><p><form action="index.php?act=new&amp;do=all" method="post">时间段（小时）：<br/>';
+            echo '<div class="phdr"><b>按时间段查看</b></div>';
+            echo '<div class="menu"><p><form action="index.php?act=new&amp;do=all" method="post">时间范围（小时）：<br/>';
             echo '<input type="text" maxlength="3" name="vr" value="24" size="3"/>';
             echo '<input type="hidden" name="act" value="all"/><input type="submit" name="submit" value="显示"/></form></p></div>';
             echo '<div class="phdr"><a href="index.php?act=new">返回</a></div>';
@@ -55,7 +55,7 @@ if ($user_id) {
         case 'all' :
             $vr = isset ($_REQUEST['vr']) ? abs(intval($_REQUEST['vr'])) : null;
             if (!$vr) {
-                echo "您没有输入时间！<br/><a href='index.php?act=new&amp;do=all'>重试</a><br/>";
+                echo "您未输入时间！<br/><a href='index.php?act=new&amp;do=all'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -68,7 +68,7 @@ if ($user_id) {
             }
             $count = $req->fetchColumn();
             if ($count > 0) {
-                echo '<div class="phdr"><b>该时间段内的全部 ' . $vr . ' 小时</b></div>';
+                echo '<div class="phdr"><b>最近 ' . $vr . ' 小时内的全部主题</b></div>';
                 if ($rights == 9) {
                     $req = db_query("SELECT * FROM `forum` WHERE `type`='t' AND `time` > ? ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($vr1));
                 }
@@ -107,7 +107,7 @@ if ($user_id) {
                     echo '</div></div>';
                     ++$i;
                 }
-                echo '<div class="phdr">共计： ' . $count . '</div>';
+                echo '<div class="phdr">共计：' . $count . '</div>';
                 if ($count > $kmess) {
                     echo '<p>' . pagenav('index.php?act=new&amp;do=all&amp;vr=' . $vr . '&amp;', $start, $count, $kmess) . '</p>';
                     echo '<p><form action="index.php" method="get">
@@ -116,11 +116,11 @@ if ($user_id) {
 					<input type="hidden" name="vr" value="' . $vr .
                     '"/>
 					<input type="text" name="page" size="2"/>
-					<input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+					<input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
                 }
             }
             else {
-                echo '<p>所选时间段内论坛没有新内容。</p>';
+                echo '<p>所选时间段内论坛暂无新内容。</p>';
             }
             echo '<p><a href="index.php?act=new">返回</a></p>';
             break;
@@ -128,7 +128,7 @@ if ($user_id) {
         default :
             $total = forum_new();
             if ($total > 0) {
-                echo '<div class="phdr"><b>未读</b></div>';
+                echo '<div class="phdr"><b>未读主题</b></div>';
                 $req = db_query("SELECT * FROM `forum`
                 LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = ?
                 WHERE `forum`.`type`='t'" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . "
@@ -168,17 +168,17 @@ if ($user_id) {
                     echo '</div></div>';
                     ++$i;
                 }
-                echo '<div class="phdr">共计： ' . $total . '</div>';
+                echo '<div class="phdr">共计：' . $total . '</div>';
                 if ($total > $kmess) {
                     echo '<p>' . pagenav('index.php?act=new&amp;', $start, $total, $kmess) . '</p>';
-                    echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                    echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
                 }
-                echo '<p><a href="index.php?act=new&amp;do=reset">重置！</a><br/>';
+                echo '<p><a href="index.php?act=new&amp;do=reset">全部标为已读！</a><br/>';
             }
             else {
-                echo '<p>没有未读主题。</p><p>';
+                echo '<p>暂无未读主题。</p><p>';
             }
-            echo '<a href="index.php?act=new&amp;do=select">按时间段显示</a></p>';
+            echo '<a href="index.php?act=new&amp;do=select">按时间段查看</a></p>';
             break;
     }
 }

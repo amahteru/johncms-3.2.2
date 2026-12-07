@@ -2,7 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-$textl = '谁在论坛？';
+$textl = '论坛在线用户';
 $headmod = $id ? 'forum,' . $id : 'forumwho';
 require_once('../incfiles/head.php');
 $onltime = $realtime - 300;
@@ -18,8 +18,8 @@ if ($id) {
     $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $res = $req->fetch();
-        echo '<div class="phdr"><b>谁在主题中</b> &quot;' . $res['text'] . '&quot;</div>';
-        echo '<div class="bmenu">列表 ' . ($do == 'guest' ? '游客' : '已登录用户') . '</div>';
+        echo '<div class="phdr"><b>正在浏览主题</b>“' . $res['text'] . '”的用户</div>';
+        echo '<div class="bmenu">' . ($do == 'guest' ? '游客' : '已登录用户') . '列表</div>';
         $total = db_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('forum,' . $id))->fetchColumn();
         if ($total) {
             $req =
@@ -33,16 +33,16 @@ if ($id) {
                 ++$i;
             }
         } else {
-            echo '<div class="menu"><p>没有人</p></div>';
+            echo '<div class="menu"><p>暂无在线人员</p></div>';
         }
     } else {
         header('Location: index.php');
     }
-    echo '<div class="phdr">共计： ' . $total . '</div>';
+    echo '<div class="phdr">共计：' . $total . '</div>';
     echo '<p><a href="index.php?id=' . $id . '&amp;act=who' . ($do == 'guest' ? '">显示已登录用户' : '&amp;do=guest">显示游客') . '</a><br /><a href="index.php?id=' . $id . '">返回主题</a></p>';
 } else {
-    echo '<div class="phdr"><b>谁在论坛</b></div>';
-    echo '<div class="bmenu">列表 ' . ($do == 'guest' ? '游客' : '已登录用户') . '</div>';
+    echo '<div class="phdr"><b>论坛在线用户</b></div>';
+    echo '<div class="bmenu">' . ($do == 'guest' ? '游客' : '已登录用户') . '列表</div>';
     $total = db_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%'")->fetchColumn();
     if ($total) {
         $req = db_query("SELECT * FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%' ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT " . $start . ", " . $kmess);
@@ -56,31 +56,31 @@ if ($id) {
                     break;
 
                 case 'forumwho':
-                    $place = '在本列表中';
+                    $place = '正在查看在线列表';
                     break;
 
                 case 'forumfiles':
-                    $place = '<a href="index.php?act=files">在看论坛文件</a>';
+                    $place = '<a href="index.php?act=files">正在浏览论坛文件</a>';
                     break;
 
                 case 'forumnew':
-                    $place = '<a href="index.php?act=new">在看未读内容</a>';
+                    $place = '<a href="index.php?act=new">正在查看未读主题</a>';
                     break;
 
                 case 'forumsearch':
-                    $place = '<a href="search.php">在搜索论坛</a>';
+                    $place = '<a href="search.php">正在搜索论坛</a>';
                     break;
 
                 case 'forumlaw':
-                    $place = '<a href="index.php?act=read">在读论坛规则</a>';
+                    $place = '<a href="index.php?act=read">正在阅读论坛规则</a>';
                     break;
 
                 case 'forummod':
-                    $place = '<a href="index.php?act=moders">在看版主列表</a>';
+                    $place = '<a href="index.php?act=moders">正在查看版主列表</a>';
                     break;
 
                 case 'forumfaq':
-                    $place = '<a href="index.php?act=faq">在看 FAQ</a>';
+                    $place = '<a href="index.php?act=faq">正在查看 FAQ</a>';
                     break;
 
                 default:
@@ -92,22 +92,22 @@ if ($id) {
                             $link = '<a href="index.php?id=' . $where[1] . '">' . $res_t['text'] . '</a>';
                             switch ($res_t['type']) {
                                 case 'f':
-                                    $place = '在分类中 &quot;' . $link . '&quot;';
+                                    $place = '在分类“' . $link . '”';
                                     break;
 
                                 case 'r':
-                                    $place = '在版块中 &quot;' . $link . '&quot;';
+                                    $place = '在板块“' . $link . '”';
                                     break;
 
                                 case 't':
-                                    $place = (isset($where[2]) ? '在主题中发帖 &quot;' : '在主题中 &quot;') . $link . '&quot;';
+                                    $place = (isset($where[2]) ? '正在回复主题“' : '在主题“') . $link . '”';
                                     break;
 
                                 case 'm':
                                     $req_m = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($res_t['refid']));
                                     if ($req_m->rowCount()) {
                                         $res_m = $req_m->fetch();
-                                        $place = (isset($where[2]) ? '在主题中回复' : '在主题中') . ' &quot;<a href="index.php?id=' . $res_t['refid'] . '">' . $res_m['text'] . '</a>&quot;';
+                                        $place = (isset($where[2]) ? '正在回复主题' : '在主题') . '“<a href="index.php?id=' . $res_t['refid'] . '">' . $res_m['text'] . '</a>”';
                                     }
                                     break;
                             }
@@ -119,12 +119,12 @@ if ($id) {
             ++$i;
         }
     } else {
-        echo '<div class="menu"><p>没有人</p></div>';
+        echo '<div class="menu"><p>暂无在线人员</p></div>';
     }
-    echo '<div class="phdr">共计： ' . $total . '</div>';
+    echo '<div class="phdr">共计：' . $total . '</div>';
     if ($total > 10) {
         echo '<p>' . pagenav('index.php?act=who&amp;' . ($do == 'guest' ? 'do=guest&amp;' : ''), $start, $total, $kmess) . '</p>';
-        echo '<p><form action="index.php?act=who' . ($do == 'guest' ? '&amp;do=guest' : '') . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+        echo '<p><form action="index.php?act=who' . ($do == 'guest' ? '&amp;do=guest' : '') . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
     }
     echo '<p><a href="index.php?act=who' . ($do == 'guest' ? '">显示已登录用户' : '&amp;do=guest">显示游客') . '</a><br /><a href="index.php">返回论坛</a></p>';
 }

@@ -54,8 +54,8 @@ if ($rights == 5 || $rights >= 6) {
                 header("location: index.php?act=del&id=$id&yes");
                 break;
             case "bk" :
-                echo "确定要删除这篇文章吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
-                "'>否</a><br/><a href='index.php'>返回相册</a><br/>";
+                echo "您确定要删除这篇文章吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
+                "'>否</a><br/><a href='index.php'>返回文库</a><br/>";
                 break;
             case "cat" :
                 $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
@@ -65,8 +65,8 @@ if ($rights == 5 || $rights >= 6) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                echo "确定要删除这个分类吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
-                "'>否</a><br/><a href='index.php'>返回相册</a><br/>";
+                echo "您确定要删除此分类吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
+                "'>否</a><br/><a href='index.php'>返回文库</a><br/>";
                 break;
         }
     }

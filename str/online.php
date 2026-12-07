@@ -2,11 +2,11 @@
 
 define('_IN_JOHNCMS', 1);
 $headmod = 'online';
-$textl = '在线';
+$textl = '在线用户';
 require_once('../incfiles/core.php');
 require_once('../incfiles/head.php');
-echo '<div class="phdr"><b>谁在网站上</b></div>';
-echo '<div class="bmenu">列表 ' . ($act == 'guest' ? '游客' : '已登录用户') . '</div>';
+echo '<div class="phdr"><b>当前在线</b></div>';
+echo '<div class="bmenu">' . ($act == 'guest' ? '访客' : '在线会员') . '列表</div>';
 $onltime = $realtime - 300;
 $total = db_query("SELECT COUNT(*) FROM `" . ($act == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > ?", array ($onltime))->fetchColumn();
 if ($total) {
@@ -18,15 +18,15 @@ if ($total) {
             $where = explode(",", $res['place']);
             switch ($where[0]) {
                 case 'forumfiles':
-                    $place = '<a href="../forum/index.php?act=files">论坛文件</a>';
+                    $place = '<a href="../forum/index.php?act=files">论坛附件</a>';
                     break;
 
                 case 'forumwho':
-                    $place = '<a href="../forum/index.php?act=who">在看谁在论坛？</a>';
+                    $place = '<a href="../forum/index.php?act=who">查看论坛在线列表</a>';
                     break;
 
                 case 'anketa':
-                    $place = '<a href="anketa.php">资料</a>';
+                    $place = '<a href="anketa.php">个人资料</a>';
                     break;
 
                 case 'settings':
@@ -38,7 +38,7 @@ if ($total) {
                     break;
 
                 case 'online':
-                    $place = '在本列表中';
+                    $place = '正在查看在线列表';
                     break;
 
                 case 'privat':
@@ -47,11 +47,11 @@ if ($total) {
                     break;
 
                 case 'birth':
-                    $place = '<a href="brd.php">寿星名单</a>';
+                    $place = '<a href="brd.php">今日寿星列表</a>';
                     break;
 
                 case 'read':
-                    $place = '<a href="../read.php">在读 FAQ</a>';
+                    $place = '<a href="../read.php">阅读常见问题</a>';
                     break;
 
                 case 'load':
@@ -90,16 +90,16 @@ if ($total) {
         ++$i;
     }
 } else {
-    echo '<div class="menu"><p>没有人</p></div>';
+    echo '<div class="menu"><p>暂无在线人员</p></div>';
 }
-echo '<div class="phdr">共计： ' . $total . '</div>';
+echo '<div class="phdr">总计：' . $total . '</div>';
 if ($total > 10) {
     echo '<p>' . pagenav('online.php?' . ($act == 'guest' ? 'act=guest&amp;' : ''), $start, $total, $kmess) . '</p>';
     echo '<p><form action="online.php" method="get"><input type="text" name="page" size="2"/>' . ($act == 'guest' ? '<input type="hidden" value="guest" name="act" />' : '') .
-        '<input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+        '<input type="submit" value="跳转 &gt;&gt;"/></form></p>';
 }
 if ($user_id)
-    echo '<p><a href="online.php' . ($act == 'guest' ? '">显示已登录用户' : '?act=guest">显示游客') . '</a></p>';
+    echo '<p><a href="online.php' . ($act == 'guest' ? '">查看在线会员' : '?act=guest">查看在线访客') . '</a></p>';
 require_once('../incfiles/end.php');
 
 ?>

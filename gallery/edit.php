@@ -19,8 +19,8 @@ if ($rights >= 6) {
                 header("location: index.php?id=$id");
             }
             else {
-                echo "编辑相册<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] .
-                "'/><br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $id . "'>返回</a><br/>";
+                echo "编辑相册集<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] .
+                "'/><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $id . "'>返回</a><br/>";
             }
             break;
 
@@ -37,14 +37,14 @@ if ($rights >= 6) {
                 header("location: index.php?id=$id");
             }
             else {
-                echo "编辑版块<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] . "'/><br/>";
+                echo "编辑分类<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] . "'/><br/>";
                 if ($ms['user'] == 1) {
-                    echo "<input type='checkbox' name='user' value='1' checked='checked'/>用于用户相册<br/>";
+                    echo "<input type='checkbox' name='user' value='1' checked='checked'/>用于用户个人相册<br/>";
                 }
                 else {
-                    echo "<input type='checkbox' name='user' value='1'/>用于用户相册<br/>";
+                    echo "<input type='checkbox' name='user' value='1'/>用于用户个人相册<br/>";
                 }
-                echo "<input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $id . "'>返回</a><br/>";
+                echo "<input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $id . "'>返回</a><br/>";
             }
             break;
         default :

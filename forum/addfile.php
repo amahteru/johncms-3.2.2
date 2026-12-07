@@ -17,7 +17,7 @@ if ($res['from'] != $login) {
 }
 $req1 = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `post` = ?", array ($id));
 if ($req1->fetchColumn() > 0) {
-    echo '<p>错误！<br />文件已经上传过了</p>';
+    echo '<p>错误！<br />文件已上传</p>';
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -49,15 +49,15 @@ switch ($res['type']) {
                 }
                 if (count($ext) != 2) {
                     echo '<p><b>错误！</b></p><p>文件名不正确！<br />';
-                    echo '只允许上传有文件名且只有一个扩展名的文件 (<b>name.ext</b>).<br />';
-                    echo '禁止上传没有文件名、没有扩展名或带双重扩展名的文件。';
+                    echo '仅允许上传包含文件名和单个扩展名的文件（<b>name.ext</b>）。<br />';
+                    echo '禁止上传没有文件名、没有扩展名或包含双重扩展名的文件。';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if (!in_array($ext[1], $al_ext)) {
-                    echo '<p><b>错误！</b></p><p>禁止的文件类型！<br />';
-                    echo '只允许上传以下扩展名的文件：<br />';
+                    echo '<p><b>错误！</b></p><p>不允许的文件类型！<br />';
+                    echo '仅允许上传以下扩展名的文件：<br />';
                     echo implode(', ', $al_ext);
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
@@ -70,8 +70,8 @@ switch ($res['type']) {
                     exit;
                 }
                 if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
-                    echo '<p><b>错误！</b></p><p>文件名含有非法字符。<br />';
-                    echo '只允许使用拉丁字母、数字和部分符号（.()+_-）<br />不允许包含空格。';
+                    echo '<p><b>错误！</b></p><p>文件名包含不允许的字符。<br />';
+                    echo '仅允许使用拉丁字母、数字及部分符号（ .()+_- ）<br />禁止包含空格。';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
@@ -83,10 +83,10 @@ switch ($res['type']) {
                     if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "files/$fname")) == true) {
                         @ chmod("$fname", 0777);
                         @ chmod("files/$fname", 0777);
-                        echo '文件已附加！<br/>';
+                        echo '文件已添加！<br/>';
                     }
                     else {
-                        echo '附加文件时出错。<br/>';
+                        echo '添加文件出错。<br/>';
                     }
                 }
                 elseif ($do_file_mini) {
@@ -102,10 +102,10 @@ switch ($res['type']) {
                             fclose($fid);
                         }
                         if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                            echo '文件已附加。<br/>';
+                            echo '文件已添加。<br/>';
                         }
                         else {
-                            echo '附加文件时出错。<br/>';
+                            echo '添加文件出错。<br/>';
                         }
                     }
                 }
@@ -142,7 +142,7 @@ switch ($res['type']) {
 				`filetype` = ?", array ($res3['refid'], $res2['refid'], $res['refid'], $id, $res['time'], $fname, $type));
             }
             else {
-                echo '文件传输出错<br />';
+                echo '文件传输错误<br />';
             }
             $pa = db_query("SELECT `id` FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['refid']));
             $pa2 = $pa->rowCount();
@@ -159,7 +159,7 @@ switch ($res['type']) {
                 echo '<input name="fail1" value =""/>&nbsp;<br/><a href="op:fileselect">选择文件</a>';
             }
             echo '</p><p><input type="submit" name="submit" value="发送"/></p></form></div>';
-            echo '<div class="phdr">最大： ' . $flsz . 'kb</div>';
+            echo '<div class="phdr">最大大小：' . $flsz . ' KB</div>';
         }
         break;
 

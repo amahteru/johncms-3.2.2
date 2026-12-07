@@ -50,8 +50,8 @@ if ($rights == 3 || $rights >= 6) {
         $fr = db_query("select * from `forum` where id=?", array ($other));
         $fr1 = $fr->fetch();
         echo '<div class="phdr"><b>移动主题</b></div>';
-        echo '<div class="bmenu">分类： ' . $fr1['text'] . '</div>';
-        echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>选择版块：<br/>';
+        echo '<div class="bmenu">分类：' . $fr1['text'] . '</div>';
+        echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>选择板块：<br/>';
         echo "<select name='razd'>";
         $raz = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'r' AND `id` != ? ORDER BY `realid` ASC", array ($other, $ms['refid']));
         while ($raz1 = $raz->fetch()) {

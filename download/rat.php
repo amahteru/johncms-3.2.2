@@ -17,7 +17,7 @@ if (($ms['type'] ?? null) != "file") {
     exit;
 }
 if ($_SESSION['rat'] == $id) {
-    echo "您已经评过分了！<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
+    echo "您已经评价过此文件！<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -33,6 +33,6 @@ else {
 }
 $_SESSION['rat'] = $id;
 db_query("update `download` set soft = ? where id = ?", array ($rat1, $id));
-echo "谢谢，您的评分已提交！<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
+echo "感谢您的评价！<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
 
 ?>

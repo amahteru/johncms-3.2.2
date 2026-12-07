@@ -23,8 +23,8 @@ if ($rights >= 6) {
         header("location: index.php?id=$id");
     }
     else {
-        echo "在版块中添加相册 $ms[text].<br/><form action='index.php?act=cral&amp;id=" . $id .
-        "' method='post'>输入名称：<br/><input type='text' name='text'/><br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $id . "'>返回版块</a><br/>";
+        echo "向分类 $ms[text] 添加相册集。<br/><form action='index.php?act=cral&amp;id=" . $id .
+        "' method='post'>请输入名称：<br/><input type='text' name='text'/><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $id . "'>返回分类</a><br/>";
     }
 }
 else {

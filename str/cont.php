@@ -17,7 +17,7 @@ if (!empty ($_SESSION['uid'])) {
             break;
 
         case "add" :
-            echo "<form action='cont.php?act=edit&amp;add=1' method='post'>输入昵称<br/>";
+            echo "<form action='cont.php?act=edit&amp;add=1' method='post'>请输入昵称<br/>";
             echo "<input type='text' name='nik' value='' /><br/>
  <input type='submit' value='添加' />
   </form>";
@@ -52,28 +52,28 @@ if (!empty ($_SESSION['uid'])) {
                 if ($adc1 == 0) {
                     if ($addc1 == 1) {
                         db_query("insert into `privat` values(0,'','',?,'','','','','0',?,?,'','')", array ($realtime, $login, $nik));
-                        echo "联系人已添加<br/>";
+                        echo "已添加联系人<br/>";
                     }
                     else {
-                        echo "数据库中没有该用户名<br/>";
+                        echo "数据库中不存在该用户名<br/>";
                     }
                 }
                 else {
-                    echo "该用户名已在您的联系人中<br/>";
+                    echo "该用户已在您的联系人列表中<br/>";
                 }
             }
             else {
                 if ($adc1 == 1) {
                     if ($addc1 == 1) {
                         db_query("delete from `privat` where me=? and cont=?", array ($login, $nik));
-                        echo "联系人已删除<br/>";
+                        echo "已删除联系人<br/>";
                     }
                     else {
-                        echo "数据库中没有该用户名<br/>";
+                        echo "数据库中不存在该用户名<br/>";
                     }
                 }
                 else {
-                    echo "该用户名不在您的联系人中<br/>";
+                    echo "您的联系人列表中没有该用户<br/>";
                 }
             }
             echo "<p><a href='?'>返回联系人</a><br />";
@@ -88,15 +88,15 @@ if (!empty ($_SESSION['uid'])) {
                 $ctim = $contime->fetch();
                 $dtime = date("d.m.Y / H:i", $ctim['time']);
                 echo "<form action='pradd.php?act=send' method='post' enctype='multipart/form-data'>
-	 收件人： $adresat<br/>";
-                echo "名字： $userr[imname]<br/>";
+	 收件人：$adresat<br/>";
+                echo "姓名：$userr[imname]<br/>";
                 if ($userr['sex'] == "m") {
-                    echo "男生<br/>";
+                    echo "男<br/>";
                 }
                 if ($userr['sex'] == "zh") {
-                    echo "女生<br/>";
+                    echo "女<br/>";
                 }
-                echo "添加日期： $dtime<br/>";
+                echo "添加日期：$dtime<br/>";
                 if (($userr['mailact'] ?? null) == 1) {
                     if (!empty ($userr['icq'])) {
                         echo 'ICQ:' . $userr['icq'] . ' <br/> ';
@@ -107,12 +107,12 @@ if (!empty ($_SESSION['uid'])) {
                             echo "$userr[mail]<br/>";
                         }
                         else {
-                            echo "已隐藏<br/>";
+                            echo "隐藏<br/>";
                         }
                     }
                 }
                 if (!empty ($userr['www']) && $userr['www'] !== "http://" && stristr($userr['www'], "http://")) {
-                    echo "网站： <a href='" . $userr['www'] . "'>" . $userr['www'] . "</a><br/>";
+                    echo "网站：<a href='" . $userr['www'] . "'>" . $userr['www'] . "</a><br/>";
                 }
 
                 echo "<input type='hidden' name='foruser' value='" . $adresat . "' />";
@@ -120,12 +120,12 @@ if (!empty ($_SESSION['uid'])) {
                 " <br />主题：<br />
 <input type='text' name='tem' value='' />
 
-<br /> 内容：<br />
+<br /> 消息内容：<br />
         <textarea rows='5' name='msg'></textarea><br/>添加附件：<br />
          <input type='file' name='fail'/><hr/>
 添加附件（Opera Mini）：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a><hr/>
-        <input type='checkbox' name='msgtrans' value='1' /> 转写消息
+        <input type='checkbox' name='msgtrans' value='1' /> 消息转写
       <br/>
       <input type='submit' value='发送' />
   </form>";
@@ -160,7 +160,7 @@ if (!empty ($_SESSION['uid'])) {
     }
 }
 
-echo "<a href='../index.php?act=cab'>返回个人中心</a></p>";
+echo "<a href='../index.php?act=cab'>个人中心</a></p>";
 require_once ("../incfiles/end.php");
 
 ?>

@@ -43,7 +43,7 @@ function usersonline() {
     global $realtime, $user_id, $home;
     $users = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
     $guests = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
-    return ($user_id ? '<a href="' . $home . '/str/online.php">在线： ' . $users . ' / ' . $guests . '</a>' : '在线： ' . $users . ' / ' . $guests);
+    return ($user_id ? '<a href="' . $home . '/str/online.php">在线：' . $users . ' / ' . $guests . '</a>' : '在线：' . $users . ' / ' . $guests);
 }
 
 function zipcount() {
@@ -53,7 +53,7 @@ function zipcount() {
         $gzib_file = strlen($Contents);
         $gzib_file_out = strlen(gzcompress($Contents, 9));
         $gzib_pro = round(100 - (100 / ($gzib_file / $gzib_file_out)), 1);
-        echo '<div>压缩已开启（' . $gzib_pro . '%）</div>';
+        echo '<div>压缩已开启 (' . $gzib_pro . '%)</div>';
     } else {
         echo '<div>压缩已关闭</div>';
     }
@@ -62,7 +62,7 @@ function zipcount() {
 function timeonline() {
     global $realtime, $datauser, $user_id;
     if ($user_id)
-        echo '<div>在线： ' . gmdate('H:i:s', ($realtime - $datauser['sestime'])) . '</div>';
+        echo '<div>在线时长：' . gmdate('H:i:s', ($realtime - $datauser['sestime'])) . '</div>';
 }
 
 function forum_new($mod = 0) {
@@ -75,7 +75,7 @@ function forum_new($mod = 0) {
         OR `forum`.`time` > `cms_forum_rdm`.`time`)", array ($user_id));
         $total = $req->fetchColumn();
         if ($mod)
-            echo '<p><a href="index.php?act=new">未读</a>&nbsp;' . ($total ? '<span class="red">(<b>' . $total . '</b>)</span>' : '') . '</p>';
+            echo '<p><a href="index.php?act=new">未读主题</a>&nbsp;' . ($total ? '<span class="red">(<b>' . $total . '</b>)</span>' : '') . '</p>';
         else
             return $total;
     } else {

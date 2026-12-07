@@ -8,7 +8,7 @@ $search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
 if (isset($_GET['ip']))
     $search = long2ip(intval($_GET['ip']));
 
-    echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 按 IP</div>';
+    echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 按 IP 搜索</div>';
 echo '<form action="index.php?act=usr_search_ip" method="post"><div class="gmenu"><p>';
 echo '<input type="text" name="search" value="' . checkout($search) . '" />';
 echo '<input type="submit" value="搜索" name="submit" /><br />';
@@ -19,12 +19,12 @@ if ($search) {
         $array = explode('-', $search);
         $ip = trim($array[0]);
         if (!ip_valid($ip))
-            $error[] = '第一个地址输入有误';
+            $error[] = '起始 IP 地址格式无效';
         else
             $ip1 = ip2long($ip);
         $ip = trim($array[1]);
         if (!ip_valid($ip))
-            $error[] = '第二个地址输入有误';
+            $error[] = '结束 IP 地址格式无效';
         else
             $ip2 = ip2long($ip);
     } elseif (strstr($search, '*')) {
@@ -37,14 +37,14 @@ if ($search) {
                 $ipt1[$i] = $array[$i];
                 $ipt2[$i] = $array[$i];
             } else {
-                $error = '地址输入有误';
+                $error = 'IP 地址格式无效';
             }
             $ip1 = ip2long($ipt1[0] . '.' . $ipt1[1] . '.' . $ipt1[2] . '.' . $ipt1[3]);
             $ip2 = ip2long($ipt2[0] . '.' . $ipt2[1] . '.' . $ipt2[2] . '.' . $ipt2[3]);
         }
     } else {
         if (!ip_valid($search)) {
-            $error = '地址输入有误';
+            $error = 'IP 地址格式无效';
         } else {
             $ip1 = ip2long($search);
             $ip2 = $ip1;
@@ -53,7 +53,7 @@ if ($search) {
 }
 
 if ($search && !$error) {
-    echo '<div class="phdr">查询结果</div>';
+    echo '<div class="phdr">搜索结果</div>';
     $total = db_query("SELECT COUNT(*) FROM `users` WHERE `ip` BETWEEN " . $ip1 . " AND " . $ip2)->fetchColumn();
     if ($total) {
         $req = db_query("SELECT * FROM `users` WHERE `ip` BETWEEN " . $ip1 . " AND " . $ip2 . " ORDER BY `name` ASC LIMIT " . $start . ", " . $kmess);
@@ -65,21 +65,21 @@ if ($search && !$error) {
             ++$i;
         }
     } else {
-        echo '<div class="menu"><p>没有找到符合条件的结果</p></div>';
+        echo '<div class="menu"><p>未找到符合条件的结果</p></div>';
     }
-    echo '<div class="phdr">共找到： ' . $total . '</div>';
+    echo '<div class="phdr">共找到：' . $total . '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('index.php?act=usr_search_ip&amp;search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
         echo '<p><form action="index.php?act=usr_search_ip" method="post"><input type="hidden" name="search" value="' . checkout($search) .
-            '" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+            '" /><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
     }
     echo '<p><a href="index.php?act=usr_search_ip">重新搜索</a></p>';
 } else {
     if ($error)
         echo display_error($error);
-    echo '<div class="phdr"><small><b>查询示例：</b><br /><font color="#FF0000">10.5.7.1</font> - 查找单个地址<br />';
-    echo '<font color="#FF0000">10.5.7.1-10.5.7.100</font> - 按地址段查找（不能使用掩码符号 * ）<br />';
-    echo '<font color="#FF0000">10.5.*.*</font> - 按掩码查找。将找到整个子网，从地址 0 到 255';
+    echo '<div class="phdr"><small><b>查询示例：</b><br /><font color="#FF0000">10.5.7.1</font> - 搜索单个 IP 地址<br />';
+    echo '<font color="#FF0000">10.5.7.1-10.5.7.100</font> - 按 IP 地址段搜索（不能使用通配符 *）<br />';
+    echo '<font color="#FF0000">10.5.*.*</font> - 按掩码搜索，将查找从 0 到 255 的整个子网';
     echo '</small></div>';
 }
 

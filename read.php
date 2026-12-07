@@ -3,7 +3,7 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'info';
-$textl = '信息';
+$textl = '帮助信息';
 $rootpath = '';
 require_once ('incfiles/core.php');
 require_once ('incfiles/head.php');
@@ -27,15 +27,15 @@ switch ($do) {
         break;
 
     default :
-        echo '<div class="menu"><a href="read.php?do=actmail">激活 e-mail</a></div>';
+        echo '<div class="menu"><a href="read.php?do=actmail">邮箱激活说明</a></div>';
         echo '<div class="menu"><a href="read.php?do=forum">论坛规则</a></div>';
-        echo '<div class="menu"><a href="read.php?do=forumfaq">FAQ 标签说明</a></div>';
+        echo '<div class="menu"><a href="read.php?do=forumfaq">标签使用说明</a></div>';
         echo '<div class="menu"><a href="read.php?do=trans">转写说明</a></div>';
-        echo '<div class="menu"><a href="str/smile.php?">表情</a></div>';
+        echo '<div class="menu"><a href="str/smile.php?">表情列表</a></div>';
 }
 
 if ($do)
-        echo '<a href="read.php">返回 FAQ</a><br /><br />';
+        echo '<a href="read.php">返回常见问题</a><br /><br />';
 
 require_once ('incfiles/end.php');
 

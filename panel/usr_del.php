@@ -11,9 +11,9 @@ if ($id && $id != $user_id) {
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights'])
-            $error = '您不能删除职位比您高的用户';
+            $error = '您无法删除权限高于自己的用户';
         if ($user['immunity'])
-            $error = '该用户享有豁免权。';
+            $error = '该用户拥有豁免权。';
     }
     else {
         $error = '该用户不存在';
@@ -94,21 +94,21 @@ if (!$error) {
         default :
             echo '<form action="index.php?act=usr_del&amp;mod=del&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p><h3>清理活动记录</h3>';
             if ($album)
-                echo '<div><input type="checkbox" value="1" name="gallery" checked="checked" />&nbsp;相册，删除相册 <span class="red">(' . $images_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="gallery" checked="checked" />&nbsp;相册，删除个人相册 <span class="red">(' . $images_count . ')</span></div>';
             if ($comm_count)
                 echo '<div><input type="checkbox" value="1" name="comments" checked="checked" />&nbsp;评论 <span class="red">(' . $comm_count . ')</span></div>';
             if ($guest_count)
                 echo '<div><input type="checkbox" value="1" name="guest" checked="checked" />&nbsp;留言板 <span class="red">(' . $guest_count . ')</span></div>';
             if ($forumt_count)
-                echo '<div><input type="checkbox" value="1" name="forumt" checked="checked" />&nbsp;论坛，主题 <span class="red">(' . $forumt_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="forumt" checked="checked" />&nbsp;论坛主题 <span class="red">(' . $forumt_count . ')</span></div>';
             if ($forump_count)
-                echo '<div><input type="checkbox" value="1" name="forump" checked="checked" />&nbsp;论坛，帖子 <span class="red">(' . $forump_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="forump" checked="checked" />&nbsp;论坛帖子 <span class="red">(' . $forump_count . ')</span></div>';
             if ($forumt_count || $forump_count)
-                echo '<small><span class="gray">清理论坛时，主题和帖子将改为 "隐藏"</span></small>';
+                echo '<small><span class="gray">清理论坛内容时，主题和帖子将被设为“隐藏”状态</span></small>';
             echo '</p></div><div class="rmenu"><p>确定要删除该用户吗？';
             echo '</p><p><input type="submit" value="删除" name="submit" />';
             echo '</p></div></form>';
-            echo '<div class="phdr"><a href="../str/anketa.php?id=' . $user['id'] . '">返回资料</a></div>';
+            echo '<div class="phdr"><a href="../str/anketa.php?id=' . $user['id'] . '">查看个人资料</a></div>';
     }
 }
 else {

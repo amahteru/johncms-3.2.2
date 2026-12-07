@@ -26,7 +26,7 @@ if ($rights >= 6) {
         header("location: index.php?id=$ms[refid]");
     }
     else {
-        echo "确定吗？<br/>";
+        echo "确定要删除吗？<br/>";
         echo "<a href='index.php?act=delf&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $ms['refid'] . "'>否</a><br/>";
     }
 }

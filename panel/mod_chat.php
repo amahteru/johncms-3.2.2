@@ -31,7 +31,7 @@ switch ($mod) {
                     header("Location: index.php?act=mod_chat");
                 }
                 else {
-                    echo "确定要删除房间吗 $ms[text]?<br/><a href='index.php?act=mod_chat&amp;mod=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?act=mod_chat'>否</a><br/>";
+                    echo "确定要删除房间 $ms[text] 吗？<br/><a href='index.php?act=mod_chat&amp;mod=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?act=mod_chat'>否</a><br/>";
                 }
                 break;
             default :
@@ -45,7 +45,7 @@ switch ($mod) {
     case 'add' :
         if (isset ($_POST['submit'])) {
             if ((empty ($_POST['tr'])) && (empty ($_POST['nr']))) {
-                echo "您没有输入房间名称！<br/><a href='chat.php?act=crroom'>重试</a><br/>";
+                echo "请输入房间名称！<br/><a href='chat.php?act=crroom'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -87,7 +87,7 @@ switch ($mod) {
             if ($a1 == 0) {
                 echo "<option value='in'>私密</option>";
             }
-            echo "</select><br/>名称（普通房间）：<br/><input type='text' name='nr'/><br/><input type='submit' name='submit' value='Ok!'/><br/></form>";
+            echo "</select><br/>房间名称（仅普通房间）：<br/><input type='text' name='nr'/><br/><input type='submit' name='submit' value='确定'/><br/></form>";
             echo "<a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
         }
         break;
@@ -107,7 +107,7 @@ switch ($mod) {
         }
         if (isset ($_POST['submit'])) {
             if ((empty ($_POST['tr'])) && ((empty ($_POST['nr'])) || $_POST['nr'] == "问答" || $_POST['nr'] == "私密")) {
-                echo "您没有输入新名称！<br/><a href='chat.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
+                echo "请输入新的房间名称！<br/><a href='chat.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -123,7 +123,7 @@ switch ($mod) {
             header("Location: index.php?act=mod_chat");
         }
         else {
-            echo "修改房间<br/><form action='index.php?act=mod_chat&amp;mod=edit&amp;id=" . $id . "' method='post'>房间类型<br/><select name='tr'>";
+            echo "编辑房间<br/><form action='index.php?act=mod_chat&amp;mod=edit&amp;id=" . $id . "' method='post'>房间类型<br/><select name='tr'>";
             $v = db_query("select * from `chat` where type='r' and dpar='vik'");
             $v1 = $v->rowCount();
             $a = db_query("select * from `chat` where type='r' and dpar='in'");
@@ -151,7 +151,7 @@ switch ($mod) {
                     echo "<option value='vik'>问答</option>";
                 }
             }
-            echo "</select><br/>修改名称（普通房间）：<br/><input type='text' name='nr' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='Ok!'/><br/></form>";
+            echo "</select><br/>修改名称（仅普通房间）：<br/><input type='text' name='nr' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='确定'/><br/></form>";
         }
         echo "<a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
         break;
@@ -202,12 +202,12 @@ switch ($mod) {
             echo '<b>' . $res['text'] . '</b><br />';
             echo '<div class="sub"><a href="index.php?act=mod_chat&amp;mod=up&amp;id=' . $res['id'] . '">上移</a> | ';
             echo '<a href="index.php?act=mod_chat&amp;mod=down&amp;id=' . $res['id'] . '">下移</a> | ';
-            echo '<a href="index.php?act=mod_chat&amp;mod=edit&amp;id=' . $res['id'] . '">改</a> | ';
+            echo '<a href="index.php?act=mod_chat&amp;mod=edit&amp;id=' . $res['id'] . '">编辑</a> | ';
             echo '<a href="index.php?act=mod_chat&amp;mod=del&amp;id=' . $res['id'] . '">删除</a></div></div>';
             ++$i;
         }
         echo '<div class="gmenu"><form action="index.php?act=mod_chat&amp;mod=add" method="post"><input type="submit" value="添加房间" /></form></div>';
-        echo '<div class="phdr"><a href="../chat/index.php">返回聊天室</a></div>';
+        echo '<div class="phdr"><a href="../chat/index.php">进入聊天室</a></div>';
 }
 
 echo '<p>' . ($mod ? '<a href="index.php?act=mod_chat">聊天室管理</a><br />' : '') . '<a href="index.php">管理面板</a></p>';

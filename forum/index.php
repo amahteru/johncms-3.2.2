@@ -160,7 +160,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo '</div>';
                     ++$i;
                 }
-                echo '<div class="phdr">共计： ' . $total . '</div>';
+                echo '<div class="phdr">共计：' . $total . '</div>';
                 unset($_SESSION['fsort_id']);
                 unset($_SESSION['fsort_users']);
                 break;
@@ -175,7 +175,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 echo '<a href="index.php">论坛</a> &gt;&gt; <a href="index.php?id=' . $type1['refid'] . '">' . $forum1['text'] . '</a> &gt;&gt; <b>' . $type1['text'] . '</b>';
                 echo '</div>';
                 if ($user_id && empty($ban['1']) && empty($ban['11'])) {
-                    echo '<div class="gmenu"><form action="index.php?act=nt&amp;id=' . $id . '" method="post"><input type="submit" value="新主题" /></form></div>';
+                    echo '<div class="gmenu"><form action="index.php?act=nt&amp;id=' . $id . '" method="post"><input type="submit" value="发表新主题" /></form></div>';
                 }
                 $q1 = db_query("SELECT * FROM `forum` WHERE `type`='t'" . ($rights >= 7 ? '' : " AND `close`!='1'") . " AND `refid`=? ORDER BY `vip` DESC, `time` DESC LIMIT " . $start . ", " . $kmess, array ($id));
                 $i = 0;
@@ -211,10 +211,10 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo ' <font color="#777777">' . date("d.m.y / H:i", $vrp) . "</font></div></div>";
                     ++$i;
                 }
-                echo '<div class="phdr">共计： ' . $coltem . '</div>';
+                echo '<div class="phdr">共计：' . $coltem . '</div>';
                 if ($coltem > $kmess) {
                     echo '<p>' . pagenav('index.php?id=' . $id . '&amp;', $start, $coltem, $kmess) . '</p>';
-                    echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                    echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
                 }
                 unset($_SESSION['fsort_id']);
                 unset($_SESSION['fsort_users']);
@@ -248,7 +248,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 forum_new(1);
                 if ($rights < 7 && $type1['close'] == 1) {
-                    echo '<div class="rmenu"><p>主题已删除！<br/><a href="?id=' . $type1['refid'] . '">返回版块</a></p></div>';
+                    echo '<div class="rmenu"><p>主题已删除！<br/><a href="?id=' . $type1['refid'] . '">返回板块</a></p></div>';
                     require_once("../incfiles/end.php");
                     exit;
                 }
@@ -256,12 +256,12 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 $razd = db_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($type1['refid']))->fetch();
                 $frm = db_query("SELECT `id`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($razd['refid']))->fetch();
                 echo '<div class="phdr"><a href="index.php">论坛</a> &gt;&gt; <a href="index.php?id=' . $frm['id'] . '">' . $frm['text'] . '</a> &gt;&gt; <a href="index.php?id=' . $razd['id'] . '">' . $razd['text'] . '</a></div>';
-                echo '<div class="phdr"><a name="up" id="up"></a><a href="#down"><img src="../theme/' . $set_user['skin'] . '/images/down.png" alt="下移" width="20" height="10" border="0"/></a>&nbsp;&nbsp;<b>' . $type1['text'] .
+                echo '<div class="phdr"><a name="up" id="up"></a><a href="#down"><img src="../theme/' . $set_user['skin'] . '/images/down.png" alt="向下" width="20" height="10" border="0"/></a>&nbsp;&nbsp;<b>' . $type1['text'] .
                     '</b></div>';
                 if ($type1['close'])
-                    echo '<div class="rmenu">删除者： <b>' . $type1['close_who'] . '</b></div>';
+                    echo '<div class="rmenu">主题删除者：<b>' . $type1['close_who'] . '</b></div>';
                 elseif (!empty($type1['close_who']) && $rights >= 7)
-                    echo '<div class="gmenu"><small>取消删除者： <b>' . $type1['close_who'] . '</b></small></div>';
+                    echo '<div class="gmenu"><small>主题恢复者：<b>' . $type1['close_who'] . '</b></small></div>';
                 if ($type1['edit'])
                     echo '<div class="rmenu">主题已关闭</div>';
                 if ($type1['realid']) {
@@ -277,15 +277,15 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                             echo '<input type="radio" value="' . $vote['id'] . '" name="vote"/> ' . checkout($vote['name']) . '<br />';
                         }
                         echo '<p><input type="submit" name="submit" value="投票"/><br /><a href="index.php?id=' . $id . '&amp;start=' . $start . '&amp;vote_result' . $clip_forum .
-                            '">结果</a></p></form></div>';
+                            '">查看结果</a></p></form></div>';
                     } else {
                         echo '<small>';
                         while ($vote = $vote_result->fetch()) {
                             $count_vote = $topic_vote['count'] ? round(100 / $topic_vote['count'] * $vote['count']) : 0;
                             echo checkout($vote['name']) . ' [' . $vote['count'] . ']<br />';
-                            echo '<img src="vote_img.php?img=' . $count_vote . '" alt="得票： ' . $count_vote . '%" /><br />';
+                            echo '<img src="vote_img.php?img=' . $count_vote . '" alt="比例：' . $count_vote . '%" /><br />';
                         }
-                        echo '</small></div><div class="bmenu">总票数： ';
+                        echo '</small></div><div class="bmenu">总票数：';
                         if (($datauser['rights'] ?? null) > 6)
                             echo '<a href="index.php?act=users&amp;id=' . $id . '">' . $topic_vote['count'] . '</a>';
                         else
@@ -326,11 +326,11 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     }
                     echo checkout(mb_substr($postres['text'], 0, 500), 0, 2);
                     if (mb_strlen($postres['text']) > 500)
-                        echo '...<a href="index.php?act=post&amp;id=' . $postres['id'] . '">全部阅读</a>';
+                        echo '...<a href="index.php?act=post&amp;id=' . $postres['id'] . '">阅读全文</a>';
                     echo '</div>';
                 }
                 if ($filter)
-                    echo '<div class="rmenu">本主题已开启按作者筛选</div>';
+                    echo '<div class="rmenu">当前主题已开启按作者筛选帖子</div>';
                 if ($user_id)
                     $order = $set_forum['upfp'] ? 'DESC' : 'ASC';
                 else
@@ -344,9 +344,9 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
                         echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
                         if ($set_user['translit'])
-                            echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
+                            echo '<input type="checkbox" name="msgtrans" value="1" /> 转写内容<br/>';
                     }
-                    echo '<input type="submit" name="submit" value="发表"/>';
+                    echo '<input type="submit" name="submit" value="回复"/>';
                     echo '</form></div>';
                 }
                 if ($rights == 3 || $rights >= 6)
@@ -408,7 +408,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         $text = mb_substr($text, 0, $cut);
                         $text = checkout($text, 1, 0);
                         $text = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class="quote">\1</div>', $text);
-                        echo $text . '...<br /><a href="index.php?act=post&amp;id=' . $res['id'] . '">全部阅读 &gt;&gt;</a>';
+                        echo $text . '...<br /><a href="index.php?act=post&amp;id=' . $res['id'] . '">阅读全文 &gt;&gt;</a>';
                     } else {
                         $text = checkout($text, 1, 1);
                         if ($set_user['smileys'])
@@ -417,7 +417,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     }
                     if ($res['kedit']) {
                         $dizm = date("d.m /H:i", $res['tedit'] + $set_user['sdvig'] * 3600);
-                        echo '<br /><span class="gray"><small>改 <b>' . $res['edit'] . '</b> (' . $dizm . ') <b>[' . $res['kedit'] . ']</b></small></span>';
+                        echo '<br /><span class="gray"><small>编辑：<b>' . $res['edit'] . '</b>（' . $dizm . '）<b>[' . $res['kedit'] . ']</b></small></span>';
                     }
                     $freq = db_query("SELECT * FROM `cms_forum_files` WHERE `post` = ?", array ($res['id']));
                     if ($freq->rowCount() > 0) {
@@ -433,26 +433,26 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         );
                         if (in_array($att_ext, $pic_ext)) {
                             echo '<div><a href="index.php?act=file&amp;id=' . $fres['id'] . '">';
-                            echo '<img src="thumbinal.php?file=' . (urlencode($fres['filename'])) . '" alt="点击查看图片" /></a></div>';
+                            echo '<img src="thumbinal.php?file=' . (urlencode($fres['filename'])) . '" alt="点击查看大图" /></a></div>';
                         } else {
                             echo '<br /><a href="index.php?act=file&amp;id=' . $fres['id'] . '">' . $fres['filename'] . '</a>';
                         }
-                        echo ' (' . $fls . ' KB)<br/>';
-                        echo '下载： ' . $fres['dlcount'] . ' 次。</span>';
+                        echo '（' . $fls . ' KB）<br/>';
+                        echo '下载次数：' . $fres['dlcount'] . ' 次</span>';
                     }
                     if ((($rights == 3 || $rights >= 6) && $rights >= $res['rights']) || ($res['user_id'] == $user_id && !$set_forum['upfp'] && ($start + $i) == $colmes && $res['time'] > $realtime - 300)
                         || ($res['user_id'] == $user_id && $set_forum['upfp'] && $start == 0 && $i == 1 && $res['time'] > $realtime - 300)) {
                         echo '<div class="sub">';
                         if ($rights == 3 || $rights >= 6)
                             echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/>&nbsp;';
-                        echo '<a href="index.php?act=editpost&amp;id=' . $res['id'] . '">修改</a> | ';
+                        echo '<a href="index.php?act=editpost&amp;id=' . $res['id'] . '">编辑</a> | ';
                         if ($rights >= 7 && $res['close'] == 1)
                             echo '<a href="index.php?act=editpost&amp;do=restore&amp;id=' . $res['id'] . '">恢复</a> | ';
                         echo '<a href="index.php?act=editpost&amp;do=del&amp;id=' . $res['id'] . '">删除</a>';
                         if ($res['close']) {
-                            echo '<div class="red">删除者： <b>' . $res['close_who'] . '</b></div>';
+                            echo '<div class="red">帖子删除者：<b>' . $res['close_who'] . '</b></div>';
                         } elseif (!empty($res['close_who'])) {
-                            echo '<div class="green">恢复者： <b>' . $res['close_who'] . '</b></div>';
+                            echo '<div class="green">帖子恢复者：<b>' . $res['close_who'] . '</b></div>';
                         }
                         if ($rights == 3 || $rights >= 6)
                             echo '<div class="gray">' . $res['ip'] . ' - ' . $res['soft'] . '</div>';
@@ -471,22 +471,22 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
                         echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
                         if ($set_user['translit'])
-                            echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
+                            echo '<input type="checkbox" name="msgtrans" value="1" /> 转写内容<br/>';
                     }
-                    echo '<input type="submit" name="submit" value="发表"/>';
+                    echo '<input type="submit" name="submit" value="回复"/>';
                     echo '</form></div>';
                 }
                 echo '<div class="phdr"><a name="down" id="down"></a><a href="#up"><img src="../theme/' . $set_user['skin'] .
-                    '/images/up.png" alt="回到顶部" width="20" height="10" border="0"/></a>&nbsp;&nbsp;消息总数： ' . $colmes . '</div>';
+                    '/images/up.png" alt="向上" width="20" height="10" border="0"/></a>&nbsp;&nbsp;帖子总数：' . $colmes . '</div>';
                 if ($colmes > $kmess) {
                     echo '<p>' . pagenav('index.php?id=' . $id . '&amp;', $start, $colmes, $kmess) . '</p>';
-                    echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+                    echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
                 } else {
                     echo '<br />';
                 }
                 if ($rights == 3 || $rights >= 6) {
                     echo '<p><div class="func">';
-                    echo !empty($topic_vote) ? '<a href="index.php?act=editvote&amp;id=' . $id . '">修改投票</a><br/><a href="index.php?act=delvote&amp;id=' . $id . '">删除投票</a><br/>'
+                    echo !empty($topic_vote) ? '<a href="index.php?act=editvote&amp;id=' . $id . '">编辑投票</a><br/><a href="index.php?act=delvote&amp;id=' . $id . '">删除投票</a><br/>'
                         : '<a href="index.php?act=addvote&amp;id=' . $id . '">添加投票</a><br/>';
                     echo "<a href='index.php?act=ren&amp;id=" . $id . "'>重命名主题</a><br/>";
                     if ($type1['edit'] == 1)
@@ -516,7 +516,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 break;
 
             default:
-                echo '<p><b>错误！</b><br />主题已被删除或不存在！</p>';
+                echo '<p><b>错误！</b><br />主题已删除或不存在！</p>';
                 break;
         }
     } else {
@@ -537,7 +537,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
         $onltime = $realtime - 300;
         $online_u = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%'")->fetchColumn();
         $online_g = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%'")->fetchColumn();
-        echo '<div class="phdr">' . ($user_id ? '<a href="index.php?act=who">谁在论坛</a>' : '谁在论坛') . '&nbsp;(' . $online_u . '&nbsp;/&nbsp;' . $online_g . ')</div>';
+        echo '<div class="phdr">' . ($user_id ? '<a href="index.php?act=who">论坛在线用户</a>' : '论坛在线用户') . '&nbsp;(' . $online_u . '&nbsp;/&nbsp;' . $online_g . ')</div>';
         unset($_SESSION['fsort_id']);
         unset($_SESSION['fsort_users']);
     }
@@ -546,41 +546,41 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
     if ($id && $tip == 'f') {
         $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `cat` = ?" . $sql, array ($id))->fetchColumn();
         if ($count > 0)
-            echo '<p><a href="index.php?act=files&amp;c=' . $id . '">版块文件</a>&nbsp;(' . $count . ')</p>';
+            echo '<p><a href="index.php?act=files&amp;c=' . $id . '">分区文件</a>&nbsp;(' . $count . ')</p>';
         else
-            echo '<p>没有附件</p>';
+            echo '<p>暂无附件</p>';
     } elseif ($id && $tip == 'r') {
         $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `subcat` = ?" . $sql, array ($id))->fetchColumn();
         if ($count > 0)
-            echo '<p><a href="index.php?act=files&amp;s=' . $id . '">子版块文件</a>&nbsp;(' . $count . ')</p>';
+            echo '<p><a href="index.php?act=files&amp;s=' . $id . '">子分区文件</a>&nbsp;(' . $count . ')</p>';
         else
-            echo '<p>没有附件</p>';
+            echo '<p>暂无附件</p>';
     } elseif ($id && $tip == 't') {
         $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `topic` = ?" . $sql, array ($id))->fetchColumn();
         if ($count > 0)
             echo '<p><a href="index.php?act=files&amp;t=' . $id . '">主题文件</a>&nbsp;(' . $count . ')</p>';
         else
-            echo '<p>没有附件</p>';
+            echo '<p>暂无附件</p>';
     } else {
         $sql = ($rights == 9) ? '' : " WHERE `del` != '1'";
         $count = db_query("SELECT COUNT(*) FROM `cms_forum_files`" . $sql)->fetchColumn();
         if ($count > 0)
             echo '<p><a href="index.php?act=files">论坛文件</a>&nbsp;(' . $count . ')</p>';
         else
-            echo '<p>没有附件</p>';
+            echo '<p>暂无附件</p>';
     }
-    echo '<p>' . ($id ? '<a href="index.php">返回论坛</a><br />' : '') . '<a href="search.php">论坛搜索</a>';
+    echo '<p>' . ($id ? '<a href="index.php">返回论坛</a><br />' : '') . '<a href="search.php">搜索论坛</a>';
     if (!$id) {
         echo '<br /><a href="index.php?act=read">论坛规则</a><br/>';
-        echo '<a href="index.php?act=moders&amp;id=' . $id . '">版主</a><br />';
+        echo '<a href="index.php?act=moders&amp;id=' . $id . '">版主列表</a><br />';
         echo '<a href="index.php?act=faq">FAQ</a>';
     }
     echo '</p>';
     if (!$user_id) {
         if ((empty($_SESSION['uppost'])) || ($_SESSION['uppost'] == 0)) {
-            echo "<a href='index.php?id=" . $id . "&amp;page=" . $page . "&amp;newup'>新帖在上</a><br/>";
+            echo "<a href='index.php?id=" . $id . "&amp;page=" . $page . "&amp;newup'>最新回复在前</a><br/>";
         } else {
-            echo "<a href='index.php?id=" . $id . "&amp;page=" . $page . "&amp;newdown'>新帖在下</a><br/>";
+            echo "<a href='index.php?id=" . $id . "&amp;page=" . $page . "&amp;newdown'>最新回复在后</a><br/>";
         }
     }
 }

@@ -15,7 +15,7 @@ if (empty ($_GET['id'])) {
 $old = ($rights > 0) ? 10 : 60;
 if ($datauser['lastpost'] > ($realtime - $old)) {
     require_once ("../incfiles/head.php");
-    echo '<p><b>防刷屏！</b><br />间隔 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
+    echo '<p><b>防刷屏限制！</b><br />请等待 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -33,8 +33,8 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
     $dopras = array("gif", "jpg", "png");
     $tff = implode(" ,", $dopras);
     $fotsize = $flsz / 5;
-    echo "添加照片：<br/>允许的类型： $tff<br/>最大大小： $fotsize KB。<br/><form action='index.php?act=load&amp;id=" . $id .
-    "' method='post' enctype='multipart/form-data'>选择照片：<br/><input type='file' name='fail'/><hr/>对于 Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/><a href='op:fileselect'>选择照片</a><hr/>说明：<br/><textarea name='text'></textarea><br/><input type='submit' value='上传'/><br/></form><a href='index.php?id="
+    echo "添加照片：<br/>允许的类型：$tff<br/>最大大小：$fotsize KB<br/><form action='index.php?act=load&amp;id=" . $id .
+    "' method='post' enctype='multipart/form-data'>选择照片：<br/><input type='file' name='fail'/><hr/>Opera Mini 专用：<br/><input name='fail1' value =''/>&nbsp;<br/><a href='op:fileselect'>选择照片</a><hr/>说明：<br/><textarea name='text'></textarea><br/><input type='submit' value='上传'/><br/></form><a href='index.php?id="
     . $id . "'>返回</a><br/>";
 }
 else {

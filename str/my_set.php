@@ -8,7 +8,7 @@ require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    echo display_error('仅限已登录用户');
+    echo display_error('仅限登录用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -18,7 +18,7 @@ switch ($act) {
         $set_forum = array();
         $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
         echo '<div class="phdr"><b>论坛设置</b></div>';
-        echo '<div class="bmenu"><small>这些设置影响论坛内容的显示方式</small></div>';
+        echo '<div class="bmenu"><small>这些设置将影响论坛内容的显示方式</small></div>';
         if (isset ($_POST['submit'])) {
             $set_forum['farea'] = isset ($_POST['farea']) ? 1 : 0;
             $set_forum['upfp'] = isset ($_POST['upfp']) ? 1 : 0;
@@ -53,34 +53,34 @@ switch ($act) {
             echo '<div class="rmenu">已恢复默认设置</div>';
         }
         echo '<form action="my_set.php?act=forum" method="post"><div class="menu"><p><h3>基本设置</h3>';
-        echo '<input name="upfp" type="checkbox" value="1" ' . ($set_forum['upfp'] ? 'checked="checked"' : '') . ' />&nbsp;倒序排列<br/>';
-        echo '</p><p><h3>消息输入</h3>';
+        echo '<input name="upfp" type="checkbox" value="1" ' . ($set_forum['upfp'] ? 'checked="checked"' : '') . ' />&nbsp;倒序排列帖子<br/>';
+        echo '</p><p><h3>发帖输入框</h3>';
         echo '<input type="text" name="farea_w" size="2" maxlength="2" value="' . $set_forum['farea_w'] . '"/> 输入框宽度（10-80）<br />';
         echo '<input type="text" name="farea_h" size="2" maxlength="1" value="' . $set_forum['farea_h'] . '"/> 输入框高度（1-9）<br />';
-        echo '<input name="farea" type="checkbox" value="1" ' . ($set_forum['farea'] ? 'checked="checked"' : '') . ' />&nbsp;显示输入框<br/>';
-        echo '</p><p><h3>固定显示第一帖</h3>';
-        echo '<input type="radio" value="2" name="postclip" ' . ($set_forum['postclip'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;总是<br />';
-        echo '<input type="radio" value="1" name="postclip" ' . ($set_forum['postclip'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;仅在未读时<br />';
-        echo '<input type="radio" value="0" name="postclip" ' . (!$set_forum['postclip'] ? 'checked="checked"' : '') . '/>&nbsp;从不';
-        echo '</p><p><h3>帖子截断</h3>';
+        echo '<input name="farea" type="checkbox" value="1" ' . ($set_forum['farea'] ? 'checked="checked"' : '') . ' />&nbsp;启用快捷输入框<br/>';
+        echo '</p><p><h3>置顶首楼帖子</h3>';
+        echo '<input type="radio" value="2" name="postclip" ' . ($set_forum['postclip'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;始终置顶<br />';
+        echo '<input type="radio" value="1" name="postclip" ' . ($set_forum['postclip'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;仅在未读主题中<br />';
+        echo '<input type="radio" value="0" name="postclip" ' . (!$set_forum['postclip'] ? 'checked="checked"' : '') . '/>&nbsp;从不置顶';
+        echo '</p><p><h3>长帖折叠</h3>';
         echo '<input type="radio" value="1" name="postcut" ' . ($set_forum['postcut'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;500 字符<br />';
         echo '<input type="radio" value="2" name="postcut" ' . ($set_forum['postcut'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;1000 字符<br />';
         echo '<input type="radio" value="3" name="postcut" ' . ($set_forum['postcut'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;3000 字符<br />';
-        echo '<input type="radio" value="0" name="postcut" ' . (!$set_forum['postcut'] ? 'checked="checked"' : '') . '/>&nbsp;不截断<br />';
+        echo '<input type="radio" value="0" name="postcut" ' . (!$set_forum['postcut'] ? 'checked="checked"' : '') . '/>&nbsp;不折叠<br />';
         echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
         echo '<div class="phdr"><a href="my_set.php?act=forum&amp;reset">重置设置</a></div>';
-        echo '<p><a href="../forum">返回论坛</a><br /><a href="../index.php?act=cab">返回个人中心</a></p>';
+        echo '<p><a href="../forum">返回论坛</a><br /><a href="../index.php?act=cab">个人中心</a></p>';
         break;
 
     case 'chat' :
-        $mood = array("平静", "精神", "美好", "开心", "低落", "天使般", "好斗", "惊讶", "恼火", "生气",
-        "困倦", "愤恨", "无聊", "兴奋", "阴沉", "沉思", "忙碌", "嚣张", "冷淡", "害羞", "酷",
-        "邪恶", "暴躁", "幸福", "火热", "恋爱中", "无辜", "充满灵感", "孤独", "神秘", "若有所思",
-        "迷幻", "放松", "伤心", "害怕", "震惊", "惊呆", "狡猾", "疲惫", "劳累");
+        $mood = array("平静", "精神抖擞", "极佳", "开心", "沮丧", "天使般", "暴躁", "惊讶", "愤怒", "生气",
+        "困倦", "恼火", "无聊", "兴奋", "阴郁", "沉思", "忙碌", "傲慢", "冷漠", "害羞", "酷炫",
+        "恶魔般", "爱发牢骚", "幸福", "火热", "恋爱中", "纯真", "充满灵感", "孤独", "隐蔽", "若有所思",
+        "迷幻", "放松", "难过", "害怕", "震惊", "震撼", "狡黠", "疲惫", "精疲力竭");
         $set_chat = array();
         $set_chat = $datauser['set_chat'] ? unserialize($datauser['set_chat']) : false;
         echo '<div class="phdr"><b>聊天室设置</b></div>';
-        echo '<div class="bmenu"><small>个人聊天室设置</small></div>';
+        echo '<div class="bmenu"><small>个性化聊天室显示设置</small></div>';
         if (isset ($_POST['submit'])) {
             $set_chat['refresh'] = isset ($_POST['refresh']) ? intval($_POST['refresh']) : 20;
             $set_chat['chmes'] = isset ($_POST['chmes']) ? intval($_POST['chmes']) : 10;
@@ -124,11 +124,11 @@ switch ($act) {
         echo '<form action="my_set.php?act=chat" method="post"><div class="menu"><p><h3>基本设置</h3>';
         echo '<input type="text" name="refresh" size="2" maxlength="2" value="' . $set_chat['refresh'] . '"/> 刷新间隔（10-99 秒）<br />';
         echo '<input type="text" name="chmess" size="2" maxlength="2" value="' . $set_chat['chmes'] . '"/> 每页消息数（5-40）<br />';
-        echo '</p><p><h3>消息输入</h3>';
+        echo '</p><p><h3>消息输入框</h3>';
         echo '<input type="text" name="carea_w" size="2" maxlength="2" value="' . $set_chat['carea_w'] . '"/> 输入框宽度（10-80）<br />';
         echo '<input type="text" name="carea_h" size="2" maxlength="1" value="' . $set_chat['carea_h'] . '"/> 输入框高度（1-9）<br />';
-        echo '<input name="carea" type="checkbox" value="1" ' . ($set_chat['carea'] ? 'checked="checked"' : '') . ' />&nbsp;显示输入框<br />';
-        echo '</p><p><h3>您的心情</h3>';
+        echo '<input name="carea" type="checkbox" value="1" ' . ($set_chat['carea'] ? 'checked="checked"' : '') . ' />&nbsp;启用快捷输入框<br />';
+        echo '</p><p><h3>当前心情</h3>';
         echo '';
         echo '选择心情：<br/><select name="mood">';
         foreach ($mood as $val) {
@@ -136,17 +136,17 @@ switch ($act) {
         }
         echo '</select><br/>';
         if ($rights >= 7)
-            echo '或者自己填写：<br/><input type="text" name="mood_adm" value="' . (in_array($set_chat['mood'], $mood) ? '' : $set_chat['mood']) . '"/><br/>';
+            echo '或自定义心情：<br/><input type="text" name="mood_adm" value="' . (in_array($set_chat['mood'], $mood) ? '' : $set_chat['mood']) . '"/><br/>';
         echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
         echo '<div class="phdr"><a href="my_set.php?act=chat&amp;reset">重置设置</a></div>';
-        echo '<p><a href="../chat">返回聊天室</a><br /><a href="../index.php?act=cab">返回个人中心</a></p>';
+        echo '<p><a href="../chat">返回聊天室</a><br /><a href="../index.php?act=cab">个人中心</a></p>';
         break;
 
     default :
         $set_user = array();
         $set_user = $datauser['set_user'] ? unserialize($datauser['set_user']) : false;
-        echo '<div class="phdr"><b>常规设置</b></div>';
-        echo '<div class="bmenu"><small>这些设置影响整个网站及其所有模块</small></div>';
+        echo '<div class="phdr"><b>通用设置</b></div>';
+        echo '<div class="bmenu"><small>这些设置将作用于整个网站及其所有模块</small></div>';
         if (isset ($_POST['submit'])) {
             $set_user['sdvig'] = isset ($_POST['sdvig']) ? intval($_POST['sdvig']) : 0;
             $set_user['avatar'] = isset ($_POST['avatar']) ? 1 : 0;
@@ -195,20 +195,20 @@ switch ($act) {
             db_query("UPDATE `users` SET `set_user` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_user), $user_id));
             echo '<div class="rmenu">已恢复默认设置</div>';
         }
-        echo '<form action="my_set.php" method="post" ><div class="menu"><p><h3>时钟设置</h3>';
-        echo '<input type="text" name="sdvig" size="2" maxlength="2" value="' . $set_user['sdvig'] . '"/> 时差（±12）<br />';
+        echo '<form action="my_set.php" method="post" ><div class="menu"><p><h3>时间设置</h3>';
+        echo '<input type="text" name="sdvig" size="2" maxlength="2" value="' . $set_user['sdvig'] . '"/> 时区偏移（±12 小时）<br />';
         echo '<span style="font-weight:bold; background-color:#CCC">' . date("H:i", $realtime + $set_user['sdvig'] * 3600) . '</span> 系统时间';
         echo '</p><p><h3>系统功能</h3>';
         echo '<input name="avatar" type="checkbox" value="1" ' . ($set_user['avatar'] ? 'checked="checked"' : '') . ' />&nbsp;头像<br/>';
         echo '<input name="smileys" type="checkbox" value="1" ' . ($set_user['smileys'] ? 'checked="checked"' : '') . ' />&nbsp;表情<br/>';
         echo '<input name="translit" type="checkbox" value="1" ' . ($set_user['translit'] ? 'checked="checked"' : '') . ' />&nbsp;转写<br/>';
         echo '<input name="digest" type="checkbox" value="1" ' . ($set_user['digest'] ? 'checked="checked"' : '') . ' />&nbsp;动态摘要';
-        echo '</p><p><h3>外观</h3>';
-        echo '<input type="text" name="kmess" size="2" maxlength="2" value="' . $set_user['kmess'] . '"/> 每页行数（5-99）<br />';
-        echo '<input name="quick_go" type="checkbox" value="1" ' . ($set_user['quick_go'] ? 'checked="checked"' : '') . ' />&nbsp;快速跳转菜单<br />';
-        echo '<input name="gzip" type="checkbox" value="1" ' . ($set_user['gzip'] ? 'checked="checked"' : '') . ' />&nbsp;压缩率<br />';
-        echo '<input name="online" type="checkbox" value="1" ' . ($set_user['online'] ? 'checked="checked"' : '') . ' />&nbsp;时间 Online<br />';
-        echo '<input name="movings" type="checkbox" value="1" ' . ($set_user['movings'] ? 'checked="checked"' : '') . ' />&nbsp;访问计数';
+        echo '</p><p><h3>界面外观</h3>';
+        echo '<input type="text" name="kmess" size="2" maxlength="2" value="' . $set_user['kmess'] . '"/> 每页显示条数（5-99）<br />';
+        echo '<input name="quick_go" type="checkbox" value="1" ' . ($set_user['quick_go'] ? 'checked="checked"' : '') . ' />&nbsp;快捷跳转菜单<br />';
+        echo '<input name="gzip" type="checkbox" value="1" ' . ($set_user['gzip'] ? 'checked="checked"' : '') . ' />&nbsp;页面压缩率<br />';
+        echo '<input name="online" type="checkbox" value="1" ' . ($set_user['online'] ? 'checked="checked"' : '') . ' />&nbsp;在线时长<br />';
+        echo '<input name="movings" type="checkbox" value="1" ' . ($set_user['movings'] ? 'checked="checked"' : '') . ' />&nbsp;页面跳转计数';
         echo '</p><p><h3>界面主题</h3><select name="skin">';
         $dir = opendir('../theme');
         while ($skindef = readdir($dir)) {
@@ -221,7 +221,7 @@ switch ($act) {
         echo '</select>';
         echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
         echo '<div class="phdr"><a href="my_set.php?reset">重置设置</a></div>';
-        echo '<p><a href="../index.php?act=cab">返回个人中心</a></p>';
+        echo '<p><a href="../index.php?act=cab">个人中心</a></p>';
 }
 
 require_once ('../incfiles/end.php');

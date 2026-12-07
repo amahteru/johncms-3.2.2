@@ -14,7 +14,7 @@ if (empty ($_GET['id'])) {
 $flood = antiflood();
 if ($flood){
     require_once ('../incfiles/head.php');
-    echo display_error('您上传图片过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="index.php?id=' . $id . '">返回</a>');
+    echo display_error('您上传图片过于频繁<br />请等待 ' . $flood . ' 秒', '<a href="index.php?id=' . $id . '">返回</a>');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -39,7 +39,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         $ffail = strtolower($fname);
         $formfail = format($ffail);
         if ((preg_match("/php/i", $ffail)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
-            echo "试图上传禁止的文件类型。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "禁止上传此类型的文件。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -50,12 +50,12 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             exit;
         }
         if (!in_array($formfail, $dopras)) {
-            echo "只允许以下文件类型： $tff !.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "仅允许上传以下类型的文件：{$tff}！<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
-            echo "图片名称 $fname 含有非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "图片名称 $fname 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -69,12 +69,12 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             $ch = $fname;
             @ chmod("$ch", 0777);
             @ chmod("foto/$ch", 0777);
-            echo "照片已上传！<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
+            echo "照片上传成功！<br/><a href='index.php?id=" . $id . "'>返回相册集</a><br/>";
             db_query("insert into `gallery` values(0,?,?,'ft',?,?,?,'','','')", array ($id, $realtime, $login, $text, $ch));
             db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
         }
         else {
-            echo "上传照片时出错<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
+            echo "照片上传失败<br/><a href='index.php?id=" . $id . "'>返回相册集</a><br/>";
         }
     }
     if (!empty ($_POST['fail1'])) {
@@ -87,7 +87,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         $ffail = strtolower($tmp_name);
         $fftip = format($ffail);
         if ((preg_match("/php/i", $ffail)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
-            echo "试图上传禁止的文件类型。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "禁止上传此类型的文件。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -98,12 +98,12 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             exit;
         }
         if (!in_array($fftip, $dopras)) {
-            echo "只允许以下文件类型： $tff !.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "仅允许上传以下类型的文件：{$tff}！<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
-            echo "图片名称 $tmp_name 含有非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "图片名称 $tmp_name 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -127,13 +127,13 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
                 fclose($fid);
             }
             if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                echo "照片已上传！<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
+                echo "照片上传成功！<br/><a href='index.php?id=" . $id . "'>返回相册集</a><br/>";
                 $ch = "$tmp_name";
                 db_query("insert into `gallery` values(0,?,?,'ft',?,?,?,'','','')", array ($id, $realtime, $login, $text, $ch));
                 db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             }
             else {
-                echo "上传照片时出错<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
+                echo "照片上传失败<br/><a href='index.php?id=" . $id . "'>返回相册集</a><br/>";
             }
         }
     }

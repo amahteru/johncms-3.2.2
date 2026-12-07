@@ -44,9 +44,9 @@ if ($req_u->rowCount()) {
 
         case 'forum' :
             echo '<p>论坛 | <a href="my_stat.php?act=guest' . ($id ? '&amp;id=' . $id : '') . '">留言板</a></p>';
-            echo '<div class="phdr"><b>最近的论坛活动</b></div>';
+            echo '<div class="phdr"><b>论坛最近动态</b></div>';
             if ($id)
-                echo '<div class="gmenu">用户： <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
+                echo '<div class="gmenu">用户：<a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
             $req = db_query("SELECT `refid`, MAX(time) FROM `forum` WHERE `user_id` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " GROUP BY `refid` ORDER BY `time` DESC LIMIT 10", array ($user));
             if ($req->rowCount()) {
                 while ($res = $req->fetch()) {
@@ -79,9 +79,9 @@ if ($req_u->rowCount()) {
 
         case 'guest' :
             echo '<p><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">论坛</a> | 留言板</p>';
-            echo '<div class="phdr"><b>最近的留言板活动</b></div>';
+            echo '<div class="phdr"><b>留言板最近动态</b></div>';
             if ($id)
-                echo '<div class="gmenu">用户： <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
+                echo '<div class="gmenu">用户：<a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
             $req = db_query("SELECT * FROM `guest` WHERE `user_id` = ? AND `adm` = '0' ORDER BY `id` DESC LIMIT 10", array ($user));
             if ($req->rowCount()) {
                 $i = 0;
@@ -103,24 +103,24 @@ if ($req_u->rowCount()) {
         default :
             echo '<div class="phdr"><b>' . ($id ? '' : '我的') . '活跃统计</b></div>';
             if ($id)
-                echo '<div class="gmenu">用户： <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
-            echo '<div class="menu"><p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;网站活跃度</h3><ul>';
-            echo '<li>论坛帖子： ' . $res_u['postforum'] . '</li>';
-            echo '<li>留言板留言： ' . $res_u['postguest'] . '</li>';
-            echo '<li>聊天消息： ' . $res_u['postchat'] . '</li>';
-            echo '<li>问答答对： ' . $res_u['otvetov'] . '</li>';
-            echo '<li>游戏余额： ' . $res_u['balans'] . '</li>';
-            echo '<li>评论： ' . $res_u['komm'] . '</li>';
+                echo '<div class="gmenu">用户：<a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
+            echo '<div class="menu"><p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;站内活跃数据</h3><ul>';
+            echo '<li>论坛发帖数：' . $res_u['postforum'] . '</li>';
+            echo '<li>留言板留言数：' . $res_u['postguest'] . '</li>';
+            echo '<li>聊天室消息数：' . $res_u['postchat'] . '</li>';
+            echo '<li>竞猜回答数：' . $res_u['otvetov'] . '</li>';
+            echo '<li>游戏积分余额：' . $res_u['balans'] . '</li>';
+            echo '<li>评论数：' . $res_u['komm'] . '</li>';
             echo '</ul></p></div>';
             if ($total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user))->fetchColumn())
-                echo '<div class="rmenu">违规： <a href="anketa.php?act=ban&amp;id=' . $user . '">' . $total . '</a></div>';
+                echo '<div class="rmenu">违规记录：<a href="anketa.php?act=ban&amp;id=' . $user . '">' . $total . '</a></div>';
             echo '<div class="phdr"><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">最近发言</a></div>';
     }
 }
 else {
     echo display_error('该用户不存在');
 }
-echo '<p><a href="users_top.php">活跃度前 10 名</a><br /><a href="../index.php?act=cab">返回个人中心</a></p>';
+echo '<p><a href="users_top.php">活跃排行榜 Top 10</a><br /><a href="../index.php?act=cab">个人中心</a></p>';
 
 require_once ('../incfiles/end.php');
 

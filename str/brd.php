@@ -131,10 +131,10 @@ if ($count > 10)
         echo ' <a href="brd.php?page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
     echo
-    "<form action='brd.php'>跳转到页：<br/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
+    "<form action='brd.php'>跳转到页面：<br/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
 }
 
-echo "<hr/>今天过生日的人数： $count<br/>";
+echo "<hr/>今日共有 $count 位寿星<br/>";
 
 require_once ("../incfiles/end.php");
 

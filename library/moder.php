@@ -8,14 +8,14 @@ if ($rights == 5 || $rights >= 6) {
         db_query("UPDATE `lib` SET `moder` = '1' , `time` = ? WHERE `id` = ?", array ($realtime, $id));
         $req = db_query("SELECT `name` FROM `lib` WHERE `id` = ?", array ($id));
         $res = $req->fetch();
-        echo '<div class="rmenu">文章 <b>' . $res['name'] . '</b> 已加入数据库</div>';
+        echo '<div class="rmenu">文章 <b>' . $res['name'] . '</b> 已通过审核并收录</div>';
     }
     if (isset ($_GET['all'])) {
         $req = db_query("SELECT `id` FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
         while ($res = $req->fetch()) {
             db_query("UPDATE `lib` SET `moder` = '1', `time` = ? WHERE `id` = ?", array ($realtime, $res['id']));
         }
-        echo '<p>所有文件已加入数据库</p>';
+        echo '<p>所有文章已通过审核并收录</p>';
     }
     $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
     $total = $req->fetchColumn();
@@ -27,7 +27,7 @@ if ($rights == 5 || $rights >= 6) {
             $vr = $res['time'] + $set_user['sdvig'] * 3600;
             $vr = date("d.m.y / H:i", $vr);
             $tx = $res['soft'];
-            echo "<a href='index.php?id=" . $res['id'] . "'>$res[name]</a><br/>作者： $res[avtor] ($vr)<br/>$tx <br/>";
+            echo "<a href='index.php?id=" . $res['id'] . "'>$res[name]</a><br/>发布者：$res[avtor] ($vr)<br/>$tx <br/>";
             $nadir = $res['refid'];
             $pat = "";
             while ($nadir != "0") {
@@ -41,10 +41,10 @@ if ($rights == 5 || $rights >= 6) {
             echo "[$pat1]<br/><a href='index.php?act=moder&amp;id=" . $res['id'] . "&amp;yes'> 通过</a></div>";
             ++$i;
         }
-        echo '<div class="phdr">共计： ' . $total . '</div>';
+        echo '<div class="phdr">共计：' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('index.php?act=moder&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php" method="get"><input type="hidden" value="moder" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
+            echo '<p><form action="index.php" method="get"><input type="hidden" value="moder" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
         }
         echo '<p><a href="index.php?act=moder&amp;all">全部通过！</a><br />';
     }

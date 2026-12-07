@@ -19,7 +19,7 @@ if ($rights == 5 || $rights >= 6) {
     if ($ms['ip'] == 0) {
         if (isset ($_POST['submit'])) {
             if (empty ($_POST['name'])) {
-                echo "您没有输入标题！<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
+                echo "您未输入标题！<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -30,18 +30,18 @@ if ($rights == 5 || $rights >= 6) {
             if ($fname != "") {
                 if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
                     echo
-                    "文件名 <b>$fname</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='index.php?act=load&amp;id="
+                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
-                    echo "试图上传禁止的文件类型。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
+                    echo "禁止上传此类型的文件。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ($ftip != "txt") {
-                    echo "这不是文本文件。txt .<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
+                    echo "这不是 .txt 文本文件。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -82,10 +82,10 @@ if ($rights == 5 || $rights >= 6) {
 							`moder`='1'", array ($id, $realtime, $name, $anons, $login, $txt, $ipl, $agn));
                     unlink("temp/$ch");
                     $cid = $db->lastInsertId();
-                    echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>返回文章</a><br/>";
+                    echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>查看文章</a><br/>";
                 }
                 else {
-                    echo "上传时出错<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
+                    echo "上传出错<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -100,18 +100,18 @@ if ($rights == 5 || $rights >= 6) {
                 $ftip = strtolower(format($tmp_name));
                 if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
                     echo
-                    "文件名 <b>$fname</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='index.php?act=load&amp;id="
+                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $tmp_name)) or ($fname == ".htaccess")) {
-                    echo "试图上传禁止的文件类型。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
+                    echo "禁止上传此类型的文件。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ($ftip != "txt") {
-                    echo "这不是文本文件。txt .<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
+                    echo "这不是 .txt 文本文件。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -175,24 +175,24 @@ if ($rights == 5 || $rights >= 6) {
 								)", array ($id, $realtime, $name, $anons, $txt, $login, $ipl, $agn));
                         unlink("temp/$tmp_name");
                         $cid = $db->lastInsertId();
-                        echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>返回文章</a><br/>";
+                        echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>查看文章</a><br/>";
                     }
                     else {
-                        echo '上传文件时出错<br/>';
+                        echo '文件上传出错<br/>';
                     }
                 }
             }
         }
         else {
-            echo "上传文章<br/>(支持的编码 Win-1251, KOI8-R, UTF-8)<br/><form action='index.php?act=load&amp;id=" . $id .
-            "' method='post' enctype='multipart/form-data'>文章标题 (max 50)<br/><input type='text' name='name'/><br/>摘要 (max 100)<br/><input type='text' name='anons'/><br/>选择文本文件（.txt）：<br/><input type='file' name='fail'/><hr/>对于 Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
+            echo "上传文章<br/>（支持 Win-1251、KOI8-R、UTF-8 编码）<br/><form action='index.php?act=load&amp;id=" . $id .
+            "' method='post' enctype='multipart/form-data'>文章标题（最多 50 字符）<br/><input type='text' name='name'/><br/>摘要（最多 100 字符）<br/><input type='text' name='anons'/><br/>选择文本文件（.txt）：<br/><input type='file' name='fail'/><hr/>Opera Mini 专用：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a>
-<hr/><input type='submit' name='submit' value='Ok!'/><br/></form><a href ='index.php?id="
+<hr/><input type='submit' name='submit' value='确定'/><br/></form><a href ='index.php?id="
             . $id . "'>返回</a><br/>";
         }
     }
     else {
-        echo "这个分类不是用来放文章的，而是用来放子分类的<br/>";
+        echo "该分类用于存放子分类，不能添加文章<br/>";
     }
 }
 else {

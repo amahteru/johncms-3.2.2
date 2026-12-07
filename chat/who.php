@@ -19,7 +19,7 @@ if (!empty ($_SESSION['uid'])) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        echo "谁在房间里 <font color=''>$ms[text]</font><hr/>";
+        echo "房间内在线用户：<font color=''>$ms[text]</font><hr/>";
         $onltime = $realtime - 300;
         $i = 0;
         $q = db_query("SELECT * FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'chat,' . $id));
@@ -44,11 +44,11 @@ if (!empty ($_SESSION['uid'])) {
             }
             $i++;
         }
-        echo "<hr/>房间里有 $i 人<br/>";
+        echo "<hr/>房间内共 $i 人<br/>";
         echo "<a href='index.php?id=" . $id . "'>返回</a><br/>";
     }
     else {
-        echo "大厅里：<br/>";
+        echo "大厅内：<br/>";
         $onltime = $realtime - 300;
         $uz = array();
         $q1 = db_query("SELECT `name` FROM `users` WHERE `lastdate` >= ? AND `place` = 'chat'", array (intval($onltime)));
@@ -61,7 +61,7 @@ if (!empty ($_SESSION['uid'])) {
             echo "$uz1<br/>";
         }
         else {
-            echo "没有人...<br/>";
+            echo "暂无在线用户...<br/>";
         }
         $uz = array();
         $kom = db_query("select * from `chat` where type='r' order by realid ");
@@ -79,11 +79,11 @@ if (!empty ($_SESSION['uid'])) {
                     echo "$uz1<br/>";
                 }
                 else {
-                    echo "共计： $c<br/>";
+                    echo "共计：$c<br/>";
                 }
             }
             else {
-                echo "没有人...<br/>";
+                echo "暂无在线用户...<br/>";
             }
             $uz = array();
         }
@@ -91,7 +91,7 @@ if (!empty ($_SESSION['uid'])) {
     echo "<hr/><a href='index.php'>返回聊天室</a><br/>";
 }
 else {
-    echo "您还没有登录！<br/>";
+    echo "您尚未登录！<br/>";
 }
 require_once ("../incfiles/end.php");
 
