@@ -97,7 +97,7 @@ while ($mass = mysql_fetch_array($mess)) {
         echo "($vr1)<br/>";
         $mass['text'] = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class=\'d\'>\1<br/></div>', $mass['text']);
         $mass['text'] = preg_replace('#\[b\](.*?)\[/b\]#si', '<b>\1</b>', $mass['text']);
-        $mass['text'] = preg_replace('#\[l\]([[:alnum:]_=:/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+.&_=/%]*)?)?)\[l/\]((.*)?)\[/l\]#i', '<a href=\'http://$1\'>$6</a>', $mass['text']);
+        $mass['text'] = preg_replace('#\[l\]([[:alnum:]_=:/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+.&_=/%]*)?)?)\[l/\]((.*)?)\[/l\]#si', '<a href=\'http://$1\'>$6</a>', $mass['text']);
 
         if (stristr($mass['text'], "<a href=")) {
             $mass['text'] = preg_replace(
