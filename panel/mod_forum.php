@@ -394,6 +394,7 @@ switch ($mod) {
             FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
             WHERE `forum`.`type` = 't' AND `forum`.`close` = '1' " . $sort . " ORDER BY `forum`.`id` DESC LIMIT " . $start . ", " . $kmess);
             if ($req->rowCount()) {
+                $i = 0;
                 while ($res = $req->fetch()) {
                     $subcat = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']))->fetch();
                     $cat = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($subcat['refid']))->fetch();
@@ -460,6 +461,7 @@ switch ($mod) {
             FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
             WHERE `forum`.`type` = 'm' AND `forum`.`close` = '1' " . $sort . " ORDER BY `forum`.`id` DESC LIMIT " . $start . ", " . $kmess);
             if ($req->rowCount()) {
+                $i = 0;
                 while ($res = $req->fetch()) {
                     $res['ip'] = ip2long($res['ip']);
                     $posttime = ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
@@ -536,6 +538,7 @@ switch ($mod) {
                 echo '<div class="phdr"><b>分配版主</b> — 分类：'.$ms['text'].'</div>';
                 echo '<form action="index.php?act=mod_forum&amp;mod=moders&amp;id=' . $id . '" method="post">';
                 $q = db_query("SELECT * FROM `users` WHERE `rights` = '3'");
+                $i = 0;
                 while ($q1 = $q->fetch()) {
                     $q2 = db_query("SELECT * FROM `forum` WHERE `type` = 'a' AND `from` = ? and `refid` = ?", array ($q1['name'], $id));
                     $q3 = $q2->rowCount();

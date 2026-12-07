@@ -28,7 +28,7 @@ if (!$error && $user_pass && $user_login) {
         $user = $req->fetch();
         if ($user['failed_login'] > 2) {
             if ($user_code) {
-                if (mb_strlen($user_code) > 3 && $user_code == $_SESSION['code']) {
+                if (mb_strlen($user_code) > 3 && isset($_SESSION['code']) && $user_code == $_SESSION['code']) {
                     unset($_SESSION['code']);
                     $captcha = true;
                 } else {
@@ -65,7 +65,7 @@ if (!$error && $user_pass && $user_login) {
                     $_SESSION['ups'] = $user['password'];
                     db_query("UPDATE `users` SET `sestime` = ? WHERE `id` = ?", array ($realtime, $user['id']));
                     $set_user = empty($user['set_user']) ? array() : unserialize($user['set_user']);
-                    if ($user['lastdate'] < ($realtime - 3600) && $set_user['digest'])
+                    if ($user['lastdate'] < ($realtime - 3600) && !empty($set_user['digest']))
                         header('Location: ' . $home . '/index.php?act=digest&last=' . $user['lastdate']);
                     else
                         header('Location: ' . $home . '/index.php');

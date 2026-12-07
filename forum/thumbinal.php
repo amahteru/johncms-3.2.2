@@ -49,8 +49,6 @@ if ($file && file_exists('./files/' . $file)) {
         imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
         ob_start();
         imageJpeg($im1, NULL, 60);
-        ImageDestroy($im);
-        imagedestroy($im1);
         header("Content-Type: image/jpeg");
         header('Content-Disposition: inline; filename=thumbinal.jpg');
         header('Content-Length: ' . ob_get_length());

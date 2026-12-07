@@ -285,7 +285,7 @@ class scaner {
                             );
                         } else {
                             if ($this->snap) {
-                                if ($this->track_files[$folder . '/' . $file] != $file_crc and !in_array($folder . '/' . $file, $this->cache_files))
+                                if ((!isset($this->track_files[$folder . '/' . $file]) || $this->track_files[$folder . '/' . $file] != $file_crc) and !in_array($folder . '/' . $file, $this->cache_files))
                                     $this->bad_files[] = array (
                                         'file_path' => $folder . '/' . $file,
                                         'file_name' => $file,

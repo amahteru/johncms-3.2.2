@@ -168,7 +168,7 @@ switch ($tip) {
             db_query("UPDATE `forum` SET `time` = ? WHERE `id` = ?", array ($realtime, $th));
             db_query("UPDATE `users` SET `postforum`=?, `lastpost` = ? WHERE `id` = ?", array ($datauser['postforum'] + 1, $realtime, $user_id));
             $page = $set_forum['upfp'] ? 1 : ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($th))->fetchColumn() / $kmess);
-            $addfiles = intval($_POST['addfiles']);
+            $addfiles = intval($_POST['addfiles'] ?? 0);
             if ($addfiles == 1) {
                 header("Location: index.php?id=$fadd&act=addfile");
             }

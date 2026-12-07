@@ -16,6 +16,7 @@ else {
     FROM `forum_vote_us` LEFT JOIN `users` ON `forum_vote_us`.`user` = `users`.`id`
     WHERE `forum_vote_us`.`topic`=? ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($id));
     $set_user['avatar'] = 0;
+    $i = 0;
     while ($res = $req->fetch()) {
         echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 0, 0, '</div>');

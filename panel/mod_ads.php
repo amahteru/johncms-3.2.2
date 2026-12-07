@@ -1,4 +1,4 @@
-<?
+<?php
 
 
 defined('_IN_JOHNADM') or die('Error: restricted access');
@@ -462,6 +462,7 @@ switch ($from) {
         $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '0' AND `type` = ?", array ($sort))->fetchColumn();
         if ($total > 0) {
             $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '0' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($_SESSION['abs_link']));
+            $i = 0;
             while ($arr = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $name = explode("|", $arr['name']);
@@ -538,6 +539,7 @@ switch ($from) {
         $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '1' AND `type` = ?", array ($sort))->fetchColumn();
         if ($total > 0) {
             $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '1' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($_SESSION['abs_link']));
+            $i = 0;
             while ($arr = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $name = explode("|", $arr['name']);

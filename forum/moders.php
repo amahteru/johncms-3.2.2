@@ -17,7 +17,7 @@ if (empty ($_GET['id'])) {
                 $uz1 = $uz->fetch();
                 if ($uz1['rights'] == 3) {
                     if ((!empty ($_SESSION['uid'])) && ($login != $mod1['from'])) {
-                        echo "<a href='../str/anketa.php?id=" . $uz1['id'] . "'><font color='" . $conik . "'>$mod1[from]</font></a>";
+                        echo "<a href='../str/anketa.php?id=" . $uz1['id'] . "'><font color=''>$mod1[from]</font></a>";
                     }
                     else {
                         echo $mod1['from'];
@@ -25,10 +25,10 @@ if (empty ($_GET['id'])) {
                     $ontime = $uz1['lastdate'];
                     $ontime2 = $ontime + 300;
                     if ($realtime > $ontime2) {
-                        echo "<font color='" . $coffs . "'> [Off]</font><br/>";
+                        echo "<font color=''> [Off]</font><br/>";
                     }
                     else {
-                        echo "<font color='" . $cons . "'> [ON]</font><br/>";
+                        echo "<font color=''> [ON]</font><br/>";
                     }
                 }
             }
@@ -66,7 +66,7 @@ else {
     }
     $mod = db_query("select * from `forum` where type='a' and refid=?", array ($mid));
     $mod2 = $mod->rowCount();
-    echo "分区版主 <font color='" . $cntem . "'>$pfr</font><br/><br/>";
+    echo "分区版主 <font color=''>$pfr</font><br/><br/>";
     if ($mod2 != 0) {
         while ($mod1 = $mod->fetch()) {
             $uz = db_query("select * from `users` where name=?", array ($mod1['from']));

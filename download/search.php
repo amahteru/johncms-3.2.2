@@ -6,7 +6,7 @@ if (!empty ($_GET['srh'])) {
     $srh = check(trim($_GET['srh']));
 }
 else {
-    if ($_POST['srh'] == "") {
+    if (empty($_POST['srh'])) {
         echo "您尚未输入搜索关键词！<br/><a href='?'>返回下载区</a><br/>";
         require_once ('../incfiles/end.php');
         exit;

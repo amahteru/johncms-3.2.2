@@ -47,7 +47,7 @@ switch ($_GET['act'] ?? '') {
             $meil = trim($_POST['wemailadmina']);
             $hom = trim($_POST['whome']);
             $brow = $_SERVER["HTTP_USER_AGENT"];
-            $ip = $_SERVER["REMOTE_ADDR"];
+            $ip = ip2long($_SERVER["REMOTE_ADDR"] ?? '') ?: 0;
 
             db_query("insert into `users` set
 			`name`=?,

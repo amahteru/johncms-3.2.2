@@ -278,6 +278,7 @@ if ($user_id) {
                 echo '<div class="phdr"><b>收件箱</b></div>';
             }
             echo '<form action="pradd.php?act=delch" method="post">';
+            $i = 0;
             while ($res = $req->fetch()) {
                 if ($res['chit'] == "no") {
                     echo '<div class="gmenu">';

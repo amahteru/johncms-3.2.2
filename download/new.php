@@ -10,6 +10,7 @@ $req = db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = '
 $total = $req->fetchColumn();
 if ($total > 0) {
     $req = db_query("SELECT * FROM `download` WHERE `time` > ? AND `type` = 'file' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($old));
+    $i = 0;
     while ($newf = $req->fetch()) {
         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
         $fsz = filesize("$newf[adres]/$newf[name]");
@@ -55,9 +56,10 @@ if ($total > 0) {
         echo '<img src="' . $filesroot . '/img/' . $imt . '" alt=""/><a href="?act=view&amp;file=' . $newf['id'] . '">' . htmlentities($newf['name'], ENT_QUOTES, 'UTF-8') . '</a> (' . $fsz . ' KB)' . $tx . '<br/>';
         $nadir = $newf['refid'];
         $pat = "";
-        while ($nadir != "") {
+        while ($nadir != "" && $nadir != "0") {
             $dnew = db_query("select * from `download` where type = 'cat' and id = ?", array ($nadir));
             $dnew1 = $dnew->fetch();
+            if (!$dnew1) break;
             $pat = "$dnew1[text]/$pat";
             $nadir = $dnew1['refid'];
         }

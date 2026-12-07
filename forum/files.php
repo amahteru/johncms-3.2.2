@@ -9,9 +9,9 @@ $types = array(1 => 'Windows 应用', 2 => 'Java 应用', 3 => 'SIS 应用', 4 =
 '其他');
 $new = $realtime - 86400;
 
-$c = abs(intval($_GET['c']));
-$s = abs(intval($_GET['s']));
-$t = abs(intval($_GET['t']));
+$c = abs(intval($_GET['c'] ?? 0));
+$s = abs(intval($_GET['s'] ?? 0));
+$t = abs(intval($_GET['t'] ?? 0));
 $do
     = isset ($_GET['do']) && intval($_GET['do']) > 0 && intval($_GET['do']) < 10 ? intval($_GET['do']) : 0;
 if ($c) {
@@ -67,6 +67,7 @@ if ($do
 		LEFT JOIN `forum` ON `cms_forum_files`.`post` = `forum`.`id`
 		LEFT JOIN `forum` AS `topicname` ON `cms_forum_files`.`topic` = `topicname`.`id`
 		WHERE " . (isset ($_GET['new']) ? " `cms_forum_files`.`time` > '$new'" : " `filetype` = '$do'") . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql . " ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
+        $i = 0;
         while ($res = $req->fetch()) {
             $fls = filesize('./files/' . $res['filename']);
             $fls = round($fls / 1024, 0);
@@ -76,11 +77,11 @@ if ($do
             echo '<div class="sub">';
             $uz = db_query("SELECT `id`, 'from', `sex`, `rights`, `lastdate`, `dayb`, `status`, `datereg` FROM `users` WHERE `name`=? LIMIT 1", array ($res['from']));
             $mass1 = $uz->fetch();
-            if ($mass1['id'])
+            if (!empty($mass1['id']))
                 echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($mass1['sex'] == 'm' ? 'm' : 'f') . '.gif" alt=""  width="10" height="10"/>&nbsp;';
             else
                 echo '<img src="../images/del.png" width="10" height="10" />&nbsp;';
-            if ($user_id && $mass1['id'] && $user_id != $mass1['id']) {
+            if ($user_id && !empty($mass1['id']) && $user_id != $mass1['id']) {
                 echo '<a href="../str/anketa.php?id=' . $mass1['id'] . '&amp;fid=' . $res['id'] . '"><b>' . $res['from'] . '</b></a> ';
             }
             else {

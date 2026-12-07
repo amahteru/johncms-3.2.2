@@ -30,6 +30,7 @@ if ($search && !$error) {
     $total = $req->fetchColumn();
     if ($total > 0) {
         $req = db_query("SELECT * FROM `users` WHERE `name_lat` LIKE ? ORDER BY `name` ASC LIMIT " . $start . ", " . $kmess, array ($search_db));
+        $i = 0;
         while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo show_user($res, 1, ($rights >= 6 ? 1 : 0));
@@ -42,7 +43,7 @@ if ($search && !$error) {
     }
     echo '<div class="phdr">共找到：' . $total . '</div>';
     if ($total > $kmess) {
-        echo '<p>' . pagenav('users_search.php?' . ($search_t ? 't=1&amp;' : '') . 'search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
+        echo '<p>' . pagenav('users_search.php?' . (!empty($search_t) ? 't=1&amp;' : '') . 'search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
         echo '<p><form action="users_search.php" method="post"><input type="hidden" name="search" value="' . checkout($search) .
         '" /><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
     }

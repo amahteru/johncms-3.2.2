@@ -35,6 +35,7 @@ else {
     $old = $realtime - (3 * 24 * 3600);
     echo '<p><a href="?act=new">最新文件</a> (' . db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old))->fetchColumn() . ')</p>';
     if (empty ($_GET['cat'])) {
+        $cat = 0;
         echo '<div class="phdr">下载区</div>';
     }
     else {
@@ -69,6 +70,7 @@ else {
     $total = $totalcat + $totalfile;
     if ($total > 0) {
         $zap = db_query("SELECT * FROM `download` WHERE `refid` = ? ORDER BY `type` ASC, `text` ASC, `name` ASC LIMIT " . $start . "," . $kmess, array ($cat));
+        $i = 0;
         while ($zap2 = $zap->fetch()) {
             if ($totalcat > 0 && $zap2['type'] == 'cat') {
                 echo '<div class="list1">';

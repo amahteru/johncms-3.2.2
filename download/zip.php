@@ -45,6 +45,7 @@ for ($i = 0; $i < $zip->numFiles; $i++) {
     $sizelist2 += $stat['size'];
     $savelist .= $stat['name'] . '|';
 }
+$zip->close();
 $obkb = round($sizelist2 / 1024, 2);
 
 $preview = "$savelist";

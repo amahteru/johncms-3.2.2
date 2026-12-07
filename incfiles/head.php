@@ -40,7 +40,7 @@ if ($req->rowCount()) {
             $name = '<span style="color:#' . $res['color'] . '">' . $name . '</span>';
         if (!empty ($res['font']))
             $name = '<span style="' . $array [$res['font']] . '">' . $name . '</span>';
-        $cms_ads[$res['type']] .= '<a href="' . $home . '/str/redirect.php?id=' . $res['id'] . '">' . $name . '</a><br/>';
+        $cms_ads[$res['type']] = ($cms_ads[$res['type']] ?? '') . '<a href="' . $home . '/str/redirect.php?id=' . $res['id'] . '">' . $name . '</a><br/>';
         if (($res['day'] != 0 && $realtime >= ($res['time'] + $res['day'] * 3600 * 24)) || ($res['count_link'] != 0 && $res['count'] >= $res['count_link']))
             db_query("UPDATE `cms_ads` SET `to` = '1' WHERE `id` = ?", array ($res['id']));
     }

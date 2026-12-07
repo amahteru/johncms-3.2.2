@@ -117,6 +117,7 @@ if ($set_karma['on'] && $user_id) {
             $total = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = ? AND `time` > " . ($realtime - 86400), array ($user_id))->fetchColumn();
             if ($total) {
                 $req = db_query("SELECT * FROM `karma_users` WHERE `karma_user`=? AND `time` > " . ($realtime - 86400) . " ORDER BY `time` DESC LIMIT " . $start . ", " . $kmess, array ($user_id));
+                $i = 0;
                 while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo $res['type'] ? '<span class="green">+' . $res['points'] . '</span> ' : '<span class="red">-' . $res['points'] . '</span> ';
@@ -175,6 +176,7 @@ if ($set_karma['on'] && $user_id) {
             $total = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user`=? " . $sql, array ($id))->fetchColumn();
             if ($total) {
                 $req = db_query("SELECT * FROM `karma_users` WHERE `karma_user`=? " . $sql . " ORDER BY `time` DESC LIMIT " . $start . ", " . $kmess, array ($id));
+                $i = 0;
                 while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo $res['type'] ? '<span class="green">+' . $res['points'] . '</span> ' : '<span class="red">-' . $res['points'] . '</span> ';

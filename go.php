@@ -4,7 +4,7 @@ define('_IN_JOHNCMS', 1);
 $rootpath = '';
 require_once('incfiles/core.php');
 
-$adres = trim($_POST['adres']);
+$adres = trim($_POST['adres'] ?? '');
 switch ($adres) {
     case 'chat':
         header("location: $home/chat/index.php");

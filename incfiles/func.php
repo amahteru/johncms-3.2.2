@@ -420,7 +420,7 @@ function check($str) {
 }
 
 function checkout($str, $br = 0, $tags = 0) {
-    $str = htmlentities($str, ENT_QUOTES, 'UTF-8');
+    $str = htmlentities((string) $str, ENT_QUOTES, 'UTF-8');
     if ($br == 1)
         $str = nl2br($str);
     elseif ($br == 2)

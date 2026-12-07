@@ -50,6 +50,7 @@ $tfl = strtolower(format($fname));
 $df = array("asp", "aspx", "shtml", "htd", "php", "php3", "php4", "php5", "phtml", "htt", "cfm", "tpl", "dtd", "hta", "pl", "js", "jsp");
 if (!in_array($tfl, $df)) {
     $content = $zip->getFromName($path);
+    $zip->close();
     $FileName = "$filesroot/arctemp/$fname";
     $fid = @ fopen($FileName, "wb");
     if ($fid) {

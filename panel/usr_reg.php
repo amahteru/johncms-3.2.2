@@ -18,6 +18,7 @@ switch ($mod) {
         $total = db_query("SELECT COUNT(*) FROM `users` WHERE `preg` = '0'")->fetchColumn();
         if ($total) {
             $req = db_query("SELECT * FROM `users` WHERE `preg` = '0' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess);
+            $i = 0;
             while ($res = $req->fetch()) {
                 $link = '<a href="index.php?act=usr_reg&amp;mod=approve&amp;id=' . $res['id'] . '">通过</a> | <span class="red"><a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">删除</a></span>';
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';

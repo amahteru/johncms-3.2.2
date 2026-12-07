@@ -131,6 +131,7 @@ switch ($act) {
         $total_gal = fgal(1);
         if ($total_gal > 0)
             echo '<li><a href="gallery/index.php?act=new">相册</a> (' . $total_gal . ')</li>';
+        $total_karma = 0;
         if($set_karma['on']) {
            $total_karma = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = ? AND `time` > " . ($realtime - 86400), array ($user_id))->fetchColumn();
            if ($total_karma > 0)

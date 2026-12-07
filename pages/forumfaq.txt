@@ -1,5 +1,5 @@
 <div class="phdr"><b>BBcode 标签</b></div>
-<div class="menu"><a href="http://gazenwagen.com">链接</a>&nbsp;&nbsp;[url=http://链接地址]链接名称[/url]</div>
+<div class="menu"><a href="http://example.com">链接</a>&nbsp;&nbsp;[url=http://链接地址]链接名称[/url]</div>
 <div class="menu"><b>粗体</b>&nbsp;&nbsp;[b]...[/b]</div>
 <div class="menu"><i>斜体</i>&nbsp;&nbsp;[i]...[/i]</div>
 <div class="menu"><u>下划线</u>&nbsp;&nbsp;[u]...[/u]</div>

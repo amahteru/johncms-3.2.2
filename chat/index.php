@@ -66,10 +66,10 @@ switch ($act) {
         if ($mod2 != 0) {
             while ($mod1 = $mod->fetch()) {
                 if ($login != $mod1['name']) {
-                    echo "<a href='../str/anketa.php?id=" . $mod1['id'] . "'><font color='" . $conik . "'>$mod1[name]</font></a>";
+                    echo "<a href='../str/anketa.php?id=" . $mod1['id'] . "'><font color=''>$mod1[name]</font></a>";
                 }
                 else {
-                    echo "<font color='" . $csnik . "'>$mod1[name]</font>";
+                    echo "<font color=''>$mod1[name]</font>";
                 }
                 $ontime = $mod1['lastdate'];
                 $ontime2 = $ontime + 300;
@@ -141,11 +141,17 @@ switch ($act) {
 						WHERE `id` = ?", array ($fpst, $realtime, $user_id));
                     if ($type1['dpar'] == "vik") {
                         $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
+                        $prr = array();
                         while ($protv2 = $protv->fetch()) {
                             $prr[] = $protv2['id'];
                         }
-                        $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
-                        $protv1 = $pro->fetch();
+                        if (!empty($prr)) {
+                            $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
+                            $protv1 = $pro->fetch();
+                        }
+                        else {
+                            $protv1 = false;
+                        }
                         $prr = array();
                         $ans = $protv1['realid'] ?? null;
                         $vopr = db_query("select * from `vik` where id=?", array ($ans));
@@ -240,11 +246,17 @@ switch ($act) {
                     db_query("update `users` set  postchat=? where id=?", array ($fpst, intval($_SESSION['uid'])));
                     if ($th1['dpar'] == "vik") {
                         $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
+                        $prr = array();
                         while ($protv2 = $protv->fetch()) {
                             $prr[] = $protv2['id'];
                         }
-                        $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
-                        $protv1 = $pro->fetch();
+                        if (!empty($prr)) {
+                            $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
+                            $protv1 = $pro->fetch();
+                        }
+                        else {
+                            $protv1 = false;
+                        }
                         $prr = array();
                         $ans = $protv1['realid'] ?? null;
                         $vopr = db_query("select * from `vik` where id=?", array ($ans));
@@ -298,13 +310,13 @@ switch ($act) {
                         $ontime = $udat['lastdate'];
                         $ontime2 = $ontime + 300;
                         if ($realtime > $ontime2) {
-                            echo "<font color='" . $coffs . "'> [Off]</font><br/>";
+                            echo "<font color=''> [Off]</font><br/>";
                         }
                         else {
-                            echo "<font color='" . $cons . "'> [ON]</font><br/>";
+                            echo "<font color=''> [ON]</font><br/>";
                         }
                         if ($udat['dayb'] == $day && $udat['monthb'] == $mon) {
-                            echo "<font color='" . $cdinf . "'>今日寿星！！！</font><br/>";
+                            echo "<font color=''>今日寿星！！！</font><br/>";
                         }
                         switch ($udat['rights']) {
                             case 7 :
@@ -346,7 +358,7 @@ switch ($act) {
                             echo "游戏积分：$udat[balans] 分<br/>";
                         }
                         if ($udat['ban'] == "1" && $udat['bantime'] > $realtime || $udat['ban'] == "2") {
-                            echo "<font color='" . $cdinf . "'>已封禁！</font><br/>";
+                            echo "<font color=''>已封禁！</font><br/>";
                         }
                         if (empty ($udat['nastroy'])) {
                             $nstr = "无心情";

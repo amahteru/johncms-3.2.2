@@ -10,7 +10,7 @@ if (!$id || !$user_id) {
 }
 $req = db_query("SELECT * FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
 $res = $req->fetch();
-if ($res['from'] != $login) {
+if (!$res || $res['from'] != $login) {
     echo '<p>错误！</p>';
     require_once ("../incfiles/end.php");
     exit;
@@ -31,7 +31,7 @@ switch ($res['type']) {
                 $fname = strtolower($_FILES['fail']['name']);
                 $fsize = $_FILES['fail']['size'];
             }
-            elseif (strlen($_POST['fail1']) > 0) {
+            elseif (strlen($_POST['fail1'] ?? '') > 0) {
                 $do_file_mini = true;
                 $array = explode('file=', $_POST['fail1']);
                 $fname = strtolower($array [0]);

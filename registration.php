@@ -56,7 +56,7 @@ if (isset($_POST['submit'])) {
         $error = $error . '未选择性别！<br/>';
     if (empty($reg_kod) || mb_strlen($reg_kod) < 4)
         $error = $error . '未输入验证码！<br/>';
-    elseif ($reg_kod != $_SESSION['code'])
+    elseif (!isset($_SESSION['code']) || $reg_kod != $_SESSION['code'])
         $error = $error . '验证码错误！<br/>';
     unset($_SESSION['code']);
     if (empty($error)) {

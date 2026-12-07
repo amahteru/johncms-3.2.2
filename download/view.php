@@ -115,8 +115,6 @@ if (in_array($prg, $graf)) {
             echo "<img src='" . $imagnam . "' alt=''/><br/>";
             break;
     }
-    imagedestroy($im);
-    imagedestroy($im1);
     @ chmod("$imagnam", 0644);
 }
 if ($prg == "mp3") {
@@ -257,8 +255,6 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
                 echo "<img src='" . $imagnam . "' alt=''/><br/>";
                 break;
         }
-        imagedestroy($im);
-        imagedestroy($im1);
     }
 }
 if (($rights == 4 || $rights >= 6) && (!empty ($_GET['file']))) {

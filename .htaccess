@@ -59,7 +59,7 @@ RewriteEngine On
 RewriteCond %{REQUEST_METHOD} ^TRACE
 RewriteRule .* - [F]
 
-ErrorDocument 402 http://gazenwagen.com/?err	
-ErrorDocument 403 http://gazenwagen.com/?err
-ErrorDocument 404 http://gazenwagen.com/?err
-ErrorDocument 500 http://gazenwagen.com/?err
+ErrorDocument 402 /?err
+ErrorDocument 403 /?err
+ErrorDocument 404 /?err
+ErrorDocument 500 /?err

@@ -34,6 +34,7 @@ if ($search && !$error) {
     " AND `close` != '1'"), array ($search, $search_t ? 't' : 'm'))->fetchColumn();
     if ($total) {
         $req = db_query("SELECT * FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = ? LIMIT " . $start . ", " . $kmess, array ($search, $search_t ? 't' : 'm'));
+        $i = 0;
         while ($res = $req->fetch()) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
             if (!$search_t) {

@@ -175,14 +175,14 @@ switch ($tip) {
                     }
                     echo "($vr): ";
                     if (!empty ($mass['nas'])) {
-                        echo "<font color='" . $cdinf . "'>$mass[nas]</font><br/>";
+                        echo "<font color=''>$mass[nas]</font><br/>";
                     }
                     if ($mass['dpar'] == 1) {
-                        echo "<font color='" . $clink . "'>[私]</font>";
+                        echo "<font color=''>[私]</font>";
                     }
                     if (!empty ($mass['to'])) {
                         if ($mass['to'] == $login) {
-                            echo "<font color='" . $cdinf . "'><b>";
+                            echo "<font color=''><b>";
                         }
                         echo "$mass[to], ";
                         if ($mass['to'] == $login) {
