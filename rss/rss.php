@@ -1,19 +1,5 @@
 <?
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-// Спасибо Esi0n за помощь в написании функции RSS                            //
-////////////////////////////////////////////////////////////////////////////////
-*/
+
 
 define('_IN_JOHNCMS', 1);
 
@@ -28,7 +14,6 @@ echo '<?xml version="1.0" encoding="utf-8"?>
 <language>ru-RU</language>
 <webMaster>' . $emailadmina . '</webMaster> ';
 
-// Новости
 $req = db_query("SELECT * FROM `news` ORDER BY `time` DESC LIMIT 15");
 if ($req->rowCount() > 0) {
     while ($res = $req->fetch()) {
@@ -44,7 +29,6 @@ if ($req->rowCount() > 0) {
     }
 }
 
-// Библиотека
 $req = db_query("select * from `lib` where `type`='bk' and `moder`='1' order by `time` desc LIMIT 15");
 if ($req->rowCount() > 0) {
     while ($res = $req->fetch()) {

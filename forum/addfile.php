@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
@@ -22,7 +8,6 @@ if (!$id || !$user_id) {
     require_once ("../incfiles/end.php");
     exit;
 }
-// Проверяем, тот ли юзер заливает файл
 $req = db_query("SELECT * FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
 $res = $req->fetch();
 if ($res['from'] != $login) {
@@ -39,40 +24,29 @@ if ($req1->fetchColumn() > 0) {
 switch ($res['type']) {
     case "m" :
         if (isset ($_POST['submit'])) {
-            ////////////////////////////////////////////////////////////
-            // Проверка, был ли выгружен файл и с какого браузера     //
-            ////////////////////////////////////////////////////////////
             $do_file = false;
             $do_file_mini = false;
             if ($_FILES['fail']['size'] > 0) {
-                // Проверка загрузки с обычного браузера
                 $do_file = true;
                 $fname = strtolower($_FILES['fail']['name']);
                 $fsize = $_FILES['fail']['size'];
             }
             elseif (strlen($_POST['fail1']) > 0) {
-                // Проверка загрузки с Opera Mini
                 $do_file_mini = true;
                 $array = explode('file=', $_POST['fail1']);
                 $fname = strtolower($array [0]);
                 $filebase64 = $array [1] ?? '';
                 $fsize = strlen(base64_decode($filebase64));
             }
-            ////////////////////////////////////////////////////////////
-            // Обработка файла (если есть)                            //
-            ////////////////////////////////////////////////////////////
             if ($do_file || $do_file_mini) {
-                // Список допустимых расширений файлов.
                 $al_ext = array_merge($ext_win, $ext_java, $ext_sis, $ext_doc, $ext_pic, $ext_zip, $ext_video, $ext_audio, $ext_other);
                 $ext = explode(".", $fname);
-                // Проверка на допустимый размер файла
                 if ($fsize > 1024 * $flsz) {
                     echo '<p><b>ОШИБКА!</b></p><p>Вес файла превышает ' . $flsz . ' кб.';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                // Проверка файла на наличие только одного расширения
                 if (count($ext) != 2) {
                     echo '<p><b>ОШИБКА!</b></p><p>Неправильное имя файла!<br />';
                     echo 'К отправке разрешены только файлы имеющие имя и одно расширение (<b>name.ext</b>).<br />';
@@ -81,7 +55,6 @@ switch ($res['type']) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                // Проверка допустимых расширений файлов
                 if (!in_array($ext[1], $al_ext)) {
                     echo '<p><b>ОШИБКА!</b></p><p>Запрещенный тип файла!<br />';
                     echo 'К отправке разрешены только файлы, имеющие следующее расширение:<br />';
@@ -90,14 +63,12 @@ switch ($res['type']) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                // Проверка на длину имени
                 if (strlen($fname) > 30) {
                     echo '<p><b>ОШИБКА!</b></p><p>Длина названия файла не должна превышать 30 символов!';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                // Проверка на запрещенные символы
                 if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
                     echo '<p><b>ОШИБКА!</b></p><p>В названии файла присутствуют недопустимые символы.<br />';
                     echo 'Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br />Запрещены пробелы.';
@@ -105,13 +76,10 @@ switch ($res['type']) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                // Проверка наличия файла с таким же именем
                 if (file_exists("files/$fname")) {
                     $fname = $realtime . $fname;
                 }
-                // Окончательная обработка
                 if ($do_file) {
-                    // Для обычного браузера
                     if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "files/$fname")) == true) {
                         @ chmod("$fname", 0777);
                         @ chmod("files/$fname", 0777);
@@ -122,7 +90,6 @@ switch ($res['type']) {
                     }
                 }
                 elseif ($do_file_mini) {
-                    // Для Opera Mini
                     if (strlen($filebase64) > 0) {
                         $FileName = "files/$fname";
                         $filedata = base64_decode($filebase64);
@@ -142,7 +109,6 @@ switch ($res['type']) {
                         }
                     }
                 }
-                // Определяем тип файла
                 $ext = strtolower($ext[1]);
                 if (in_array($ext, $ext_win))
                     $type = 1;
@@ -162,12 +128,10 @@ switch ($res['type']) {
                     $type = 8;
                 else
                     $type = 9;
-                // Определяем ID субкатегории и категории
                 $req2 = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']));
                 $res2 = $req2->fetch();
                 $req3 = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($res2['refid']));
                 $res3 = $req3->fetch();
-                // Заносим данные в базу
                 db_query("INSERT INTO `cms_forum_files` SET
 				`cat` = ?,
 				`subcat` = ?,

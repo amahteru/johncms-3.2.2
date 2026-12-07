@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS v.1.1.0                     30.05.2008                             //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Плагиат и удаление копирайтов заруганы на ближайших родственников!!!       //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
 if ($rights < 9)
@@ -21,9 +7,6 @@ if ($rights < 9)
 
 switch ($mod) {
     case 'view' :
-        ////////////////////////////////////////////////////////////
-        // Предварительный просмотр счетчиков                     //
-        ////////////////////////////////////////////////////////////
         if ($id) {
             $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
@@ -61,9 +44,6 @@ switch ($mod) {
         break;
 
     case 'up' :
-        ////////////////////////////////////////////////////////////
-        // Перемещение счетчика на одну позицию вверх             //
-        ////////////////////////////////////////////////////////////
         if ($id) {
             $req = db_query("SELECT `sort` FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
@@ -83,9 +63,6 @@ switch ($mod) {
         break;
 
     case 'down' :
-        ////////////////////////////////////////////////////////////
-        // Перемещение счетчика на одну позицию вниз              //
-        ////////////////////////////////////////////////////////////
         if ($id) {
             $req = db_query("SELECT `sort` FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
@@ -105,9 +82,6 @@ switch ($mod) {
         break;
 
     case 'del' :
-        ////////////////////////////////////////////////////////////
-        // Удаление счетчика                                      //
-        ////////////////////////////////////////////////////////////
         if (!$id) {
             echo '<p><b>Ошибка!</b><br/><a href="index.php?act=mod_counters">Назад</a></p>';
             require_once ("../incfiles/end.php");
@@ -138,11 +112,7 @@ switch ($mod) {
         break;
 
     case 'edit' :
-        ////////////////////////////////////////////////////////////
-        // Форма добавления счетчика                              //
-        ////////////////////////////////////////////////////////////
         if (isset ($_POST['submit'])) {
-            // Предварительный просмотр
             $name = isset ($_POST['name']) ? mb_substr(trim($_POST['name']), 0, 25) : '';
             $link1 = isset ($_POST['link1']) ? trim($_POST['link1']) : '';
             $link2 = isset ($_POST['link2']) ? trim($_POST['link2']) : '';
@@ -173,7 +143,6 @@ switch ($mod) {
             $link2 = '';
             $mode = 0;
             if ($id) {
-                // запрос к базе, если счетчик редактируется
                 $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ? LIMIT 1", array ($id));
                 if ($req->rowCount() > 0) {
                     $res = $req->fetch();
@@ -204,9 +173,6 @@ switch ($mod) {
         break;
 
     case 'add' :
-        ////////////////////////////////////////////////////////////
-        // Запись счетчика в базу                                 //
-        ////////////////////////////////////////////////////////////
         $name = isset ($_POST['name']) ? mb_substr($_POST['name'], 0, 25) : '';
         $link1 = isset ($_POST['link1']) ? $_POST['link1'] : '';
         $link2 = isset ($_POST['link2']) ? $_POST['link2'] : '';
@@ -217,7 +183,6 @@ switch ($mod) {
             exit;
         }
         if ($id) {
-            // Режим редактирования
             $req = db_query("SELECT * FROM `cms_counters` WHERE `id` = ?", array ($id));
             if ($req->rowCount() != 1) {
                 echo display_error('Неверные данные');
@@ -232,7 +197,6 @@ switch ($mod) {
 			WHERE `id` = ?", array (check($name), $link1, $link2, $mode, $id));
         }
         else {
-            // Получаем значение сортировки
             $req = db_query("SELECT `sort` FROM `cms_counters` ORDER BY `sort` DESC LIMIT 1");
             if ($req->rowCount() > 0) {
                 $res = $req->fetch();
@@ -241,7 +205,6 @@ switch ($mod) {
             else {
                 $sort = 1;
             }
-            // Режим добавления
             db_query("INSERT INTO `cms_counters` SET
 			`name` = ?,
 			`sort` = ?,
@@ -253,9 +216,6 @@ switch ($mod) {
         break;
 
     default :
-        ////////////////////////////////////////////////////////////
-        // Вывод списка счетчиков                                 //
-        ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Управление счетчиками</div>';
         $req = db_query("SELECT * FROM `cms_counters` ORDER BY `sort` ASC");
         if ($req->rowCount()) {

@@ -1,32 +1,12 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                Mobile Content Management System                    //
-// Project site:          http://johncms.com                                  //
-// Support site:          http://gazenwagen.com                               //
-////////////////////////////////////////////////////////////////////////////////
-// Lead Developer:        Oleg Kasyanov   (AlkatraZ)  alkatraz@gazenwagen.com //
-// Development Team:      Eugene Ryabinin (john77)    john77@gazenwagen.com   //
-//                        Dmitry Liseenko (FlySelf)   flyself@johncms.com     //
-////////////////////////////////////////////////////////////////////////////////
-*
-* Данный модуль построен на основе алгоритма и кода KCAPTCHA v.1.2.6
-* KCAPTCHA PROJECT, Copyright by Kruglov Sergei, 2006, 2007, 2008
-* www.captcha.ru, www.kruglov.ru
-*  
-*/
-
 class KCAPTCHA {
     var $keystring;
     // generates keystring and image
     function __construct() {
-        ////////////////////////////////////////////////////////////
-        // Настройки CAPTCHA                                      //
-        ////////////////////////////////////////////////////////////
         $alphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
         //$allowed_symbols = "0123456789";
-        $allowed_symbols = "23456789abcdeghkmnpqsuvxyz"; // Не ставить похожие символы (o=0, 1=l, i=j, t=f)
+        $allowed_symbols = "23456789abcdeghkmnpqsuvxyz";
         $fontsdir = 'images/captcha';
         $length = mt_rand(4, 5);
         $width = 100;
@@ -46,7 +26,6 @@ class KCAPTCHA {
             mt_rand(200, 255)
         );
         $jpeg_quality = 90;
-        ////////////////////////////////////////////////////////////
         $fonts = array ();
         $fontsdir_absolute = dirname(__FILE__) . '/' . $fontsdir;
         if ($handle = opendir($fontsdir_absolute)) {
@@ -217,7 +196,6 @@ class KCAPTCHA {
     function getKeyString() { return $this->keystring; }
 }
 
-// Обрабатываем запрос на картинку CAPTCHA
 session_name('SESID');
 session_start();
 $captcha = new KCAPTCHA();

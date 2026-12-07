@@ -1,24 +1,9 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'mainpage';
 
-// Внимание! Если файл находится в корневой папке, нужно указать $rootpath = '';
 $rootpath = '';
 
 require_once ('incfiles/core.php');
@@ -28,14 +13,10 @@ if (isset ($_GET['err']))
     $act = 404;
 switch ($act) {
     case '404' :
-        ////////////////////////////////////////////////////////////
-        // Сообщение об ошибке 404                                //
-        ////////////////////////////////////////////////////////////
         echo display_error('Запрошенная Вами страница отсутствует');
         break;
 
     case 'users' :
-        //TODO: Сделать переключатель доступа из Админки, показвать, или нет Актив гостям
         echo '<div class="phdr"><b>Актив Сайта</b></div>';
         echo '<div class="menu"><a href="str/users_search.php">Поиск юзера</a></div>';
         echo '<div class="menu"><a href="str/users.php">Список юзеров</a> (' . kuser() . ')</div>';
@@ -56,28 +37,20 @@ switch ($act) {
         break;
 
     case 'info' :
-        ////////////////////////////////////////////////////////////
-        // Информационный блок                                    //
-        ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><b>Информация</b></div>';
         echo '<div class="menu"><a href="str/smile.php">Смайлы</a></div>';
         echo '<div class="menu"><a href="str/avatar.php">Аватары</a></div>';
         echo '<div class="menu"><a href="read.php?">FAQ (ЧаВо)</a></div>';
-        //TODO: Разобраться с сессией, по возможности удалить
         $_SESSION['refsm'] = '../index.php?act=info';
         break;
 
     case 'cab' :
-        ////////////////////////////////////////////////////////////
-        // Личный кабинет                                         //
-        ////////////////////////////////////////////////////////////
         if (!$user_id) {
             echo display_error('Только для зарегистрированных');
             require_once ('incfiles/end.php');
             exit;
         }
         echo '<div class="phdr"><b>Личный кабинет</b></div>';
-        // Блок статистики
         echo '<div class="gmenu"><p><h3><img src="images/rate.gif" width="16" height="16" class="left" />&nbsp;Мои активы</h3><ul>';
         echo '<li><a href="str/my_stat.php?act=forum">Последние записи</a></li>';
         echo '<li><a href="str/my_stat.php">Моя Статистика</a></li>';
@@ -88,7 +61,6 @@ switch ($act) {
         }
         echo '</ul></p></div>';
         echo '<div class="menu"><p><h3><img src="images/mail.png" width="16" height="16" class="left" />&nbsp;Моя почта</h3><ul>';
-        // Блок почты
         $count_mail = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in'", array ($login))->fetchColumn();
         $count_newmail = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
         echo '<li><a href="str/pradd.php?act=in">Входящие</a>&nbsp;(' . $count_mail . ($count_newmail ? '&nbsp;/&nbsp;<span class="red"><a href="str/pradd.php?act=in&amp;new">+' . $count_newmail . '</a></span>' : '') . ')</li>';
@@ -96,17 +68,14 @@ switch ($act) {
         $count_sentunread = db_query("SELECT COUNT(*) FROM `privat` WHERE `author` = ? AND `type` = 'out' AND `chit` = 'no'", array ($login))->fetchColumn();
         echo '<li><a href="str/pradd.php?act=out">Отправленные</a>&nbsp;(' . $count_sentmail . ($count_sentunread ? '&nbsp;/&nbsp;<span class="red">' . $count_sentunread . '</span>' : '') . ')</li>';
         $count_files = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `attach` != ''", array ($login))->fetchColumn();
-        //echo '<li><a href="str/pradd.php?act=files">Файлы</a>&nbsp;(' . $count_files . ')</li>';
         if (empty($ban['1']) && empty($ban['3']))
             echo '<p><form action="str/pradd.php?act=write" method="post"><input type="submit" value=" Написать " /></form></p>';
-        // Блок контактов
         echo '</ul><h3><img src="images/contacts.png" width="16" height="16" class="left" />&nbsp;Мои контакты</h3><ul>';
         $count_contacts = db_query("SELECT COUNT(*) FROM `privat` WHERE `me` = ? AND `cont` != ''", array ($login))->fetchColumn();
         echo '<li><a href="str/cont.php">Контакты</a>&nbsp;(' . $count_contacts . ')</li>';
         $count_ignor = db_query("SELECT COUNT(*) FROM `privat` WHERE `me` = ? AND `ignor` != ''", array ($login))->fetchColumn();
         echo '<li><a href="str/ignor.php">Игнор</a>&nbsp;(' . $count_ignor . ')</li>';
         echo '</ul></p></div>';
-        // Блок настроек
         echo '<div class="bmenu"><p><h3><img src="images/settings.png" width="16" height="16" class="left" />&nbsp;Мои настройки</h3><ul>';
         echo '<li><a href="str/anketa.php">Моя анкета</a></li>';
         echo '<li><a href="str/my_pass.php">Сменить пароль</a></li>';
@@ -117,9 +86,6 @@ switch ($act) {
         break;
 
     case 'digest' :
-        ////////////////////////////////////////////////////////////
-        // Дайджест                                               //
-        ////////////////////////////////////////////////////////////
         if (!$user_id) {
             echo display_error('Только для зарегистрированных');
             require_once ('incfiles/end.php');
@@ -127,11 +93,9 @@ switch ($act) {
         }
         echo '<div class="phdr">Дайджест</div>';
         echo '<div class="gmenu"><p>Привет, <b>' . $login . '</b><br/>Добро пожаловать на ' . $copyright . '!<br /><a href="index.php">Войти на сайт</a></p></div>';
-        // Поздравление с днем рождения
         if ($datauser['dayb'] == $day && $datauser['monthb'] == $mon) {
             echo '<div class="rmenu"><p>С ДНЁМ РОЖДЕНИЯ!!!</p></div>';
         }
-        // Дайджест Администратора
         if ($rights >= 1) {
             $newusers_total = db_query("SELECT COUNT(*) FROM `users` WHERE `datereg` > ? AND `preg` = '1'", array ($realtime - 86400))->fetchColumn();
             $reg_total = db_query("SELECT COUNT(*) FROM `users` WHERE `preg` = 0")->fetchColumn();
@@ -154,7 +118,6 @@ switch ($act) {
                 echo 'Новых событий нет';
             echo '</ul></div>';
         }
-        // Дайджест юзеров
         echo '<div class="bmenu">Новое на сайте</div><div class="menu"><ul>';
         $total_news = db_query("SELECT COUNT(*) FROM `news` WHERE `time` > " . ($realtime - 86400))->fetchColumn();
         if ($total_news > 0)
@@ -177,18 +140,13 @@ switch ($act) {
         $total_lib = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = 1 AND `time` > " . $old)->fetchColumn();
         if ($total_lib > 0)
             echo '<li><a href="library/index.php?act=new">Библиотека</a> (' . $total_lib . ')</li>';
-        // Если нового нет, выводим сообщение
         if (!$total_news && !$total_forum && !$total_guest && !$total_gal && !$total_lib && !$total_karma)
             echo 'Новостей нет';
-        // Дата последнего посещения
         $last = isset ($_GET['last']) ? intval($_GET['last']) : $datauser['lastdate'];
         echo '</ul></div><div class="phdr">Последнее посещение: ' . date("d.m.Y (H:i)", $last) . '</div>';
         break;
 
     default :
-        ////////////////////////////////////////////////////////////
-        // Главное меню сайта                                     //
-        ////////////////////////////////////////////////////////////
         include_once 'pages/mainmenu.php';
 }
 

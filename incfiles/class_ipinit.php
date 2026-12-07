@@ -1,32 +1,17 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Restricted access');
 
 class ipinit {
-    public $ip;    // IP адрес в LONG формате
-    public $flood_chk = 1;    // Включение - выключение функции IP антифлуда
-    public $flood_interval = '120';    // Интервал времени в секундах
-    public $flood_limit = '50';    // Число разрешенных запросов за интервал
-    public $flood_file = 'http_antiflood.dat';    // Рабочий файл функции
-    private $requests;    // Число запросов с IP адреса за период времени
+    public $ip;
+    public $flood_chk = 1;
+    public $flood_interval = '120';
+    public $flood_limit = '50';
+    public $flood_file = 'http_antiflood.dat';
+    private $requests;
 
     function __construct() {
         $this->ip = ip2long($this->getip());
-        // Проверка адреса IP на HTTP флуд
         if ($this->flood_chk) {
             $this->requests = $this->reqcount();
             if ($this->requests > $this->flood_limit)
@@ -34,7 +19,6 @@ class ipinit {
         }
     }
 
-    // Получаем реальный адрес IP
     private function getip() {
         if (isset ($_SERVER['HTTP_X_FORWARDED_FOR']) && $this->ip_valid($_SERVER['HTTP_X_FORWARDED_FOR'])) {
             return $_SERVER['HTTP_X_FORWARDED_FOR'];
@@ -47,7 +31,6 @@ class ipinit {
         }
     }
 
-    // Счетчик числа обращений с данного IP
     private function reqcount() {
         global $rootpath;
         $tmp = array();
@@ -78,7 +61,6 @@ class ipinit {
         return $requests;
     }
 
-    // Валидация IP адреса
     function ip_valid($ip = '') {
         $d = explode('.', $ip);
         for ($x = 0; $x < 4; $x++)

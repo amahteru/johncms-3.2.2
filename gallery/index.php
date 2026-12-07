@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'gallery';
@@ -21,7 +7,6 @@ $textl = 'Галерея сайта';
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
 
-// Ограничиваем доступ к Галерее
 $error = '';
 if (!$set['mod_gal'] && $rights < 7)
     $error = 'Галерея закрыта';
@@ -75,7 +60,7 @@ else {
                     ++$i;
                 }
                 echo "<hr/><p>";
-                if ($count > 10)                    //TODO: Переделать на новый листинг по страницам
+                if ($count > 10)
 
                     {
                     $ba = ceil($count / 10);
@@ -284,7 +269,7 @@ else {
                     ++$i;
                 }
                 echo "<hr/><p>";
-                if ($count > 10)                    //TODO: Переделать на новый листинг по страницам
+                if ($count > 10)
 
                     {
                     $ba = ceil($count / 10);
@@ -442,7 +427,6 @@ else {
         }
     }
     else {
-        // Главная страница Галлереи
         echo '<p><a href="index.php?act=new">Новые фото</a> (' . fgal(1) . ')</p><hr/>';
         $rz = db_query("select * from `gallery` where type='rz'");
         $count = $rz->rowCount();

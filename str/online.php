@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 $headmod = 'online';
 $textl = 'Онлайн';
@@ -29,7 +15,6 @@ if ($total) {
     while ($res = $req->fetch()) {
         echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
         if ($user_id) {
-            // Вычисляем местоположение
             $where = explode(",", $res['place']);
             switch ($where[0]) {
                 case 'forumfiles':

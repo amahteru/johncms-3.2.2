@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ('../incfiles/head.php');
@@ -25,16 +11,12 @@ if (!$user_id || !$id) {
 }
 $req = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 'm' " . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($id));
 if ($req->rowCount()) {
-    ////////////////////////////////////////////////////////////
-    // Предварительные проверки                               //
-    ////////////////////////////////////////////////////////////
     $res = $req->fetch();
     $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?" . ($rights < 7 ? " AND `close` != '1'" : ''), array ($res['refid'], $id))->fetchColumn() / $kmess);
     $posts = db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `close` != '1'", array ($res['refid']))->fetchColumn();
     $link = 'index.php?id=' . $res['refid'] . '&amp;page=' . $page;
     $error = false;
     if ($rights == 3 || $rights >= 6) {
-        // Проверка для Администрации
         if ($res['user_id'] != $user_id) {
             $req_u = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($res['user_id']));
             if ($req_u->rowCount()) {
@@ -45,7 +27,6 @@ if ($req->rowCount()) {
         }
     }
     else {
-        // Проверка для обычных юзеров
         if ($res['user_id'] != $user_id)
             $error = 'Вы пытаетесь изменить чужой пост<br /><a href="' . $link . '">Назад</a>';
         if (!$error) {
@@ -65,12 +46,8 @@ else {
 if (!$error) {
     switch ($do) {
             case 'restore' :
-                ////////////////////////////////////////////////////////////
-                // Восстановление удаленного поста                        //
-                ////////////////////////////////////////////////////////////
                 $req_u = db_query("SELECT `postforum` FROM `users` WHERE `id` = ? LIMIT 1", array ($res['user_id']));
                 if ($req_u->rowCount()) {
-                    // Добавляем один балл к счетчику постов юзера
                     $res_u = $req_u->fetch();
                     db_query("UPDATE `users` SET `postforum` = ? WHERE `id` = ? LIMIT 1", array ($res_u['postforum'] + 1, $res['user_id']));
                 }
@@ -82,28 +59,21 @@ if (!$error) {
             if ($res['close'] != 1) {
                 $req_u = db_query("SELECT `postforum` FROM `users` WHERE `id` = ? LIMIT 1", array ($res['user_id']));
                 if ($req_u->rowCount()) {
-                    // Вычитаем один балл из счетчика постов юзера
                     $res_u = $req_u->fetch();
                     $postforum = $res_u['postforum'] > 0 ? $res_u['postforum'] - 1 : 0;
                     db_query("UPDATE `users` SET `postforum` = ? WHERE `id` = ? LIMIT 1", array ($postforum, $res['user_id']));
                 }
             }
             if ($rights == 9 && !isset ($_GET['hide'])) {
-                ////////////////////////////////////////////////////////////
-                // Удаление поста (для Супервизоров)                      //
-                ////////////////////////////////////////////////////////////
-                // Если есть прикрепленный файл, удаляем его
                 $req_f = db_query("SELECT * FROM `cms_forum_files` WHERE `post` = ? LIMIT 1", array ($id));
                 if ($req_f->rowCount()) {
                     $res_f = $req_f->fetch();
                     unlink('files/' . $res_f['filename']);
                     db_query("DELETE FROM `cms_forum_files` WHERE `post` = ? LIMIT 1", array ($id));
                 }
-                // Формируем ссылку на нужную страницу темы
                 $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">" : "<") . " ?", array ($res['refid'], $id))->fetchColumn() / $kmess);
                 db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
                 if ($posts < 2) {
-                    // Пересылка на удаление всей темы
                     header('Location: index.php?act=deltema&id=' . $res['refid']);
                 }
                 else {
@@ -111,16 +81,11 @@ if (!$error) {
                 }
             }
             else {
-                ////////////////////////////////////////////////////////////
-                // Скрытие поста                                          //
-                ////////////////////////////////////////////////////////////
                 $req_f = db_query("SELECT * FROM `cms_forum_files` WHERE `post` = ? LIMIT 1", array ($id));
                 if ($req_f->rowCount()) {
-                    // Если есть прикрепленный файл, скрываем его
                     db_query("UPDATE `cms_forum_files` SET `del` = '1' WHERE `post` = ? LIMIT 1", array ($id));
                 }
                 if ($posts == 1) {
-                    // Если это был последний пост темы, то скрываем саму тему
                     $res_l = db_query("SELECT `refid` FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']))->fetch();
                     db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($login, $res['refid']));
                     header('Location: index.php?id=' . $res_l['refid']);
@@ -132,9 +97,7 @@ if (!$error) {
             }
             break;
 
-        case 'del' :            ////////////////////////////////////////////////////////////
-            // Удаление поста, предварительное напоминание            //
-            ////////////////////////////////////////////////////////////
+        case 'del' :
             echo '<div class="phdr"><b>Форум:</b> удалить сообщение</div>';
             echo '<div class="rmenu"><p>';
             if ($posts == 1)
@@ -147,9 +110,7 @@ if (!$error) {
             echo '<div class="phdr"><small>В случае удаления, из счетчика постов форума будет вычтен один балл</small></div>';
             break;
 
-        default :            ////////////////////////////////////////////////////////////
-            // Редактирование поста                                   //
-            ////////////////////////////////////////////////////////////
+        default :
             if (isset ($_POST['submit'])) {
                 if (empty ($_POST['msg'])) {
                     echo display_error('Вы не ввели сообщение!<br/><a href="index.php?act=editpost&amp;id=' . $id . '">Повторить</a>');
@@ -181,7 +142,6 @@ if (!$error) {
     }
 }
 else {
-    // Выводим сообщения об ошибках
     echo display_error($error);
 }
 

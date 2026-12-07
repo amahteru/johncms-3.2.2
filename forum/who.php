@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 $textl = 'Кто в форуме?';
@@ -25,14 +11,10 @@ if (!$user_id) {
     exit;
 }
 
-// Ссылка на Новые темы
 forum_new(1);
 
 $do = isset($_GET['do']) ? $_GET['do'] : '';
 if ($id) {
-    ////////////////////////////////////////////////////////////
-    // Показываем общий список тех, кто в вбранной теме       //
-    ////////////////////////////////////////////////////////////
     $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $res = $req->fetch();
@@ -59,9 +41,6 @@ if ($id) {
     echo '<div class="phdr">Всего: ' . $total . '</div>';
     echo '<p><a href="index.php?id=' . $id . '&amp;act=who' . ($do == 'guest' ? '">Показать авторизованных' : '&amp;do=guest">Показать гостей') . '</a><br /><a href="index.php?id=' . $id . '">В тему</a></p>';
 } else {
-    ////////////////////////////////////////////////////////////
-    // Показываем общий список тех, кто в форуме              //
-    ////////////////////////////////////////////////////////////
     echo '<div class="phdr"><b>Кто в форуме</b></div>';
     echo '<div class="bmenu">Список ' . ($do == 'guest' ? 'гостей' : 'авторизованных') . '</div>';
     $total = db_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%'")->fetchColumn();
@@ -70,7 +49,6 @@ if ($id) {
         $i = 0;
         while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-            // Вычисляем местоположение
             $place = '';
             switch ($res['place']) {
                 case 'forum':

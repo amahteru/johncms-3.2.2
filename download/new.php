@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
@@ -23,9 +9,6 @@ $old = $realtime - (3 * 24 * 3600);
 $req = db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old));
 $total = $req->fetchColumn();
 if ($total > 0) {
-    ////////////////////////////////////////////////////////////
-    // Выводим список новых файлов                            //
-    ////////////////////////////////////////////////////////////
     $req = db_query("SELECT * FROM `download` WHERE `time` > ? AND `type` = 'file' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($old));
     while ($newf = $req->fetch()) {
         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';

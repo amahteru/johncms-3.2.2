@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $textl = 'Регистрация';
@@ -45,7 +31,6 @@ function regform() {
 }
 
 if (isset($_POST['submit'])) {
-    // Принимаем переменные
     $reg_kod = isset($_POST['kod']) ? trim($_POST['kod']) : '';
     $reg_nick = isset($_POST['nick']) ? trim($_POST['nick']) : '';
     $lat_nick = rus_lat(mb_strtolower($reg_nick));
@@ -54,37 +39,31 @@ if (isset($_POST['submit'])) {
     $reg_about = isset($_POST['about']) ? trim($_POST['about']) : '';
     $reg_sex = isset($_POST['sex']) ? trim($_POST['sex']) : '';
     $error = false;
-    // Проверка Логина
     if (empty($reg_nick))
         $error = $error . 'Не введён логин!<br/>';
     elseif (mb_strlen($reg_nick) < 2 || mb_strlen($reg_nick) > 15)
         $error = $error . 'Недопустимая длина Логина<br />';
     if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", $lat_nick))
         $error = $error . 'Недопустимые символы в Логине!<br/>';
-    // Проверка пароля
     if (empty($reg_pass))
         $error = $error . 'Не введён пароль!<br/>';
     elseif (mb_strlen($reg_pass) < 3 || mb_strlen($reg_pass) > 10)
         $error = $error . 'Недопустимая длина пароля<br />';
     if (preg_match("/[^\da-zA-Z_]+/", $reg_pass))
         $error = $error . 'Недопустимые символы в пароле!<br/>';
-    // Проверка имени
     if ($reg_sex == 'm' || $reg_sex == 'zh') { }
     else
         $error = $error . 'Не указан пол!<br/>';
-    // Проверка кода CAPTCHA
     if (empty($reg_kod) || mb_strlen($reg_kod) < 4)
         $error = $error . 'Не введён проверочный код!<br/>';
     elseif ($reg_kod != $_SESSION['code'])
         $error = $error . 'Проверочный код неверен!<br/>';
     unset($_SESSION['code']);
-    // Проверка переменных
     if (empty($error)) {
         $pass = password_hash($reg_pass, PASSWORD_DEFAULT);
         $reg_name = check(mb_substr($reg_name, 0, 20));
         $reg_about = check(mb_substr($reg_about, 0, 500));
         $reg_sex = check(mb_substr($reg_sex, 0, 2));
-        // Проверка, занят ли ник
         $req = db_query("select * from `users` where `name_lat`=?", array ($lat_nick));
         if ($req->rowCount() != 0) {
             $error = 'Этот ник уже зарегистрирован!<br/>Выберите другой.<br/>';
@@ -120,7 +99,6 @@ if (isset($_POST['submit'])) {
         regform();
     }
 }
-// Форма регистрации
 else {
     if ($set['mod_reg'] == 1) {
         echo '<div class="rmenu"><p>Вы сможете получить авторизованный доступ к разделам сайта после подтверждения Вашей регистрации.<br />Подтверждение проводится 1-2 раза в сутки.</p>';

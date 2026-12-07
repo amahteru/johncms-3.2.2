@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 header("Expires: Mon, 26 Jul 1997 05:00:00 GMT");
 header("Cache-Control: no-cache, must-revalidate");
 header("Pragma: no-cache");
@@ -30,9 +16,6 @@ if (!empty($arefresh))
 echo "\n" . '<link rel="shortcut icon" href="favicon . ico" />';
 echo "\n" . '<title>' . $textl . '</title>';
 
-////////////////////////////////////////////////////////////
-// Стиль для комнат чата. Если надо, то меняйте...        //
-////////////////////////////////////////////////////////////
 echo "\n" . '<link rel="stylesheet" href="' . $home . '/chat/style.css" type="text/css" />' . "\n";
 echo '</head><body><div>';
 $newl = db_query("select * from `privat` where user = ? and type = 'in' and chit = 'no'", array ($login));

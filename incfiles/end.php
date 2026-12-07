@@ -1,22 +1,7 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-// Рекламный блок сайта
 if (!empty ($cms_ads[2]))
     echo '<div class="gmenu">' . $cms_ads[2] . '</div>';
 
@@ -24,7 +9,6 @@ echo '</div><div class="fmenu">';
 if ($headmod != "mainpage" || ($headmod == 'mainpage' && $act))
     echo '<a href=\'' . $home . '\'>На главную</a><br/>';
 
-// Меню быстрого перехода
 if (!empty($set_user['quick_go'])) {
     echo '<form action="' . $home . '/go.php" method="post">';
     echo '<div><select name="adres" style="font-size:x-small">
@@ -40,31 +24,21 @@ if (!empty($set_user['quick_go'])) {
     </select><input type="submit" value="Go!" style="font-size:x-small"/>';
     echo '</div></form>';
 }
-// Счетчик посетителей онлайн
 echo '</div><div class="footer">' . usersonline() . '</div>';
 
-////////////////////////////////////////////////////////////
-// Выводим информацию внизу страницы                      //
-////////////////////////////////////////////////////////////
 echo '<div style="text-align:center">';
 echo '<p><b>' . $copyright . '</b></p>';
 if (!$user_id || ($user_id && !empty($set_user['gzip'])))
-    zipcount();// Индикатор сжатия
+    zipcount();
 if (!$user_id || ($user_id && !empty($set_user['online'])))
-    timeonline();// Время, проведенное в онлайне
+    timeonline();
 if (!$user_id || ($user_id && !empty($set_user['movings'])))
-    echo 'Переходов: ' . ($movings ?? '');// Счетчик перемещений по сайту
-counters();// Счетчики каталогов
+    echo 'Переходов: ' . ($movings ?? '');
+counters();
 
-// Рекламный блок сайта
 if (!empty ($cms_ads[3]))
     echo $cms_ads[3];
 
-////////////////////////////////////////////////////////////
-// ВНИМАНИЕ!!!                                            //
-// Данный копирайт нельзя убирать в течение 60 дней       //
-// с момента установки скриптов                           //
-////////////////////////////////////////////////////////////
 echo '<div><small>JohnCMS</small></div>';
 echo '</div></body></html>';
 

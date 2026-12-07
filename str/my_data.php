@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'anketa';
@@ -28,12 +14,10 @@ if (!$user_id) {
 }
 
 if ($id && $id != $user_id && $rights >= 7) {
-    // Если был запрос на юзера, то получаем его данные
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            // Если не хватает прав, выводим ошибку
             echo display_error('Вы не можете редактировать анкету старшего Вас по должности');
             require_once ('../incfiles/end.php');
             exit;
@@ -51,7 +35,6 @@ else {
 }
 
 if ($id && $rights >= 7 && $act == 'reset') {
-    // Сброс настроек
     db_query("UPDATE `users` SET `set_user` = '', `set_forum` = '', `set_chat` = '' WHERE `id` = ?", array ($user['id']));
     echo '<div class="gmenu"><p>Для пользователя <b>' . $user['name'] . '</b> установлены настройки по умолчанию<br /><a href="anketa.php?id=' . $user['id'] . '">В анкету</a></p></div>';
     require_once ('../incfiles/end.php');
@@ -59,17 +42,14 @@ if ($id && $rights >= 7 && $act == 'reset') {
 }
 echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '"><b>' . ($id && $id != $user_id ? 'Анкета' : 'Личная анкета') . '</b></a> | Редактирование</div>';
 if (isset($_GET['delavatar'])) {
-    // Удаляем аватар
     @unlink('../files/avatar/' . $user['id'] . '.png');
     echo '<div class="rmenu">Аватар удален</div>';
 } elseif (isset($_GET['delphoto'])) {
-    // Удаляем фото
     @unlink('../files/photo/' . $user['id'] . '.jpg');
     @unlink('../files/photo/' . $user['id'] . '_small.jpg');
     echo '<div class="rmenu">Фотография удалена</div>';
 } elseif (isset($_POST['submit'])) {
     $error = array();
-    // Данные юзера
     $user['imname'] = isset($_POST['imname']) ? check(mb_substr($_POST['imname'], 0, 25)) : '';
     $user['live'] = isset($_POST['live']) ? check(mb_substr($_POST['live'], 0, 50)) : '';
     $user['dayb'] = isset($_POST['dayb']) ? intval($_POST['dayb']) : 0;
@@ -83,14 +63,12 @@ if (isset($_GET['delavatar'])) {
     $user['skype'] = isset($_POST['skype']) ? check(mb_substr($_POST['skype'], 0, 40)) : '';
     $user['jabber'] = isset($_POST['jabber']) ? check(mb_substr($_POST['jabber'], 0, 40)) : '';
     $user['www'] = isset($_POST['www']) ? check(mb_substr($_POST['www'], 0, 40)) : '';
-    // Данные юзера (для Администраторов)
     $user['name'] = isset($_POST['name']) ? check(mb_substr($_POST['name'], 0, 20)) : $user['name'];
     $user['status'] = isset($_POST['status']) ? check(mb_substr($_POST['status'], 0, 50)) : '';
     $user['immunity'] = isset($_POST['immunity']) ? 1 : 0;
     $user['karma_off'] = isset($_POST['karma_off']) ? 1 : 0;
     $user['sex'] = isset($_POST['sex']) && $_POST['sex'] == 'm' ? 'm' : 'zh';
     $user['rights'] = isset($_POST['rights']) ? abs(intval($_POST['rights'])) : 0;
-    // Проводим необходимые проверки
     if ($user['id'] == $user_id)
         $user['rights'] = $datauser['rights'];
     if ($rights >= 7) {
@@ -139,7 +117,6 @@ if (isset($_GET['delavatar'])) {
     }
 }
 echo '<form action="my_data.php?id=' . $user['id'] . '" method="post">';
-// Логин
 echo '<div class="gmenu"><p><ul>';
 echo '<li>Логин: <b>' . $user['name_lat'] . '</b></li>';
 if ($rights >= 7) {
@@ -158,7 +135,6 @@ if (file_exists(('../files/avatar/' . $user['id'] . '.png'))) {
     $link = ' | <a href="my_data.php?id=' . $user['id'] . '&amp;delavatar">Удалить</a>';
 }
 echo '<small><a href="my_images.php?act=up_avatar&amp;id=' . $user['id'] . '">Выгрузить</a> | <a href="avatar.php?id=' . $user['id'] . '">Выбрать</a>' . $link . '</small></li>';
-// Фотография
 echo '<li>Фотография:<br />';
 $link = '';
 if (file_exists(('../files/photo/' . $user['id'] . '_small.jpg'))) {
@@ -167,7 +143,6 @@ if (file_exists(('../files/photo/' . $user['id'] . '_small.jpg'))) {
 }
 echo '<small><a href="my_images.php?act=up_photo&amp;id=' . $user['id'] . '">Выгрузить</a>' . $link . '</small></li>';
 echo '</ul></p></div>';
-// Личные данные
 echo '<div class="menu"><p><h3><img src="../images/contacts.png" width="16" height="16" class="left" />&nbsp;Личные данные</h3><ul>';
 echo '<li><span class="gray">Имя:</span><br /><input type="text" value="' . $user['imname'] . '" name="imname" /></li>';
 echo '<li><span class="gray">Дата рождения (д.м.г)</span><br />';
@@ -177,7 +152,6 @@ echo '<input type="text" value="' . $user['yearofbirth'] . '" size="4" maxlength
 echo '<li><span class="gray">Город:</span><br /><input type="text" value="' . $user['live'] . '" name="live" /></li>';
 echo '<li><span class="gray">О себе:</span><br /><textarea cols="20" rows="4" name="about">' . str_replace('<br />', "\r\n", $user['about']) . '</textarea></li>';
 echo '</ul></p>';
-// Связь
 echo '<p><h3><img src="../images/mail.png" width="16" height="16" class="left" />&nbsp;Связь</h3><ul>';
 echo '<li><span class="gray">Тел. номер:</span><br /><input type="text" value="' . $user['mibile'] . '" name="mibile" /></li>';
 echo '<li><span class="gray">E-mail:</span><br /><small>Внимание! Правильно указывайте свой адрес электронной почты!<br />Именно на него будет высылаться Ваш пароль.</small><br />';
@@ -188,7 +162,6 @@ echo '<li><span class="gray">Skype:</span><br /><input type="text" value="' . $u
 echo '<li><span class="gray">Jabber:</span><br /><input type="text" value="' . $user['jabber'] . '" name="jabber" /></li>';
 echo '<li><span class="gray">Сайт:</span><br /><input type="text" value="' . $user['www'] . '" name="www" /></li>';
 echo '</ul></p></div>';
-// Административные функции
 if ($rights >= 7) {
     echo '<div class="rmenu"><p><h3><img src="../images/settings.png" width="16" height="16" class="left" />&nbsp;Настройки</h3><ul>';
     if ($rights == 9) {

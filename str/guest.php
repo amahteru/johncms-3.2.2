@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'guest';
@@ -21,14 +7,11 @@ $textl = 'Гостевая';
 require_once("../incfiles/core.php");
 require_once('../incfiles/head.php');
 
-// Проверяем права доступа в Админ-Клуб
 if (isset($_SESSION['ga']) && $rights < 1)
     unset($_SESSION['ga']);
 
-// Задаем заголовки страницы
 $textl = isset($_SESSION['ga']) ? 'Админ-Клуб' : 'Гостевая';
 
-// Если гостевая закрыта, выводим сообщение и закрываем доступ (кроме Админов)
 if (!$set['mod_guest'] && $rights < 7) {
     echo '<div class="rmenu"><p>Гостевая закрыта</p></div>';
     require_once('../incfiles/end.php');
@@ -36,9 +19,6 @@ if (!$set['mod_guest'] && $rights < 7) {
 }
 switch ($act) {
     case 'delpost':
-        ////////////////////////////////////////////////////////////
-        // Удаление отдельного поста                              //
-        ////////////////////////////////////////////////////////////
         if ($rights >= 6 && $id) {
             if (isset($_GET['yes'])) {
                 db_query("DELETE FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
@@ -51,28 +31,19 @@ switch ($act) {
         break;
 
     case "trans":
-        ////////////////////////////////////////////////////////////
-        // Справка по транслиту                                   //
-        ////////////////////////////////////////////////////////////
         include("../pages/trans.$ras_pages");
         echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a><br/>';
         break;
 
     case 'say':
-        ////////////////////////////////////////////////////////////
-        // Добавление нового поста                                //
-        ////////////////////////////////////////////////////////////
-        $admset = isset($_SESSION['ga']) ? 1 : 0; // Задаем куда вставляем, в Админ клуб (1), или в Гастивуху (0)
-        // Принимаем и обрабатываем данные
+        $admset = isset($_SESSION['ga']) ? 1 : 0;
         $name = isset($_POST['name']) ? mb_substr(trim($_POST['name']), 0, 20) : '';
         $msg = isset($_POST['msg']) ? mb_substr(trim($_POST['msg']), 0, 5000) : '';
         $trans = isset($_POST['msgtrans']) ? 1 : 0;
         $code = isset($_POST['code']) ? trim($_POST['code']) : '';
         $from = $user_id ? $login : $name;
-        // Транслит сообщения
         if ($trans)
             $msg = trans($msg);
-        // Проверяем на ошибки
         $error = array ();
         $flood = false;
         if (!$user_id && empty($_POST['name']))
@@ -81,15 +52,12 @@ switch ($act) {
             $error[] = 'Вы не ввели сообщение';
         if (!empty($ban['1']) || !empty($ban['13']))
             $error[] = 'Вы не можете писать в Гостевой';
-        // CAPTCHA для гостей
         if (!$user_id && (empty($code) || mb_strlen($code) < 4 || $code != $_SESSION['code']))
             $error[] = 'Проверочный код введен неверно';
         unset($_SESSION['code']);
         if ($user_id) {
-            // Антифлуд для зарегистрированных пользователей
             $flood = antiflood();
         } else {
-            // Антифлуд для гостей
             $req = db_query("SELECT `time` FROM `guest` WHERE `ip` = ? AND `browser` = ? AND `time` > ?", array ($ipl, $agn, $realtime - 60));
             if ($req->rowCount()) {
                 $res = $req->fetch();
@@ -99,7 +67,6 @@ switch ($act) {
         if ($flood)
             $error = 'Вы не можете так часто добавлять сообщения<br />Пожалуйста, подождите ' . $flood . ' сек.';
         if (!$error) {
-            // Проверка на одинаковые сообщения
             $req = db_query("SELECT * FROM `guest` WHERE `user_id` = ? ORDER BY `time` DESC", array ($user_id));
             $res = $req->fetch();
             if (($res['text'] ?? null) == $msg) {
@@ -108,7 +75,6 @@ switch ($act) {
             }
         }
         if (!$error) {
-            // Вставляем сообщение в базу
             db_query("INSERT INTO `guest` SET
             `adm` = ?,
             `time` = ?,
@@ -117,7 +83,6 @@ switch ($act) {
             `text` = ?,
             `ip` = ?,
             `browser` = ?", array ($admset, $realtime, $user_id, $from, $msg, $ipl, $agn));
-            // Фиксируем время последнего поста (антиспам)
             if ($user_id) {
                 $postguest = $datauser['postguest'] + 1;
                 db_query("UPDATE `users` SET `postguest` = ?, `lastpost` = ? WHERE `id` = ?", array ($postguest, $realtime, $user_id));
@@ -129,9 +94,6 @@ switch ($act) {
         break;
 
     case 'otvet':
-        ////////////////////////////////////////////////////////////
-        // Добавление "ответа Админа"                             //
-        ////////////////////////////////////////////////////////////
         if ($rights >= 6 && $id) {
             if (isset($_POST['submit'])) {
                 $otv = mb_substr($_POST['otv'], 0, 5000);
@@ -156,9 +118,6 @@ switch ($act) {
         break;
 
     case 'edit':
-        ////////////////////////////////////////////////////////////
-        // Редактирование поста                                   //
-        ////////////////////////////////////////////////////////////
         if ($rights >= 6 && $id) {
             if (isset($_POST['submit'])) {
                 $req = db_query("SELECT `edit_count` FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
@@ -188,27 +147,21 @@ switch ($act) {
         break;
 
     case 'clean':
-        ////////////////////////////////////////////////////////////
-        // Очистка Гостевой                                       //
-        ////////////////////////////////////////////////////////////
         if ($rights >= 7) {
             if (isset($_POST['submit'])) {
                 $adm = isset($_SESSION['ga']) ? 1 : 0;
                 $cl = isset($_POST['cl']) ? intval($_POST['cl']) : '';
                 switch ($cl) {
                     case '1':
-                        // Чистим сообщения, старше 1 дня
                         db_query("DELETE FROM `guest` WHERE `adm`=? AND `time` < ?", array ($adm, $realtime - 86400));
                         echo '<p>Удалены все сообщения, старше 1 дня.</p><p><a href="guest.php">Вернуться</a></p>';
                         break;
 
                     case '2':
-                        // Проводим полную очистку
                         db_query("DELETE FROM `guest` WHERE `adm`=?", array ($adm));
                         echo '<p>Удалены все сообщения.</p><p><a href="guest.php">Вернуться</a></p>';
                         break;
                         default :
-                        // Чистим сообщения, старше 1 недели
                         db_query("DELETE FROM `guest` WHERE `adm`=? AND `time`<=?", array ($adm, $realtime - 604800));
                         echo '<p>Все сообщения, старше 1 недели удалены из Гостевой.</p><p><a href="guest.php">В Гостевую</a></p>';
                 }
@@ -228,10 +181,6 @@ switch ($act) {
         break;
 
     case 'ga':
-        ////////////////////////////////////////////////////////////
-        // Переключение режима работы Гостевая / Админ-клуб       //
-        ////////////////////////////////////////////////////////////
-        //TODO: Убрать переключение по сессии, сделать по ссылке
         if ($rights >= 1) {
             if (($_GET['do'] ?? null) == 'set') {
                 $_SESSION['ga'] = 1;
@@ -243,13 +192,9 @@ switch ($act) {
         }
 
     default:
-        ////////////////////////////////////////////////////////////
-        // Отображаем Гостевую, или Админ клуб                    //
-        ////////////////////////////////////////////////////////////
         if (!$set['mod_guest'])
             echo '<p><span class="red"><b>Гостевая закрыта!</b></span></p>';
         echo '<div class="phdr"><b>Гостевая</b></div>';
-        // Форма ввода нового сообщения
         if (($user_id || $set['mod_guest'] == 2) && empty($ban['1']) && empty($ban['13'])) {
             echo '<div class="gmenu"><form action="guest.php?act=say" method="post">';
             if (!$user_id)
@@ -258,7 +203,6 @@ switch ($act) {
             if (!empty($set_user['translit']))
                 echo '<input type="checkbox" name="msgtrans" value="1" /> Транслит сообщения<br/>';
             if (!$user_id) {
-                // CAPTCHA для гостей
                 echo '<img src="../captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />';
                 echo '<input type="text" size="5" maxlength="5"  name="code"/>&nbsp;введите код<br />';
             }
@@ -271,15 +215,13 @@ switch ($act) {
         } else {
             $req = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0'");
         }
-        $colmes = $req->fetchColumn(); // Число сообщений в гастивухе
+        $colmes = $req->fetchColumn();
         if ($colmes > 0) {
             if (isset($_SESSION['ga']) && (empty($login) || $rights >= "1")) {
-                // Запрос для Админ клуба
                 echo '<div class="rmenu"><b>АДМИН-КЛУБ</b></div>';
                 $req = db_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
                 FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='1' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
             } else {
-                // Запрос для обычной Гастивухи
                 $req = db_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
                 FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='0' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
             }
@@ -288,30 +230,24 @@ switch ($act) {
                 $text = '';
                 echo $i % 2 ? '<div class="list2">' : '<div class="list1">';
                 if (empty($res['id'])) {
-                    // Запрос по гостям
                     $req_g = db_query("SELECT `lastdate` FROM `cms_guests` WHERE `session_id` = ? LIMIT 1", array (md5($res['ip'] . $res['browser'])));
                     $res_g = $req_g->fetch();
                     $res['lastdate'] = $res_g['lastdate'];
                 }
-                // Время создания поста
                 $text = ' <span class="gray">(' . date("d.m.y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                 if ($res['user_id']) {
-                    // Для зарегистрированных показываем ссылки и смайлы
                     $post = checkout($res['text'], 1, 1);
                     if ($set_user['smileys'])
                         $post = smileys($post, $res['rights'] >= 1 ? 1 : 0);
                 } else {
-                    // Для гостей обрабатываем имя и фильтруем ссылки
                     $res['name'] = checkout($res['name']);
                     $post = antilink(checkout($res['text'], 0, 2));
                 }
                 if ($res['edit_count']) {
-                    // Если пост редактировался, показываем кем и когда
                     $dizm = date("d.m /H:i", $res['edit_time'] + $set_user['sdvig'] * 3600);
                     $post .= '<br /><span class="gray"><small>Изм. <b>' . $res['edit_who'] . '</b> (' . $dizm . ') <b>[' . $res['edit_count'] . ']</b></small></span>';
                 }
                 if (!empty($res['otvet'])) {
-                    // Ответ Администрации
                     $otvet = checkout($res['otvet'], 1, 1);
                     $vrp1 = $res['otime'] + $set_user['sdvig'] * 3600;
                     $vr1 = date("d.m.Y / H:i", $vrp1);
@@ -331,14 +267,12 @@ switch ($act) {
                 echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
             }
             echo '<p><div class="func">';
-            // Для Админов даем ссылку на чистку Гостевой
             if ($rights >= 7)
                 echo '<a href="guest.php?act=clean">Чистка истории</a><br />';
             echo '</div></p>';
         } else {
             echo '<p>В Гостевой сообщений нет.</p>';
         }
-        // Ссылка на Админ-клуб
         if ($rights >= 1)
             echo (isset($_SESSION['ga']) ? '<p><a href="guest.php?act=ga"><b>Гостевая &gt;&gt;</b></a></p>' : '<p><a href="guest.php?act=ga&amp;do=set"><b>Админ-Клуб &gt;&gt;</b></a></p>');
         break;

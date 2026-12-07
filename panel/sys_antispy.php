@@ -1,17 +1,4 @@
 <?php
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
 
 defined('_IN_JOHNADM') or die('Error: restricted access');
 define('ROOT_DIR', '..');
@@ -20,9 +7,6 @@ if ($rights < 7)
     die('Error: restricted access');
 
 class scaner {
-    ////////////////////////////////////////////////////////////
-    // Класс сканера                                          //
-    ////////////////////////////////////////////////////////////
     public $scan_folders = array (
         '',
         '/cache',
@@ -238,14 +222,12 @@ class scaner {
     private $cache_files = array ();
 
     function scan() {
-        // Сканирование на соответствие дистрибутиву
         foreach ($this->scan_folders as $data) {
             $this->scan_files(ROOT_DIR . $data);
         }
     }
 
     function snapscan() {
-        // Сканирование по образу
         if (file_exists('../cache/' . $this->snap_base)) {
             $filecontents = file('../cache/' . $this->snap_base);
             foreach ($filecontents as $name => $value) {
@@ -260,7 +242,6 @@ class scaner {
     }
 
     function snap() {
-        // Добавляем снимок надежных файлов в базу
         foreach ($this->scan_folders as $data) {
             $this->scan_files(ROOT_DIR . $data, true);
         //$this->scan_files(ROOT_DIR . $data);
@@ -276,7 +257,6 @@ class scaner {
     }
 
     function scan_files($dir, $snap = false) {
-        // Служебная функция сканирования
         if (!isset($file))
             $file = false;
         $this->checked_folders[] = $dir . '/' . $file;
@@ -331,15 +311,11 @@ class scaner {
     }
 }
 
-////////////////////////////////////////////////////////////
-// Антишпион, сканирование на подозрительные файлы        //
-////////////////////////////////////////////////////////////
 echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Антишпион</div>';
 $scaner = new scaner();
 
 switch ($mod) {
     case 'scan':
-        // Сканируем на соответствие дистрибутиву
         $scaner->scan();
         echo '<div class="bmenu">Сканирование по дистрибутиву</div>';
         if (count($scaner->bad_files)) {
@@ -357,7 +333,6 @@ switch ($mod) {
         break;
 
     case 'snapscan':
-        // Сканируем на соответствие образу
         $scaner->snapscan();
         echo '<div class="bmenu">Сканирование по образу</div>';
         if (count($scaner->track_files) == 0) {
@@ -378,7 +353,6 @@ switch ($mod) {
         break;
 
     case 'snap':
-        // Добавляем в базу образы файлов
         if (isset($_POST['submit'])) {
             $scaner->snap();
             echo '<div class="gmenu"><p>Образ файлов успешно создан</p></div>';

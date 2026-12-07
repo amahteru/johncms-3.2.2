@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 Error_Reporting(E_ALL & ~ E_NOTICE);
@@ -24,9 +10,6 @@ mb_internal_encoding('UTF-8');
 if (!isset ($rootpath))
     $rootpath = '../';
 
-////////////////////////////////////////////////////////////
-// Получаем и фильтруем основные переменные для системы   //
-////////////////////////////////////////////////////////////
 $id = isset ($_REQUEST['id']) ? abs(intval($_REQUEST['id'])) : false;
 $page = isset ($_REQUEST['page']) && intval($_REQUEST['page']) > 0 ? intval($_REQUEST['page']) : 1;
 $start = isset ($_GET['start']) ? abs(intval($_GET['start'])) : 0;
@@ -35,56 +18,38 @@ $mod = isset ($_GET['mod']) ? trim($_GET['mod']) : '';
 $do = isset ($_GET['do']) ? trim($_GET['do']) : '';
 $agn = htmlentities(substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 100), ENT_QUOTES);
 
-////////////////////////////////////////////////////////////
-// 1) Получаем реальный IP                                //
-// 2) Проверяем на попытку HTTP флуда                     //
-////////////////////////////////////////////////////////////
 require_once ($rootpath . 'incfiles/class_ipinit.php');
 $ipinit = new ipinit();
 $ipl = $ipinit->ip;
 $ipp = long2ip($ipl);
 unset ($ipinit);
 
-// Стартуем сессию
 session_name("SESID");
 session_start();
 
-////////////////////////////////////////////////////////////
-// Подключаемся к базе данных                             //
-////////////////////////////////////////////////////////////
 require_once ($rootpath . 'incfiles/db.php');
 require_once ($rootpath . 'incfiles/func.php');
 $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
 
-////////////////////////////////////////////////////////////
-// Проверяем адрес IP на Бан                              //
-////////////////////////////////////////////////////////////
 $res = db_query("SELECT `ban_type`, `link` FROM `cms_ban_ip` WHERE ? BETWEEN `ip1` AND `ip2` LIMIT 1", array ($ipl))->fetch();
 if ($res) {
     switch ($res['ban_type']) {
         case 3 :
-            // Закрытие регистрации
             $regban = true;
             break;
         case 2 :
             if (!empty ($res['link'])) {
-                // Редирект по ссылке
                 header("Location: " . $res['link']);
                 exit;
             }
         default :
-            // Полный запрет доступа к сайту
             header("HTTP/1.0 404 Not Found");
             exit;
     }
 }
 
-////////////////////////////////////////////////////////////
-// Основные настройки системы                             //
-////////////////////////////////////////////////////////////
 $user_id = false;
 $user_ps = false;
-// Временно оставляем старые переменные
 $dostadm = 0;
 $dostsmod = 0;
 $dostlmod = 0;
@@ -95,29 +60,24 @@ $dostkmod = 0;
 $dostmod = 0;
 $rights = 0;
 
-// Задаем настройки системы
 $set = $db->query("SELECT `key`, `val` FROM `cms_settings`")->fetchAll(PDO::FETCH_KEY_PAIR);
-$emailadmina = $set['emailadmina'];// E-mail администратора
-$sdvigclock = $set['sdvigclock'];// Временной сдвиг по умолчанию для системы
-$copyright = $set['copyright'];// Коприайт сайта
-$home = $set['homeurl'];// Домашняя страница
-$ras_pages = 'txt';// Расширение текстовых страниц
-$admp = $set['admp'];// Папка с Админкой
-$flsz = $set['flsz'];// Максимальный размер файлов
+$emailadmina = $set['emailadmina'];
+$sdvigclock = $set['sdvigclock'];
+$copyright = $set['copyright'];
+$home = $set['homeurl'];
+$ras_pages = 'txt';
+$admp = $set['admp'];
+$flsz = $set['flsz'];
 
-// Пользовательские параметры для Гостей
 $set_user = array();
-$set_user['sdvig'] = 0;// Временной сдвиг
-$set_user['smileys'] = 1;// Включить(1) выключить(0) смайлы
-$set_user['kmess'] = 10;// Число сообщений на страницу
-$set_user['quick_go'] = 1;// Быстрый переход
-$set_user['avatar'] = 1;// Аватары
-$set_user['skin'] = $set['skindef'];// Тема оформления
+$set_user['sdvig'] = 0;
+$set_user['smileys'] = 1;
+$set_user['kmess'] = 10;
+$set_user['quick_go'] = 1;
+$set_user['avatar'] = 1;
+$set_user['skin'] = $set['skindef'];
 $kmess = $set_user['kmess'];
 
-////////////////////////////////////////////////////////////
-// Дата и время                                           //
-////////////////////////////////////////////////////////////
 date_default_timezone_set('Europe/Moscow');
 $realtime = time() + $sdvigclock * 3600;
 $mon = date("m", $realtime);
@@ -130,37 +90,23 @@ if (substr($day, 0, 1) == 0) {
 }
 $mesyac = array(1 => "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря");
 
-////////////////////////////////////////////////////////////
-// Автоочистка системы                                    //
-////////////////////////////////////////////////////////////
 if ($set['clean_time'] <= ($realtime - 43200)) {
-    // Очищаем таблицу `cms_guests`
     db_query("DELETE FROM `cms_guests` WHERE `lastdate` < ?", array ($realtime - 600));
     $db->query("OPTIMIZE TABLE `cms_guests`")->fetchAll();
     db_query("UPDATE `cms_settings` SET `val` = ? WHERE `key` = 'clean_time'", array ($realtime));
-    // Очищаем Чат
 }
 
-////////////////////////////////////////////////////////////
-// Авторизация по сессии                                  //
-////////////////////////////////////////////////////////////
 if (isset ($_SESSION['uid']) && isset ($_SESSION['ups'])) {
     $user_id = intval($_SESSION['uid']);
     $user_ps = $_SESSION['ups'];
 }
 
-////////////////////////////////////////////////////////////
-// Авторизация по COOKIE                                  //
-////////////////////////////////////////////////////////////
 elseif (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups'])) {
     $user_id = intval(base64_decode($_COOKIE['cuid']));
     $user_ps = $_COOKIE['cups'];
     $cookauth = true;
 }
 
-////////////////////////////////////////////////////////////
-// Запрос в базе данных по юзеру                          //
-////////////////////////////////////////////////////////////
 if ($user_id && $user_ps) {
     $datauser = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($user_id))->fetch();
     if ($datauser) {
@@ -169,10 +115,8 @@ if ($user_id && $user_ps) {
             $_SESSION['ups'] = $user_ps = strlen($datauser['password']) == 32 ? md5($user_ps) : (md5($datauser['password']) === $user_ps ? $datauser['password'] : false);
         }
         if ($user_ps === $datauser['password']) {
-            // Получаем общие настройки пользователя
             $set_user = empty($datauser['set_user']) ? array() : (unserialize($datauser['set_user']) ?: array());
             if (empty ($set_user)) {
-                // Задаем пользовательские настройки по-умолчанию
                 $set_user['avatar'] = 1;
                 $set_user['smileys'] = 1;
                 $set_user['translit'] = 1;
@@ -185,25 +129,19 @@ if ($user_id && $user_ps) {
                 $set_user['kmess'] = 10;
                 $set_user['skin'] = 'default';
             }
-            $kmess = (int) $set_user['kmess'];            // Число сообщений на страницу
-            // Получаем данные пользователя
-            $login = $datauser['name'];            // Логин (Ник) пользователя
+            $kmess = (int) $set_user['kmess'];
+            $login = $datauser['name'];
             $rights = $datauser['rights'];
 
-            ////////////////////////////////////////////////////////////
-            // Проверка юзера на бан                                  //
-            ////////////////////////////////////////////////////////////
             $req = db_query("SELECT `ban_type` FROM `cms_ban_users` WHERE `user_id` = ? AND `ban_time` > ?", array ($user_id, $realtime));
             if ($req->rowCount()) {
                 $rights = 0;
                 $ban = array_fill_keys($req->fetchAll(PDO::FETCH_COLUMN), 1);
             }
-            // Если юзера не было на сайте более 1-го часа , показываем дайджест
             if ($datauser['lastdate'] < ($realtime - 3600) && $set_user['digest'] && ($headmod ?? null) == 'mainpage')
                 header('Location: ' . $home . '/index.php?act=digest&last=' . $datauser['lastdate']);
         }
         else {
-            // Если пароль не совпадает, уничтожаем переменные сессии и чистим куки
             unset ($_SESSION['uid']);
             unset ($_SESSION['ups']);
             setcookie('cuid', '');
@@ -213,7 +151,6 @@ if ($user_id && $user_ps) {
         }
     }
     else {
-        // Если юзер не найден, уничтожаем переменные сессии и чистим куки
         unset ($_SESSION['uid']);
         unset ($_SESSION['ups']);
         setcookie('cuid', '');
@@ -223,10 +160,8 @@ if ($user_id && $user_ps) {
     }
 }
 
-// Актуализация переменных
 $start = isset ($_REQUEST['page']) ? $page * $kmess - $kmess : $start;
 
-// Буфферизация вывода
 if ($set['gzip'] && @ extension_loaded('zlib')) {
     @ ini_set('zlib.output_compression_level', 3);
     ob_start('ob_gzhandler');

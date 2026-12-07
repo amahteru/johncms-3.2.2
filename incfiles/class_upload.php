@@ -26,7 +26,6 @@
 // | of the script so other people can use them as well.                    |
 // | This script is free to use, don't abuse.                               |
 // +------------------------------------------------------------------------+
-//
 
 /**
  * Class upload
@@ -527,7 +526,6 @@
  */
 class upload {
 
-
     /**
      * Class version
      *
@@ -763,9 +761,7 @@ class upload {
      */
     var $log;
 
-
     // overiddable processing variables
-
 
     /**
      * Set this variable to replace the name body (i.e. without extension)
@@ -2250,7 +2246,6 @@ class upload {
             }
         }
 
-
         // determines the supported MIME types, and matching image format
         $this->image_supported = array();
         if ($this->gdversion()) {
@@ -2863,7 +2858,6 @@ class upload {
         }
     }
 
-
     /**
      * Creates directories recursively
      *
@@ -2875,7 +2869,6 @@ class upload {
     function rmkdir($path, $mode = 0777) {
         return is_dir($path) || ( $this->rmkdir(dirname($path), $mode) && $this->_mkdir($path, $mode) );
     }
-
 
     /**
      * Creates directory
@@ -2891,7 +2884,6 @@ class upload {
         umask($old);
         return $res;
     }
-
 
     /**
      * Translate error messages
@@ -2959,7 +2951,6 @@ class upload {
         }
         return $dst_im;
     }
-
 
     /**
      * Transfers an image from the container to the destination image
@@ -3041,8 +3032,6 @@ class upload {
         }
         return true;
     }
-
-
 
     /**
      * Actually uploads the file, and act on it according to the set processing class variables
@@ -3377,7 +3366,6 @@ class upload {
                     @unlink($this->file_dst_path . $hash . '.' . $this->file_dst_name_ext);
                 }
 
-
                 // if we have an uploaded file, and if it is the first process, and if we can't access the file directly (open_basedir restriction)
                 // then we create a temp file that will be used as the source file in subsequent processes
                 // the third condition is there to check if the file is not accessible *directly* (it already has positively gone through is_uploaded_file(), so it exists)
@@ -3536,7 +3524,6 @@ class upload {
                         imagesavealpha($image_src, true);
                         $this->image_is_palette = false;
                     }
-
 
                     $image_dst = & $image_src;
 
@@ -4634,7 +4621,6 @@ class upload {
         $this->log .= '- delete temp file '  . $this->file_src_pathname . '<br />';
         @unlink($this->file_src_pathname);
     }
-
 
     /**
      * Opens a BMP image

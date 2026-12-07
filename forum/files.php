@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 $headmod = 'forumfiles';
@@ -21,12 +7,11 @@ require_once ('../incfiles/head.php');
 
 $types = array(1 => 'Приложения WIN', 2 => 'Приложения Java', 3 => 'Приложения SIS', 4 => 'Текстовые файлы', 5 => 'Картинки', 6 => 'Архивы', 7 => 'Видео', 8 => 'MP3', 9 =>
 'Другое');
-$new = $realtime - 86400;// Сколько времени файлы считать новыми?
+$new = $realtime - 86400;
 
-// Получаем ID раздела и подготавливаем запрос
-$c = abs(intval($_GET['c']));// ID раздела
-$s = abs(intval($_GET['s']));// ID подраздела
-$t = abs(intval($_GET['t']));// ID топика
+$c = abs(intval($_GET['c']));
+$s = abs(intval($_GET['s']));
+$t = abs(intval($_GET['t']));
 $do
     = isset ($_GET['do']) && intval($_GET['do']) > 0 && intval($_GET['do']) < 10 ? intval($_GET['do']) : 0;
 if ($c) {
@@ -58,7 +43,6 @@ else {
     $input = '';
 }
 if ($c || $s || $t) {
-    // Получаем имя нужной категории форума
     $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount() > 0) {
         $res = $req->fetch();
@@ -73,9 +57,6 @@ if ($c || $s || $t) {
 
 if ($do
         || isset ($_GET['new'])) {
-        ////////////////////////////////////////////////////////////
-        // Выводим список файлов нужного раздела                  //
-        ////////////////////////////////////////////////////////////
         $total = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE " . (isset ($_GET['new']) ? " `time` > '$new'" : " `filetype` = '$do'") . $sql)->fetchColumn();
     if ($total > 0) {
         echo '<div class="phdr">' . $caption . (isset ($_GET['new']) ? '<br />Новые файлы за последние 24 часа' : '') . ($do
@@ -92,12 +73,9 @@ if ($do
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo ($res['del'] ? '<img src="../images/del.png" width="16" height="16" class="left" />' : '') . '<img src="images/' . $res['filetype'] . '.png" width="16" height="16" class="left" />&nbsp;<a href="index.php?act=file&amp;id=' .
             $res['id'] . '">' . htmlspecialchars($res['filename']) . '</a>&nbsp;[' . $res['dlcount'] . '] <font color="#999999">' . $fls . 'кб.</font>';
-            // Название темы
             echo '<div class="sub">';
-            // Выводим данные юзера, кто и когда написал пост
             $uz = db_query("SELECT `id`, 'from', `sex`, `rights`, `lastdate`, `dayb`, `status`, `datereg` FROM `users` WHERE `name`=? LIMIT 1", array ($res['from']));
             $mass1 = $uz->fetch();
-            // Значок пола
             if ($mass1['id'])
                 echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($mass1['sex'] == 'm' ? 'm' : 'f') . '.gif" alt=""  width="10" height="10"/>&nbsp;';
             else
@@ -136,7 +114,6 @@ if ($do
                 echo '<font color="#00AA00"> [ON]</font>';
             }
             echo ' <font color="#999999">(' . $vr . ')</font><br/>';
-            // Выводим текст поста
             $text = mb_substr($res['text'], 0, 200);
             $text = htmlentities($text, ENT_QUOTES, 'UTF-8');
             $text = preg_replace('#\[c\](.*?)\[/c\]#si', '', $text);
@@ -146,7 +123,6 @@ if ($do
         }
         echo '<div class="phdr">Всего: ' . $total . '</div>';
         if ($total > $kmess) {
-            // Постраничная навигация
             echo '<p>' . pagenav('index.php?act=files&amp;' . (isset ($_GET['new']) ? 'new' : 'do=' . $do
                 ) . $lnk . '&amp;', $start, $total, $kmess ) . '</p>';
             echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="files"/><input type="hidden" name="do" value="' . $do
@@ -158,9 +134,6 @@ if ($do
     }
 }
 else {
-    ////////////////////////////////////////////////////////////
-    // Выводим список разделов, в которых есть файлы          //
-    ////////////////////////////////////////////////////////////
     $countnew = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `time` > ?" . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql, array ($new))->fetchColumn();
     echo '<p>' . ($countnew > 0 ? '<a href="index.php?act=files&amp;new' . $lnk . '">Новые файлы (' . $countnew . ')</a>' : 'Новых файлов нет') . '</p>';
     echo '<div class="phdr">' . $caption . '</div>';

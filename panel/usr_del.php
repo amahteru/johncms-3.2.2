@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
 if ($rights != 9)
@@ -21,7 +7,6 @@ if ($rights != 9)
 
 $error = false;
 if ($id && $id != $user_id) {
-    // Получаем данные юзера
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
@@ -39,7 +24,6 @@ else {
 }
 
 if (!$error) {
-    //TODO: После доработки модулей, переделать запросы на User ID и чистку Чата
     $req_a = db_query("SELECT * FROM `gallery` WHERE `type` = 'al' AND `user` = '1' AND `avtor` = ? LIMIT 1", array ($user['name']));
     if ($req_a->rowCount()) {
         $res_a = $req_a->fetch();
@@ -58,11 +42,9 @@ if (!$error) {
     $forumt_count = db_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = ? AND `type` = 't' AND `close` != '1'", array ($user['id']))->fetchColumn();
     $forump_count = db_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = ? AND `type` = 'm'  AND `close` != '1'", array ($user['id']))->fetchColumn();
     echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Удаление пользователя</div>';
-    // Выводим краткие данные
     echo '<div class="rmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
     switch ($mod) {
         case 'del' :
-            // Удаляем личный альбом
             if ($album && isset ($_POST['gallery'])) {
                 if ($images_count) {
                     $req = db_query("SELECT COUNT(*) FROM `gallery` WHERE `refid` = ? AND `type` = 'ft'", array ($res_a['id']));
@@ -75,44 +57,34 @@ if (!$error) {
                 db_query("DELETE FROM `gallery` WHERE `id` = ?", array ($res_a['id']));
                 db_query("OPTIMIZE TABLE `gallery`");
             }
-            // Удаляем почту
             db_query("DELETE FROM `privat` WHERE `user` = ?", array ($user['name']));
             db_query("DELETE FROM `privat` WHERE `author` = ? AND `type` = 'out' AND `chit` = 'no'", array ($user['name']));
             db_query("OPTIMIZE TABLE `privat`");
-           // Удаляем карму
             db_query("DELETE FROM `karma_users` WHERE `karma_user` = ?", array ($user['id']));
-            // Удаляем комментарии
             if ($comm_count && isset ($_POST['comments'])) {
                 if ($comm_gal) {
-                    // Удаляем из Галреи
                     db_query("DELETE FROM `gallery` WHERE `avtor` = ? AND `type` = 'km'", array ($user['name']));
                     db_query("OPTIMIZE TABLE `gallery`");
                 }
                 if ($comm_lib) {
-                    // Удаляем из Библиотеки
                     db_query("DELETE FROM `lib` WHERE `avtor` = ? AND `type` = 'komm'", array ($user['name']));
                     db_query("OPTIMIZE TABLE `lib`");
                 }
                 if ($comm_dl) {
-                    // Удаляем из Загрузок
                     db_query("DELETE FROM `download` WHERE `avtor` = ? AND `type` = 'komm'", array ($user['name']));
                     db_query("OPTIMIZE TABLE `download`");
                 }
             }
-            // Удаляем посты в Гостевой
             if ($guest_count && isset ($_POST['guest'])) {
                 db_query("DELETE FROM `guest` WHERE `user_id` = ?", array ($user['id']));
                 db_query("OPTIMIZE TABLE `guest`");
             }
-            // Скрываем темы на форуме
             if ($forumt_count && isset ($_POST['forumt'])) {
                 db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `type` = 't' AND `user_id` = ?", array ($login, $user['id']));
             }
-            // Скрываем посты на форуме
             if (isset ($_POST['forump'])) {
                 db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `type` = 'm' AND `user_id` = ?", array ($login, $user['id']));
             }
-            // Удаляем пользователя
             db_query("DELETE FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']));
             db_query("OPTIMIZE TABLE `cms_ban_users`");
             db_query("DELETE FROM `users` WHERE `id` = ? LIMIT 1", array ($user['id']));
@@ -120,9 +92,6 @@ if (!$error) {
             break;
 
         default :
-            ////////////////////////////////////////////////////////////
-            // Форма параметров удаления                              //
-            ////////////////////////////////////////////////////////////
             echo '<form action="index.php?act=usr_del&amp;mod=del&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p><h3>Чистка активности</h3>';
             if ($album)
                 echo '<div><input type="checkbox" value="1" name="gallery" checked="checked" />&nbsp;Галерея, удалить альбом <span class="red">(' . $images_count . ')</span></div>';

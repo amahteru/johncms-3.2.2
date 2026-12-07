@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
 if ($rights < 7) {
@@ -21,12 +7,8 @@ if ($rights < 7) {
     exit;
 }
 
-////////////////////////////////////////////////////////////
-// Установка прав доступа к подсистемам                   //
-////////////////////////////////////////////////////////////
 echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Права доступа</div>';
 if (isset ($_POST['submit'])) {
-    // Записываем настройки в базу
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_reg'", array (isset ($_POST['reg']) ? intval($_POST['reg']) : 0));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_forum'", array (isset ($_POST['forum']) ? intval($_POST['forum']) : 0));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='mod_chat'", array (isset ($_POST['chat']) ? intval($_POST['chat']) : 0));
@@ -43,11 +25,7 @@ if (isset ($_POST['submit'])) {
     echo '<div class="rmenu">Сайт настроен</div>';
 }
 
-////////////////////////////////////////////////////////////
-// Выводим форму задания параметров                       //
-////////////////////////////////////////////////////////////
 echo '<form method="post" action="index.php?act=sys_access">';
-// Доступ к форуму
 if ($set['mod_forum'] == 2)
     $img = 'green';
 elseif ($set['mod_forum'] == 1)
@@ -58,7 +36,6 @@ echo '<div class="menu"><p><h3><img src="../images/' . $img . '.gif" width="16" 
 <input type="radio" value="2" name="forum" ' . ($set['mod_forum'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;открыт<br />
 <input type="radio" value="1" name="forum" ' . ($set['mod_forum'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;авторизованным<br />
 <input type="radio" value="0" name="forum" ' . (!$set['mod_forum'] ? 'checked="checked"' : '') . '/>&nbsp;закрыт</div></p>';
-// Доступ к Гостевой
 if ($set['mod_guest'] == 2)
     $img = 'green';
 elseif ($set['mod_guest'] == 1)
@@ -69,11 +46,9 @@ echo '<p><h3><img src="../images/' . $img . '.gif" width="16" height="16" class=
 <input type="radio" value="2" name="guest" ' . ($set['mod_guest'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;могут писать гости<br />
 <input type="radio" value="1" name="guest" ' . ($set['mod_guest'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;открыта<br />
 <input type="radio" value="0" name="guest" ' . (!$set['mod_guest'] ? 'checked="checked"' : '') . '/>&nbsp;закрыта</div></p>';
-// Доступ к Чату
 echo '<p><h3><img src="../images/' . ($set['mod_chat'] ? 'green' : 'red') . '.gif" width="16" height="16" class="left"/>&nbsp;Чат</h3><div style="font-size: x-small;">
 <input type="radio" value="2" name="chat" ' . ($set['mod_chat'] ? 'checked="checked"' : '') . '/>&nbsp;открыт<br />
 <input type="radio" value="0" name="chat" ' . (!$set['mod_chat'] ? 'checked="checked"' : '') . '/>&nbsp;закрыт</div></p>';
-// Доступ к Библиотеке
 if ($set['mod_lib'] == 2)
     $img = 'green';
 elseif ($set['mod_lib'] == 1)
@@ -85,7 +60,6 @@ echo '<p><h3><img src="../images/' . $img . '.gif" width="16" height="16" class=
 <input type="radio" value="1" name="lib" ' . ($set['mod_lib'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;авторизованным<br />
 <input type="radio" value="0" name="lib" ' . (!$set['mod_lib'] ? 'checked="checked"' : '') . '/>&nbsp;закрыта<br />
 <input name="libcomm" type="checkbox" value="1" ' . ($set['mod_lib_comm'] ? 'checked="checked"' : '') . ' />&nbsp;комментарии</div></p>';
-// Доступ к Галерее
 if ($set['mod_gal'] == 2)
     $img = 'green';
 elseif ($set['mod_gal'] == 1)
@@ -97,7 +71,6 @@ echo '<p><h3><img src="../images/' . $img . '.gif" width="16" height="16" class=
 <input type="radio" value="1" name="gal" ' . ($set['mod_gal'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;авторизованным<br />
 <input type="radio" value="0" name="gal" ' . (!$set['mod_gal'] ? 'checked="checked"' : '') . '/>&nbsp;закрыта<br />
 <input name="galcomm" type="checkbox" value="1" ' . ($set['mod_gal_comm'] ? 'checked="checked"' : '') . ' />&nbsp;комментарии</div></p>';
-// Доступ к Загрузкам
 if ($set['mod_down'] == 2)
     $img = 'green';
 elseif ($set['mod_down'] == 1)
@@ -109,7 +82,6 @@ echo '<p><h3><img src="../images/' . $img . '.gif" width="16" height="16" class=
 <input type="radio" value="1" name="down" ' . ($set['mod_down'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;авторизованным<br />
 <input type="radio" value="0" name="down" ' . (!$set['mod_down'] ? 'checked="checked"' : '') . '/>&nbsp;закрыты<br />
 <input name="downcomm" type="checkbox" value="1" ' . ($set['mod_down_comm'] ? 'checked="checked"' : '') . ' />&nbsp;комментарии</div></p></div>';
-// Доступ к Регистрации
 if ($set['mod_reg'] == 2)
     $img = 'green';
 elseif ($set['mod_reg'] == 1)

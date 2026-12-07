@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] || $rights >= 7)) {
@@ -24,12 +10,10 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
     }
     $req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount() != 1) {
-        // если статья не существует, останавливаем скрипт
         echo '<p>Не выбрана статья<br/><a href="index.php">К категориям</a></p>';
         require_once ('../incfiles/end.php');
         exit;
     }
-    // Проверка на флуд
     $flood = antiflood();
     if ($flood){
         require_once ('../incfiles/head.php');

@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 $headmod = 'anketa';
 require_once('../incfiles/core.php');
@@ -24,7 +10,6 @@ if (!$user_id) {
     exit;
 }
 if ($id && $id != $user_id) {
-    // Если был запрос на юзера, то получаем его данные
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
@@ -43,9 +28,6 @@ if ($id && $id != $user_id) {
 
 require_once('../incfiles/head.php');
 
-////////////////////////////////////////////////////////////
-// Выводим анкету пользователя                            //
-////////////////////////////////////////////////////////////
 echo '<div class="phdr"><b>' . ($id ? 'Анкета пользователя' : 'Моя анкета') . '</b></div>';
 if ($user['dayb'] == $day && $user['monthb'] == $mon) {
     echo '<div class="gmenu">ИМЕНИНЫ!!!</div>';
@@ -59,11 +41,9 @@ if ($realtime > $user['lastdate'] + 300) {
     echo '<span class="green"> [ON]</span>';
 }
 echo '</h3><ul>';
-// Показываем аватар (если есть)
 if (file_exists(('../files/avatar/' . $user['id'] . '.png'))) {
     echo '<li>Аватар:<br /><img src="../files/avatar/' . $user['id'] . '.png" width="32" height="32" alt="' . $user['name'] . '" /></li>';
 }
-// Показываем фотографию (если есть)
 if (file_exists(('../files/photo/' . $user['id'] . '_small.jpg')))
     echo '<li>Фотография:<br /><a href="../files/photo/' . $user['id'] . '.jpg"><img src="../files/photo/' . $user['id'] . '_small.jpg" alt="' . $user['name'] . '" border="0" /></a></li>';
 if (!empty($user['status']))
@@ -94,7 +74,6 @@ if ($rights >= 1 && $rights >= $user['rights']) {
 }
 echo '</ul></p></div>';
 
-// Блок Кармы
 if ($set_karma['on']) {
     echo '<div class="list2">';
     $exp = explode('|', $user['plus_minus']);
@@ -126,7 +105,6 @@ if ($set_karma['on']) {
     echo '</div></td></tr></table></div>';
 }
 
-// Личные данные
 echo '<div class="menu">';
 $out = '';
 $req = db_query("select * from `gallery` where `type`='al' and `user`=1 and `avtor`=? LIMIT 1", array ($user['name']));
@@ -147,7 +125,6 @@ if (!empty($out)) {
     echo $out;
     echo '</ul></p>';
 }
-// Связь
 $out = '';
 if (!empty($user['mibile']))
     $out .= '<li><span class="gray">Тел. номер:</span> ' . $user['mibile'] . '</li>';
@@ -168,7 +145,6 @@ if (!empty($out)) {
     echo $out;
     echo '</ul></p>';
 }
-// Статистика
 echo '<p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;Статистика</h3><ul>';
 if ($rights >= 7) {
     if (!$user['preg'] && empty($user['regadm']))
@@ -184,7 +160,6 @@ echo '<li><span class="gray">' . ($user['sex'] == 'm' ? 'Зарегистрир�
 echo '<li><span class="gray">' . ($user['sex'] == 'm' ? 'Пробыл' : 'Пробыла') . ' на сайте:</span> ' . timecount($user['total_on_site']) . '</li>';
 echo '<li><a href="my_stat.php?id=' . $user['id'] . '">Статистика активности</a></li>';
 echo '<li><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">Последние записи</a></li>';
-// Если были нарушения, показываем ссылку на их историю
 $ban = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
 if ($ban)
     echo '<li><a href="users_ban.php' . ($id && $id != $user_id ? '?id=' . $user['id'] : '') . '">Нарушения</a>&nbsp;<span class="red">(' . $ban . ')</span></li>';
@@ -200,14 +175,12 @@ if ($id && !$user['immunity'] && $id != $user_id && $rights > $user['rights']) {
 echo '</div>';
 if ($id && $id != $user_id) {
     echo '<p>';
-    // Контакты
     $contacts = db_query("select * from `privat` where me=? and cont=?", array ($login, $user['name']));
     $conts = $contacts->rowCount();
     if ($conts != 1)
         echo "<a href='cont.php?act=edit&amp;id=" . $id . "&amp;add=1'>Добавить в контакты</a><br/>";
     else
         echo "<a href='cont.php?act=edit&amp;id=" . $id . "'>Удалить из контактов</a><br/>";
-    // Игнор
     $igns = db_query("select * from `privat` where me=? and ignor=?", array ($login, $user['name']));
     $ignss = $igns->rowCount();
     if ($igns != 1) {

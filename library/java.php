@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 $id = intval(trim($_GET['id']));
@@ -26,12 +12,10 @@ if ($user_id && $user_ps) {
     }
     $res = $req->fetch();
 
-    // Создаем JAR файл
     if (!file_exists('files/' . $id . '.jar')) {
         $midlet_name = mb_substr($res['name'], 0, 10);
         $midlet_name = iconv('UTF-8', 'windows-1251', $midlet_name);
 
-        // Записываем текст статьи
         $files = fopen("java/textfile.txt", 'w+');
         flock($files, LOCK_EX);
         $book_name = iconv('UTF-8', 'windows-1251', $res['name']);
@@ -41,7 +25,6 @@ if ($user_id && $user_ps) {
         flock($files, LOCK_UN);
         fclose($files);
 
-        // Записываем манифест
         $manifest_text = 'Manifest-Version: 1.0
 MIDlet-1: Книга ' . $id . ', , br.BookReader
 MIDlet-Name: Книга ' . $id .
@@ -59,7 +42,6 @@ TCBR-Platform: Generic version (all phones)';
         flock($files, LOCK_UN);
         fclose($files);
 
-        // Создаем архив
         $archive = new ZipArchive();
         if ($archive->open('files/' . $id . '.jar', ZipArchive::CREATE) === true) {
             $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('java', FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
@@ -79,7 +61,6 @@ TCBR-Platform: Generic version (all phones)';
         }
     }
 
-    // Создаем JAD файл
     if (!file_exists('files/' . $id . '.jad')) {
         $filesize = filesize('files/' . $id . '.jar');
         $jad_text = 'Manifest-Version: 1.0

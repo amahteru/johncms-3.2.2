@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights == 5 || $rights >= 6) {
@@ -27,9 +13,6 @@ if ($rights == 5 || $rights >= 6) {
     if (isset ($_POST['submit'])) {
         switch ($ms['type']) {
             case "bk" :
-                ////////////////////////////////////////////////////////////
-                // Сохраняем отредактированную статью                     //
-                ////////////////////////////////////////////////////////////
                 if (empty ($_POST['name'])) {
                     echo '<p>ОШИБКА!<br />Вы не ввели название!<br/><a href="index.php?act=edit&amp;id=' . $id . '">Повторить</a></p>';
                     require_once ('../incfiles/end.php');
@@ -60,9 +43,6 @@ if ($rights == 5 || $rights >= 6) {
                 break;
 
             case "cat" :
-                ////////////////////////////////////////////////////////////
-                // Сохраняем отредактированную категорию                  //
-                ////////////////////////////////////////////////////////////
                 $text = check($_POST['text']);
                 if (!empty ($_POST['user'])) {
                     $user = intval($_POST['user']);
@@ -80,9 +60,6 @@ if ($rights == 5 || $rights >= 6) {
                 break;
 
             default :
-                ////////////////////////////////////////////////////////////
-                // Сохраняем отредактированный комментарий                //
-                ////////////////////////////////////////////////////////////
                 $text = check($_POST['text']);
                 db_query("update `lib` set text=? where id=?", array ($text, $id));
                 header("location: index.php?id=$ms[refid]");
@@ -92,9 +69,6 @@ if ($rights == 5 || $rights >= 6) {
     else {
         switch ($ms['type']) {
             case 'bk' :
-                ////////////////////////////////////////////////////////////
-                // Форма редактирования статьи                            //
-                ////////////////////////////////////////////////////////////
                 echo '<div class="phdr"><b>Редактируем статью</b></div>';
                 echo '<form action="index.php?act=edit&amp;id=' . $id . '" method="post">';
                 echo '<div class="menu"><p><u>Название</u><br /><input type="text" name="name" value="' . htmlentities($ms['name'], ENT_QUOTES, 'UTF-8') . '"/></p>';

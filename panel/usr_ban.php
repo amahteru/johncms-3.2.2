@@ -1,23 +1,8 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
 require_once ('../incfiles/ban.php');
-//TODO: Написать Амнистию
 switch ($mod) {
     case 'amnesty' :
         if ($rights < 9) {
@@ -28,12 +13,10 @@ switch ($mod) {
             if (isset ($_POST['submit'])) {
                 $term = isset ($_POST['term']) && $_POST['term'] == 1 ? 1 : 0;
                 if ($term) {
-                    // Очищаем таблицу Банов
                     db_query("TRUNCATE TABLE `cms_ban_users`");
                     echo '<div class="gmenu"><p>Таблица Банов очищена.<br />Удалена вся история нарушений</p></div>';
                 }
                 else {
-                    // Разбаниваем активные Баны
                     $req = db_query("SELECT * FROM `cms_ban_users` WHERE `ban_time` > ?", array ($realtime));
                     while ($res = $req->fetch()) {
                         $ban_left = $res['ban_time'] - $realtime;
@@ -58,9 +41,6 @@ switch ($mod) {
         break;
 
     default :
-        ////////////////////////////////////////////////////////////
-        // Список нарушителей                                     //
-        ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | список нарушителей</div>';
         echo '<div class="gmenu"><p><span class="gray">Сортировка:</span> ';
         if (isset ($_GET['count']))

@@ -1,19 +1,5 @@
 <?
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-// Рекламный модуль от FlySelf
-*/
 
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
@@ -501,7 +487,6 @@ switch ($from) {
 
         echo '<div class="phdr">Всего: ' . $total . '</div>';
         if ($total > $kmess) {
-            //TODO: Исправить навигацию
             echo '<p>' . pagenav('index.php?from=active&amp;', $start, $total, $kmess) . '</p>';
             echo '<p><form action="index.php" method="get"><input type="hidden" name="from" value="active"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
         }
@@ -578,7 +563,6 @@ switch ($from) {
 
         echo '<div class="phdr">Всего: ' . $total . '</div>';
         if ($total > $kmess) {
-            //TODO: Исправить навигацию
             echo '<p>' . pagenav('index.php?from=noactive&amp;', $start, $total, $kmess) . '</p>';
             echo '<p><form action="index.php" method="get"><input type="hidden" name="from" value="noactive"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
         }

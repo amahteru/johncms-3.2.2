@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'userban';
@@ -25,7 +11,6 @@ if (!$user_id) {
     exit;
 }
 if ($id && $id != $user_id) {
-    // Если был запрос на юзера, то получаем его данные
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
@@ -47,9 +32,6 @@ require_once('../incfiles/ban.php');
 $ban = isset($_GET['ban']) ? intval($_GET['ban']) : 0;
 switch ($act) {
     case 'ban':
-        ////////////////////////////////////////////////////////////
-        // Баним пользователя (добавляем Бан в базу)              //
-        ////////////////////////////////////////////////////////////
         if ($rights < 1 || ($rights < 6 && $user['rights']) || ($rights <= $user['rights'])) {
             echo display_error('У Вас не хватает прав, чтоб банить данного пользователя');
         } elseif ($user['immunity']) {
@@ -74,26 +56,22 @@ switch ($act) {
                     $error = 'Такой бан уже есть';
                 switch ($time) {
                     case 2:
-                        // Часы
                         if ($timeval > 24)
                             $timeval = 24;
                         $timeval = $timeval * 3600;
                         break;
 
                     case 3:
-                        // Дни
                         if ($timeval > 30)
                             $timeval = 30;
                         $timeval = $timeval * 86400;
                         break;
 
                     case 4:
-                        // До отмены (на 10 лет)
                         $timeval = 315360000;
                         break;
 
                     default:
-                        // Минуты
                         if ($timeval > 60)
                             $timeval = 60;
                         $timeval = $timeval * 60;
@@ -103,7 +81,6 @@ switch ($act) {
                 if ($datauser['rights'] < 7 && $timeval > 2592000)
                     $timeval = 2592000;
                 if (!$error) {
-                    // Заносим в базу
                     db_query("INSERT INTO `cms_ban_users` SET
                     `user_id` = ?,
                     `ban_time` = ?,
@@ -125,7 +102,6 @@ switch ($act) {
                     echo display_error($error);
                 }
             } else {
-                // Форма параметров бана
                 echo '<form action="users_ban.php?act=ban&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p><h3>Тип бана</h3>';
                 echo '<select name="term" size="1">';
                 if ($rights == 2 || $rights >= 6)
@@ -153,7 +129,6 @@ switch ($act) {
                     echo '&nbsp;<input name="time" type="radio" value="4" />&nbsp;<b>До отмены</b>';
                 echo '</p><p><h3>Причина бана</h3>';
                 if (isset($_GET['fid'])) {
-                    // Если бан из форума, фиксируем ID поста
                     $fid = intval($_GET['fid']);
                     echo '&nbsp;Нарушение <a href="' . $home . '/forum/index.php?act=post&amp;id=' . $fid . '">на форуме</a><br />';
                     echo '<input type="hidden" value="' . $fid . '" name="banref" />';
@@ -167,9 +142,6 @@ switch ($act) {
         break;
 
     case 'razban':
-        ////////////////////////////////////////////////////////////
-        // Разбаниваем пользователя (с сохранением истории)       //
-        ////////////////////////////////////////////////////////////
         if (!$ban || $user['id'] == $user_id || $rights < 7)
             echo display_error('Неверные данные');
         else {
@@ -202,9 +174,6 @@ switch ($act) {
         break;
 
     case 'delban':
-        ////////////////////////////////////////////////////////////
-        // Удаляем бан (с удалением записи из истории)            //
-        ////////////////////////////////////////////////////////////
         if (!$ban || $rights < 9)
             echo display_error('Неверные данные');
         else {
@@ -236,9 +205,6 @@ switch ($act) {
         break;
 
     case 'delhist':
-        ////////////////////////////////////////////////////////////
-        // Очищаем историю нарушений юзера                        //
-        ////////////////////////////////////////////////////////////
         if ($rights == 9) {
             echo '<div class="phdr"><b>История нарушений</b></div>';
             echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
@@ -260,9 +226,6 @@ switch ($act) {
         break;
 
     case 'details':
-        ////////////////////////////////////////////////////////////
-        // Детали отдельного Бана                                 //
-        ////////////////////////////////////////////////////////////
         $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? LIMIT 1", array ($ban));
         if ($req->rowCount()) {
             $res = $req->fetch();
@@ -292,9 +255,6 @@ switch ($act) {
         break;
 
     default:
-        ////////////////////////////////////////////////////////////
-        // История нарушений                                      //
-        ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><b>История нарушений</b></div>';
         if ($user['id'] != $user_id)
             echo '<div class="gmenu"><p>' . show_user($user, 0, ($rights >= 6 ? 1 : 0)) . '</p></div>';

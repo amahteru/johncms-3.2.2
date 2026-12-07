@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNADM') or die('Error: restricted access');
 if ($rights != 9)
     die('Error: restricted access');
@@ -21,13 +7,11 @@ if ($rights != 9)
 $set_af = isset($set['antiflood']) ? unserialize($set['antiflood']) : array ();
 echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Настройка антифлуда</div>';
 if (isset($_POST['submit']) || isset($_POST['save'])) {
-    // Принимаем данные из формы
     $set_af['mode'] = isset($_POST['mode']) && $_POST['mode'] > 0 && $_POST['mode'] < 5 ? intval($_POST['mode']) : 1;
     $set_af['day'] = isset($_POST['day']) ? intval($_POST['day']) : 10;
     $set_af['night'] = isset($_POST['night']) ? intval($_POST['night']) : 30;
     $set_af['dayfrom'] = isset($_POST['dayfrom']) ? intval($_POST['dayfrom']) : 10;
     $set_af['dayto'] = isset($_POST['dayto']) ? intval($_POST['dayto']) : 22;
-    // Проверяем правильность ввода данных
     if ($set_af['day'] < 4)
         $set_af['day'] = 4;
     if ($set_af['day'] > 300)
@@ -47,7 +31,6 @@ if (isset($_POST['submit']) || isset($_POST['save'])) {
     db_query("UPDATE `cms_settings` SET `val` = ? WHERE `key` = 'antiflood' LIMIT 1", array (serialize($set_af)));
     echo '<div class="rmenu">Сайт настроен</div>';
 } elseif (empty($set_af) || isset($_GET['reset'])) {
-    // Устанавливаем настройки по умолчанию (если не заданы в системе)
     echo '<div class="rmenu">Установлены настройки по умолчанию</div>';
     $set_af['mode'] = 2;
     $set_af['day'] = 10;

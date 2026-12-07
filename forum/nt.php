@@ -1,26 +1,11 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
     header("Location: index.php");
     exit;
 }
 
-// Проверка на флуд
 $flood = antiflood();
 if ($flood) {
     require_once('../incfiles/head.php');
@@ -55,10 +40,8 @@ if (isset($_POST['submit'])) {
             $msg = trans($msg);
         }
         $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
-        // Прверяем, есть ли уже такая тема в текущем разделе?
         if (db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ? AND `text` = ?", array ($id, $th))->fetchColumn() > 0)
             $error = 'Тема с таким названием уже есть в этом разделе';
-        // Проверяем, не повторяется ли сообщение?
         $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
         if ($req->rowCount() > 0) {
             $res = $req->fetch();
@@ -67,7 +50,6 @@ if (isset($_POST['submit'])) {
         }
     }
     if (!$error) {
-        // Добавляем тему
         db_query("INSERT INTO `forum` SET
         `refid` = ?,
         `type` = 't',
@@ -76,7 +58,6 @@ if (isset($_POST['submit'])) {
         `from` = ?,
         `text` = ?", array ($id, $realtime, $user_id, $login, $th));
         $rid = $db->lastInsertId();
-        // Добавляем текст поста
         db_query("INSERT INTO `forum` SET
         `refid` = ?,
         `type` = 'm',
@@ -87,17 +68,14 @@ if (isset($_POST['submit'])) {
         `soft` = ?,
         `text` = ?", array ($rid, $realtime, $user_id, $login, $ipp, $agn, $msg));
         $postid = $db->lastInsertId();
-        // Записываем счетчик постов юзера
         $fpst = $datauser['postforum'] + 1;
         db_query("UPDATE `users` SET  `postforum` = ?, `lastpost` = ? WHERE `id` = ?", array ($fpst, $realtime, $user_id));
-        // Ставим метку о прочтении
         db_query("INSERT INTO `cms_forum_rdm` SET  `topic_id`=?, `user_id`=?, `time`=?", array ($rid, $user_id, $realtime));
         if (($_POST['addfiles'] ?? null) == 1)
             header("Location: index.php?id=$postid&act=addfile");
         else
             header("Location: index.php?id=$rid");
     } else {
-        // Выводим сообщение об ошибке
         require_once('../incfiles/head.php');
         echo '<div class="rmenu"><p>ОШИБКА!<br />' . $error . '<br /><a href="index.php?act=nt&amp;id=' . $id . '">Повторить</a></p></div>';
         require_once('../incfiles/end.php');

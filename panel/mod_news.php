@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS v.1.1.0                     30.05.2008                             //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Плагиат и удаление копирайтов заруганы на ближайших родственников!!!       //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
 if ($rights < 7)
@@ -43,7 +29,6 @@ if (!empty ($set['news'])) {
         if (isset ($_GET['set'])) {
             echo '<div class="rmenu">Настройки сохранены</div>';
         }
-        // Форма с настройками
         $settings = unserialize($set['news']);
         echo '<form action="index.php?act=mod_news" method="post">';
         echo '<div class="menu"><p><h3>Внешний вид</h3>';

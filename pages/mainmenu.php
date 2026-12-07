@@ -1,27 +1,10 @@
 <?
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-////////////////////////////////////////////////////////////
-// Главное меню сайта                                     //
-////////////////////////////////////////////////////////////
 require_once ('incfiles/class_mainpage.php');
 $mp = new mainpage();
-// Блок новостей
 echo $mp->news;
 echo '<div class="phdr"><b>Информация</b></div>';
 echo '<div class="menu"><a href="str/news.php">Архив новостей</a> (' . $mp->newscount . ')</div>';

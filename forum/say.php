@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
@@ -21,7 +7,6 @@ if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
     exit;
 }
 
-// Проверка на флуд
 $flood = antiflood();
 if ($flood){
     require_once ('../incfiles/head.php');
@@ -38,10 +23,6 @@ $tip = $type1['type'];
 
 switch ($tip) {
     case "t" :
-        ////////////////////////////////////////////////////////////
-        // Добавление простого сообщения                          //
-        ////////////////////////////////////////////////////////////
-        // Проверка, закрыта ли тема
         if (($type1['edit'] == 1 || $type1['close'] == 1) && $rights < 7) {
             require_once ('../incfiles/head.php');
             echo '<div class="rmenu"><p>ОШИБКА!<br />Вы не можете писать в закрытую тему<br /><a href="index.php?id=' . $id . '">Назад</a></p></div>';
@@ -53,7 +34,6 @@ switch ($tip) {
             if (($_POST['msgtrans'] ?? null) == 1) {
                 $msg = trans($msg);
             }
-            // Проверяем, не повторяется ли сообщение?
             $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
             if ($req->rowCount() > 0) {
                 $res = $req->fetch();
@@ -64,14 +44,11 @@ switch ($tip) {
                     exit;
                 }
             }
-            // Удаляем фильтр, если он был
             if (isset ($_SESSION['fsort_id']) && $_SESSION['fsort_id'] == $id) {
                 unset ($_SESSION['fsort_id']);
                 unset ($_SESSION['fsort_users']);
             }
-            //Обрабатываем ссылки
             $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
-            // Добавляем сообщение в базу
             db_query("INSERT INTO `forum` SET
 			`refid` = ?,
 			`type` = 'm' ,
@@ -82,11 +59,8 @@ switch ($tip) {
 			`soft` = ?,
 			`text` = ?", array ($id, $realtime, $user_id, $login, $ipp, $agn1, $msg));
             $fadd = $db->lastInsertId();
-            // Обновляем время топика
             db_query("UPDATE `forum` SET  `time` = ? WHERE `id` = ?", array ($realtime, $id));
-            // Обновляем статистику юзера
             db_query("UPDATE `users` SET `postforum`=?, `lastpost` = ? WHERE `id` = ?", array ($datauser['postforum'] + 1, $realtime, $user_id));
-            // Вычисляем, на какую страницу попадает добавляемый пост
             $page = $set_forum['upfp'] ? 1 : ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($id))->fetchColumn() / $kmess);
             if (($_POST['addfiles'] ?? null) == 1)
                 header("Location: index.php?id=$fadd&act=addfile");
@@ -119,9 +93,6 @@ switch ($tip) {
         break;
 
     case "m" :
-        ////////////////////////////////////////////////////////////
-        // Добавление сообщения с цитированием поста              //
-        ////////////////////////////////////////////////////////////
         $th = $type1['refid'];
         $th2 = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($th));
         $th1 = $th2->fetch();
@@ -146,7 +117,6 @@ switch ($tip) {
             }
             $to = $type1['from'];
             if (!empty ($_POST['citata'])) {
-                // Если была цитата, форматируем ее и обрабатываем
                 $citata = trim($_POST['citata']);
                 $citata = preg_replace('#\[c\](.*?)\[/c\]#si', '', $citata);
                 $citata = mb_substr($citata, 0, 200);
@@ -154,7 +124,6 @@ switch ($tip) {
                 $msg = '[c]' . $to . ' (' . $tp . ")\r\n" . $citata . '[/c]' . $msg;
             }
             elseif (isset ($_POST['txt'])) {
-                // Если был ответ, обрабатываем реплику
                 $txt = intval($_POST['txt']);
                 switch ($txt) {
                     case 2 :
@@ -171,9 +140,7 @@ switch ($tip) {
                 }
                 $msg = $repl . ' ' . $msg;
             }
-            //Обрабатываем ссылки
             $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
-            // Проверяем, не повторяется ли сообщение?
             $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
             if ($req->rowCount() > 0) {
                 $res = $req->fetch();
@@ -184,12 +151,10 @@ switch ($tip) {
                     exit;
                 }
             }
-            // Удаляем фильтр, если он был
             if (isset ($_SESSION['fsort_id']) && $_SESSION['fsort_id'] == $th) {
                 unset ($_SESSION['fsort_id']);
                 unset ($_SESSION['fsort_users']);
             }
-            // Добавляем сообщение в базу
             db_query("INSERT INTO `forum` SET
 			`refid` = ?,
 			`type` = 'm',
@@ -200,11 +165,8 @@ switch ($tip) {
 			`soft` = ?,
 			`text` = ?", array ($th, $realtime, $user_id, $login, $ipp, $agn1, $msg));
             $fadd = $db->lastInsertId();
-            // Обновляем время топика
             db_query("UPDATE `forum` SET `time` = ? WHERE `id` = ?", array ($realtime, $th));
-            // Обновляем статистику юзера
             db_query("UPDATE `users` SET `postforum`=?, `lastpost` = ? WHERE `id` = ?", array ($datauser['postforum'] + 1, $realtime, $user_id));
-            // Вычисляем, на какую страницу попадает добавляемый пост
             $page = $set_forum['upfp'] ? 1 : ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($th))->fetchColumn() / $kmess);
             $addfiles = intval($_POST['addfiles']);
             if ($addfiles == 1) {
@@ -234,13 +196,11 @@ switch ($tip) {
             $qt = checkout($qt, 0, 2);
             echo '<form action="?act=say&amp;id=' . $id . '&amp;start=' . $start . '&amp;cyt" method="post" enctype="multipart/form-data">';
             if (isset ($_GET['cyt'])) {
-                // Форма с цитатой
                 echo '<div class="menu"><b>Автор:</b> ' . $type1['from'] . '</div>';
                 echo '<div class="menu"><b>Цитата:</b><br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="citata">' . $qt . '</textarea>';
                 echo '<br /><small>Допустимо макс. 200 символов.<br />Весь лишний текст обрезается.</small></div>';
             }
             else {
-                // Форма с репликой
                 echo '<div class="menu"><b>Кому:</b> ' . $type1['from'] . '</div>';
                 echo '<div class="menu">Выберите вариант обращения:<br />';
                 echo '<input type="radio" value="1" checked="checked" name="txt" />&nbsp;' . $type1['from'] . ',<br />';

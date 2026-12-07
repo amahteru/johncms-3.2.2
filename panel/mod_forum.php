@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
 if ($rights < 7) {
@@ -22,7 +8,6 @@ if ($rights < 7) {
     exit;
 }
 
-// Задаем пользовательские настройки форума
 $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
 if (!isset ($set_forum) || empty ($set_forum))
     $set_forum = array('farea' => 0, 'upfp' => 0, 'farea_w' => 20, 'farea_h' => 4, 'postclip' => 1, 'postcut' => 2);
@@ -38,13 +23,9 @@ switch ($mod) {
         if ($req->rowCount()) {
             $res = $req->fetch();
             echo '<div class="phdr"><b>Удаляем ' . ($res['type'] == 'r' ? 'раздел' : 'категорию') . ':</b> ' . $res['text'] . '</div>';
-            // Проверяем, есть ли подчиненная информация
             $total = db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND (`type` = 'f' OR `type` = 'r' OR `type` = 't')", array ($id))->fetchColumn();
             if ($total) {
                 if ($res['type'] == 'f') {
-                    ////////////////////////////////////////////////////////////
-                    // Удаление категории с подчиненными данными              //
-                    ////////////////////////////////////////////////////////////
                     if (isset ($_POST['submit'])) {
                         $category = isset ($_POST['category']) ? intval($_POST['category']) : 0;
                         if (!$category || $category == $id) {
@@ -58,7 +39,6 @@ switch ($mod) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        // Вычисляем правила сортировки и перемещаем разделы
                         $sort = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` ='r' ORDER BY `realid` DESC", array ($category))->fetch();
                         $sortnum = !empty ($sort['realid']) && $sort['realid'] > 0 ? $sort['realid'] + 1 : 1;
                         $req_c = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'r'", array ($id));
@@ -66,7 +46,6 @@ switch ($mod) {
                             db_query("UPDATE `forum` SET `refid` = ?, `realid` = ? WHERE `id` = ? LIMIT 1", array ($category, $sortnum, $res_c['id']));
                             ++$sortnum;
                         }
-                        // Перемещаем файлы в выбранную категорию
                         db_query("UPDATE `cms_forum_files` SET `cat` = ? WHERE `cat` = ?", array ($category, $res['refid']));
                         db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
                         echo '<div class="rmenu"><p><h3>Категория удалена</h3>';
@@ -82,7 +61,6 @@ switch ($mod) {
                         echo '</select><br /><small>Все разделы, темы и файлы будут перемещены в выбранную категорию.<br />' .
                         'Старая категория будет удалена</small></p><p><input type="submit" name="submit" value="Переместить" /></p></div>';
                         if ($rights == 9) {
-                            // Для супервайзоров запрос на полное удаление
                             echo '<div class="rmenu"><p><h3>Полное удаление</h3>' .
                             'Если хотите удалить всю информацию, вначале удалите <a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $id . '">подчиненные разделы</a>.</p>';
                             echo '</div></form>';
@@ -90,11 +68,7 @@ switch ($mod) {
                     }
                 }
                 else {
-                    ////////////////////////////////////////////////////////////
-                    // Удаление раздела с подчиненными данными                //
-                    ////////////////////////////////////////////////////////////
                     if (isset ($_POST['submit'])) {
-                        // Предварительные проверки
                         $subcat = isset ($_POST['subcat']) ? intval($_POST['subcat']) : 0;
                         if (!$subcat || $subcat == $id) {
                             echo display_error('Неверные данные');
@@ -120,13 +94,11 @@ switch ($mod) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        // Удаляем файлы
                         $req_f = db_query("SELECT * FROM `cms_forum_files` WHERE `subcat` = ?", array ($id));
                         while ($res_f = $req_f->fetch()) {
                             unlink('../forum/files/' . $res_f['filename']);
                         }
                         db_query("DELETE FROM `cms_forum_files` WHERE `subcat` = ?", array ($id));
-                        // Удаляем посты, голосования и метки прочтений
                         $req_t = db_query("SELECT `id` FROM `forum` WHERE `refid` = ? AND `type` = 't'", array ($id));
                         while ($res_t = $req_t->fetch()) {
                             db_query("DELETE FROM `forum` WHERE `refid` = ?", array ($res_t['id']));
@@ -134,11 +106,8 @@ switch ($mod) {
                             db_query("DELETE FROM `forum_vote_us` WHERE `topic` = ?", array ($res_t['id']));
                             db_query("DELETE FROM `cms_forum_rdm` WHERE `topic_id` = ?", array ($res_t['id']));
                         }
-                        // Удаляем темы
                         db_query("DELETE FROM `forum` WHERE `refid` = ?", array ($id));
-                        // Удаляем раздел
                         db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
-                        // Оптимизируем таблицы
                         db_query("OPTIMIZE TABLE `cms_forum_files` , `cms_forum_rdm` , `forum` , `forum_vote` , `forum_vote_us`");
                         echo '<div class="rmenu"><p>Раздел вместе с темами и файлами, удален<br /><a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $res['refid'] .
                         '">В категорию</a></p></div>';
@@ -160,7 +129,6 @@ switch ($mod) {
                         echo '</ul><small>Все темы и файлы будут перемещены в выбранный раздел.<br />' .
                         'Старый раздел будет удален</small></p><p><input type="submit" name="submit" value="Переместить" /></p></div>';
                         if ($rights == 9) {
-                            // Для супервайзоров запрос на полное удаление
                             echo '<div class="rmenu"><p><h3>Полное удаление</h3>ВНИМАНИЕ! Будет удалена вся информация раздела.';
                             echo '</p><p><input type="submit" name="delete" value="Удалить" /></p></div></form>';
                         }
@@ -168,9 +136,6 @@ switch ($mod) {
                 }
             }
             else {
-                ////////////////////////////////////////////////////////////
-                // Удаление пустого раздела, или категории                //
-                ////////////////////////////////////////////////////////////
                 if (isset ($_POST['submit'])) {
                     db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
                     echo '<div class="rmenu"><p>' . ($res['type'] == 'r' ? 'Раздел удален' : 'Категория удалена') . '</p></div>';
@@ -189,11 +154,7 @@ switch ($mod) {
         break;
 
     case 'add' :
-        ////////////////////////////////////////////////////////////
-        // Добавление категории                                   //
-        ////////////////////////////////////////////////////////////
         if ($id) {
-            // Проверяем наличие категории
             $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 'f' LIMIT 1", array ($id));
             if ($req->rowCount()) {
                 $res = $req->fetch();
@@ -205,10 +166,8 @@ switch ($mod) {
             }
         }
         if (isset ($_POST['submit'])) {
-            // Принимаем данные
             $name = isset ($_POST['name']) ? check($_POST['name']) : '';
             $desc = isset ($_POST['desc']) ? check($_POST['desc']) : '';
-            // Проверяем на ошибки
             $error = array();
             if (!$name)
                 $error[] = 'Вы не ввели название';
@@ -217,7 +176,6 @@ switch ($mod) {
             if ($desc && mb_strlen($desc) < 2)
                 $error[] = 'Длина описания должна быть не менее 2-х символов';
             if (!$error) {
-                // Добавляем в базу категорию
                 $req = db_query("SELECT `realid` FROM `forum` WHERE " . ($id ? "`refid` = '$id' AND `type` = 'r'" : "`type` = 'f'") . " ORDER BY `realid` DESC LIMIT 1");
                 if ($req->rowCount()) {
                     $res = $req->fetch();
@@ -235,12 +193,10 @@ switch ($mod) {
                 header('Location: index.php?act=mod_forum&mod=cat' . ($id ? '&id=' . $id : ''));
             }
             else {
-                // Выводим сообщение об ошибках
                 echo display_error($error);
             }
         }
         else {
-            // Форма ввода
             echo '<div class="phdr"><b>Добавить ' . ($id ? 'раздел' : 'категорию') . '</b></div>';
             echo '<div class="bmenu">В категорию: ' . ($cat_name ?? '') . '</div>';
             echo '<form action="index.php?act=mod_forum&amp;mod=add' . ($id ? '&amp;id=' . $id : '') . '" method="post"><div class="gmenu"><p>';
@@ -253,9 +209,6 @@ switch ($mod) {
         break;
 
     case 'edit' :
-        ////////////////////////////////////////////////////////////
-        // Редактирование выбранной категории, или раздела        //
-        ////////////////////////////////////////////////////////////
         if (!$id) {
             header('Location: index.php?act=mod_forum&mod=cat');
             exit;
@@ -265,11 +218,9 @@ switch ($mod) {
             $res = $req->fetch();
             if ($res['type'] == 'f' || $res['type'] == 'r') {
                 if (isset ($_POST['submit'])) {
-                    // Принимаем данные
                     $name = isset ($_POST['name']) ? check($_POST['name']) : '';
                     $desc = isset ($_POST['desc']) ? check($_POST['desc']) : '';
                     $category = isset ($_POST['category']) ? intval($_POST['category']) : 0;
-                    // проверяем на ошибки
                     $error = array();
                     if ($res['type'] == 'r' && !$category)
                         $error[] = 'Не выбрана категория';
@@ -282,30 +233,24 @@ switch ($mod) {
                     if ($desc && mb_strlen($desc) < 2)
                         $error[] = 'Длина описания должна быть не менее 2-х символов';
                     if (!$error) {
-                        // Записываем в базу
                         db_query("UPDATE `forum` SET
                             `text` = ?,
                             `soft` = ?
                             WHERE `id` = ? LIMIT 1", array ($name, $desc, $id));
                         if ($res['type'] == 'r' && $category != $res['refid']) {
-                            // Вычисляем сортировку
                             $req_s = db_query("SELECT `realid` FROM `forum` WHERE `refid` = ? AND `type` = 'r' ORDER BY `realid` DESC LIMIT 1", array ($category));
                             $res_s = $req_s->fetch();
                             $sort = $res_s['realid'] + 1;
-                            // Меняем категорию
                             db_query("UPDATE `forum` SET `refid` = ?, `realid` = ? WHERE `id` = ? LIMIT 1", array ($category, $sort, $id));
-                            // Меняем категорию для прикрепленных файлов
                             db_query("UPDATE `cms_forum_files` SET `cat` = ? WHERE `cat` = ?", array ($category, $res['refid']));
                         }
                         header('Location: index.php?act=mod_forum&mod=cat' . ($res['type'] == 'r' ? '&id=' . $res['refid'] : ''));
                     }
                     else {
-                        // Выводим сообщение об ошибках
                         echo display_error($error);
                     }
                 }
                 else {
-                    // Форма ввода
                     echo '<div class="phdr"><b>Редактируем ' . ($res['type'] == 'r' ? 'раздел' : 'категорию') . '</b></div>';
                     echo '<form action="index.php?act=mod_forum&amp;mod=edit&amp;id=' . $id . '" method="post"><div class="gmenu"><p>';
                     echo '<b>Название:</b><br /><input type="text" name="name" value="' . $res['text'] . '"/><br /><small>Мин. 2, макс. 30 символов</small><br />';
@@ -334,9 +279,6 @@ switch ($mod) {
         break;
 
     case 'up' :
-        ////////////////////////////////////////////////////////////
-        // Перемещение на одну позицию вверх                      //
-        ////////////////////////////////////////////////////////////
         if ($id) {
             $req = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
@@ -356,9 +298,6 @@ switch ($mod) {
         break;
 
     case 'down' :
-        ////////////////////////////////////////////////////////////
-        // Перемещение на одну позицию вниз                       //
-        ////////////////////////////////////////////////////////////
         if ($id) {
             $req = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
@@ -380,9 +319,6 @@ switch ($mod) {
     case 'cat' :
         echo '<div class="phdr"><a href="index.php?act=mod_forum"><b>Управление Форумом</b></a> | Структура форума</div>';
         if ($id) {
-            ////////////////////////////////////////////////////////////
-            // Управление разделами                                   //
-            ////////////////////////////////////////////////////////////
             $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 'f' LIMIT 1", array ($id));
             $res = $req->fetch();
             echo '<div class="bmenu"><b>' . $res['text'] . '</b> | Список разделов</div>';
@@ -405,9 +341,6 @@ switch ($mod) {
             }
         }
         else {
-            ////////////////////////////////////////////////////////////
-            // Управление категориями                                 //
-            ////////////////////////////////////////////////////////////
             echo '<div class="bmenu">Список категорий</div>';
             $req = db_query("SELECT * FROM `forum` WHERE `type` = 'f' ORDER BY `realid` ASC");
             $i = 0;
@@ -428,9 +361,6 @@ switch ($mod) {
         break;
 
     case 'htopics' :
-        ////////////////////////////////////////////////////////////
-        // Скрытые темы форума                                    //
-        ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><a href="index.php?act=mod_forum"><b>Управление Форумом</b></a> | Скрытые темы</div>';
         $sort = '';
         $link = '';
@@ -454,16 +384,13 @@ switch ($mod) {
             while ($res = $req->fetch()) {
                 $req_f = db_query("SELECT * FROM `cms_forum_files` WHERE `topic` = ?", array ($res['id']));
                 if ($req_f->rowCount()) {
-                    // Удаляем файлы
                     while ($res_f = $req_f->fetch()) {
                         unlink('../forum/files/' . $res_f['filename']);
                     }
                     db_query("DELETE FROM `cms_forum_files` WHERE `topic` = ?", array ($res['id']));
                 }
-                // Удаляем посты
                 db_query("DELETE FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['id']));
             }
-            // Удаляем темы
             $req = db_query("DELETE FROM `forum` WHERE `type` = 't' AND `close` = '1' " . $sort);
             header('Location: index.php?act=mod_forum&mod=htopics');
         }
@@ -502,9 +429,6 @@ switch ($mod) {
         break;
 
     case 'hposts' :
-        ////////////////////////////////////////////////////////////
-        // Скрытые посты форума                                   //
-        ////////////////////////////////////////////////////////////
         echo '<div class="phdr"><a href="index.php?act=mod_forum"><b>Управление Форумом</b></a> | Скрытые посты</div>';
         $sort = '';
         $link = '';
@@ -529,12 +453,10 @@ switch ($mod) {
                 $req_f = db_query("SELECT * FROM `cms_forum_files` WHERE `post` = ? LIMIT 1", array ($res['id']));
                 if ($req_f->rowCount()) {
                     $res_f = $req_f->fetch();
-                    // Удаляем файлы
                     unlink('../forum/files/' . $res_f['filename']);
                     db_query("DELETE FROM `cms_forum_files` WHERE `post` = ? LIMIT 1", array ($res['id']));
                 }
             }
-            // Удаляем посты
             db_query("DELETE FROM `forum` WHERE `type` = 'm' AND `close` = '1' " . $sort);
             header('Location: index.php?act=mod_forum&mod=hposts');
         }
@@ -652,9 +574,6 @@ switch ($mod) {
         break;
 
     default :
-        ////////////////////////////////////////////////////////////
-        // Панель управления форумом                              //
-        ////////////////////////////////////////////////////////////
         $total_cat = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'f'")->fetchColumn();
         $total_sub = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'r'")->fetchColumn();
         $total_thm = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't'")->fetchColumn();
@@ -676,7 +595,6 @@ switch ($mod) {
         echo '<li><a href="index.php?act=mod_forum&amp;mod=cat"><b>Структура форума</b></a></li>';
         echo '<li><a href="index.php?act=mod_forum&amp;mod=hposts">Скрытые посты</a> (' . $total_msg_del . ')</li>';
         echo '<li><a href="index.php?act=mod_forum&amp;mod=htopics">Скрытые темы</a> (' . $total_thm_del . ')</li>';
-        //echo '<li><a href="index.php?act=mod_forum&amp;mod=delhid">Чистка форума</a></li>';
         echo '<li><a href="index.php?act=mod_forum&amp;mod=moders">Модераторы</a></li>';
         echo '</ul></p></div>';
         echo '<div class="phdr"><a href="../forum/index.php">В форум</a></div>';

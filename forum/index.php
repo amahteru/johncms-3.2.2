@@ -1,28 +1,10 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 require_once('../incfiles/core.php');
 
-////////////////////////////////////////////////////////////
-// Настройки форума                                       //
-////////////////////////////////////////////////////////////
 if ($user_id)
     $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
-// Настроки по-умолчанию
 if (!isset($set_forum) || empty($set_forum))
     $set_forum = array (
         'farea' => 0,
@@ -33,25 +15,18 @@ if (!isset($set_forum) || empty($set_forum))
         'postcut' => 2
     );
 
-////////////////////////////////////////////////////////////
-// Список расширений файлов, разрешенных к выгрузке       //
-////////////////////////////////////////////////////////////
-// Файлы Windows
 $ext_win = array (
     'exe',
     'msi'
 );
-// Файлы Java
 $ext_java = array (
     'jar',
     'jad'
 );
-// Файлы SIS
 $ext_sis = array (
     'sis',
     'sisx'
 );
-// Файлы документов и тексты
 $ext_doc = array (
     'txt',
     'pdf',
@@ -60,7 +35,6 @@ $ext_doc = array (
     'djvu',
     'xls'
 );
-// Файлы картинок
 $ext_pic = array (
     'jpg',
     'jpeg',
@@ -69,7 +43,6 @@ $ext_pic = array (
     'bmp',
     'wmf'
 );
-// Файлы архивов
 $ext_zip = array (
     'zip',
     'rar',
@@ -77,7 +50,6 @@ $ext_zip = array (
     'tar',
     'gz'
 );
-// Файлы видео
 $ext_video = array (
     '3gp',
     'avi',
@@ -85,17 +57,12 @@ $ext_video = array (
     'mpeg',
     'mp4'
 );
-// Звуковые файлы
 $ext_audio = array (
     'mp3',
     'amr'
 );
-// Другие типы файлов (что не перечислены выше)
 $ext_other = array ();
 
-////////////////////////////////////////////////////////////
-// Ограничиваем доступ к Форуму                           //
-////////////////////////////////////////////////////////////
 $error = '';
 if (!$set['mod_forum'] && $rights < 7)
     $error = 'Форум закрыт';
@@ -110,7 +77,6 @@ if ($error) {
 
 $headmod = $id ? 'forum,' . $id : 'forum';
 
-// Заголовки форума
 if (empty($id)) {
     $textl = 'Форум';
 } else {
@@ -162,7 +128,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
     require_once($act . '.php');
 } else {
     require_once('../incfiles/head.php');
-    // Если форум закрыт, то для Админов выводим напоминание
     if (!$set['mod_forum'])
         echo '<p><font color="#FF0000"><b>Форум закрыт!</b></font></p>';
     if (!$user_id) {
@@ -177,9 +142,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
         $tip = $type1['type'];
         switch ($tip) {
             case 'f':
-                ////////////////////////////////////////////////////////////
-                // Список Разделов форума                                 //
-                ////////////////////////////////////////////////////////////
                 forum_new(1);
                 echo '<div class="phdr">';
                 echo '<a href="index.php">Форум</a> &gt;&gt; <b>' . $type1['text'] . '</b>';
@@ -204,10 +166,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 break;
 
             case 'r':
-                ////////////////////////////////////////////////////////////
-                // Список тем                                             //
-                ////////////////////////////////////////////////////////////
-                // Ссылка на непрочитанное
                 forum_new(1);
                 $qz = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `refid`=?" . ($rights >= 7 ? '' : " AND `close`!='1'"), array ($id));
                 $coltem = $qz->fetchColumn();
@@ -228,7 +186,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     $colmes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='m' AND `refid`=?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($mass['id']));
                     $colmes1 = $colmes->fetchColumn();
                     $cpg = ceil($colmes1 / $kmess);
-                    // Выводим список тем
                     if ($mass['vip'] == 1) {
                         echo '<img src="../theme/' . $set_user['skin'] . '/images/pt.gif" alt=""/>';
                     } elseif ($mass['edit'] == 1) {
@@ -264,13 +221,9 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 break;
 
             case 't':
-                ////////////////////////////////////////////////////////////
-                // Читаем топик                                           //
-                ////////////////////////////////////////////////////////////
                 $filter = isset($_SESSION['fsort_id']) && $_SESSION['fsort_id'] == $id ? 1 : 0;
                 $sql = '';
                 if ($filter && !empty($_SESSION['fsort_users'])) {
-                    // Подготавливаем запрос на фильтрацию юзеров
                     $sw = 0;
                     $sql = ' AND (';
                     $fsort_users = unserialize($_SESSION['fsort_users']);
@@ -284,44 +237,33 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     $sql .= ')';
                 }
                 if ($user_id && !$filter) {
-                    // Фиксация факта прочтения топика
                     $req = db_query("SELECT * FROM `cms_forum_rdm` WHERE `topic_id` = ? AND `user_id` = ? LIMIT 1", array ($id, $user_id));
                     if ($req->rowCount() > 0) {
                         $res = $req->fetch();
                         if ($type1['time'] > $res['time'])
                             db_query("UPDATE `cms_forum_rdm` SET `time` = ? WHERE `topic_id`=? AND `user_id` = ?", array ($realtime, $id, $user_id));
                     } else {
-                        // Ставим метку о прочтении
                         db_query("INSERT INTO `cms_forum_rdm` SET  `topic_id` = ?, `user_id` = ?, `time` = ?", array ($id, $user_id, $realtime));
                     }
                 }
-                // Ссылка на непрочитанное
                 forum_new(1);
                 if ($rights < 7 && $type1['close'] == 1) {
                     echo '<div class="rmenu"><p>Тема удалена!<br/><a href="?id=' . $type1['refid'] . '">В раздел</a></p></div>';
                     require_once("../incfiles/end.php");
                     exit;
                 }
-                // Счетчик постов темы
                 $colmes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='m'" . $sql . " AND `refid`=?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($id))->fetchColumn();
-                // Панель навигации
                 $razd = db_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($type1['refid']))->fetch();
                 $frm = db_query("SELECT `id`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($razd['refid']))->fetch();
                 echo '<div class="phdr"><a href="index.php">Форум</a> &gt;&gt; <a href="index.php?id=' . $frm['id'] . '">' . $frm['text'] . '</a> &gt;&gt; <a href="index.php?id=' . $razd['id'] . '">' . $razd['text'] . '</a></div>';
-                // Выводим название топика
                 echo '<div class="phdr"><a name="up" id="up"></a><a href="#down"><img src="../theme/' . $set_user['skin'] . '/images/down.png" alt="Вниз" width="20" height="10" border="0"/></a>&nbsp;&nbsp;<b>' . $type1['text'] .
                     '</b></div>';
-                // Метки удаления темы
                 if ($type1['close'])
                     echo '<div class="rmenu">Тему удалил: <b>' . $type1['close_who'] . '</b></div>';
                 elseif (!empty($type1['close_who']) && $rights >= 7)
                     echo '<div class="gmenu"><small>Отменил удаление темы: <b>' . $type1['close_who'] . '</b></small></div>';
-                // Метки закрытия темы
                 if ($type1['edit'])
                     echo '<div class="rmenu">Тема закрыта</div>';
-                ////////////////////////////////////////////////////////////
-                // Блок голосований (by FlySelf)                          //
-                ////////////////////////////////////////////////////////////
                 if ($type1['realid']) {
                     if (isset($_GET['clip']))
                         $clip_forum = '&amp;clip';
@@ -330,7 +272,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo '<div  class="gmenu"><b>' . checkout($topic_vote['name']) . '</b><br />';
                     $vote_result = db_query("SELECT `id`, `name`, `count` FROM `forum_vote` WHERE `type`='2' AND `topic`=? ORDER BY `id` ASC", array ($id));
                     if (!isset($_GET['vote_result']) && $user_id && $vote_user == 0) {
-                        // Выводим форму с опросами
                         echo '<form action="index.php?act=vote&amp;id=' . $id . '" method="post">';
                         while ($vote = $vote_result->fetch()) {
                             echo '<input type="radio" value="' . $vote['id'] . '" name="vote"/> ' . checkout($vote['name']) . '<br />';
@@ -338,7 +279,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '<p><input type="submit" name="submit" value="Голосовать"/><br /><a href="index.php?id=' . $id . '&amp;start=' . $start . '&amp;vote_result' . $clip_forum .
                             '">Результаты</a></p></form></div>';
                     } else {
-                        // Выводим результаты голосования
                         echo '<small>';
                         while ($vote = $vote_result->fetch()) {
                             $count_vote = $topic_vote['count'] ? round(100 / $topic_vote['count'] * $vote['count']) : 0;
@@ -355,9 +295,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                             echo '<div class="bmenu"><a href="index.php?id=' . $id . '&amp;start=' . $start . $clip_forum . '">Голосовать</a></div>';
                     }
                 }
-                ////////////////////////////////////////////////////////////
-                // Фиксация первого поста в теме                          //
-                ////////////////////////////////////////////////////////////
                 if (($set_forum['postclip'] == 2 && ($set_forum['upfp'] ? $start < (ceil($colmes - $kmess)) : $start > 0)) || isset($_GET['clip'])) {
                     $postreq = db_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
                     FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
@@ -394,16 +331,13 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 if ($filter)
                     echo '<div class="rmenu">В теме включена фильтрация по авторам постов</div>';
-                // Задаем правила сортировки (новые внизу / вверху)
                 if ($user_id)
                     $order = $set_forum['upfp'] ? 'DESC' : 'ASC';
                 else
                     $order = ((empty($_SESSION['uppost'])) || ($_SESSION['uppost'] == 0)) ? 'ASC' : 'DESC';
-                // Запрос в базу
                 $req = db_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
                 FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
                 WHERE `forum`.`type` = 'm' AND `forum`.`refid` = ?" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . $sql . " ORDER BY `forum`.`id` " . $order . " LIMIT " . $start . ", " . $kmess, array ($id));
-                // Верхнее поле "Написать"
                 if (($user_id && !$type1['edit'] && $set_forum['upfp']) || ($rights >= 7 && $set_forum['upfp'])) {
                     echo '<div class="gmenu"><form action="index.php?act=say&amp;id=' . $id . '" method="post">';
                     if ($set_forum['farea']) {
@@ -435,13 +369,11 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($res['sex'] == 'm' ? 'm' : 'w') . ($res['datereg'] > $realtime - 86400 ? '_new' : '') . '.png" width="16" height="16" align="middle" />&nbsp;';
                     else
                         echo '<img src="../images/del.png" width="12" height="12" align="middle" />&nbsp;';
-                    // Ник юзера и ссылка на его анкету
                     if ($user_id && $user_id != $res['user_id']) {
                         echo '<a href="../str/anketa.php?id=' . $res['user_id'] . '"><b>' . $res['from'] . '</b></a> ';
                     } else {
                         echo '<b>' . $res['from'] . '</b> ';
                     }
-                    // Метка должности
                     $user_rights = array (
                         3 => '(FMod)',
                         6 => '(Smd)',
@@ -449,25 +381,17 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         9 => '(SV!)'
                     );
                     echo $user_rights[$res['rights']];
-                    // Метка Онлайн / Офлайн
                     echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [Off]</span> ' : '<span class="green"> [ON]</span> ');
-                    // Ссылки на ответ и цитирование
                     if ($user_id && $user_id != $res['user_id']) {
                         echo '<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '">[о]</a>&nbsp;<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '&amp;cyt">[ц]</a> ';
                     }
-                    // Время поста
                     echo ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span><br />';
-                    // Статус юзера
                     if (!empty($res['status']))
                         echo '<div class="status"><img src="../theme/' . $set_user['skin'] . '/images/label.png" alt="" align="middle"/>&nbsp;' . $res['status'] . '</div>';
                     if ($set_user['avatar'])
                         echo '</td></tr></table>';
-                    ////////////////////////////////////////////////////////////
-                    // Вывод текста поста                                     //
-                    ////////////////////////////////////////////////////////////
                     $text = $res['text'];
                     if ($set_forum['postcut']) {
-                        // Если текст длинный, обрезаем и даем ссылку на полный вариант
                         switch ($set_forum['postcut']) {
                             case 2:
                                 $cut = 1000;
@@ -486,24 +410,20 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         $text = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class="quote">\1</div>', $text);
                         echo $text . '...<br /><a href="index.php?act=post&amp;id=' . $res['id'] . '">Читать все &gt;&gt;</a>';
                     } else {
-                        // Или, обрабатываем тэги и выводим весь текст
                         $text = checkout($text, 1, 1);
                         if ($set_user['smileys'])
                             $text = smileys($text, $res['rights'] ? 1 : 0);
                         echo $text;
                     }
                     if ($res['kedit']) {
-                        // Если пост редактировался, показываем кем и когда
                         $dizm = date("d.m /H:i", $res['tedit'] + $set_user['sdvig'] * 3600);
                         echo '<br /><span class="gray"><small>Изм. <b>' . $res['edit'] . '</b> (' . $dizm . ') <b>[' . $res['kedit'] . ']</b></small></span>';
                     }
-                    // Если есть прикрепленный файл, выводим его описание
                     $freq = db_query("SELECT * FROM `cms_forum_files` WHERE `post` = ?", array ($res['id']));
                     if ($freq->rowCount() > 0) {
                         $fres = $freq->fetch();
                         $fls = round(filesize('./files/' . $fres['filename']) / 1024, 2);
                         echo '<br /><span class="gray">Прикреплённый файл:';
-                        // Предпросмотр изображений
                         $att_ext = strtolower(format('./files/' . $fres['filename']));
                         $pic_ext = array (
                             'gif',
@@ -522,7 +442,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     }
                     if ((($rights == 3 || $rights >= 6) && $rights >= $res['rights']) || ($res['user_id'] == $user_id && !$set_forum['upfp'] && ($start + $i) == $colmes && $res['time'] > $realtime - 300)
                         || ($res['user_id'] == $user_id && $set_forum['upfp'] && $start == 0 && $i == 1 && $res['time'] > $realtime - 300)) {
-                        // Ссылки на редактирование / удаление постов
                         echo '<div class="sub">';
                         if ($rights == 3 || $rights >= 6)
                             echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/>&nbsp;';
@@ -546,7 +465,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo '<div class="rmenu"><input type="submit" value=" Удалить "/></div>';
                     echo '</form>';
                 }
-                // Нижнее поле "Написать"
                 if (($user_id && !$type1['edit'] && !$set_forum['upfp']) || ($rights >= 7 && !$set_forum['upfp'])) {
                     echo '<div class="gmenu"><form action="index.php?act=say&amp;id=' . $id . '" method="post">';
                     if ($set_forum['farea']) {
@@ -571,12 +489,10 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo !empty($topic_vote) ? '<a href="index.php?act=editvote&amp;id=' . $id . '">Изменить опрос</a><br/><a href="index.php?act=delvote&amp;id=' . $id . '">Удалить опрос</a><br/>'
                         : '<a href="index.php?act=addvote&amp;id=' . $id . '">Добавить опрос</a><br/>';
                     echo "<a href='index.php?act=ren&amp;id=" . $id . "'>Переименовать тему</a><br/>";
-                    // Закрыть - открыть тему
                     if ($type1['edit'] == 1)
                         echo "<a href='index.php?act=close&amp;id=" . $id . "'>Открыть тему</a><br/>";
                     else
                         echo "<a href='index.php?act=close&amp;id=" . $id . "&amp;closed'>Закрыть тему</a><br/>";
-                    // Удалить - восстановить тему
                     if ($type1['close'] == 1)
                         echo "<a href='index.php?act=restore&amp;id=" . $id . "'>Восстановить тему</a><br/>";
                     echo "<a href='index.php?act=deltema&amp;id=" . $id . "'>Удалить тему</a><br/>";
@@ -604,9 +520,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 break;
         }
     } else {
-        ////////////////////////////////////////////////////////////
-        // Список Категорий форума                                //
-        ////////////////////////////////////////////////////////////
         forum_new(1);
         echo '<div class="phdr">';
         echo '<b>Форум</b></div>';
@@ -629,9 +542,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
         unset($_SESSION['fsort_users']);
     }
 
-    ////////////////////////////////////////////////////////////
-    // Счетчик файлов и ссылка на них                         //
-    ////////////////////////////////////////////////////////////
     $sql = ($rights == 9) ? "" : " AND `del` != '1'";
     if ($id && $tip == 'f') {
         $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `cat` = ?" . $sql, array ($id))->fetchColumn();
@@ -659,7 +569,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
         else
             echo '<p>Прикрепленных файлов нет</p>';
     }
-    // Навигация внизу страницы
     echo '<p>' . ($id ? '<a href="index.php">В Форум</a><br />' : '') . '<a href="search.php">Поиск по форуму</a>';
     if (!$id) {
         echo '<br /><a href="index.php?act=read">Правила форума</a><br/>';

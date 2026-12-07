@@ -1,26 +1,11 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'lib';
 $textl = 'Библиотека';
 require_once ("../incfiles/core.php");
 
-// Ограничиваем доступ к Библиотеке
 $error = '';
 if (!$set['mod_lib'] && $rights < 7)
     $error = 'Библиотека закрыта';
@@ -33,7 +18,6 @@ if ($error) {
     exit;
 }
 
-// Заголовки библиотеки
 if (empty ($id)) {
     $textl = 'Библиотека';
 }
@@ -58,15 +42,12 @@ else {
     if (!$id) {
         echo '<div class="phdr"><b>Библиотека</b></div>';
         if ($rights == 5 || $rights >= 6) {
-            // Считаем число статей, ожидающих модерацию
             $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
             $res = $req->fetchColumn();
             if ($res > 0)
                 echo '<div class="rmenu">Модерации ожидают <a href="index.php?act=moder">' . $res . '</a> статей</div>';
         }
-        // Сколько суток считать статьи новыми?
         $old = $realtime - (3 * 24 * 3600);
-        // Считаем новое в библиотеке
         $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `time` > ? AND `type`='bk' AND `moder`='1'", array ($old));
         $res = $req->fetchColumn();
         echo '<div class="gmenu"><p>';
@@ -132,7 +113,6 @@ else {
                 $total = 0;
             }
             echo '<p>';
-            // Навигация по страницам
             if ($total > $kmess) {
                 echo '<p>' . pagenav('index.php?id=' . $id . '&amp;', $start, $total, $kmess) . '</p>';
                 echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
@@ -187,29 +167,21 @@ else {
             break;
 
         case 'bk' :
-            ////////////////////////////////////////////////////////////
-            // Читаем статью                                          //
-            ////////////////////////////////////////////////////////////
             if (!empty ($_SESSION['symb'])) {
                 $simvol = $_SESSION['symb'];
             }
             else {
-                $simvol = 2000;                // Число символов на страницу по умолчанию
+                $simvol = 2000;
             }
-            // Счетчик прочтений
             if (($_SESSION['lib'] ?? null) != $id) {
                 $_SESSION['lib'] = $id;
                 $libcount = intval($zag['count']) + 1;
                 db_query("UPDATE `lib` SET  `count` = ? WHERE `id` = ?", array ($libcount, $id));
             }
-            // Заголовок статьи
             echo '<p><b>' . htmlentities($zag['name'], ENT_QUOTES, 'UTF-8') . '</b></p>';
-            // Постраничная навигация читаемой статьи
-            // Используется модифицированный код от hintoz
             $tx = $zag['text'];
             $strrpos = mb_strrpos($tx, " ");
             $pages = 1;
-            // Вычисляем номер страницы
             if (isset ($_GET['page'])) {
                 $page = abs(intval($_GET['page']));
                 if ($page == 0)
@@ -250,7 +222,6 @@ else {
             else {
                 $page_text = $tx;
             }
-            // Текст статьи
             $page_text = htmlentities($page_text, ENT_QUOTES, 'UTF-8');
             echo '<p>' . nl2br($page_text) . '</p>';
             echo '<hr /><p>';
@@ -262,7 +233,6 @@ else {
                 echo '<p><a href="index.php?act=edit&amp;id=' . $id . '">Редактировать</a><br/>';
                 echo '<a href="index.php?act=del&amp;id=' . $id . '">Удалить статью</a></p>';
             }
-            // Ссылка на комментарии
             if ($set['mod_lib_comm'] || $rights >= 7) {
                 $km = db_query("select `id` from `lib` where type = 'komm' and refid = ?", array ($id));
                 $km1 = $km->rowCount();

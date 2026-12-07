@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'anketa';
@@ -29,12 +15,10 @@ if (!$user_id) {
 }
 
 if ($id && $id != $user_id && $rights >= 7) {
-    // Если был запрос на юзера, то получаем его данные
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            // Если не хватает прав, выводим ошибку
             echo display_error('Вы не можете редактировать анкету старшего Вас по должности');
             require_once ('../incfiles/end.php');
             exit;
@@ -57,7 +41,6 @@ switch ($act) {
         if (isset ($_POST['submit'])) {
             $handle = new upload($_FILES['imagefile']);
             if ($handle->uploaded) {
-                // Обрабатываем фото
                 $handle->file_new_name_body = $user['id'];
                 //$handle->mime_check = false;
                 $handle->allowed = array('image/jpeg', 'image/gif', 'image/png');
@@ -96,7 +79,6 @@ switch ($act) {
         if (isset ($_POST['submit'])) {
             $handle = new upload($_FILES['imagefile']);
             if ($handle->uploaded) {
-                // Обрабатываем фото
                 $handle->file_new_name_body = $user['id'];
                 //$handle->mime_check = false;
                 $handle->allowed = array('image/jpeg', 'image/gif', 'image/png');
@@ -108,7 +90,6 @@ switch ($act) {
                 $handle->image_convert = 'jpg';
                 $handle->process('../files/photo/');
                 if ($handle->processed) {
-                    // Обрабатываем превьюшку
                     $handle->file_new_name_body = $user['id'] . '_small';
                     $handle->file_overwrite = true;
                     $handle->image_resize = true;

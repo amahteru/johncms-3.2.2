@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (!$id) {
@@ -26,23 +12,19 @@ if (!$set['mod_lib_comm'] && $rights < 7) {
     require_once ('../incfiles/end.php');
     exit;
 }
-// Запрос имени статьи
 $req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
 if ($req->rowCount() != 1) {
-    // если статья не существует, останавливаем скрипт
     echo '<p>Не выбрана статья<br/><a href="index.php">К категориям</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
 $article = $req->fetch();
-// Запрос числа каментов
 $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'komm' AND `refid` = ?", array ($id));
 $countm = $req->fetchColumn();
 echo '<div class="phdr">Комментируем статью:<br /><b>' . htmlentities($article['name'], ENT_QUOTES, 'UTF-8') . '</b></div>';
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo '<div class="gmenu"><a href="index.php?act=addkomm&amp;id=' . $id . '">Написать</a></div>';
 }
-// Запрос списка комментариев
 $mess = db_query("SELECT * FROM `lib` WHERE `type` = 'komm' AND `refid` = ? ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($id));
 $i = 0;
 while ($mass = $mess->fetch()) {
@@ -94,7 +76,6 @@ while ($mass = $mess->fetch()) {
     ++$i;
 }
 echo '<div class="phdr">Всего каментов: ' . $countm . '</div>';
-// Навигация по страницам
 if ($countm > $kmess) {
     echo '<p>' . pagenav('index.php?act=komm&amp;id=' . $id . '&amp;', $start, $countm, $kmess) . '</p>';
     echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="komm"/><input type="hidden" name="id" value="' . $id .

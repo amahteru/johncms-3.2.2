@@ -1,26 +1,11 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $textl = 'Чат';
 $headmod = 'chat';
 require_once ("../incfiles/core.php");
 
-// Ограничиваем доступ к Чату
 $error = '';
 if (!$set['mod_chat'] && !$rights < 7)
     $error = 'Чат закрыт';
@@ -35,9 +20,6 @@ if ($error) {
     exit;
 }
 
-////////////////////////////////////////////////////////////
-// Настройки Чата                                         //
-////////////////////////////////////////////////////////////
 $set_chat = empty($datauser['set_chat']) ? array() : (unserialize($datauser['set_chat']) ?: array());
 if (empty ($set_chat)) {
     $set_chat['refresh'] = 20;
@@ -48,7 +30,6 @@ if (empty ($set_chat)) {
     $set_chat['mood'] = 'нейтральное';
 }
 
-// Фиксируем местонахождение пользователя
 $where = !empty ($id) ? 'chat,' . $id : 'chat';
 $headmod = $where;
 if ($user_id)
@@ -56,9 +37,6 @@ if ($user_id)
 
 switch ($act) {
     case "room" :
-        ////////////////////////////////////////////////////////////
-        // Очищаем комнату                                        //
-        ////////////////////////////////////////////////////////////
         if (($rights == 2 || $rights >= 6) && $id) {
             $typ = db_query("SELECT * FROM `chat` WHERE `id` = ? LIMIT 1", array ($id));
             $ms = $typ->fetch();
@@ -81,9 +59,6 @@ switch ($act) {
         break;
 
     case "moders" :
-        ////////////////////////////////////////////////////////////
-        //
-        ////////////////////////////////////////////////////////////
         require_once ("../incfiles/head.php");
         echo "<b>Модераторы чата</b><br/>";
         $mod = db_query("select * from `users` where rights='2'");
@@ -114,9 +89,6 @@ switch ($act) {
         break;
 
     case "trans" :
-        ////////////////////////////////////////////////////////////
-        //
-        ////////////////////////////////////////////////////////////
         require_once ("../incfiles/head.php");
         include ("../pages/trans.$ras_pages");
         echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a><br/>';
@@ -124,9 +96,6 @@ switch ($act) {
         break;
 
     case "say" :
-        ////////////////////////////////////////////////////////////
-        //
-        ////////////////////////////////////////////////////////////
         if (empty ($id)) {
             require_once ("../incfiles/head.php");
             echo "Ошибка!<br/><a href='?'>В чат</a><br/>";
@@ -134,7 +103,6 @@ switch ($act) {
             exit;
         }
 
-        // Проверка на спам
         $old = ($rights) ? 5 : 10;
         if ($datauser['lastpost'] > ($realtime - $old)) {
             require_once ("../incfiles/head.php");
@@ -154,7 +122,6 @@ switch ($act) {
                         require_once ("../incfiles/end.php");
                         exit;
                     }
-                    // Принимаем сообщение и записываем в базу
                     $msg = check(trim($_POST['msg']));
                     $msg = mb_substr($msg, 0, 500);
                     if (($_POST['msgtrans'] ?? null) == 1) {
@@ -236,9 +203,6 @@ switch ($act) {
                 break;
 
             case "m" :
-                ////////////////////////////////////////////////////////////
-                //
-                ////////////////////////////////////////////////////////////
                 $th = $type1['refid'];
                 $th2 = db_query("select * from `chat` where id= ?", array ($th));
                 $th1 = $th2->fetch();
@@ -448,17 +412,11 @@ switch ($act) {
         break;
 
     case "chpas" :
-        ////////////////////////////////////////////////////////////
-        //
-        ////////////////////////////////////////////////////////////
         $_SESSION['intim'] = "";
         header("location: $home/chat/index.php?id=$id");
         break;
 
     case "pass" :
-        ////////////////////////////////////////////////////////////
-        //
-        ////////////////////////////////////////////////////////////
         $parol = check($_POST['parol']);
         $_SESSION['intim'] = $parol;
         db_query("update `users` set alls=? where id=?", array ($parol, intval($_SESSION['uid'])));
@@ -466,15 +424,10 @@ switch ($act) {
         break;
 
     default :
-        ////////////////////////////////////////////////////////////
-        //
-        ////////////////////////////////////////////////////////////
         if ($id) {
-            // Отображаем комнату Чата
             require_once ('room.php');
         }
         else {
-            // Отображаем прихожую Чата
             require_once ('hall.php');
         }
 }

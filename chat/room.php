@@ -1,24 +1,7 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error:restricted access');
 
-////////////////////////////////////////////////////////////
-// Комнаты Чата                                           //
-////////////////////////////////////////////////////////////
 $type = db_query("SELECT * FROM `chat` WHERE `id`= ? LIMIT 1", array ($id));
 $type1 = $type->fetch();
 $tip = $type1['type'];
@@ -51,10 +34,7 @@ switch ($tip) {
             $prov = $pro->fetch();
             $prr = array();
 
-            ////////////////////////////////////////////////////////////
-            // Первая подсказка Умника                                //
-            ////////////////////////////////////////////////////////////
-            if ($prov['otv'] == "2" && $prov['time'] < intval($realtime - 50))                // Время ожидания от начала до первой подсказки
+            if ($prov['otv'] == "2" && $prov['time'] < intval($realtime - 50))
 
                 {
                 $vopr = db_query("select * from `vik` where id=?", array ($prov['realid']));
@@ -77,10 +57,7 @@ switch ($tip) {
                 db_query("update `chat` set otv=? where id=?", array ($e, $prov['id']));
             }
 
-            ////////////////////////////////////////////////////////////
-            // Вторая подсказка Умника                                //
-            ////////////////////////////////////////////////////////////
-            if ($prov['otv'] == "3" && $prov['time'] < intval($realtime - 100))                // Время ожидания от начала до второй подсказки
+            if ($prov['otv'] == "3" && $prov['time'] < intval($realtime - 100))
 
                 {
                 $vopr = db_query("select * from `vik` where id=?", array ($prov['realid']));
@@ -99,7 +76,7 @@ switch ($tip) {
                 db_query("update `chat` set otv='4' where id=?", array ($prov['id']));
             }
 
-            if ($prov['otv'] == "5" && $prov['time'] < intval($realtime - 15))                // Пауза перед новым вопросом
+            if ($prov['otv'] == "5" && $prov['time'] < intval($realtime - 15))
 
                 {
                 $v = db_query("select * from `vik` ");
@@ -113,13 +90,9 @@ switch ($tip) {
 '0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<' . 'b' . '>' . 'В' . 'о' . 'п' . 'р' . 'о' . 'с' . ':' . ' ' . $vopros . ' ' . '(' . $len . ' ' . 'б' . 'у' . 'к' . 'в' . ')' . '<' . '/' . 'b' . '>'));
             }
 
-            ////////////////////////////////////////////////////////////
-            // Диалог Умника в викторине                              //
-            ////////////////////////////////////////////////////////////
-            if (!empty ($prov['time']) && $prov['time'] < ($realtime - 150))                // Общее время ожидания ответа на вопрос
+            if (!empty ($prov['time']) && $prov['time'] < ($realtime - 150))
 
                 {
-                // Задаем вопрос в викторине
                 if ($prov['otv'] == "1") {
                     $v = db_query("select * from `vik` ");
                     $c = $v->rowCount();
@@ -131,7 +104,6 @@ switch ($tip) {
                     db_query("INSERT INTO `chat` VALUES(
 '0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<' . 'b' . '>' . 'В' . 'о' . 'п' . 'р' . 'о' . 'с' . ':' . ' ' . $vopros . ' ' . '(' . $len . ' ' . 'б' . 'у' . 'к' . 'в' . ')' . '<' . '/' . 'b' . '>'));
                 }
-                // Если не было правильного ответа, то выводим сообшение
                 if ($prov['otv'] == "4") {
                     db_query("INSERT INTO `chat` VALUES(
 '0', ?,'', 'm',?,'Умник','','', 'Время истекло! Вопрос не был угадан!','127.0.0.1', 'Nokia3310', '', '1')", array ($id, $realtime));
@@ -184,9 +156,8 @@ switch ($tip) {
                         echo "<b><font color=''>$mass[from]</font></b>";
                     }
                     $vrp = $mass['time'] + $set_user['sdvig'] * 3600;
-                    $vr = date("H:i", $vrp);                    // Время поста
+                    $vr = date("H:i", $vrp);
                     if ($mass['from'] != "Умник") {
-                        // Выводим метку должности
                         switch ($mass1['rights']) {
                             case 7 :
                                 echo " [Adm] ";

@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 function db_connect($host, $user, $pass, $name) {
@@ -40,9 +26,6 @@ function db_query($sql, $params = array ()) {
 }
 
 function counters() {
-    ////////////////////////////////////////////////////////////
-    // Показ различных счетчиков внизу страницы               //
-    ////////////////////////////////////////////////////////////
     global $headmod;
     $req = db_query("SELECT * FROM `cms_counters` WHERE `switch` = '1' ORDER BY `sort` ASC");
     if ($req->rowCount() > 0) {
@@ -57,9 +40,6 @@ function counters() {
 }
 
 function usersonline() {
-    ////////////////////////////////////////////////////////////
-    // Счетчик посетителей онлайн                             //
-    ////////////////////////////////////////////////////////////
     global $realtime, $user_id, $home;
     $users = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
     $guests = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
@@ -67,9 +47,6 @@ function usersonline() {
 }
 
 function zipcount() {
-    ////////////////////////////////////////////////////////////
-    // Вывод коэффициента сжатия Zlib                         //
-    ////////////////////////////////////////////////////////////
     global $set;
     if ($set['gzip']) {
         $Contents = ob_get_contents();
@@ -83,21 +60,12 @@ function zipcount() {
 }
 
 function timeonline() {
-    ////////////////////////////////////////////////////////////
-    // Счетсик времени, проведенного на сайте                 //
-    ////////////////////////////////////////////////////////////
     global $realtime, $datauser, $user_id;
     if ($user_id)
         echo '<div>В онлайне: ' . gmdate('H:i:s', ($realtime - $datauser['sestime'])) . '</div>';
 }
 
 function forum_new($mod = 0) {
-    ////////////////////////////////////////////////////////////
-    // Счетчик непрочитанных тем на форуме                    //
-    ////////////////////////////////////////////////////////////
-    // $mod = 0   Возвращает число непрочитанных тем          //
-    // $mod = 1   Выводит ссылки на непрочитанное             //
-    ////////////////////////////////////////////////////////////
     global $user_id, $rights;
     if ($user_id) {
         $req = db_query("SELECT COUNT(*) FROM `forum`
@@ -119,9 +87,6 @@ function forum_new($mod = 0) {
 }
 
 function kuser() {
-    ////////////////////////////////////////////////////////////
-    // Колличество зарегистрированных пользователей           //
-    ////////////////////////////////////////////////////////////
     global $realtime;
     $total = db_query("SELECT COUNT(*) FROM `users`")->fetchColumn();
     $res = db_query("SELECT COUNT(*) FROM `users` WHERE `datereg` > ?", array ($realtime - 86400))->fetchColumn();
@@ -131,9 +96,6 @@ function kuser() {
 }
 
 function wfrm() {
-    ////////////////////////////////////////////////////////////
-    // Статистика Форума                                      //
-    ////////////////////////////////////////////////////////////
     global $user_id, $rights, $home;
     $total_thm = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'"))->fetchColumn();
     $total_msg = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm'" . ($rights >= 7 ? "" : " AND `close` != '1'"))->fetchColumn();
@@ -147,9 +109,6 @@ function wfrm() {
 }
 
 function dload() {
-    ////////////////////////////////////////////////////////////
-    // Статистика загрузок                                    //
-    ////////////////////////////////////////////////////////////
     global $realtime;
     $total = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file'")->fetchColumn();
     $old = $realtime - (3 * 24 * 3600);
@@ -160,10 +119,6 @@ function dload() {
 }
 
 function fgal($mod = 0) {
-    ////////////////////////////////////////////////////////////
-    // Статистика галлереи                                    //
-    ////////////////////////////////////////////////////////////
-    // Если вызвать с параметром 1, будет выдавать только колличество новых картинок
     global $realtime;
     $old = $realtime - (3 * 24 * 3600);
     $new = db_query("SELECT COUNT(*) FROM `gallery` WHERE `time` > ? AND `type` = 'ft'", array ($old))->fetchColumn();
@@ -179,9 +134,6 @@ function fgal($mod = 0) {
 }
 
 function stlib() {
-    ////////////////////////////////////////////////////////////
-    // Статистика библиотеки                                  //
-    ////////////////////////////////////////////////////////////
     global $realtime, $rights, $home;
     $countf = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '1'")->fetchColumn();
     $old = $realtime - (3 * 24 * 3600);
@@ -197,20 +149,12 @@ function stlib() {
 }
 
 function wch($id = false, $mod = false) {
-////////////////////////////////////////////////////////////
-// Статистика Чата                                        //
-////////////////////////////////////////////////////////////
     global $realtime;
     $place = $mod ? "LIKE 'chat%'" : "= 'chat," . intval($id) . "'";
     return db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` >= ? AND `place` " . $place, array ($realtime - 300))->fetchColumn();
 }
 
 function gbook($mod = 0) {
-    ////////////////////////////////////////////////////////////
-    // Статистика гостевой                                    //
-    ////////////////////////////////////////////////////////////
-    // Если вызвать с параметром 1, то будет выдавать колличество новых в гостевой
-    // Если вызвать с параметром 2, то будет выдавать колличество новых в Админ-Клубе
     global $realtime, $rights;
     switch ($mod) {
         case 1:
@@ -231,9 +175,6 @@ function gbook($mod = 0) {
 }
 
 function tags($var = '') {
-    ////////////////////////////////////////////////////////////
-    // Обработка ссылок и тэгов BBCODE в тексте               //
-    ////////////////////////////////////////////////////////////
     $var = preg_replace_callback('#\[php\](.*?)\[\/php\]#s', function ($m) { return highlight($m[1]); }, str_replace("]\n", "]", $var));
     $var = preg_replace('#\[b\](.*?)\[/b\]#si', '<span style="font-weight: bold;">\1</span>', $var);
     $var = preg_replace('#\[i\](.*?)\[/i\]#si', '<span style="font-style:italic;">\1</span>', $var);
@@ -248,7 +189,6 @@ function tags($var = '') {
 }
 
 function highlight($php) {
-    // Служебная функция подсветки PHP кода (прислал FlySelf)
     $php = strtr($php, array (
         '<br />' => '',
         '\\' => 'slash_JOHNCMS'
@@ -266,7 +206,6 @@ function highlight($php) {
 }
 
 function url_replace($m) {
-    // Служебная функция парсинга URL (прислал FlySelf)
     if (!isset($m[3]))
         return '<a href="' . str_replace(':', '&#58;', $m[1]) . '">' . str_replace(':', '&#58;', $m[2]) . '</a>';
     else {
@@ -276,9 +215,6 @@ function url_replace($m) {
 }
 
 function notags($var = '') {
-    ////////////////////////////////////////////////////////////
-    // Вырезание BBcode тэгов из текста                       //
-    ////////////////////////////////////////////////////////////
     $var = strtr($var, array (
         '[green]' => '',
         '[/green]' => '',
@@ -301,11 +237,6 @@ function notags($var = '') {
 }
 
 function antilink($var) {
-    ////////////////////////////////////////////////////////////
-    // Маскировка ссылок в тексте                             //
-    ////////////////////////////////////////////////////////////
-    //TODO: Убрать eregi
-    //$var = eregi_replace("((https?|ftp)://)([[:alnum:]_=/-]+(\\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\\?[[:alnum:]?+&_=/;%]*)?)?)", "[реклама]", $var);
     $var = strtr($var, array (
         ".ru" => "***",
         ".com" => "***",
@@ -321,9 +252,6 @@ function antilink($var) {
 }
 
 function trans($str) {
-    ////////////////////////////////////////////////////////////
-    // Транслитерация текста                                  //
-    ////////////////////////////////////////////////////////////
     $str = strtr($str, array (
         'a' => 'а',
         'b' => 'б',
@@ -394,11 +322,6 @@ function trans($str) {
 }
 
 function pagenav($base_url, $start, $max_value, $num_per_page) {
-    ////////////////////////////////////////////////////////////
-    // Функция постраничной навигации                         //
-    ////////////////////////////////////////////////////////////
-    // За основу взята аналогичная функция от форума SMF2.0   //
-    ////////////////////////////////////////////////////////////
     $pgcont = 4;
     $pgcont = (int)($pgcont - ($pgcont % 2)) / 2;
     if ($start >= $max_value)
@@ -435,9 +358,6 @@ function pagenav($base_url, $start, $max_value, $num_per_page) {
 }
 
 function timecount($var) {
-    ////////////////////////////////////////////////////////////
-    // Функция пересчета на дни, или часы                     //
-    ////////////////////////////////////////////////////////////
     $str = '';
     if ($var < 0)
         $var = 0;
@@ -455,9 +375,6 @@ function timecount($var) {
 }
 
 function check($str) {
-    ////////////////////////////////////////////////////////////
-    // Проверка переменных                                    //
-    ////////////////////////////////////////////////////////////
     $str = htmlentities(trim((string) $str), ENT_QUOTES, 'UTF-8');
     $str = nl2br($str);
     $str = strtr($str, array (
@@ -503,14 +420,6 @@ function check($str) {
 }
 
 function checkout($str, $br = 0, $tags = 0) {
-    ////////////////////////////////////////////////////////////
-    // Обработка текстов перед выводом на экран               //
-    ////////////////////////////////////////////////////////////
-    // $br=1   с обработкой переносов строк                   //
-    // $br=2   подстановка пробела, вместо переноса           //
-    // $tags=1 с обработкой тэгов                             //
-    // $tags=2 с вырезанием тэгов                             //
-    ////////////////////////////////////////////////////////////
     $str = htmlentities($str, ENT_QUOTES, 'UTF-8');
     if ($br == 1)
         $str = nl2br($str);
@@ -558,16 +467,8 @@ function checkout($str, $br = 0, $tags = 0) {
 }
 
 function smileys($str, $adm = 0) {
-    ////////////////////////////////////////////////////////////
-    // Обработка смайлов                                      //
-    ////////////////////////////////////////////////////////////
-    // $adm=1 покажет и обычные и Админские смайлы            //
-    // $adm=2 пересоздаст кэш смайлов                         //
-    ////////////////////////////////////////////////////////////
     global $rootpath;
-    // Записываем КЭШ смайлов
     if ($adm == 2) {
-        // Обрабатываем простые смайлы
         $array1 = array ();
         $path = $rootpath . 'smileys/simply/';
         $dir = opendir($path);
@@ -580,7 +481,6 @@ function smileys($str, $adm = 0) {
             }
         }
         closedir($dir);
-        // Обрабатываем Админские смайлы
         $array2 = array ();
         $array3 = array ();
         $path = $rootpath . 'smileys/admin/';
@@ -593,7 +493,6 @@ function smileys($str, $adm = 0) {
                 ++$count;
             }
         }
-        // Обрабатываем смайлы в каталогах
         $array4 = array ();
         $array5 = array ();
         $cat = glob($rootpath . 'smileys/user/*', GLOB_ONLYDIR);
@@ -612,7 +511,6 @@ function smileys($str, $adm = 0) {
         }
         $smileys = serialize(array_merge($array1, $array4, $array5));
         $smileys_adm = serialize(array_merge($array2, $array3));
-        // Записываем в файл Кэша
         if ($fp = fopen($rootpath . 'cache/smileys_cache.dat', 'w')) {
             fputs($fp, $smileys . "\r\n" . $smileys_adm);
             fclose($fp);
@@ -621,7 +519,6 @@ function smileys($str, $adm = 0) {
             return false;
         }
     } else {
-        // Выдаем кэшированные смайлы
         if (file_exists($rootpath . 'cache/smileys_cache.dat')) {
             $file = file($rootpath . 'cache/smileys_cache.dat');
             $smileys = unserialize(rtrim($file[0]));
@@ -635,9 +532,6 @@ function smileys($str, $adm = 0) {
 }
 
 function display_error($error = false, $link = '') {
-    ////////////////////////////////////////////////////////////
-    // Сообщения об ошибках                                   //
-    ////////////////////////////////////////////////////////////
     if ($error) {
         $out = '<div class="rmenu"><p><b>ОШИБКА!</b>';
         if (is_array($error)) {
@@ -653,9 +547,6 @@ function display_error($error = false, $link = '') {
 }
 
 function rus_lat($str) {
-    ////////////////////////////////////////////////////////////
-    // Транслитерация с Русского в латиницу                   //
-    ////////////////////////////////////////////////////////////
     $str = strtr($str, array (
         'а' => 'a',
         'б' => 'b',
@@ -695,19 +586,6 @@ function rus_lat($str) {
 }
 
 function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = '', $sub = '') {
-    ////////////////////////////////////////////////////////////
-    // Отображение пользователей                              //
-    ////////////////////////////////////////////////////////////
-    // $user (array)     - массив запроса в таблицу `users`   //
-    // $status (boolean) - показать статус                    //
-    // $ip (int)         - отображение IP и UserAgent         //
-    //                     0 - не показывать                  //
-    //                     1 - показать                       //
-    //                     2 - показать ссылку на IP поиск    //
-    // $str (string)     - строка выводится после Ника юзера  //
-    // $text (string)    - выводится после строки со статусом //
-    // $sub (string)     - строка выводится в области "sub"   //
-    ////////////////////////////////////////////////////////////
     global $set_user, $realtime, $user_id, $admp, $home;
     $out = false;
     if (empty($user['id'])) {
@@ -769,9 +647,6 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
 }
 
 function ip_valid($ip = '') {
-    ////////////////////////////////////////////////////////////
-    // Функция валидации IP адреса                            //
-    ////////////////////////////////////////////////////////////
     $d = explode('.', $ip);
     for ($x = 0; $x < 4; $x++)
         if (!is_numeric($d[$x]) || ($d[$x] < 0) || ($d[$x] > 255))
@@ -780,15 +655,6 @@ function ip_valid($ip = '') {
 }
 
 function antiflood() {
-    ////////////////////////////////////////////////////////////
-    // Глобальная система Антифлуда                           //
-    ////////////////////////////////////////////////////////////
-    // Режимы работы:                                         //
-    // 1 - Адаптивный                                         //
-    // 2 - День / Ночь                                        //
-    // 3 - День                                               //
-    // 4 - Ночь                                               //
-    ////////////////////////////////////////////////////////////
     global $set, $user_id, $datauser, $realtime;
     $default = array (
         'mode' => 2,
@@ -800,26 +666,22 @@ function antiflood() {
     $af = isset($set['antiflood']) ? unserialize($set['antiflood']) : $default;
     switch ($af['mode']) {
         case 1:
-            // Адаптивный режим
             $onltime = $realtime - 600;
             $adm = db_query("SELECT COUNT(*) FROM `users` WHERE `rights` > 0 AND `lastdate` > ?", array ($onltime))->fetchColumn();
             $limit = $adm > 0 ? $af['day'] : $af['night'];
             break;
         case 3:
-            // День
             $limit = $af['day'];
             break;
         case 4:
-            // Ночь
             $limit = $af['night'];
             break;
         default:
-            // По умолчанию день / ночь
             $c_time = date('G', $realtime);
             $limit = $c_time > $af['day'] && $c_time < $af['night'] ? $af['day'] : $af['night'];
     }
     if ($datauser['rights'] > 0)
-        $limit = 4; // Для Администрации задаем лимит в 4 секунды
+        $limit = 4;
     $flood = $datauser['lastpost'] + $limit - $realtime;
     if ($flood > 0)
         return $flood;
@@ -828,9 +690,6 @@ function antiflood() {
 }
 
 function forum_link($m) {
-    ////////////////////////////////////////////////////////////
-    // Вспомогательная Функция обработки ссылок форума        //
-    //////////////////////////////////////////////////////////// 
     global $home;
     if (!isset ($m[3])) {
         return '[url=' . $m[1] . ']' . $m[2] . '[/url]';
@@ -855,15 +714,6 @@ function forum_link($m) {
             return $m[3];
     }
 }
-
-/*
-################################################################################
-##                                                                            ##
-##  Старые функции, которые постепенно будут удаляться.                       ##
-##  НЕ ИСПОЛЬЗУЙТЕ их в своих модулях!!!                                      ##
-##                                                                            ##
-################################################################################
-*/
 
 function provcat($catalog) {
     $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($catalog));

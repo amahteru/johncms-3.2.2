@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $textl = 'Почта(письма)';
@@ -30,11 +16,7 @@ if ($user_id) {
     $act = isset ($_GET['act']) ? $_GET['act'] : '';
     switch ($act) {
         case 'send' :
-            ////////////////////////////////////////////////////////////
-            // Отправка письма и обработка прикрепленного файла       //
-            ////////////////////////////////////////////////////////////
 
-            // Проверка на спам
             $old = ($rights > 0) ? 10 : 30;
             if ($datauser['lastpost'] > ($realtime - $old)) {
                 require_once ("../incfiles/head.php");
@@ -59,16 +41,13 @@ if ($user_id) {
                     $messag = db_query("select * from `users` where name=?", array ($foruser));
                     $us = $messag->fetch();
                     $adres = $us['id'];
-                    // Проверка, был ли выгружен файл и с какого браузера
                     $do_file = false;
                     $do_file_mini = false;
-                    // Проверка загрузки с обычного браузера
                     if ($_FILES['fail']['size'] > 0) {
                         $do_file = true;
                         $fname = strtolower($_FILES['fail']['name']);
                         $fsize = $_FILES['fail']['size'];
                     }
-                    // Проверка загрузки с Opera Mini
                     elseif (strlen($_POST['fail1']) > 0) {
                         $do_file_mini = true;
                         $array = explode('file=', $_POST['fail1']);
@@ -76,12 +55,9 @@ if ($user_id) {
                         $filebase64 = $array [1] ?? '';
                         $fsize = strlen(base64_decode($filebase64));
                     }
-                    // Обработка файла (если есть)
                     if ($do_file || $do_file_mini) {
-                        // Список допустимых расширений файлов.
                         $al_ext = array('rar', 'zip', 'pdf', 'txt', 'tar', 'gz', 'jpg', 'jpeg', 'gif', 'png', 'bmp', '3gp', 'mp3', 'mpg', 'sis', 'thm', 'jar', 'jad', 'cab', 'sis', 'sisx', 'exe', 'msi');
                         $ext = explode(".", $fname);
-                        // Проверка на допустимый размер файла
                         if ($fsize >= 1024 * $flsz) {
                             echo '<p><b>ОШИБКА!</b></p><p>Вес файла превышает ' . $flsz . ' кб.';
 
@@ -89,7 +65,6 @@ if ($user_id) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        // Проверка файла на наличие только одного расширения
                         if (count($ext) != 2) {
                             echo '<p><b>ОШИБКА!</b></p><p>Неправильное имя файла!<br />';
                             echo 'К отправке разрешены только файлы имеющие имя и одно расширение (<b>name.ext</b>).<br />';
@@ -98,7 +73,6 @@ if ($user_id) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        // Проверка допустимых расширений файлов
                         if (!in_array($ext[1], $al_ext)) {
                             echo '<p><b>ОШИБКА!</b></p><p>Запрещенный тип файла!<br />';
                             echo 'К отправке разрешены только файлы, имеющие следующее расширение:<br />';
@@ -107,14 +81,12 @@ if ($user_id) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        // Проверка на длину имени
                         if (strlen($fname) > 30) {
                             echo '<p><b>ОШИБКА!</b></p><p>Длина названия файла не должна превышать 30 символов!';
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">Повторить</a></p>';
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        // Проверка на запрещенные символы
                         if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
                             echo '<p><b>ОШИБКА!</b></p><p>В названии файла "<b>' . $fname . '</b>" присутствуют недопустимые символы.<br />';
                             echo 'Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br />Запрещены пробелы.';
@@ -122,13 +94,10 @@ if ($user_id) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        // Проверка наличия файла с таким же именем
                         if (file_exists("../pratt/$fname")) {
                             $fname = $realtime . $fname;
                         }
-                        // Окончательная обработка
                         if ($do_file) {
-                            // Для обычного браузера
                             if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "../pratt/$fname")) == true) {
                                 @ chmod("$fname", 0777);
                                 @ chmod("../pratt/$fname", 0777);
@@ -139,7 +108,6 @@ if ($user_id) {
                             }
                         }
                         elseif ($do_file_mini) {
-                            // Для Opera Mini
                             if (strlen($filebase64) > 0) {
                                 $FileName = "../pratt/$fname";
                                 $filedata = base64_decode($filebase64);
@@ -182,9 +150,6 @@ if ($user_id) {
             break;
 
         case 'load' :
-            ////////////////////////////////////////////////////////////
-            // Скачивание файла                                       //
-            ////////////////////////////////////////////////////////////
             $id = intval($_GET['id']);
             $fil = db_query("select * from `privat` where id=?", array ($id));
             $mas = $fil->fetch();
@@ -205,12 +170,8 @@ if ($user_id) {
             break;
 
         case 'write' :
-            ////////////////////////////////////////////////////////////
-            // Форма для отправки привата                             //
-            ////////////////////////////////////////////////////////////
             if (!empty($ban['1']) || !empty($ban['3']))
                 exit;
-            // Проверка на спам
             $old = ($rights > 0) ? 10 : 30;
             if ($datauser['lastpost'] > ($realtime - $old)) {
                 require_once ("../incfiles/head.php");
@@ -278,9 +239,6 @@ if ($user_id) {
             break;
 
         case 'delch' :
-            ////////////////////////////////////////////////////////////
-            // Удаление выбранных писем                               //
-            ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             if (isset ($_GET['yes'])) {
                 $dc = $_SESSION['dc'];
@@ -306,9 +264,6 @@ if ($user_id) {
             break;
 
         case 'in' :
-            ////////////////////////////////////////////////////////////
-            // Список входящих писем                                  //
-            ////////////////////////////////////////////////////////////
             $headmod = 'pradd';
             require_once ("../incfiles/head.php");
             if (isset ($_GET['new'])) {
@@ -358,9 +313,6 @@ if ($user_id) {
             break;
 
         case 'delread' :
-            ////////////////////////////////////////////////////////////
-            // Удаление прочитанных писем                             //
-            ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             $mess1 = db_query("select * from `privat` where user=? and type='in' and chit='yes'", array ($login));
             while ($mas1 = $mess1->fetch()) {
@@ -377,9 +329,6 @@ if ($user_id) {
             break;
 
         case 'delin' :
-            ////////////////////////////////////////////////////////////
-            // Удаление всех входящих писем                           //
-            ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             $mess1 = db_query("select * from `privat` where user=? and type='in'", array ($login));
             while ($mas1 = $mess1->fetch()) {
@@ -395,9 +344,6 @@ if ($user_id) {
             break;
 
         case 'readmess' :
-            ////////////////////////////////////////////////////////////
-            // Читаем входящие письма                                 //
-            ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             $id = intval($_GET['id']);
             $messages1 = db_query("select * from `privat` where user=? and type='in' and id=?", array ($login, $id));
@@ -432,9 +378,6 @@ if ($user_id) {
             break;
 
         case 'delmess' :
-            ////////////////////////////////////////////////////////////
-            // Удаление отдельного сообщения                          //
-            ////////////////////////////////////////////////////////////
             require_once ('../incfiles/head.php');
             $mess1 = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `id` = ? LIMIT 1", array ($login, intval($_GET['del'])));
             $mas1 = $mess1->fetch();
@@ -449,9 +392,6 @@ if ($user_id) {
             break;
 
         case 'delout' :
-            ////////////////////////////////////////////////////////////
-            // Удаление отправленных писем                            //
-            ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             $mess1 = db_query("select * from `privat` where author=? and type='out'", array ($login));
             while ($mas1 = $mess1->fetch()) {
@@ -462,9 +402,6 @@ if ($user_id) {
             break;
 
         case 'out' :
-            ////////////////////////////////////////////////////////////
-            // Список отправленных                                    //
-            ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             $total = db_query("SELECT COUNT(*) FROM `privat` WHERE `author` = ? AND `type` = 'out'", array ($login))->fetchColumn();
             $req = db_query("SELECT * FROM `privat` WHERE `author` = ? AND `type` = 'out' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess, array ($login));
@@ -502,9 +439,6 @@ if ($user_id) {
             break;
 
         case 'readout' :
-            ////////////////////////////////////////////////////////////
-            // Читаем исходящие письма                                //
-            ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             $messages1 = db_query("select * from `privat` where author=? and type='out' and id=?", array ($login, $id));
             $massiv1 = $messages1->fetch();

@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 define('PEAR_MP3_ID_FNO', 1);
@@ -134,7 +120,6 @@ class MP3_Id
         $this->_readframe();
     }
 
-
     function copy($from)
     {
         if ($this->debug)
@@ -170,12 +155,10 @@ class MP3_Id
             print ($this->debugend);
     }
 
-
     function _read_v1()
     {
         if ($this->debug)
             print ($this->debugbeg . "_read_v1()<HR>\n");
-
 
         if (!($f = @fopen($this->file, 'rb')))
         {
@@ -286,7 +269,6 @@ class MP3_Id
 
         $newtag = $this->_encode_v1();
 
-
         $r = fread($f, 128);
 
         if (!($this->_decode_v1($r) instanceof MP3_Id_Error))
@@ -354,7 +336,6 @@ class MP3_Id
             return new MP3_Id_Error('Unable to see to end - 128 of ' . $file, PEAR_MP3_ID_RE);
         }
 
-
         $r = fread($f, 128);
 
         $success = false;
@@ -381,7 +362,6 @@ class MP3_Id
             print ($this->debugbeg . "_readframe()<HR>\n");
 
         $file = $this->file;
-
 
         if (!($f = fopen($file, 'rb')))
         {
@@ -527,7 +507,6 @@ class MP3_Id
                 $r = fread($f, 4);
                 $this->musicsize = unpack('N', $r);
                 $this->musicsize = $this->musicsize[1];
-
 
                 $r = fread($f, 4);
                 $this->frames = unpack('N', $r);

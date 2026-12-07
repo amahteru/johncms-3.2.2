@@ -1,22 +1,7 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-// Рейтинг самых читаемых статей
 echo "<p><b>50 самых читаемых статей</b></p><hr/>";
 $req = db_query("select * from `lib` where `type` = 'bk' and `moder`='1' and `count`>'0' ORDER BY `count` DESC LIMIT 50");
 $totalnew = $req->rowCount();
@@ -69,7 +54,7 @@ if ($totalnew != 0) {
         ++$i;
     }
     echo "<hr/><p>";
-    if ($totalnew > 10)        //TODO: Переделать на новый листинг по страницам
+    if ($totalnew > 10)
 
         {
         $ba = ceil($totalnew / 10);

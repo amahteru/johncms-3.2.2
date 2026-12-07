@@ -1,25 +1,11 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Restricted access');
 
 class mainpage {
-    public $news;    // Текст новостей
-    public $newscount;    // Общее к-во новостей
-    public $lastnewsdate;    // Дата последней новости
+    public $news;
+    public $newscount;
+    public $lastnewsdate;
     private $settings = array();
 
     function __construct() {
@@ -30,7 +16,6 @@ class mainpage {
         $this->news = $this->news();
     }
 
-    // Запрос свежих новостей на Главную
     private function news() {
         global $realtime;
         if ($this->settings['view'] > 0) {
@@ -41,7 +26,6 @@ class mainpage {
                 $i = 0;
                 while ($res = $req->fetch()) {
                     $text = $res['text'];
-                    // Если текст больше заданного предела, обрезаем
                     if (mb_strlen($text) > $this->settings['size']) {
                         $text = mb_substr($text, 0, $this->settings['size']);
                         $text = htmlentities($text, ENT_QUOTES, 'UTF-8');
@@ -50,21 +34,17 @@ class mainpage {
                     else {
                         $text = htmlentities($text, ENT_QUOTES, 'UTF-8');
                     }
-                    // Если включены переносы, то обрабатываем
                     if ($this->settings['breaks'])
                         $text = str_replace("\r\n", "<br/>", $text);
-                    // Парсинг смайлов
                     if ($this->settings['smileys']) {
                         $text = call_user_func('smileys', $text, 1);
                     }
-                    // Обрабатываем тэги
                     if ($this->settings['tags']) {
                         $text = call_user_func('tags', $text);
                     }
                     else {
                         $text = call_user_func('notags', $text);
                     }
-                    // Определяем режим просмотра заголовка - текста
                     $news .= '<div class="news">';
                     switch ($this->settings['view']) {
                         case 2 :
@@ -76,7 +56,6 @@ class mainpage {
                         default :
                             $news .= '<b>' . $res['name'] . '</b><br />' . $text;
                     }
-                    // Ссылка на каменты
                     if (!empty ($res['kom']) && $this->settings['view'] != 2 && $this->settings['kom'] == 1) {
                         $mes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['kom']));
                         $komm = $mes->fetchColumn() - 1;
@@ -94,14 +73,12 @@ class mainpage {
         }
     }
 
-    // Счетчик всех новостей
     private function newscount() {
         $req = db_query("SELECT COUNT(*) FROM `news`");
         $res = $req->fetchColumn();
         return ($res > 0 ? $res : '0');
     }
 
-    // Счетчик свежих новостей
     private function lastnewscount() {
         global $realtime;
         $ltime = $realtime - (86400 * 3);

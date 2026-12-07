@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $rootpath = '';
@@ -37,23 +23,19 @@ if ($user_login && (mb_strlen($user_login) < 2 || mb_strlen($user_login) > 20))
 if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 15))
     $error[] = 'Допустимая длина пароля не менее 3 и не более 15 символов';
 if (!$error && $user_pass && $user_login) {
-    // Запрос в базу на юзера
     $req = db_query("SELECT * FROM `users` WHERE `name_lat`=? LIMIT 1", array (rus_lat(mb_strtolower($user_login))));
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['failed_login'] > 2) {
             if ($user_code) {
                 if (mb_strlen($user_code) > 3 && $user_code == $_SESSION['code']) {
-                    // Если введен правильный проверочный код
                     unset($_SESSION['code']);
                     $captcha = true;
                 } else {
-                    // Если проверочный код указан неверно
                     unset($_SESSION['code']);
                     $error[] = 'Проверочный код указан неверно';
                 }
             } else {
-                // Показываем CAPTCHA
                 $display_form = 0;
                 echo '<form action="login.php" method="post">' .
                     '<div class="menu"><p><img src="captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />' .
@@ -66,14 +48,12 @@ if (!$error && $user_pass && $user_login) {
         }
         if ($user['failed_login'] < 3 || $captcha) {
             if (pass_verify($user_pass, $user['password'])) {
-                // Если логин удачный
                 $display_form = 0;
                 $rehash = strlen($user['password']) == 32 || password_needs_rehash($user['password'], PASSWORD_DEFAULT);
                 if ($rehash)
                     $user['password'] = password_hash($user_pass, PASSWORD_DEFAULT);
                 db_query("UPDATE `users` SET `failed_login` = '0'" . ($rehash ? ", `password` = ?" : '') . " WHERE `id` = ? LIMIT 1", $rehash ? array ($user['password'], $user['id']) : array ($user['id']));
                 if (!$user['preg']) {
-                    // Если регистрация не подтверждена
                     echo '<div class="rmenu"><p>';
                     if (!empty($user['regadm']))
                         echo 'Ваша заявка на регистроацию отклонена.<br />Причина:<br />' . $user['regadm'];
@@ -81,15 +61,12 @@ if (!$error && $user_pass && $user_login) {
                         echo 'Приносим извинения, но Ваша заявка на регистрацию ещё не рассмотрена.<br />Пожалуйста ожидайте.';
                     echo '</p></div>';
                 } else {
-                    // Если все проверки прошли удачно, подготавливаем вход на сайт
                     if (($_POST['mem'] ?? null) == 1) {
-                        // Установка данных COOKIE
                         $cuid = base64_encode($user['id']);
                         $cups = md5($user['password']);
                         setcookie("cuid", $cuid, time() + 3600 * 24 * 365);
                         setcookie("cups", $cups, time() + 3600 * 24 * 365);
                     }
-                    // Установка данных сессии
                     $_SESSION['uid'] = $user['id'];
                     $_SESSION['ups'] = $user['password'];
                     db_query("UPDATE `users` SET `sestime` = ? WHERE `id` = ?", array ($realtime, $user['id']));
@@ -101,9 +78,7 @@ if (!$error && $user_pass && $user_login) {
                     echo '<div class="gmenu"><p><b><a href="index.php?act=digest">Войти на сайт</a></b></p></div>';
                 }
             } else {
-                // Если логин неудачный
                 if ($user['failed_login'] < 3) {
-                    // Прибавляем к счетчику неудачных логинов
                     $failed_login = $user['failed_login'] + 1;
                     db_query("UPDATE `users` SET `failed_login` = ? WHERE `id` = ? LIMIT 1", array ($failed_login, $user['id']));
                 }

@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ('../incfiles/head.php');
@@ -51,9 +37,6 @@ if (isset ($_POST['submit'])) {
     $mod = intval($_POST['mod']);
     switch ($mod) {
         case 1 :
-            ////////////////////////////////////////////////////////////
-            // Сохраняем тему в текстовом формате                     //
-            ////////////////////////////////////////////////////////////
             $text = $type1['text'] . "\r\n\r\n";
             while ($arr = $tema->fetch()) {
                 $txt_tmp = str_replace("[c]", "Цитата:{", $arr['text']);
@@ -78,9 +61,6 @@ if (isset ($_POST['submit'])) {
             break;
 
         case 2 :
-            ////////////////////////////////////////////////////////////
-            // Сохраняем тему в формате HTML                          //
-            ////////////////////////////////////////////////////////////
             $text =
             "<!DOCTYPE html PUBLIC '-//W3C//DTD HTML 4.01 Transitional//EN'><html><head><meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
 <title>Форум</title>

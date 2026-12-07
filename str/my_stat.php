@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'mystat';
@@ -32,13 +18,11 @@ if ($req_u->rowCount()) {
     $res_u = $req_u->fetch();
     switch ($act) {
         case 'go' :
-            // Переход к последнему посту
             $do
                 = isset ($_GET['do']) ? trim($_GET['do']) : '';
             $doid = isset ($_GET['doid']) ? abs(intval($_GET['doid'])) : '';
             switch ($do) {
                     case 'f' :
-                        // Переход на нужную страницу Форума
                         $set_forum = array();
                         $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
                         if (empty ($set_forum))
@@ -122,14 +106,12 @@ if ($req_u->rowCount()) {
                 echo '<div class="gmenu">Пользователь: <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
             echo '<div class="menu"><p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;Активность на сайте</h3><ul>';
             echo '<li>Сообщений в Форуме: ' . $res_u['postforum'] . '</li>';
-            //TODO: Дописать статистику по гостевой
             echo '<li>Сообщений в Гостевой: ' . $res_u['postguest'] . '</li>';
             echo '<li>Сообщений в Чате: ' . $res_u['postchat'] . '</li>';
             echo '<li>Ответов в Викторине: ' . $res_u['otvetov'] . '</li>';
             echo '<li>Игровой баланс: ' . $res_u['balans'] . '</li>';
             echo '<li>Комментариев: ' . $res_u['komm'] . '</li>';
             echo '</ul></p></div>';
-            // Если были нарушения, то показываем их
             if ($total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user))->fetchColumn())
                 echo '<div class="rmenu">Нарушения: <a href="anketa.php?act=ban&amp;id=' . $user . '">' . $total . '</a></div>';
             echo '<div class="phdr"><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">Последние записи</a></div>';

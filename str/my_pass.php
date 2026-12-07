@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'pass';
@@ -28,12 +14,10 @@ if (!$user_id) {
 }
 
 if ($id && $id != $user_id && $rights >= 7) {
-    // Если был запрос на юзера, то получаем его данные
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            // Если не хватает прав, выводим ошибку
             echo display_error('Вы не можете менять пароль старшего Вас по должности');
             require_once ('../incfiles/end.php');
             exit;
@@ -73,10 +57,8 @@ switch ($act) {
         if (!$error && (strlen($newpass) < 3 || strlen($newpass) > 10))
             $error[] = 'Длина пароля должна быть минимум 3 и максимум 10 символов';
         if (!$error) {
-            // Записываем в базу
             $newhash = password_hash($newpass, PASSWORD_DEFAULT);
             db_query("UPDATE `users` SET `password` = ? WHERE `id` = ? LIMIT 1", array ($newhash, $user['id']));
-            // Проверяем и записываем COOKIES
             if ($user['id'] == $user_id && isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
                 setcookie('cups', md5($newhash), time() + 3600 * 24 * 365, str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))));
             echo '<div class="gmenu"><p><b>Пароль успешно изменен</b><br />';

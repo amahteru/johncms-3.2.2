@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (!$id) {
@@ -26,10 +12,8 @@ if (!$set['mod_gal_comm'] && $rights < 7) {
     require_once ('../incfiles/end.php');
     exit;
 }
-// Запрос имени статьи
 $req = db_query("SELECT * FROM `gallery` WHERE `type` = 'ft' AND `id` = ? LIMIT 1", array ($id));
 if ($req->rowCount() != 1) {
-    // если статья не существует, останавливаем скрипт
     echo '<p>Не выбрано фото<br/><a href="index.php">Назад</a></p>';
     require_once ('../incfiles/end.php');
     exit;
@@ -107,7 +91,7 @@ while ($mass = $mess->fetch()) {
     }
     ++$i;
 }
-if ($countm > $kmess)    //TODO: Переделать на новую навигацию
+if ($countm > $kmess)
 
     {
     echo "<hr/>";

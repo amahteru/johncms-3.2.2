@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 
 $textl = 'Пароль';
@@ -30,7 +16,6 @@ function passgen($length) {
 
 switch ($act) {
     case 'sent':
-        // Принимаем и проверяем данные
         $nick = isset($_POST['nick']) ? rus_lat(mb_strtolower(check($_POST['nick']))) : '';
         $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email'])) : '';
         $code = isset($_POST['code']) ? trim($_POST['code']) : '';
@@ -41,7 +26,6 @@ switch ($act) {
             $error = 'Проверочный код введен неверно';
         unset($_SESSION['code']);
         if (!$error) {
-            // Проверяем данные по базе
             $req = db_query("SELECT * FROM `users` WHERE `name_lat` = ? LIMIT 1", array ($nick));
             if ($req->rowCount() == 1) {
                 $res = $req->fetch();
@@ -54,7 +38,6 @@ switch ($act) {
             }
         }
         if (!$error) {
-            // Высылаем инструкции на E-mail
             $subject = 'Востановление пароля';
             $mail = "Здравствуйте, " . $res['name'] . "\r\nВы начали процедуру восстановлению пароля на сайте " . $home . "\r\n";
             $mail .= "Для того чтобы восстановить пароль, вам необходимо перейти по ссылке: \n\n$home/str/skl.php?act=set&id=" . $res['id'] . "&code=" . session_id() . "\n\n";
@@ -69,7 +52,6 @@ switch ($act) {
                 echo '<div class="rmenu"><p>Ошибка отправки E-mail</p></div>';
             }
         } else {
-            // Выводим сообщение об ошибке
             echo '<div class="rmenu"><p>ОШИБКА!<br />' . $error . '<br /><a href="skl.php">Назад</a></p></div>';
         }
         break;
@@ -93,7 +75,6 @@ switch ($act) {
             $error = 'Такого пользователя нет';
         }
         if (!$error) {
-            // Высылаем пароль на E-mail
             $pass = passgen(4);
             $subject = 'Ваш новый пароль';
             $mail = "Здравствуйте, " . $res['name'] . "\r\nВы изменили пароль на сайте " . $home . "\r\n";
@@ -109,7 +90,6 @@ switch ($act) {
                 echo '<div class="rmenu"><p>Ошибка отправки E-mail</p></div>';
             }
         } else {
-            // Выводим сообщение об ошибке
             echo '<div class="rmenu"><p>ОШИБКА!<br />' . $error . '</p></div>';
         }
         break;

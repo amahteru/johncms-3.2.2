@@ -1,17 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                             Content Management System              //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Доп. сайт поддержки:                http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
-// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 define('_IN_JOHNCMS', 1);
 session_start();
 if (file_exists('../incfiles/db.php') && empty($_SESSION['install']))
@@ -34,15 +22,11 @@ echo '<h2 class="green">JohnCMS v.3.2.2</h2>Установка системы<hr
 
 switch ($_GET['act'] ?? '') {
     case 'set' :
-        ////////////////////////////////////////////////////////////
-        // Создание таблиц в базе данных MySQL                    //
-        ////////////////////////////////////////////////////////////
         echo '<h2>Установка системы</h2><ul>';
         require_once ("../incfiles/db.php");
         require_once ("../incfiles/func.php");
         $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db</div></body></html>');
         $error = '';
-        // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/install.sql', 'r'), filesize('data/install.sql'));
         $pieces = split_sql($query);
         for ($i = 0; $i < count($pieces); $i++) {
@@ -56,7 +40,6 @@ switch ($_GET['act'] ?? '') {
         if (empty ($error)) {
             echo '<span class="green">Oк</span> - Таблицы созданы<br />';
 
-            // Принимаем данные из формы
             $log = trim($_POST['wnickadmina']);
             $latlog = rus_lat(mb_strtolower($log));
             $par = trim($_POST['wpassadmina']);
@@ -66,7 +49,6 @@ switch ($_GET['act'] ?? '') {
             $brow = $_SERVER["HTTP_USER_AGENT"];
             $ip = $_SERVER["REMOTE_ADDR"];
 
-            // Настройка администратора
             db_query("insert into `users` set
 			`name`=?,
 			`name_lat`=?,
@@ -83,13 +65,11 @@ switch ($_GET['act'] ?? '') {
             $user_id = $db->lastInsertId();
             echo '<span class="green">Oк</span> - администратор настроен<br />';
 
-            // Импорт настроек
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='emailadmina'", array ($meil));
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='copyright'", array (trim($_POST['wcopyright'])));
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='homeurl'", array ($hom));
             echo '<span class="green">Oк</span> - настройки импортированы<br />';
 
-            // Импорт вопросов Викторины
             $file = file("data/vopros.txt");
             $count = count($file);
             for ($i = 0; $i < $count; $i++) {
@@ -101,28 +81,22 @@ switch ($_GET['act'] ?? '') {
             }
             echo '<span class="green">Oк</span> - викторина импортирована (' . $i . ' вопросов)</ul>';
             echo '<br /><h2 class="green">Установка завершена</h2>';
-            // Установка ДЕМО данных
             echo '<ul>При желании, Вы можете установить <a href="index.php?act=demo">Демо данные</a><br />Это может быть полезно для начинающих сайтостроителей.<br />В базу будут внесены некоторые исходные настроики и материалы.</ul>';
             echo
             '<br /><h2 class="red">Не забудьте:</h2><ul><li>Сменить права к папке incfiles на 755</li><li>Сменить права на файл incfiles/db.php 644</li><li>Удалить папку install с сайта</li></ul>';
             echo '<hr /><a href="../login.php">Вход на сайт</a>';
         }
         else {
-            // Если были ошибки, выводим их
             echo $error;
             echo '<br /><span class="red">Error!</span><br />При создании таблиц возникла ошибка.<br />Продолжение невозможно.';
         }
         break;
 
     case 'demo' :
-        ////////////////////////////////////////////////////////////
-        // Установка ДЕМО данных                                  //
-        ////////////////////////////////////////////////////////////
         require_once ("../incfiles/db.php");
         require_once ("../incfiles/func.php");
         $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
         $error = '';
-        // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/demo.sql', 'r'), filesize('data/demo.sql'));
         $pieces = split_sql($query);
         for ($i = 0; $i < count($pieces); $i++) {
@@ -137,7 +111,6 @@ switch ($_GET['act'] ?? '') {
             echo '<span class="green">OK</span> - ДЕМО данные установлены<br />';
         }
         else {
-            // Если были ошибки, выводим их
             echo $error;
             echo '<br /><span class="red">Error!</span><br />В процессе установки ДЕМО данных возникли ошибки.<br />';
         }
@@ -146,9 +119,6 @@ switch ($_GET['act'] ?? '') {
         break;
 
     case "admin" :
-        ////////////////////////////////////////////////////////////
-        // Настройки сайта и Администратора                       //
-        ////////////////////////////////////////////////////////////
         $dhost = trim($_POST['host']);
         $duser = trim($_POST['user']);
         $dpass = trim($_POST['pass']);
@@ -170,9 +140,6 @@ switch ($_GET['act'] ?? '') {
         break;
 
     case 'db' :
-        ////////////////////////////////////////////////////////////
-        // Настройка соединения с MySQL                           //
-        ////////////////////////////////////////////////////////////
         echo '<form action="index.php?act=admin" method="post">';
         echo
         '<p>Ниже вы должны ввести настройки соединения с базой данных MySQL.<br />Если вы не уверенны в них, свяжитесь с вашим хостинг-провайдером.</p>';
@@ -184,14 +151,7 @@ switch ($_GET['act'] ?? '') {
         break;
 
     case 'check' :
-        ////////////////////////////////////////////////////////////
-        // Предварительная проверка системы                       //
-        // 1) Проверка настроек PHP                               //
-        // 2) Проверка необходимых расширений PHP                 //
-        // 2) Проверка прав доступа к файлам и папкам             //
-        ////////////////////////////////////////////////////////////
         $err = false;
-        // Проверка настроек PHP
         echo '<h2>Настройки PHP</h2><ul>';
         if (version_compare(phpversion(), '8.0.0', '>=')) {
             echo '<div><span class="green">OK</span> - Версия PHP ' . phpversion() . '</div>';
@@ -210,7 +170,6 @@ switch ($_GET['act'] ?? '') {
             '<span class="gray">Вы можете продолжить установку, однако настоятельно рекомендуется установить этот параметр на "&amp;amp;",<br /> иначе будут неправильно обрабатываться гиперссылки в xHTML.</span></div>';
         }
 
-        // Проверка загрузки необходимых расширений PHP
         echo '</ul><br /><h2>Расширения PHP</h2><ul>';
         foreach (array('pdo_mysql', 'gd', 'zlib', 'zip', 'iconv') as $ext) {
             if (extension_loaded($ext)) {
@@ -233,14 +192,12 @@ switch ($_GET['act'] ?? '') {
             'Вам необходимо (для Денвера) открыть файл php.ini, который находится в папке /usr/local/php5 (или php4, в зависимости от версии) и отредактировать строку ;extension=php_mbstring.dll убрав точку с запятой в начале строки.</span></div>';
         }
 
-        // Проверка прав доступа к файлам и папкам
         function permissions($filez) {
             $filez = @ decoct(@ fileperms("../$filez")) % 1000;
             return $filez;
         }
         $cherr = '';
 
-        // Проверка прав доступа к папкам
         $arr = array('files/avatar/', 'files/photo/', 'cache/', 'incfiles/', 'gallery/foto/', 'gallery/temp/', 'library/files/', 'library/temp/', 'pratt/', 'forum/files/', 'forum/temtemp/', 'download/arctemp/', 'download/files/', 'download/graftemp/', 'download/screen/',
         'download/mp3temp/', 'download/upl/');
         foreach ($arr as $v) {
@@ -253,7 +210,6 @@ switch ($_GET['act'] ?? '') {
             }
         }
 
-        // Проверка прав доступа к файлам
         $arr = array('library/java/textfile.txt', 'library/java/META-INF/MANIFEST.MF');
         foreach ($arr as $v) {
             if (permissions($v) < 666) {
@@ -286,9 +242,6 @@ switch ($_GET['act'] ?? '') {
         break;
 
     default :
-        ///////////////////////////////////////////////////////
-        //Приветствие										 //
-        ///////////////////////////////////////////////////////
         echo
         '<h2>Добро пожаловать в JohnCMS</h2><ul>
 		<li>Перед началом инсталляции, настоятельно рекомендуем ознакомиться с инструкцией, в файле <a href="../install.txt">install.txt</a><br />

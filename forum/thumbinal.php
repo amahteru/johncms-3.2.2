@@ -1,19 +1,5 @@
 <?php
 
-/*
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS                                                                    //
-// Официальный сайт сайт проекта:      http://johncms.com                     //
-// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
-////////////////////////////////////////////////////////////////////////////////
-// JohnCMS core team:                                                         //
-// Евгений Рябинин aka john77          john77@johncms.com                     //
-// Олег Касьянов aka AlkatraZ          alkatraz@johncms.com                   //
-//                                                                            //
-// Информацию о версиях смотрите в прилагаемом файле version.txt              //
-////////////////////////////////////////////////////////////////////////////////
-*/
-
 function format($name) {
     $f1 = strrpos($name, ".");
     $f2 = substr($name, $f1 + 1, 999);
@@ -61,7 +47,6 @@ if ($file && file_exists('./files/' . $file)) {
         }
         $im1 = imagecreatetruecolor($tn_width, $tn_height);
         imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
-        // Передача изображения в Браузер
         ob_start();
         imageJpeg($im1, NULL, 60);
         ImageDestroy($im);
