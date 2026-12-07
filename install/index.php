@@ -41,8 +41,7 @@ switch ($_GET['act'] ?? '') {
         echo '<h2>Установка системы</h2><ul>';
         require_once ("../incfiles/db.php");
         require_once ("../incfiles/func.php");
-        $connect = mysql_connect($db_host, $db_user, $db_pass) or die('cannot connect to server</div></body></html>');
-        mysql_select_db($db_name) or die('cannot connect to db</div></body></html>');
+        $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db</div></body></html>');
         $error = '';
         // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/install.sql', 'r'), filesize('data/install.sql'));
@@ -123,8 +122,7 @@ switch ($_GET['act'] ?? '') {
         ////////////////////////////////////////////////////////////
         require_once ("../incfiles/db.php");
         require_once ("../incfiles/func.php");
-        $connect = mysql_connect($db_host, $db_user, $db_pass) or die('cannot connect to server</div></body></html>');
-        mysql_select_db($db_name) or die('cannot connect to db');
+        $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
         $error = '';
         // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/demo.sql', 'r'), filesize('data/demo.sql'));
@@ -216,7 +214,7 @@ switch ($_GET['act'] ?? '') {
 
         // Проверка загрузки необходимых расширений PHP
         echo '</ul><br /><h2>Расширения PHP</h2><ul>';
-        foreach (array('mysqli', 'gd', 'zlib', 'zip', 'iconv') as $ext) {
+        foreach (array('pdo_mysql', 'gd', 'zlib', 'zip', 'iconv') as $ext) {
             if (extension_loaded($ext)) {
                 echo '<div><span class="green">OK</span> - ' . $ext . '</div>';
             }

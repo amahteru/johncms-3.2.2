@@ -26,7 +26,7 @@
 - и многое другое...
 
 ## Системные требования
-- PHP 8.0 и выше (проверено на PHP 8.6) с расширениями mysqli, gd, zlib, zip, iconv, mbstring
+- PHP 8.0 и выше (проверено на PHP 8.6) с расширениями pdo_mysql, gd, zlib, zip, iconv, mbstring
 - MySQL с поддержкой utf8mb4 (проверено на MySQL 9.7)
 - Поддержка .htaccess
 

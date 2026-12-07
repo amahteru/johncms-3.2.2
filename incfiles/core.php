@@ -54,8 +54,8 @@ session_start();
 ////////////////////////////////////////////////////////////
 require_once ($rootpath . 'incfiles/mysql_compat.php');
 require_once ($rootpath . 'incfiles/db.php');
-$connect = @ mysql_connect($db_host, $db_user, $db_pass) or die('cannot connect to server');
-@ mysql_select_db($db_name) or die('cannot connect to db');
+require_once ($rootpath . 'incfiles/func.php');
+$db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
 
 ////////////////////////////////////////////////////////////
 // Проверяем адрес IP на Бан                              //
@@ -230,9 +230,6 @@ if ($user_id && $user_ps) {
         $user_ps = false;
     }
 }
-
-// Подключаем файл функций
-require_once ($rootpath . 'incfiles/func.php');
 
 // Актуализация переменных
 $start = isset ($_REQUEST['page']) ? $page * $kmess - $kmess : $start;

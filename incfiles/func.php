@@ -16,6 +16,22 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
+function db_connect($host, $user, $pass, $name) {
+    $host = explode(':', $host, 2);
+    try {
+        $db = new PDO('mysql:host=' . $host[0] . (isset($host[1]) ? ';port=' . $host[1] : '') . ';dbname=' . $name . ';charset=utf8mb4', $user, $pass, array (
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_STRINGIFY_FETCHES => true
+        ));
+    }
+    catch (PDOException $e) {
+        return false;
+    }
+    $db->exec("SET SESSION sql_mode = 'NO_ENGINE_SUBSTITUTION'");
+    return $db;
+}
+
 function counters() {
     ////////////////////////////////////////////////////////////
     // Показ различных счетчиков внизу страницы               //
