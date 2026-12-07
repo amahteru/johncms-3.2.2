@@ -24,8 +24,8 @@ if ($rights == 3 || $rights >= 6) {
         exit;
     }
     // Проверяем, существует ли тема
-    $req = mysql_query("SELECT * FROM `forum` WHERE `id` = '" . $id . "'");
-    $res = mysql_fetch_array($req);
+    $req = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($id));
+    $res = $req->fetch();
     if ($res['type'] != 't') {
         require_once ("../incfiles/head.php");
         echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
@@ -34,28 +34,28 @@ if ($rights == 3 || $rights >= 6) {
     }
     if (isset ($_GET['yes']) && $rights == 9) {
         // Удаляем прикрепленные файлы
-        $req1 = mysql_query("SELECT * FROM `cms_forum_files` WHERE `topic` = '$id'");
-        if (mysql_num_rows($req1)) {
-            while ($res1 = mysql_fetch_array($req1)) {
+        $req1 = db_query("SELECT * FROM `cms_forum_files` WHERE `topic` = ?", array ($id));
+        if ($req1->rowCount()) {
+            while ($res1 = $req1->fetch()) {
                 unlink('files/' . $res1['filename']);
             }
-            mysql_query("DELETE FROM `cms_forum_files` WHERE `topic` = '$id'");
-            mysql_query("OPTIMIZE TABLE `cms_forum_files`");
+            db_query("DELETE FROM `cms_forum_files` WHERE `topic` = ?", array ($id));
+            db_query("OPTIMIZE TABLE `cms_forum_files`");
         }
         // Удаляем посты топика
-        mysql_query("DELETE FROM `forum` WHERE `refid` = '$id'");
+        db_query("DELETE FROM `forum` WHERE `refid` = ?", array ($id));
         // Удаляем топик
-        mysql_query("DELETE FROM `forum` WHERE `id`='$id'");
+        db_query("DELETE FROM `forum` WHERE `id`=?", array ($id));
         header('Location: ?id=' . $res['refid']);
     }
     elseif (isset ($_GET['hid']) || isset ($_GET['yes']) && $rights < 9) {
         // Скрываем топик
-        mysql_query("UPDATE `forum` SET `close` = '1', `close_who` = '$login' WHERE `id` = '" . $id . "' LIMIT 1");
+        db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `id` = ? LIMIT 1", array ($login, $id));
         // Скрываем прикрепленные файлы
-        $req1 = mysql_query("SELECT * FROM `cms_forum_files` WHERE `topic` = '$id'");
-        if (mysql_num_rows($req1) > 0) {
-            while ($res1 = mysql_fetch_array($req1)) {
-                mysql_query("UPDATE `cms_forum_files` SET `del` = '1' WHERE `id` = '" . $res1['id'] . "'");
+        $req1 = db_query("SELECT * FROM `cms_forum_files` WHERE `topic` = ?", array ($id));
+        if ($req1->rowCount() > 0) {
+            while ($res1 = $req1->fetch()) {
+                db_query("UPDATE `cms_forum_files` SET `del` = '1' WHERE `id` = ?", array ($res1['id']));
             }
         }
         header('Location: ?id=' . $res['refid']);

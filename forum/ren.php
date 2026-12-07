@@ -25,8 +25,8 @@ if ($rights == 3 || $rights >= 6) {
     }
     $id = intval(check($_GET['id']));
 
-    $typ = mysql_query("select * from `forum` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `forum` where id=?", array ($id));
+    $ms = $typ->fetch();
     if ($ms['type'] != "t") {
         require_once ("../incfiles/head.php");
         echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
@@ -43,14 +43,14 @@ if ($rights == 3 || $rights >= 6) {
         $nn = check(trim($_POST['nn']));
         ##
 
-        $pt = mysql_query("select * from `forum` where type='t' and refid='" . $ms['refid'] . "' and text='" . $nn . "';");
-        if (mysql_num_rows($pt) != 0) {
+        $pt = db_query("select * from `forum` where type='t' and refid=? and text=?", array ($ms['refid'], $nn));
+        if ($pt->rowCount() != 0) {
             require_once ("../incfiles/head.php");
             echo "Ошибка!Тема с таким названием уже есть в этом разделе<br/><a href='index.php?act=ren&amp;id=" . $id . "'>Повторить</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
-        mysql_query("update `forum` set  text='" . $nn . "' where id='" . $id . "';");
+        db_query("update `forum` set  text=? where id=?", array ($nn, $id));
         header("Location: index.php?id=$id");
     }
     else {

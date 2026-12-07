@@ -20,11 +20,11 @@ if (($rights != 3 && $rights < 6) || !$id) {
     header('Location: index.php');
     exit;
 }
-if (mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `id` = '$id' AND `type` = 't'"), 0)) {
+if (db_query("SELECT COUNT(*) FROM `forum` WHERE `id` = ? AND `type` = 't'", array ($id))->fetchColumn()) {
     if (isset ($_GET['closed']))
-        mysql_query("UPDATE `forum` SET `edit` = '1' WHERE `id` = '$id'");
+        db_query("UPDATE `forum` SET `edit` = '1' WHERE `id` = ?", array ($id));
     else
-        mysql_query("UPDATE `forum` SET `edit` = '0' WHERE `id` = '$id'");
+        db_query("UPDATE `forum` SET `edit` = '0' WHERE `id` = ?", array ($id));
 }
 
 header("Location: index.php?id=$id");

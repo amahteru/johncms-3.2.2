@@ -53,13 +53,13 @@ switch ($do
         ////////////////////////////////////////////////////////////
         // Отображаем сгруппированный список юзеров               //
         ////////////////////////////////////////////////////////////
-        $req = mysql_query("SELECT *, COUNT(`from`) AS `count` FROM `forum` WHERE `refid` = '$id' GROUP BY `from` ORDER BY `from`");
-        $total = mysql_num_rows($req);
+        $req = db_query("SELECT *, COUNT(`from`) AS `count` FROM `forum` WHERE `refid` = ? GROUP BY `from` ORDER BY `from`", array ($id));
+        $total = $req->rowCount();
         if ($total > 0) {
             echo '<form action="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '&amp;do=set" method="post">';
             echo '<div class="phdr">Фильтрация постов</div>';
             $i = 0;
-            while ($res = mysql_fetch_array($req)) {
+            while ($res = $req->fetch()) {
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                 echo '<input type="checkbox" name="users[]" value="' . $res['user_id'] . '"/>&nbsp;';
                 echo '<a href="../str/anketa.php?id=' . $res['user_id'] . '">' . $res['from'] . '</a> [' . $res['count'] . ']</div>';

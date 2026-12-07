@@ -23,15 +23,15 @@ if (!$id || !$user_id) {
     exit;
 }
 // Проверяем, тот ли юзер заливает файл
-$req = mysql_query("SELECT * FROM `forum` WHERE `id`= '" . $id . "' LIMIT 1");
-$res = mysql_fetch_array($req);
+$req = db_query("SELECT * FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
+$res = $req->fetch();
 if ($res['from'] != $login) {
     echo '<p>ОШИБКА!</p>';
     require_once ("../incfiles/end.php");
     exit;
 }
-$req1 = mysql_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `post` = '" . $id . "'");
-if (mysql_result($req1, 0) > 0) {
+$req1 = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `post` = ?", array ($id));
+if ($req1->fetchColumn() > 0) {
     echo '<p>ОШИБКА!<br />Файл уже загружен</p>';
     require_once ("../incfiles/end.php");
     exit;
@@ -163,26 +163,25 @@ switch ($res['type']) {
                 else
                     $type = 9;
                 // Определяем ID субкатегории и категории
-                $req2 = mysql_query("SELECT * FROM `forum` WHERE `id` = '" . $res['refid'] . "' LIMIT 1");
-                $res2 = mysql_fetch_array($req2);
-                $req3 = mysql_query("SELECT * FROM `forum` WHERE `id` = '" . $res2['refid'] . "' LIMIT 1");
-                $res3 = mysql_fetch_array($req3);
+                $req2 = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']));
+                $res2 = $req2->fetch();
+                $req3 = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($res2['refid']));
+                $res3 = $req3->fetch();
                 // Заносим данные в базу
-                mysql_query("INSERT INTO `cms_forum_files` SET
-				`cat` = '" . $res3['refid'] . "',
-				`subcat` = '" . $res2['refid'] . "',
-				`topic` = '" . $res['refid'] . "',
-				`post` = '$id',
-				`time` = '" . $res['time'] .
-                "',
-				`filename` = '" . mysql_real_escape_string($fname) . "',
-				`filetype` = '$type'");
+                db_query("INSERT INTO `cms_forum_files` SET
+				`cat` = ?,
+				`subcat` = ?,
+				`topic` = ?,
+				`post` = ?,
+				`time` = ?,
+				`filename` = ?,
+				`filetype` = ?", array ($res3['refid'], $res2['refid'], $res['refid'], $id, $res['time'], $fname, $type));
             }
             else {
                 echo 'Ошибка передачи файла<br />';
             }
-            $pa = mysql_query("SELECT `id` FROM `forum` WHERE `type` = 'm' AND `refid` = '" . $res['refid'] . "'");
-            $pa2 = mysql_num_rows($pa);
+            $pa = db_query("SELECT `id` FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['refid']));
+            $pa2 = $pa->rowCount();
             $page = ceil($pa2 / $kmess);
             echo "<br/><a href='index.php?id=" . $res['refid'] . "&amp;page=" . $page . "'>Продолжить</a><br/>";
         }

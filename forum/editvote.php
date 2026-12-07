@@ -17,7 +17,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($rights == 3 || $rights >= 6) {
-    $topic_vote = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='1' AND `topic`='$id'"), 0);
+    $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='1' AND `topic`=?", array ($id))->fetchColumn();
     require_once ("../incfiles/head.php");
     if ($topic_vote == 0) {
         echo 'Ошибка!!!<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">назад</a>';
@@ -26,18 +26,18 @@ if ($rights == 3 || $rights >= 6) {
     }
     if (isset ($_GET['delvote']) && !empty ($_GET['vote'])) {
         $vote = abs(intval($_GET['vote']));
-        $totalvote = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `id`='$vote' AND `topic` = '$id'"), 0);
-        $countvote = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`='" . $id . "'"), 0);
+        $totalvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `id`=? AND `topic` = ?", array ($vote, $id))->fetchColumn();
+        $countvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id))->fetchColumn();
         if ($countvote <= 2)
             header('location: ?act=editvote&id=' . $id . '');
         if ($totalvote != 0) {
             if (isset ($_GET['yes'])) {
-                mysql_query("DELETE FROM `forum_vote` WHERE `id` = '$vote'");
-                $countus = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `vote` = '" . $vote . "' AND `topic`='" . $id . "'"), 0);
-                $topic_vote = mysql_fetch_array(mysql_query("SELECT `count` FROM `forum_vote` WHERE `type`='1' AND `topic`='$id' LIMIT 1"));
+                db_query("DELETE FROM `forum_vote` WHERE `id` = ?", array ($vote));
+                $countus = db_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `vote` = ? AND `topic`=?", array ($vote, $id))->fetchColumn();
+                $topic_vote = db_query("SELECT `count` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
                 $totalcount = $topic_vote['count'] - $countus;
-                mysql_query("UPDATE `forum_vote` SET  `count`='" . $totalcount . "'   WHERE `type` = '1' AND `topic` = '" . $id . "'");
-                mysql_query("DELETE FROM `forum_vote_us` WHERE `vote` = '$vote'");
+                db_query("UPDATE `forum_vote` SET  `count`=?   WHERE `type` = '1' AND `topic` = ?", array ($totalcount, $id));
+                db_query("DELETE FROM `forum_vote_us` WHERE `vote` = ?", array ($vote));
                 header('location: ?act=editvote&id=' . $id . '');
             }
             else {
@@ -54,30 +54,30 @@ if ($rights == 3 || $rights >= 6) {
         if (isset ($_POST['submit'])) {
             $vote_name = mb_substr(trim($_POST['name_vote']), 0, 50);
             if (!empty ($vote_name))
-                mysql_query("UPDATE `forum_vote` SET  `name`='" . mysql_real_escape_string($vote_name) . "'  WHERE `topic` = '$id' AND `type` = '1'");
-            $vote_result = mysql_query("SELECT `id` FROM `forum_vote` WHERE `type`='2' AND `topic`='" . $id . "'");
-            while ($vote = mysql_fetch_array($vote_result)) {
+                db_query("UPDATE `forum_vote` SET  `name`=?  WHERE `topic` = ? AND `type` = '1'", array ($vote_name, $id));
+            $vote_result = db_query("SELECT `id` FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id));
+            while ($vote = $vote_result->fetch()) {
                 if (!empty ($_POST[$vote['id'] . 'vote'])) {
                     $text = mb_substr(trim($_POST[$vote['id'] . 'vote']), 0, 30);
-                    mysql_query("UPDATE `forum_vote` SET  `name`='" . mysql_real_escape_string($text) . "'  WHERE `id` = '" . $vote['id'] . "'");
+                    db_query("UPDATE `forum_vote` SET  `name`=?  WHERE `id` = ?", array ($text, $vote['id']));
                 }
             }
-            $countvote = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`='" . $id . "'"), 0);
+            $countvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id))->fetchColumn();
             for ($vote = $countvote; $vote < 8; $vote++) {
                 if (!empty ($_POST[$vote])) {
                     $text = mb_substr(trim($_POST[$vote]), 0, 30);
-                    mysql_query("INSERT INTO `forum_vote` SET `name`='" . mysql_real_escape_string($text) . "',  `type` = '2', `topic`='" . $id . "';");
+                    db_query("INSERT INTO `forum_vote` SET `name`=?,  `type` = '2', `topic`=?", array ($text, $id));
                 }
             }
             echo 'Опрос изменен<br /><a href="?id=' . $id . '">Продолжить</a>';
         }
         else {
-            $countvote = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`='" . $id . "'"), 0);
-            $topic_vote = mysql_fetch_array(mysql_query("SELECT `name` FROM `forum_vote` WHERE `type`='1' AND `topic`='$id' LIMIT 1"));
+            $countvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id))->fetchColumn();
+            $topic_vote = db_query("SELECT `name` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
             echo '<form action="index.php?act=editvote&amp;id=' . $id . '" method="post">';
             echo '<br />Опрос(max. 150):<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
-            $vote_result = mysql_query("SELECT `id`, `name` FROM `forum_vote` WHERE `type`='2' AND `topic`='" . $id . "'");
-            while ($vote = mysql_fetch_array($vote_result)) {
+            $vote_result = db_query("SELECT `id`, `name` FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id));
+            while ($vote = $vote_result->fetch()) {
                 echo 'Ответ ' . ($i + 1) . '(max. 50): <br/><input type="text" name="' . $vote['id'] . 'vote" value="' . htmlentities($vote['name'], ENT_QUOTES, 'UTF-8') . '"/>';
                 if ($countvote > 2)
                     echo '[<a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote['id'] . '&amp;delvote">del</a>]';

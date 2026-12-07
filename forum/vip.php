@@ -23,9 +23,9 @@ if ($rights == 3 || $rights >= 6) {
         require_once ("../incfiles/end.php");
         exit;
     }
-    $req = mysql_query("SELECT COUNT(*) FROM `forum` WHERE `id` = '" . $id . "' AND `type` = 't'");
-    if (mysql_result($req, 0) > 0) {
-        mysql_query("UPDATE `forum` SET  `vip` = '" . (isset ($_GET['vip']) ? '1' : '0') . "' WHERE `id` = '" . $id . "'");
+    $req = db_query("SELECT COUNT(*) FROM `forum` WHERE `id` = ? AND `type` = 't'", array ($id));
+    if ($req->fetchColumn() > 0) {
+        db_query("UPDATE `forum` SET  `vip` = ? WHERE `id` = ?", array (isset ($_GET['vip']) ? '1' : '0', $id));
         header('Location: index.php?id=' . $id);
     }
     else {

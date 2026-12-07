@@ -32,8 +32,8 @@ if ($flood){
 
 $headmod = 'forum,' . $id . ',1';
 $agn1 = strtok($agn, ' ');
-$type = mysql_query("SELECT * FROM `forum` WHERE `id` = '$id'");
-$type1 = mysql_fetch_array($type);
+$type = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($id));
+$type1 = $type->fetch();
 $tip = $type1['type'];
 
 switch ($tip) {
@@ -54,9 +54,9 @@ switch ($tip) {
                 $msg = trans($msg);
             }
             // Проверяем, не повторяется ли сообщение?
-            $req = mysql_query("SELECT * FROM `forum` WHERE `user_id` = '$user_id' AND `type` = 'm' ORDER BY `time` DESC");
-            if (mysql_num_rows($req) > 0) {
-                $res = mysql_fetch_array($req);
+            $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
+            if ($req->rowCount() > 0) {
+                $res = $req->fetch();
                 if ($msg == $res['text']) {
                     require_once ('../incfiles/head.php');
                     echo '<div class="rmenu"><p>АНТИФЛУД!<br />Такое сообщение уже было<br /><a href="?id=' . $id . '&amp;start=' . $start . '">Назад</a></p></div>';
@@ -72,23 +72,22 @@ switch ($tip) {
             //Обрабатываем ссылки
             $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
             // Добавляем сообщение в базу
-            mysql_query("INSERT INTO `forum` SET
-			`refid` = '$id',
+            db_query("INSERT INTO `forum` SET
+			`refid` = ?,
 			`type` = 'm' ,
-			`time` = '$realtime',
-			`user_id` = '$user_id',
-			`from` = '$login',
-			`ip` = '$ipp',
-			`soft` = '" . mysql_real_escape_string($agn1) .
-            "',
-			`text` = '" . mysql_real_escape_string($msg) . "'");
-            $fadd = mysql_insert_id();
+			`time` = ?,
+			`user_id` = ?,
+			`from` = ?,
+			`ip` = ?,
+			`soft` = ?,
+			`text` = ?", array ($id, $realtime, $user_id, $login, $ipp, $agn1, $msg));
+            $fadd = $db->lastInsertId();
             // Обновляем время топика
-            mysql_query("UPDATE `forum` SET  `time` = '$realtime' WHERE `id` = '$id'");
+            db_query("UPDATE `forum` SET  `time` = ? WHERE `id` = ?", array ($realtime, $id));
             // Обновляем статистику юзера
-            mysql_query("UPDATE `users` SET `postforum`='" . ($datauser['postforum'] + 1) . "', `lastpost` = '$realtime' WHERE `id` = '$user_id'");
+            db_query("UPDATE `users` SET `postforum`=?, `lastpost` = ? WHERE `id` = ?", array ($datauser['postforum'] + 1, $realtime, $user_id));
             // Вычисляем, на какую страницу попадает добавляемый пост
-            $page = $set_forum['upfp'] ? 1 : ceil(mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = '$id'" . ($rights >= 7 ? '' : " AND `close` != '1'")), 0) / $kmess);
+            $page = $set_forum['upfp'] ? 1 : ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($id))->fetchColumn() / $kmess);
             if (($_POST['addfiles'] ?? null) == 1)
                 header("Location: index.php?id=$fadd&act=addfile");
             else
@@ -124,8 +123,8 @@ switch ($tip) {
         // Добавление сообщения с цитированием поста              //
         ////////////////////////////////////////////////////////////
         $th = $type1['refid'];
-        $th2 = mysql_query("SELECT * FROM `forum` WHERE `id` = '$th'");
-        $th1 = mysql_fetch_array($th2);
+        $th2 = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($th));
+        $th1 = $th2->fetch();
         if (($th1['edit'] == 1 || $th1['close'] == 1) && $rights < 7) {
             require_once ('../incfiles/head.php');
             echo '<div class="rmenu"><p>ОШИБКА!<br />Вы не можете писать в закрытую тему<br /><a href="index.php?id=' . $id . '">Назад</a></p></div>';
@@ -175,9 +174,9 @@ switch ($tip) {
             //Обрабатываем ссылки
             $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
             // Проверяем, не повторяется ли сообщение?
-            $req = mysql_query("SELECT * FROM `forum` WHERE `user_id` = '$user_id' AND `type` = 'm' ORDER BY `time` DESC");
-            if (mysql_num_rows($req) > 0) {
-                $res = mysql_fetch_array($req);
+            $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
+            if ($req->rowCount() > 0) {
+                $res = $req->fetch();
                 if ($msg == $res['text']) {
                     require_once ('../incfiles/head.php');
                     echo '<div class="rmenu"><p>АНТИФЛУД!<br />Такое сообщение уже было<br /><a href="?id=' . $th . '&amp;start=' . $start . '">Назад</a></p></div>';
@@ -191,23 +190,22 @@ switch ($tip) {
                 unset ($_SESSION['fsort_users']);
             }
             // Добавляем сообщение в базу
-            mysql_query("INSERT INTO `forum` SET
-			`refid` = '$th',
+            db_query("INSERT INTO `forum` SET
+			`refid` = ?,
 			`type` = 'm',
-			`time` = '$realtime',
-			`user_id` = '$user_id',
-			`from` = '$login',
-			`ip` = '$ipp',
-			`soft` = '" . mysql_real_escape_string($agn1) .
-            "',
-			`text` = '" . mysql_real_escape_string($msg) . "'");
-            $fadd = mysql_insert_id();
+			`time` = ?,
+			`user_id` = ?,
+			`from` = ?,
+			`ip` = ?,
+			`soft` = ?,
+			`text` = ?", array ($th, $realtime, $user_id, $login, $ipp, $agn1, $msg));
+            $fadd = $db->lastInsertId();
             // Обновляем время топика
-            mysql_query("UPDATE `forum` SET `time` = '$realtime' WHERE `id` = '$th'");
+            db_query("UPDATE `forum` SET `time` = ? WHERE `id` = ?", array ($realtime, $th));
             // Обновляем статистику юзера
-            mysql_query("UPDATE `users` SET `postforum`='" . ($datauser['postforum'] + 1) . "', `lastpost` = '$realtime' WHERE `id` = '$user_id'");
+            db_query("UPDATE `users` SET `postforum`=?, `lastpost` = ? WHERE `id` = ?", array ($datauser['postforum'] + 1, $realtime, $user_id));
             // Вычисляем, на какую страницу попадает добавляемый пост
-            $page = $set_forum['upfp'] ? 1 : ceil(mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = '$th'" . ($rights >= 7 ? '' : " AND `close` != '1'")), 0) / $kmess);
+            $page = $set_forum['upfp'] ? 1 : ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($th))->fetchColumn() / $kmess);
             $addfiles = intval($_POST['addfiles']);
             if ($addfiles == 1) {
                 header("Location: index.php?id=$fadd&act=addfile");

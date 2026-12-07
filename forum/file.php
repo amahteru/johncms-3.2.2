@@ -18,12 +18,12 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 $error = false;
 if ($id) {
-    $req = mysql_query("SELECT * FROM `cms_forum_files` WHERE `id` = '" . $id . "' LIMIT 1");
-    if (mysql_num_rows($req) > 0) {
-        $res = mysql_fetch_array($req);
+    $req = db_query("SELECT * FROM `cms_forum_files` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount() > 0) {
+        $res = $req->fetch();
         if (file_exists('./files/' . $res['filename'])) {
             $dlcount = $res['dlcount'] + 1;
-            mysql_query("UPDATE `cms_forum_files` SET  `dlcount` = '" . $dlcount . "' WHERE `id` = '" . $id . "'");
+            db_query("UPDATE `cms_forum_files` SET  `dlcount` = ? WHERE `id` = ?", array ($dlcount, $id));
             header('location: ./files/' . $res['filename']);
         }
         else {

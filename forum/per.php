@@ -24,8 +24,8 @@ if ($rights == 3 || $rights >= 6) {
         exit;
     }
     $id = intval(check($_GET['id']));
-    $typ = mysql_query("select * from `forum` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `forum` where id=?", array ($id));
+    $ms = $typ->fetch();
     if ($ms['type'] != "t") {
         require_once ("../incfiles/head.php");
         echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
@@ -40,42 +40,42 @@ if ($rights == 3 || $rights >= 6) {
             exit;
         }
         $razd = intval(check($_POST['razd']));
-        $typ1 = mysql_query("select * from `forum` where id='" . $razd . "';");
-        $ms1 = mysql_fetch_array($typ1);
+        $typ1 = db_query("select * from `forum` where id=?", array ($razd));
+        $ms1 = $typ1->fetch();
         if ($ms1['type'] != "r") {
             require_once ("../incfiles/head.php");
             echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
-        mysql_query("update `forum` set  refid='" . $razd . "' where id='" . $id . "';");
+        db_query("update `forum` set  refid=? where id=?", array ($razd, $id));
         header("Location: index.php?id=$id");
     }
     else {
         require_once ("../incfiles/head.php");
         if (empty ($_GET['other'])) {
-            $rz = mysql_query("select * from `forum` where id='" . $ms['refid'] . "';");
-            $rz1 = mysql_fetch_assoc($rz);
+            $rz = db_query("select * from `forum` where id=?", array ($ms['refid']));
+            $rz1 = $rz->fetch();
             $other = $rz1['refid'];
         }
         else {
             $other = intval(check($_GET['other']));
         }
-        $fr = mysql_query("select * from `forum` where id='" . $other . "';");
-        $fr1 = mysql_fetch_assoc($fr);
+        $fr = db_query("select * from `forum` where id=?", array ($other));
+        $fr1 = $fr->fetch();
         echo '<div class="phdr"><b>Перенос темы</b></div>';
         echo '<div class="bmenu">Категория: ' . $fr1['text'] . '</div>';
         echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>Выберите раздел:<br/>';
         echo "<select name='razd'>";
-        $raz = mysql_query("SELECT * FROM `forum` WHERE `refid` = '$other' AND `type` = 'r' AND `id` != '" . $ms['refid'] . "' ORDER BY `realid` ASC");
-        while ($raz1 = mysql_fetch_assoc($raz)) {
+        $raz = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'r' AND `id` != ? ORDER BY `realid` ASC", array ($other, $ms['refid']));
+        while ($raz1 = $raz->fetch()) {
             echo '<option value="' . $raz1['id'] . '">' . $raz1['text'] . '</option>';
         }
         echo '</select><br/><input type="submit" name="submit" value="Перенести"/></p></div></form>';
         echo '<div class="phdr">Другие категории</div>';
-        $frm = mysql_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `id` != '$other' ORDER BY `realid` ASC");
+        $frm = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `id` != ? ORDER BY `realid` ASC", array ($other));
         $i = 0;
-        while ($frm1 = mysql_fetch_assoc($frm)) {
+        while ($frm1 = $frm->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo '<a href="index.php?act=per&amp;id=' . $id . '&amp;other=' . $frm1['id'] . '">' . $frm1['text'] . '</a></div>';
             ++$i;

@@ -38,8 +38,8 @@ if (empty ($_GET['id'])) {
     require_once ("../incfiles/end.php");
     exit;
 }
-$type = mysql_query("select * from `forum` where id= '" . $id . "';");
-$type1 = mysql_fetch_array($type);
+$type = db_query("select * from `forum` where id= ?", array ($id));
+$type1 = $type->fetch();
 $tip = $type1['type'];
 if ($tip != "t") {
     echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
@@ -47,7 +47,7 @@ if ($tip != "t") {
     exit;
 }
 if (isset ($_POST['submit'])) {
-    $tema = mysql_query("SELECT * FROM `forum` WHERE `refid` = '$id' AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `id` ASC");
+    $tema = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `id` ASC", array ($id));
     $mod = intval($_POST['mod']);
     switch ($mod) {
         case 1 :
@@ -55,7 +55,7 @@ if (isset ($_POST['submit'])) {
             // Сохраняем тему в текстовом формате                     //
             ////////////////////////////////////////////////////////////
             $text = $type1['text'] . "\r\n\r\n";
-            while ($arr = mysql_fetch_assoc($tema)) {
+            while ($arr = $tema->fetch()) {
                 $txt_tmp = str_replace("[c]", "Цитата:{", $arr['text']);
                 $txt_tmp = str_replace("[/c]", "}-Ответ:", $txt_tmp);
                 $txt_tmp = str_replace("&quot;", "\"", $txt_tmp);
@@ -94,7 +94,7 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
 </style></head>
       <body><p><b><u>$type1[text]</u></b></p>";
             $i = 1;
-            while ($arr = mysql_fetch_array($tema)) {
+            while ($arr = $tema->fetch()) {
                 $d = $i / 2;
                 $d1 = ceil($d);
                 $d2 = $d1 - $d;

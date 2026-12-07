@@ -20,15 +20,15 @@ $headmod = 'forummod';
 require_once ("../incfiles/head.php");
 if (empty ($_GET['id'])) {
     echo "<font color=''>Модераторы по подфорумам</font><hr/>";
-    $f = mysql_query("select * from `forum` where type='f'  order by realid;");
-    while ($f1 = mysql_fetch_array($f)) {
-        $mod = mysql_query("select * from `forum` where type='a' and refid='" . $f1['id'] . "';");
-        $mod2 = mysql_num_rows($mod);
+    $f = db_query("select * from `forum` where type='f'  order by realid");
+    while ($f1 = $f->fetch()) {
+        $mod = db_query("select * from `forum` where type='a' and refid=?", array ($f1['id']));
+        $mod2 = $mod->rowCount();
         if ($mod2 != 0) {
             echo "$f1[text]<br/><br/>";
-            while ($mod1 = mysql_fetch_array($mod)) {
-                $uz = mysql_query("select * from `users` where name='" . $mod1['from'] . "';");
-                $uz1 = mysql_fetch_array($uz);
+            while ($mod1 = $mod->fetch()) {
+                $uz = db_query("select * from `users` where name=?", array ($mod1['from']));
+                $uz1 = $uz->fetch();
                 if ($uz1['rights'] == 3) {
                     if ((!empty ($_SESSION['uid'])) && ($login != $mod1['from'])) {
                         echo "<a href='../str/anketa.php?id=" . $uz1['id'] . "'><font color='" . $conik . "'>$mod1[from]</font></a>";
@@ -51,21 +51,21 @@ if (empty ($_GET['id'])) {
     }
 }
 else {
-    $typ = mysql_query("select * from `forum` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `forum` where id=?", array ($id));
+    $ms = $typ->fetch();
     switch ($ms['type']) {
         case "t" :
-            $q3 = mysql_query("select * from `forum` where type='r' and id='" . $ms['refid'] . "';");
-            $razd = mysql_fetch_array($q3);
-            $q4 = mysql_query("select * from `forum` where type='f' and id='" . $razd['refid'] . "';");
-            $fr = mysql_fetch_array($q4);
+            $q3 = db_query("select * from `forum` where type='r' and id=?", array ($ms['refid']));
+            $razd = $q3->fetch();
+            $q4 = db_query("select * from `forum` where type='f' and id=?", array ($razd['refid']));
+            $fr = $q4->fetch();
             $mid = $razd['refid'];
             $pfr = $fr['text'];
             break;
         case "r" :
             $mid = $ms['refid'];
-            $q3 = mysql_query("select * from `forum` where type='f' and id='" . $ms['refid'] . "';");
-            $fr = mysql_fetch_array($q3);
+            $q3 = db_query("select * from `forum` where type='f' and id=?", array ($ms['refid']));
+            $fr = $q3->fetch();
             $pfr = $fr['text'];
             break;
         case "f" :
@@ -78,13 +78,13 @@ else {
             exit;
             break;
     }
-    $mod = mysql_query("select * from `forum` where type='a' and refid='" . $mid . "';");
-    $mod2 = mysql_num_rows($mod);
+    $mod = db_query("select * from `forum` where type='a' and refid=?", array ($mid));
+    $mod2 = $mod->rowCount();
     echo "Модеры подфорума <font color='" . $cntem . "'>$pfr</font><br/><br/>";
     if ($mod2 != 0) {
-        while ($mod1 = mysql_fetch_array($mod)) {
-            $uz = mysql_query("select * from `users` where name='" . $mod1['from'] . "';");
-            $uz1 = mysql_fetch_array($uz);
+        while ($mod1 = $mod->fetch()) {
+            $uz = db_query("select * from `users` where name=?", array ($mod1['from']));
+            $uz1 = $uz->fetch();
             if ($uz1['rights'] == 3) {
                 if ((!empty ($_SESSION['uid'])) && ($login != $mod1['from'])) {
                     echo "<a href='../str/anketa.php?id=" . $uz1['id'] . "'>$mod1[from]</a>";

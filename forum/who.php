@@ -33,17 +33,17 @@ if ($id) {
     ////////////////////////////////////////////////////////////
     // Показываем общий список тех, кто в вбранной теме       //
     ////////////////////////////////////////////////////////////
-    $req = mysql_query("SELECT `text` FROM `forum` WHERE `id` = '$id' AND `type` = 't' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $res = mysql_fetch_assoc($req);
+    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($id));
+    if ($req->rowCount()) {
+        $res = $req->fetch();
         echo '<div class="phdr"><b>Кто в теме</b> &quot;' . $res['text'] . '&quot;</div>';
         echo '<div class="bmenu">Список ' . ($do == 'guest' ? 'гостей' : 'авторизованных') . '</div>';
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > $onltime AND `place` = 'forum,$id'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id))->fetchColumn();
         if ($total) {
             $req =
-                mysql_query("SELECT * FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > $onltime AND `place` = 'forum,$id' ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT $start, $kmess");
+                db_query("SELECT * FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > " . $onltime . " AND `place` = ? ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT " . $start . ", " . $kmess, array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id));
             $i = 0;
-            while ($res = mysql_fetch_assoc($req)) {
+            while ($res = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                 $set_user['avatar'] = 0;
                 echo show_user($res, 0, ($act == 'guest' || ($rights >= 1 && $rights >= ($res['rights'] ?? null)) ? 1 : 0));
@@ -64,11 +64,11 @@ if ($id) {
     ////////////////////////////////////////////////////////////
     echo '<div class="phdr"><b>Кто в форуме</b></div>';
     echo '<div class="bmenu">Список ' . ($do == 'guest' ? 'гостей' : 'авторизованных') . '</div>';
-    $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > $onltime AND `place` LIKE 'forum%'"), 0);
+    $total = db_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%'")->fetchColumn();
     if ($total) {
-        $req = mysql_query("SELECT * FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > $onltime AND `place` LIKE 'forum%' ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT $start, $kmess");
+        $req = db_query("SELECT * FROM `" . ($do == 'guest' ? "cms_guests" : "users") . "` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%' ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT " . $start . ", " . $kmess);
         $i = 0;
-        while ($res = mysql_fetch_assoc($req)) {
+        while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             // Вычисляем местоположение
             $place = '';
@@ -108,9 +108,9 @@ if ($id) {
                 default:
                     $where = explode(",", $res['place']);
                     if ($where[0] == 'forum' && intval($where[1])) {
-                        $req_t = mysql_query("SELECT `type`, `refid`, `text` FROM `forum` WHERE `id` = '$where[1]' LIMIT 1");
-                        if (mysql_num_rows($req_t)) {
-                            $res_t = mysql_fetch_assoc($req_t);
+                        $req_t = db_query("SELECT `type`, `refid`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($where[1]));
+                        if ($req_t->rowCount()) {
+                            $res_t = $req_t->fetch();
                             $link = '<a href="index.php?id=' . $where[1] . '">' . $res_t['text'] . '</a>';
                             switch ($res_t['type']) {
                                 case 'f':
@@ -126,9 +126,9 @@ if ($id) {
                                     break;
 
                                 case 'm':
-                                    $req_m = mysql_query("SELECT `text` FROM `forum` WHERE `id` = '" . $res_t['refid'] . "' AND `type` = 't' LIMIT 1");
-                                    if (mysql_num_rows($req_m)) {
-                                        $res_m = mysql_fetch_assoc($req_m);
+                                    $req_m = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($res_t['refid']));
+                                    if ($req_m->rowCount()) {
+                                        $res_m = $req_m->fetch();
                                         $place = (isset($where[2]) ? 'отвечает в теме' : 'в теме') . ' &quot;<a href="index.php?id=' . $res_t['refid'] . '">' . $res_m['text'] . '</a>&quot;';
                                     }
                                     break;

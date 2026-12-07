@@ -29,8 +29,8 @@ if ($flood) {
     exit;
 }
 
-$type = mysql_query("SELECT * FROM `forum` WHERE `id` = '$id'");
-$type1 = mysql_fetch_array($type);
+$type = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($id));
+$type1 = $type->fetch();
 $tip = $type1['type'];
 if ($tip != "r") {
     require_once("../incfiles/head.php");
@@ -56,42 +56,42 @@ if (isset($_POST['submit'])) {
         }
         $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
         // Прверяем, есть ли уже такая тема в текущем разделе?
-        if (mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = '$id' AND `text` = '$th'"), 0) > 0)
+        if (db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ? AND `text` = ?", array ($id, $th))->fetchColumn() > 0)
             $error = 'Тема с таким названием уже есть в этом разделе';
         // Проверяем, не повторяется ли сообщение?
-        $req = mysql_query("SELECT * FROM `forum` WHERE `user_id` = '$user_id' AND `type` = 'm' ORDER BY `time` DESC");
-        if (mysql_num_rows($req) > 0) {
-            $res = mysql_fetch_array($req);
+        $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
+        if ($req->rowCount() > 0) {
+            $res = $req->fetch();
             if ($msg == $res['text'])
                 $error = 'Такое сообщение уже было';
         }
     }
     if (!$error) {
         // Добавляем тему
-        mysql_query("INSERT INTO `forum` SET
-        `refid` = '$id',
+        db_query("INSERT INTO `forum` SET
+        `refid` = ?,
         `type` = 't',
-        `time` = '$realtime',
-        `user_id` = '$user_id',
-        `from` = '$login',
-        `text` = '$th'");
-        $rid = mysql_insert_id();
+        `time` = ?,
+        `user_id` = ?,
+        `from` = ?,
+        `text` = ?", array ($id, $realtime, $user_id, $login, $th));
+        $rid = $db->lastInsertId();
         // Добавляем текст поста
-        mysql_query("INSERT INTO `forum` SET
-        `refid` = '$rid',
+        db_query("INSERT INTO `forum` SET
+        `refid` = ?,
         `type` = 'm',
-        `time` = '$realtime',
-        `user_id` = '$user_id',
-        `from` = '$login',
-        `ip` = '$ipp',
-        `soft` = '" . mysql_real_escape_string($agn) . "',
-        `text` = '" . mysql_real_escape_string($msg) . "'");
-        $postid = mysql_insert_id();
+        `time` = ?,
+        `user_id` = ?,
+        `from` = ?,
+        `ip` = ?,
+        `soft` = ?,
+        `text` = ?", array ($rid, $realtime, $user_id, $login, $ipp, $agn, $msg));
+        $postid = $db->lastInsertId();
         // Записываем счетчик постов юзера
         $fpst = $datauser['postforum'] + 1;
-        mysql_query("UPDATE `users` SET  `postforum` = '$fpst', `lastpost` = '$realtime' WHERE `id` = '$user_id'");
+        db_query("UPDATE `users` SET  `postforum` = ?, `lastpost` = ? WHERE `id` = ?", array ($fpst, $realtime, $user_id));
         // Ставим метку о прочтении
-        mysql_query("INSERT INTO `cms_forum_rdm` SET  `topic_id`='$rid', `user_id`='$user_id', `time`='$realtime'");
+        db_query("INSERT INTO `cms_forum_rdm` SET  `topic_id`=?, `user_id`=?, `time`=?", array ($rid, $user_id, $realtime));
         if (($_POST['addfiles'] ?? null) == 1)
             header("Location: index.php?id=$postid&act=addfile");
         else

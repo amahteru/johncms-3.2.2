@@ -51,22 +51,22 @@ if ($search && !$error) {
     // Выводим результаты поиска                              //
     ////////////////////////////////////////////////////////////
     echo '<div class="bmenu">Результаты поиска</div>';
-    $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum`
-    WHERE MATCH (`text`) AGAINST ('" . mysql_real_escape_string($search) . "')
-    AND `type` = '" . ($search_t ? 't' : 'm') . "'" . ($rights >= 7 ? "" :
-    " AND `close` != '1'")), 0);
+    $total = db_query("SELECT COUNT(*) FROM `forum`
+    WHERE MATCH (`text`) AGAINST (?)
+    AND `type` = ?" . ($rights >= 7 ? "" :
+    " AND `close` != '1'"), array ($search, $search_t ? 't' : 'm'))->fetchColumn();
     if ($total) {
-        $req = mysql_query("SELECT * FROM `forum` WHERE MATCH (`text`) AGAINST ('" . mysql_real_escape_string($search) . "') AND `type` = '" . ($search_t ? 't' : 'm') . "' LIMIT $start, $kmess");
-        while ($res = mysql_fetch_assoc($req)) {
+        $req = db_query("SELECT * FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = ? LIMIT " . $start . ", " . $kmess, array ($search, $search_t ? 't' : 'm'));
+        while ($res = $req->fetch()) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
             if (!$search_t) {
-                $req_t = mysql_query("SELECT `id`,`text` FROM `forum` WHERE `id` = '" . $res['refid'] . "' LIMIT 1");
-                $res_t = mysql_fetch_assoc($req_t);
+                $req_t = db_query("SELECT `id`,`text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']));
+                $res_t = $req_t->fetch();
                 echo '<b>' . $res_t['text'] . '</b><br />';
             }
             else {
-                $req_p = mysql_query("SELECT `text` FROM `forum` WHERE `refid` = '" . $res['id'] . "' ORDER BY `id` ASC LIMIT 1");
-                $res_p = mysql_fetch_assoc($req_p);
+                $req_p = db_query("SELECT `text` FROM `forum` WHERE `refid` = ? ORDER BY `id` ASC LIMIT 1", array ($res['id']));
+                $res_p = $req_p->fetch();
                 echo '<b>' . $res['text'] . '</b><br />';
             }
             echo '<a href="../str/anketa.php?id=' . $res['user_id'] . '">' . $res['from'] . '</a> ';

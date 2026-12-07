@@ -17,7 +17,7 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights == 3 || $rights >= 6) {
-    $topic_vote = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='1' AND `topic`='$id'"), 0);
+    $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='1' AND `topic`=?", array ($id))->fetchColumn();
     require_once ("../incfiles/head.php");
     if ($topic_vote == 0) {
         echo 'Ошибка удаления опроса <br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">назад</a>';
@@ -25,9 +25,9 @@ if ($rights == 3 || $rights >= 6) {
         exit;
     }
     if (isset ($_GET['yes'])) {
-        mysql_query("DELETE FROM `forum_vote` WHERE `topic` = '$id'");
-        mysql_query("DELETE FROM `forum_vote_us` WHERE `topic` = '$id'");
-        mysql_query("UPDATE `forum` SET  `realid` = '0'  WHERE `id` = '$id'");
+        db_query("DELETE FROM `forum_vote` WHERE `topic` = ?", array ($id));
+        db_query("DELETE FROM `forum_vote_us` WHERE `topic` = ?", array ($id));
+        db_query("UPDATE `forum` SET  `realid` = '0'  WHERE `id` = ?", array ($id));
         echo 'Опрос удален<br /><a href="' . $_SESSION['prd'] . '">Продолжить</a>';
     }
     else {

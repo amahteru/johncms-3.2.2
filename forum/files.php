@@ -59,9 +59,9 @@ else {
 }
 if ($c || $s || $t) {
     // Получаем имя нужной категории форума
-    $req = mysql_query("SELECT `text` FROM `forum` WHERE `id` = '$id' LIMIT 1");
-    if (mysql_num_rows($req) > 0) {
-        $res = mysql_fetch_array($req);
+    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount() > 0) {
+        $res = $req->fetch();
         $caption .= $res['text'];
     }
     else {
@@ -76,19 +76,17 @@ if ($do
         ////////////////////////////////////////////////////////////
         // Выводим список файлов нужного раздела                  //
         ////////////////////////////////////////////////////////////
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE " . (isset ($_GET['new']) ? " `time` > '$new'" : " `filetype` = '$do'") . $sql), 0);
+        $total = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE " . (isset ($_GET['new']) ? " `time` > '$new'" : " `filetype` = '$do'") . $sql)->fetchColumn();
     if ($total > 0) {
         echo '<div class="phdr">' . $caption . (isset ($_GET['new']) ? '<br />Новые файлы за последние 24 часа' : '') . ($do
             ? '<br />' . $types[$do
                 ] : '' ) . '</div>';
-        $req = mysql_query(
-        "SELECT `cms_forum_files`.*, `forum`.`from`, `forum`.`text`, `topicname`.`text` AS `topicname`
+        $req = db_query("SELECT `cms_forum_files`.*, `forum`.`from`, `forum`.`text`, `topicname`.`text` AS `topicname`
 		FROM `cms_forum_files`
 		LEFT JOIN `forum` ON `cms_forum_files`.`post` = `forum`.`id`
 		LEFT JOIN `forum` AS `topicname` ON `cms_forum_files`.`topic` = `topicname`.`id`
-		WHERE "
-        . (isset ($_GET['new']) ? " `cms_forum_files`.`time` > '$new'" : " `filetype` = '$do'") . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql . " ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
-        while ($res = mysql_fetch_array($req)) {
+		WHERE " . (isset ($_GET['new']) ? " `cms_forum_files`.`time` > '$new'" : " `filetype` = '$do'") . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql . " ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
+        while ($res = $req->fetch()) {
             $fls = filesize('./files/' . $res['filename']);
             $fls = round($fls / 1024, 0);
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
@@ -97,8 +95,8 @@ if ($do
             // Название темы
             echo '<div class="sub">';
             // Выводим данные юзера, кто и когда написал пост
-            $uz = mysql_query("SELECT `id`, 'from', `sex`, `rights`, `lastdate`, `dayb`, `status`, `datereg` FROM `users` WHERE `name`='" . $res['from'] . "' LIMIT 1");
-            $mass1 = mysql_fetch_array($uz);
+            $uz = db_query("SELECT `id`, 'from', `sex`, `rights`, `lastdate`, `dayb`, `status`, `datereg` FROM `users` WHERE `name`=? LIMIT 1", array ($res['from']));
+            $mass1 = $uz->fetch();
             // Значок пола
             if ($mass1['id'])
                 echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($mass1['sex'] == 'm' ? 'm' : 'f') . '.gif" alt=""  width="10" height="10"/>&nbsp;';
@@ -142,7 +140,7 @@ if ($do
             $text = mb_substr($res['text'], 0, 200);
             $text = htmlentities($text, ENT_QUOTES, 'UTF-8');
             $text = preg_replace('#\[c\](.*?)\[/c\]#si', '', $text);
-            $page = ceil(mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = '" . $res['topic'] . "' AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " '" . $res['post'] . "'"), 0) / $kmess);
+            $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?", array ($res['topic'], $res['post']))->fetchColumn() / $kmess);
             echo '<b><a href="index.php?id=' . $res['topic'] . '&amp;page=' . $page . '">' . $res['topicname'] . '</a></b><br />' . $text . '</div></div>';
             ++$i;
         }
@@ -163,13 +161,13 @@ else {
     ////////////////////////////////////////////////////////////
     // Выводим список разделов, в которых есть файлы          //
     ////////////////////////////////////////////////////////////
-    $countnew = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `time` > '$new'" . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql), 0);
+    $countnew = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `time` > ?" . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql, array ($new))->fetchColumn();
     echo '<p>' . ($countnew > 0 ? '<a href="index.php?act=files&amp;new' . $lnk . '">Новые файлы (' . $countnew . ')</a>' : 'Новых файлов нет') . '</p>';
     echo '<div class="phdr">' . $caption . '</div>';
     $link = array();
     $total = 0;
     for ($i = 1; $i < 10; $i++) {
-        $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `filetype` = '$i'" . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql), 0);
+        $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `filetype` = ?" . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql, array ($i))->fetchColumn();
         if ($count > 0) {
             $link[] = '<img src="images/' . $i . '.png" width="16" height="16" class="left" />&nbsp;<a href="index.php?act=files&amp;do=' . $i . $lnk . '">' . $types[$i] . '</a>&nbsp;(' . $count . ')';
             $total = $total + $count;

@@ -39,24 +39,22 @@ if ($user_id) {
                 ////////////////////////////////////////////////////////////
                 // Отмечаем все темы как прочитанные                      //
                 ////////////////////////////////////////////////////////////
-                $req = mysql_query("SELECT `forum`.`id`
-            FROM `forum` LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = '" . $user_id .
-                "'
+                $req = db_query("SELECT `forum`.`id`
+            FROM `forum` LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = ?
             WHERE `forum`.`type`='t'
-            AND `cms_forum_rdm`.`topic_id` Is Null");
-                while ($res = mysql_fetch_array($req)) {
-                    mysql_query("INSERT INTO `cms_forum_rdm` SET
-				`topic_id`='" . $res['id'] . "',
-				`user_id`='" . $user_id . "',
-				`time`='" . $realtime . "'");
+            AND `cms_forum_rdm`.`topic_id` Is Null", array ($user_id));
+                while ($res = $req->fetch()) {
+                    db_query("INSERT INTO `cms_forum_rdm` SET
+				`topic_id`=?,
+				`user_id`=?,
+				`time`=?", array ($res['id'], $user_id, $realtime));
                 }
-                $req = mysql_query("SELECT `forum`.`id` AS `id`
-			FROM `forum` LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = '" . $user_id .
-                "'
+                $req = db_query("SELECT `forum`.`id` AS `id`
+			FROM `forum` LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = ?
 			WHERE `forum`.`type`='t'
-			AND `forum`.`time` > `cms_forum_rdm`.`time`");
-                while ($res = mysql_fetch_array($req)) {
-                    mysql_query("UPDATE `cms_forum_rdm` SET `time`='" . $realtime . "' WHERE `topic_id`='" . $res['id'] . "' AND `user_id`='" . $user_id . "'");
+			AND `forum`.`time` > `cms_forum_rdm`.`time`", array ($user_id));
+                while ($res = $req->fetch()) {
+                    db_query("UPDATE `cms_forum_rdm` SET `time`=? WHERE `topic_id`=? AND `user_id`=?", array ($realtime, $res['id'], $user_id));
                 }
                 $_SESSION['fnew'] = 0;
                 $_SESSION['fnewtime'] = time();
@@ -80,31 +78,31 @@ if ($user_id) {
             }
             $vr1 = $realtime - $vr * 3600;
             if ($rights == 9) {
-                $req = mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `time` > '" . $vr1 . "'");
+                $req = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `time` > ?", array ($vr1));
             }
             else {
-                $req = mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `time` > '" . $vr1 . "' AND `close` != '1'");
+                $req = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `time` > ? AND `close` != '1'", array ($vr1));
             }
-            $count = mysql_result($req, 0);
+            $count = $req->fetchColumn();
             if ($count > 0) {
                 echo '<div class="phdr"><b>Все за период ' . $vr . ' часов</b></div>';
                 if ($rights == 9) {
-                    $req = mysql_query("SELECT * FROM `forum` WHERE `type`='t' AND `time` > '" . $vr1 . "' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
+                    $req = db_query("SELECT * FROM `forum` WHERE `type`='t' AND `time` > ? ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($vr1));
                 }
                 else {
-                    $req = mysql_query("SELECT * FROM `forum` WHERE `type`='t' AND `time` > '" . $vr1 . "' AND `close` != '1' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
+                    $req = db_query("SELECT * FROM `forum` WHERE `type`='t' AND `time` > ? AND `close` != '1' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($vr1));
                 }
                 $i = 0;
-                while ($res = mysql_fetch_array($req)) {
+                while ($res = $req->fetch()) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
-                    $q3 = mysql_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `type`='r' AND `id`='" . $res['refid'] . "'");
-                    $razd = mysql_fetch_array($q3);
-                    $q4 = mysql_query("SELECT `text` FROM `forum` WHERE `type`='f' AND `id`='" . $razd['refid'] . "'");
-                    $frm = mysql_fetch_array($q4);
-                    $colmes = mysql_query("SELECT * FROM `forum` WHERE `refid` = '" . $res['id'] . "' AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `time` DESC");
-                    $colmes1 = mysql_num_rows($colmes);
+                    $q3 = db_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `type`='r' AND `id`=?", array ($res['refid']));
+                    $razd = $q3->fetch();
+                    $q4 = db_query("SELECT `text` FROM `forum` WHERE `type`='f' AND `id`=?", array ($razd['refid']));
+                    $frm = $q4->fetch();
+                    $colmes = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `time` DESC", array ($res['id']));
+                    $colmes1 = $colmes->rowCount();
                     $cpg = ceil($colmes1 / $kmess);
-                    $nick = mysql_fetch_array($colmes);
+                    $nick = $colmes->fetch();
                     if ($res['edit'])
                         echo '<img src="../images/tz.gif" alt=""/>';
                     elseif ($res['close'])
@@ -151,26 +149,24 @@ if ($user_id) {
             $total = forum_new();
             if ($total > 0) {
                 echo '<div class="phdr"><b>Непрочитанное</b></div>';
-                $req = mysql_query("SELECT * FROM `forum`
-                LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = '" . $user_id . "'
-                WHERE `forum`.`type`='t'" .
-                ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") .
-                "
+                $req = db_query("SELECT * FROM `forum`
+                LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = ?
+                WHERE `forum`.`type`='t'" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . "
                 AND (`cms_forum_rdm`.`topic_id` Is Null
                 OR `forum`.`time` > `cms_forum_rdm`.`time`)
                 ORDER BY `forum`.`time` DESC
-                LIMIT " . $start . "," . $kmess);
+                LIMIT " . $start . "," . $kmess, array ($user_id));
                 $i = 0;
-                while ($res = mysql_fetch_array($req)) {
+                while ($res = $req->fetch()) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
-                    $q3 = mysql_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `type`='r' AND `id`='" . $res['refid'] . "'");
-                    $razd = mysql_fetch_array($q3);
-                    $q4 = mysql_query("SELECT `text` FROM `forum` WHERE `type`='f' AND `id`='" . $razd['refid'] . "'");
-                    $frm = mysql_fetch_array($q4);
-                    $colmes = mysql_query("SELECT * FROM `forum` WHERE `refid` = '" . $res['id'] . "' AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `time` DESC");
-                    $colmes1 = mysql_num_rows($colmes);
+                    $q3 = db_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `type`='r' AND `id`=?", array ($res['refid']));
+                    $razd = $q3->fetch();
+                    $q4 = db_query("SELECT `text` FROM `forum` WHERE `type`='f' AND `id`=?", array ($razd['refid']));
+                    $frm = $q4->fetch();
+                    $colmes = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `time` DESC", array ($res['id']));
+                    $colmes1 = $colmes->rowCount();
                     $cpg = ceil($colmes1 / $kmess);
-                    $nick = mysql_fetch_array($colmes);
+                    $nick = $colmes->fetch();
                     if ($res['edit'])
                         echo '<img src="../images/tz.gif" alt=""/>';
                     elseif ($res['close'])
@@ -211,17 +207,17 @@ else {
     // Вывод непрочитанных тем (для незарегистрированных)     //
     ////////////////////////////////////////////////////////////
     echo '<div class="phdr"><b>Последние 10 тем</b></div>';
-    $req = mysql_query("SELECT * FROM `forum` WHERE `type` = 't' AND `close`!='1' ORDER BY `time` DESC LIMIT 10");
+    $req = db_query("SELECT * FROM `forum` WHERE `type` = 't' AND `close`!='1' ORDER BY `time` DESC LIMIT 10");
     $i = 0;
-    while ($arr = mysql_fetch_array($req)) {
-        $q3 = mysql_query("select `id`, `refid`, `text` from `forum` where type='r' and id='" . $arr['refid'] . "'");
-        $razd = mysql_fetch_array($q3);
-        $q4 = mysql_query("select `id`, `refid`, `text` from `forum` where type='f' and id='" . $razd['refid'] . "'");
-        $frm = mysql_fetch_array($q4);
-        $nikuser = mysql_query("SELECT `from`, `time` FROM `forum` WHERE `type` = 'm' AND `close` != '1' AND `refid` = '" . $arr['id'] . "'ORDER BY time DESC");
-        $colmes1 = mysql_num_rows($nikuser);
+    while ($arr = $req->fetch()) {
+        $q3 = db_query("select `id`, `refid`, `text` from `forum` where type='r' and id=?", array ($arr['refid']));
+        $razd = $q3->fetch();
+        $q4 = db_query("select `id`, `refid`, `text` from `forum` where type='f' and id=?", array ($razd['refid']));
+        $frm = $q4->fetch();
+        $nikuser = db_query("SELECT `from`, `time` FROM `forum` WHERE `type` = 'm' AND `close` != '1' AND `refid` = ?ORDER BY time DESC", array ($arr['id']));
+        $colmes1 = $nikuser->rowCount();
         $cpg = ceil($colmes1 / $kmess);
-        $nam = mysql_fetch_array($nikuser);
+        $nam = $nikuser->fetch();
         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
         echo '<img src="../images/' . ($arr['edit'] == 1 ? 'tz' : 'np') . '.gif" alt=""/>';
         if ($arr['realid'] == 1)

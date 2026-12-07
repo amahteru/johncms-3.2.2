@@ -114,8 +114,8 @@ $headmod = $id ? 'forum,' . $id : 'forum';
 if (empty($id)) {
     $textl = 'Форум';
 } else {
-    $req = mysql_query("SELECT `text` FROM `forum` WHERE `id`= '" . $id . "' LIMIT 1;");
-    $res = mysql_fetch_assoc($req);
+    $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
+    $res = $req->fetch();
     $hdr = strtr($res['text'], array (
         '&quot;' => '',
         '&amp;' => '',
@@ -172,8 +172,8 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
             $_SESSION['uppost'] = 0;
     }
     if ($id) {
-        $type = mysql_query("SELECT * FROM `forum` WHERE `id`= '" . $id . "' LIMIT 1");
-        $type1 = mysql_fetch_assoc($type);
+        $type = db_query("SELECT * FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
+        $type1 = $type->fetch();
         $tip = $type1['type'];
         switch ($tip) {
             case 'f':
@@ -184,12 +184,12 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 echo '<div class="phdr">';
                 echo '<a href="index.php">Форум</a> &gt;&gt; <b>' . $type1['text'] . '</b>';
                 echo '</div>';
-                $req = mysql_query("SELECT `id`, `text`, `soft` FROM `forum` WHERE `type`='r' AND `refid`='$id' ORDER BY `realid`");
-                $total = mysql_num_rows($req);
+                $req = db_query("SELECT `id`, `text`, `soft` FROM `forum` WHERE `type`='r' AND `refid`=? ORDER BY `realid`", array ($id));
+                $total = $req->rowCount();
                 $i = 0;
-                while ($res = mysql_fetch_assoc($req)) {
+                while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-                    $coltem = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = '" . $res['id'] . "'"), 0);
+                    $coltem = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ?", array ($res['id']))->fetchColumn();
                     echo '<a href="?id=' . $res['id'] . '">' . $res['text'] . '</a>';
                     if ($coltem)
                         echo " [$coltem]";
@@ -209,24 +209,24 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 ////////////////////////////////////////////////////////////
                 // Ссылка на непрочитанное
                 forum_new(1);
-                $qz = mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `refid`='$id'" . ($rights >= 7 ? '' : " AND `close`!='1'"));
-                $coltem = mysql_result($qz, 0);
-                $forum = mysql_query("SELECT * FROM `forum` WHERE `type`='f' AND `id`='" . $type1['refid'] . "'");
-                $forum1 = mysql_fetch_assoc($forum);
+                $qz = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `refid`=?" . ($rights >= 7 ? '' : " AND `close`!='1'"), array ($id));
+                $coltem = $qz->fetchColumn();
+                $forum = db_query("SELECT * FROM `forum` WHERE `type`='f' AND `id`=?", array ($type1['refid']));
+                $forum1 = $forum->fetch();
                 echo '<div class="phdr">';
                 echo '<a href="index.php">Форум</a> &gt;&gt; <a href="index.php?id=' . $type1['refid'] . '">' . $forum1['text'] . '</a> &gt;&gt; <b>' . $type1['text'] . '</b>';
                 echo '</div>';
                 if ($user_id && empty($ban['1']) && empty($ban['11'])) {
                     echo '<div class="gmenu"><form action="index.php?act=nt&amp;id=' . $id . '" method="post"><input type="submit" value="Новая тема" /></form></div>';
                 }
-                $q1 = mysql_query("SELECT * FROM `forum` WHERE `type`='t'" . ($rights >= 7 ? '' : " AND `close`!='1'") . " AND `refid`='$id' ORDER BY `vip` DESC, `time` DESC LIMIT $start, $kmess");
+                $q1 = db_query("SELECT * FROM `forum` WHERE `type`='t'" . ($rights >= 7 ? '' : " AND `close`!='1'") . " AND `refid`=? ORDER BY `vip` DESC, `time` DESC LIMIT " . $start . ", " . $kmess, array ($id));
                 $i = 0;
-                while ($mass = mysql_fetch_assoc($q1)) {
+                while ($mass = $q1->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-                    $nikuser = mysql_query("SELECT `from` FROM `forum` WHERE `type` = 'm' AND `close` != '1' AND `refid` = '" . $mass['id'] . "' ORDER BY `time` DESC LIMIT 1");
-                    $nam = mysql_fetch_assoc($nikuser);
-                    $colmes = mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type`='m' AND `refid`='" . $mass['id'] . "'" . ($rights >= 7 ? '' : " AND `close` != '1'"));
-                    $colmes1 = mysql_result($colmes, 0);
+                    $nikuser = db_query("SELECT `from` FROM `forum` WHERE `type` = 'm' AND `close` != '1' AND `refid` = ? ORDER BY `time` DESC LIMIT 1", array ($mass['id']));
+                    $nam = $nikuser->fetch();
+                    $colmes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='m' AND `refid`=?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($mass['id']));
+                    $colmes1 = $colmes->fetchColumn();
                     $cpg = ceil($colmes1 / $kmess);
                     // Выводим список тем
                     if ($mass['vip'] == 1) {
@@ -236,7 +236,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     } elseif ($mass['close'] == 1) {
                         echo '<img src="../theme/' . $set_user['skin'] . '/images/dl.gif" alt=""/>';
                     } else {
-                        $np = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_rdm` WHERE `time` > '" . $mass['time'] . "' AND `topic_id` = '" . $mass['id'] . "' AND `user_id`='$user_id'"), 0);
+                        $np = db_query("SELECT COUNT(*) FROM `cms_forum_rdm` WHERE `time` > ? AND `topic_id` = ? AND `user_id`=?", array ($mass['time'], $mass['id'], $user_id))->fetchColumn();
                         echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($np ? 'op' : 'np') . '.gif" alt=""/>';
                     }
                     if ($mass['realid'] == 1)
@@ -285,14 +285,14 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 if ($user_id && !$filter) {
                     // Фиксация факта прочтения топика
-                    $req = mysql_query("SELECT * FROM `cms_forum_rdm` WHERE `topic_id` = '$id' AND `user_id` = '$user_id' LIMIT 1");
-                    if (mysql_num_rows($req) > 0) {
-                        $res = mysql_fetch_assoc($req);
+                    $req = db_query("SELECT * FROM `cms_forum_rdm` WHERE `topic_id` = ? AND `user_id` = ? LIMIT 1", array ($id, $user_id));
+                    if ($req->rowCount() > 0) {
+                        $res = $req->fetch();
                         if ($type1['time'] > $res['time'])
-                            mysql_query("UPDATE `cms_forum_rdm` SET `time` = '$realtime' WHERE `topic_id`='$id' AND `user_id` = '$user_id'");
+                            db_query("UPDATE `cms_forum_rdm` SET `time` = ? WHERE `topic_id`=? AND `user_id` = ?", array ($realtime, $id, $user_id));
                     } else {
                         // Ставим метку о прочтении
-                        mysql_query("INSERT INTO `cms_forum_rdm` SET  `topic_id` = '$id', `user_id` = '$user_id', `time` = '$realtime'");
+                        db_query("INSERT INTO `cms_forum_rdm` SET  `topic_id` = ?, `user_id` = ?, `time` = ?", array ($id, $user_id, $realtime));
                     }
                 }
                 // Ссылка на непрочитанное
@@ -303,10 +303,10 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     exit;
                 }
                 // Счетчик постов темы
-                $colmes = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type`='m'$sql AND `refid`='$id'" . ($rights >= 7 ? '' : " AND `close` != '1'")), 0);
+                $colmes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='m'" . $sql . " AND `refid`=?" . ($rights >= 7 ? '' : " AND `close` != '1'"), array ($id))->fetchColumn();
                 // Панель навигации
-                $razd = mysql_fetch_assoc(mysql_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `id` = '" . $type1['refid'] . "' LIMIT 1"));
-                $frm = mysql_fetch_assoc(mysql_query("SELECT `id`, `text` FROM `forum` WHERE `id` = '" . $razd['refid'] . "' LIMIT 1"));
+                $razd = db_query("SELECT `id`, `refid`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($type1['refid']))->fetch();
+                $frm = db_query("SELECT `id`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($razd['refid']))->fetch();
                 echo '<div class="phdr"><a href="index.php">Форум</a> &gt;&gt; <a href="index.php?id=' . $frm['id'] . '">' . $frm['text'] . '</a> &gt;&gt; <a href="index.php?id=' . $razd['id'] . '">' . $razd['text'] . '</a></div>';
                 // Выводим название топика
                 echo '<div class="phdr"><a name="up" id="up"></a><a href="#down"><img src="../theme/' . $set_user['skin'] . '/images/down.png" alt="Вниз" width="20" height="10" border="0"/></a>&nbsp;&nbsp;<b>' . $type1['text'] .
@@ -325,14 +325,14 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 if ($type1['realid']) {
                     if (isset($_GET['clip']))
                         $clip_forum = '&amp;clip';
-                    $vote_user = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `user`='$user_id' AND `topic`='$id'"), 0);
-                    $topic_vote = mysql_fetch_assoc(mysql_query("SELECT `name`, `time`, `count` FROM `forum_vote` WHERE `type`='1' AND `topic`='$id' LIMIT 1"));
+                    $vote_user = db_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `user`=? AND `topic`=?", array ($user_id, $id))->fetchColumn();
+                    $topic_vote = db_query("SELECT `name`, `time`, `count` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
                     echo '<div  class="gmenu"><b>' . checkout($topic_vote['name']) . '</b><br />';
-                    $vote_result = mysql_query("SELECT `id`, `name`, `count` FROM `forum_vote` WHERE `type`='2' AND `topic`='" . $id . "' ORDER BY `id` ASC");
+                    $vote_result = db_query("SELECT `id`, `name`, `count` FROM `forum_vote` WHERE `type`='2' AND `topic`=? ORDER BY `id` ASC", array ($id));
                     if (!isset($_GET['vote_result']) && $user_id && $vote_user == 0) {
                         // Выводим форму с опросами
                         echo '<form action="index.php?act=vote&amp;id=' . $id . '" method="post">';
-                        while ($vote = mysql_fetch_assoc($vote_result)) {
+                        while ($vote = $vote_result->fetch()) {
                             echo '<input type="radio" value="' . $vote['id'] . '" name="vote"/> ' . checkout($vote['name']) . '<br />';
                         }
                         echo '<p><input type="submit" name="submit" value="Голосовать"/><br /><a href="index.php?id=' . $id . '&amp;start=' . $start . '&amp;vote_result' . $clip_forum .
@@ -340,7 +340,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     } else {
                         // Выводим результаты голосования
                         echo '<small>';
-                        while ($vote = mysql_fetch_assoc($vote_result)) {
+                        while ($vote = $vote_result->fetch()) {
                             $count_vote = $topic_vote['count'] ? round(100 / $topic_vote['count'] * $vote['count']) : 0;
                             echo checkout($vote['name']) . ' [' . $vote['count'] . ']<br />';
                             echo '<img src="vote_img.php?img=' . $count_vote . '" alt="Рейтинг: ' . $count_vote . '%" /><br />';
@@ -359,11 +359,10 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 // Фиксация первого поста в теме                          //
                 ////////////////////////////////////////////////////////////
                 if (($set_forum['postclip'] == 2 && ($set_forum['upfp'] ? $start < (ceil($colmes - $kmess)) : $start > 0)) || isset($_GET['clip'])) {
-                    $postreq = mysql_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
+                    $postreq = db_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
                     FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
-                    WHERE `forum`.`type` = 'm' AND `forum`.`refid` = '$id'"
-                        . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . " ORDER BY `forum`.`id` LIMIT 1");
-                    $postres = mysql_fetch_assoc($postreq);
+                    WHERE `forum`.`type` = 'm' AND `forum`.`refid` = ?" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . " ORDER BY `forum`.`id` LIMIT 1", array ($id));
+                    $postres = $postreq->fetch();
                     echo '<div class="clip">';
                     if ($postres['sex'])
                         echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($postres['sex'] == 'm' ? 'm' : 'f') . ($postres['datereg'] > $realtime - 86400 ? '_new.gif" width="14"' : '.gif" width="10"') . ' height="10"/>&nbsp;';
@@ -401,10 +400,9 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 else
                     $order = ((empty($_SESSION['uppost'])) || ($_SESSION['uppost'] == 0)) ? 'ASC' : 'DESC';
                 // Запрос в базу
-                $req = mysql_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
+                $req = db_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
                 FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
-                WHERE `forum`.`type` = 'm' AND `forum`.`refid` = '$id'"
-                    . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . "$sql ORDER BY `forum`.`id` $order LIMIT $start, $kmess");
+                WHERE `forum`.`type` = 'm' AND `forum`.`refid` = ?" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . $sql . " ORDER BY `forum`.`id` " . $order . " LIMIT " . $start . ", " . $kmess, array ($id));
                 // Верхнее поле "Написать"
                 if (($user_id && !$type1['edit'] && $set_forum['upfp']) || ($rights >= 7 && $set_forum['upfp'])) {
                     echo '<div class="gmenu"><form action="index.php?act=say&amp;id=' . $id . '" method="post">';
@@ -420,7 +418,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 if ($rights == 3 || $rights >= 6)
                     echo '<form action="index.php?act=massdel" method="post">';
                 $i = 1;
-                while ($res = mysql_fetch_assoc($req)) {
+                while ($res = $req->fetch()) {
                     if ($res['close'])
                         echo '<div class="rmenu">';
                     else
@@ -500,9 +498,9 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '<br /><span class="gray"><small>Изм. <b>' . $res['edit'] . '</b> (' . $dizm . ') <b>[' . $res['kedit'] . ']</b></small></span>';
                     }
                     // Если есть прикрепленный файл, выводим его описание
-                    $freq = mysql_query("SELECT * FROM `cms_forum_files` WHERE `post` = '" . $res['id'] . "'");
-                    if (mysql_num_rows($freq) > 0) {
-                        $fres = mysql_fetch_assoc($freq);
+                    $freq = db_query("SELECT * FROM `cms_forum_files` WHERE `post` = ?", array ($res['id']));
+                    if ($freq->rowCount() > 0) {
+                        $fres = $freq->fetch();
                         $fls = round(filesize('./files/' . $fres['filename']) / 1024, 2);
                         echo '<br /><span class="gray">Прикреплённый файл:';
                         // Предпросмотр изображений
@@ -590,8 +588,8 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 if ($user_id) {
                     $onltime = $realtime - 300;
-                    $online_u = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > $onltime AND `place` = 'forum,$id'"), 0);
-                    $online_g = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > $onltime AND `place` = 'forum,$id'"), 0);
+                    $online_u = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id))->fetchColumn();
+                    $online_g = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id))->fetchColumn();
                     echo '<a href="index.php?act=who&amp;id=' . $id . '">Кто здесь?&nbsp;(' . $online_u . '&nbsp;/&nbsp;' . $online_g . ')</a><br/>';
                 }
                 if ($filter)
@@ -612,11 +610,11 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
         forum_new(1);
         echo '<div class="phdr">';
         echo '<b>Форум</b></div>';
-        $req = mysql_query("SELECT `id`, `text`, `soft` FROM `forum` WHERE `type`='f' ORDER BY `realid`");
+        $req = db_query("SELECT `id`, `text`, `soft` FROM `forum` WHERE `type`='f' ORDER BY `realid`");
         $i = 0;
-        while ($res = mysql_fetch_array($req)) {
+        while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-            $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type`='r' and `refid`='" . $res['id'] . "'"), 0);
+            $count = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='r' and `refid`=?", array ($res['id']))->fetchColumn();
             echo '<a href="index.php?id=' . $res['id'] . '">' . $res['text'] . '</a> [' . $count . ']';
             if (!empty($res['soft']))
                 echo '<div class="sub"><span class="gray">' . $res['soft'] . '</span></div>';
@@ -624,8 +622,8 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
             ++$i;
         }
         $onltime = $realtime - 300;
-        $online_u = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > $onltime AND `place` LIKE 'forum%'"), 0);
-        $online_g = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > $onltime AND `place` LIKE 'forum%'"), 0);
+        $online_u = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%'")->fetchColumn();
+        $online_g = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > " . $onltime . " AND `place` LIKE 'forum%'")->fetchColumn();
         echo '<div class="phdr">' . ($user_id ? '<a href="index.php?act=who">Кто в форуме</a>' : 'Кто в форуме') . '&nbsp;(' . $online_u . '&nbsp;/&nbsp;' . $online_g . ')</div>';
         unset($_SESSION['fsort_id']);
         unset($_SESSION['fsort_users']);
@@ -636,26 +634,26 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
     ////////////////////////////////////////////////////////////
     $sql = ($rights == 9) ? "" : " AND `del` != '1'";
     if ($id && $tip == 'f') {
-        $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `cat` = '$id'" . $sql), 0);
+        $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `cat` = ?" . $sql, array ($id))->fetchColumn();
         if ($count > 0)
             echo '<p><a href="index.php?act=files&amp;c=' . $id . '">Файлы раздела</a>&nbsp;(' . $count . ')</p>';
         else
             echo '<p>Прикрепленных файлов нет</p>';
     } elseif ($id && $tip == 'r') {
-        $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `subcat` = '$id'" . $sql), 0);
+        $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `subcat` = ?" . $sql, array ($id))->fetchColumn();
         if ($count > 0)
             echo '<p><a href="index.php?act=files&amp;s=' . $id . '">Файлы подраздела</a>&nbsp;(' . $count . ')</p>';
         else
             echo '<p>Прикрепленных файлов нет</p>';
     } elseif ($id && $tip == 't') {
-        $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `topic` = '$id'" . $sql), 0);
+        $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `topic` = ?" . $sql, array ($id))->fetchColumn();
         if ($count > 0)
             echo '<p><a href="index.php?act=files&amp;t=' . $id . '">Файлы топика</a>&nbsp;(' . $count . ')</p>';
         else
             echo '<p>Прикрепленных файлов нет</p>';
     } else {
         $sql = ($rights == 9) ? '' : " WHERE `del` != '1'";
-        $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_forum_files`" . $sql), 0);
+        $count = db_query("SELECT COUNT(*) FROM `cms_forum_files`" . $sql)->fetchColumn();
         if ($count > 0)
             echo '<p><a href="index.php?act=files">Файлы форума</a>&nbsp;(' . $count . ')</p>';
         else
