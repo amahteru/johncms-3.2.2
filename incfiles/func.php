@@ -191,8 +191,10 @@ function wch($id = false, $mod = false) {
 ////////////////////////////////////////////////////////////
 // Статистика Чата                                        //
 ////////////////////////////////////////////////////////////
-//TODO: Написать функцию статистики Чата
-return 0; }
+    global $realtime;
+    $place = $mod ? "LIKE 'chat%'" : "= 'chat," . intval($id) . "'";
+    return mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` >= '" . ($realtime - 300) . "' AND `place` $place"), 0);
+}
 
 function gbook($mod = 0) {
     ////////////////////////////////////////////////////////////

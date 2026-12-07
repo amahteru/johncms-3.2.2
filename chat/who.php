@@ -19,6 +19,8 @@ define('_IN_JOHNCMS', 1);
 $textl = 'Кто в чате';
 $headmod = "chat";
 require_once ("../incfiles/core.php");
+if ($user_id && strpos($datauser['place'], 'chat,') === 0)
+    $headmod = $datauser['place'];
 require_once ("../incfiles/head.php");
 
 if (!empty ($_SESSION['uid'])) {
@@ -33,37 +35,28 @@ if (!empty ($_SESSION['uid'])) {
         }
         echo "Кто в комнате <font color='" . $cntem . "'>$ms[text]</font><hr/>";
         $onltime = $realtime - 300;
-        $whr = "chat,$id";
-        $q = @ mysql_query("select * from `users` where  lastdate>='" . intval($onltime) . "';");
+        $i = 0;
+        $q = mysql_query("SELECT * FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat,$id'");
         while ($arr = mysql_fetch_array($q)) {
-            $wh = mysql_query("select * from `count` where name='" . $arr['name'] . "' order by time desc ;");
-            while ($wh1 = mysql_fetch_array($wh)) {
-                $wh2[] = $wh1['where'];
-            }
-            $wher = $wh2[0];
-            $wh2 = array();
-
-            if ($wher == $whr) {
-                if ($ms['dpar'] != "in") {
-                    echo "<b>$arr[name]</b>";
-                    switch ($arr['rights']) {
-                        case 7 :
-                            echo ' Adm ';
-                            break;
-                        case 6 :
-                            echo ' Smd ';
-                            break;
-                        case 2 :
-                            echo ' Mod ';
-                            break;
-                        case 1 :
-                            echo ' Kil ';
-                            break;
-                    }
-                    echo "<br/>";
+            if ($ms['dpar'] != "in") {
+                echo "<b>$arr[name]</b>";
+                switch ($arr['rights']) {
+                    case 7 :
+                        echo ' Adm ';
+                        break;
+                    case 6 :
+                        echo ' Smd ';
+                        break;
+                    case 2 :
+                        echo ' Mod ';
+                        break;
+                    case 1 :
+                        echo ' Kil ';
+                        break;
                 }
-                $i++;
+                echo "<br/>";
             }
+            $i++;
         }
         echo "<hr/>В комнате $i человек<br/>";
         echo "<a href='index.php?id=" . $id . "'>Назад</a><br/>";
@@ -71,20 +64,12 @@ if (!empty ($_SESSION['uid'])) {
     else {
         echo "В прихожей:<br/>";
         $onltime = $realtime - 300;
-        $wc = "chat";
-        $q1 = @ mysql_query("select * from `users` where  lastdate>='" . intval($onltime) . "';");
+        $uz = array();
+        $q1 = mysql_query("SELECT `name` FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat'");
         while ($arr1 = mysql_fetch_array($q1)) {
-            $wh = mysql_query("select * from `count` where name='" . $arr1['name'] . "' order by time desc ;");
-            while ($wh1 = mysql_fetch_array($wh)) {
-                $wh2[] = $wh1['where'];
-            }
-            $wher = $wh2[0];
-            $wh2 = array();
-            if ($wher == $wc) {
-                $uz[] = $arr1['name'];
-            }
+            $uz[] = $arr1['name'];
         }
-        $c = count($uz ?? array());
+        $c = count($uz);
         if ($c != 0) {
             $uz1 = implode(",", $uz);
             echo "$uz1<br/>";
@@ -97,18 +82,9 @@ if (!empty ($_SESSION['uid'])) {
         while ($mass = mysql_fetch_array($kom)) {
             echo "<a href='index.php?id=" . $mass['id'] . "'><font color='" . $cntem . "'>$mass[text]</font></a><br/>";
 
-            $whr = "chat,$mass[id]";
-            $q = @ mysql_query("select * from `users` where  lastdate>='" . intval($onltime) . "';");
+            $q = mysql_query("SELECT `name` FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat,$mass[id]'");
             while ($arr = mysql_fetch_array($q)) {
-                $wh = mysql_query("select * from `count` where name='" . $arr['name'] . "' order by time desc ;");
-                while ($wh1 = mysql_fetch_array($wh)) {
-                    $wh2[] = $wh1['where'];
-                }
-                $wher = $wh2[0];
-                $wh2 = array();
-                if ($wher == $whr) {
-                    $uz[] = $arr['name'];
-                }
+                $uz[] = $arr['name'];
             }
             $c = count($uz);
             if ($c != 0) {

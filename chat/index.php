@@ -51,12 +51,9 @@ if (empty ($set_chat)) {
 
 // Фиксируем местонахождение пользователя
 $where = !empty ($id) ? 'chat,' . $id : 'chat';
-mysql_query("INSERT INTO `count` SET
-	`ip`='" . $ipp . "',
-	`browser`='" . mysql_real_escape_string($agn) . "',
-	`time`='" . $realtime . "',
-	`where`='" . $where . "',
-	`name`='" . $login . "';");
+$headmod = $where;
+if ($user_id)
+    mysql_query("UPDATE `users` SET `place` = '$where', `lastdate` = '$realtime' WHERE `id` = '$user_id'");
 
 switch ($act) {
     case "room" :
