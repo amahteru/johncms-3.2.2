@@ -32,7 +32,7 @@ while ($f = readdir($o)) {
         $b[] = $f1;
     }
 }
-$tt = count($a);
+$tt = count($a ?? array());
 if (!in_array($n, $b)) {
     require_once ("../incfiles/head.php");
     echo "Ошибка!<br/><a href='?'>В форум</a><br/>";

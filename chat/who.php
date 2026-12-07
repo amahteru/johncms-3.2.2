@@ -84,7 +84,7 @@ if (!empty ($_SESSION['uid'])) {
                 $uz[] = $arr1['name'];
             }
         }
-        $c = count($uz);
+        $c = count($uz ?? array());
         if ($c != 0) {
             $uz1 = implode(",", $uz);
             echo "$uz1<br/>";

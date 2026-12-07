@@ -37,14 +37,14 @@ else
     $start = $_GET['start'];
 
 while ($array = mysql_fetch_array($psk)) {
-    if (stristr($array [name], $srh)) {
-        $res[] = "Найдено по названию:<br/><a href='?act=view&amp;file=" . $array [id] . "'>$array[name]</a><br/>";
+    if (stristr($array ['name'], $srh)) {
+        $res[] = "Найдено по названию:<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
     }
-    if (stristr($array [text], $srh)) {
-        $res[] = "Найдено по описанию:<br/><a href='?act=view&amp;file=" . $array [id] . "'>$array[name]</a><br/>$array[text]<br/>";
+    if (stristr($array ['text'], $srh)) {
+        $res[] = "Найдено по описанию:<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>$array[text]<br/>";
     }
 }
-$g = count($res);
+$g = count($res ?? array());
 if ($g == 0) {
     echo "<br/>По вашему запросу ничего не найдено<br/>";
 }

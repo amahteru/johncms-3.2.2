@@ -24,7 +24,7 @@ while ($tt = readdir($delf)) {
     }
 }
 closedir($delf);
-$totalt = count($tm);
+$totalt = count($tm ?? array());
 for ($it = 0; $it < $totalt; $it++) {
     $filtime[$it] = filemtime("temtemp/$tm[$it]");
     $tim = time();

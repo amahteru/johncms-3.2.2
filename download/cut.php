@@ -25,7 +25,7 @@ while ($muzd = readdir($delmp3)) {
     }
 }
 closedir($delmp3);
-$totalmp = count($mp);
+$totalmp = count($mp ?? array());
 for ($imp = 0; $imp < $totalmp; $imp++) {
     $filtime[$imp] = filemtime("$filesroot/mp3temp/$mp[$imp]");
     $tim = time();

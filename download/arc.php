@@ -38,23 +38,16 @@ if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
     require_once ('../incfiles/end.php');
     exit;
 }
-$zip = new PclZip("$adrfile[adres]/$adrfile[name]");
-
-if (($list = $zip->listContent()) == 0) {
-    die("Ошибка: " . $zip->errorInfo(true));
+$zip = new ZipArchive();
+if ($zip->open("$adrfile[adres]/$adrfile[name]") !== true) {
+    die("Ошибка: не удалось открыть архив");
 }
-for ($i = 0; $i < sizeof($list); $i++) {
-    for (reset($list[$i]); $key = key($list[$i]); next($list[$i])) {
-        $zfilesize = strstr($listcontent, "--size");
-        $zfilesize = str_replace('--size:', '', $zfilesize);
-        $zfilesize = $zfilesize . '|';
-        $sizelist .= "$zfilesize";
-        $listcontent = "[$i]--$key:" . $list[$i][$key] . "";
-        $zfile = strstr($listcontent, "--filename");
-        $zfile = str_replace('--filename:', '', $zfile);
-        $zfile = $zfile . '|';
-        $savelist .= "$zfile";
-    }
+$sizelist = '';
+$savelist = '';
+for ($i = 0; $i < $zip->numFiles; $i++) {
+    $stat = $zip->statIndex($i);
+    $sizelist .= $stat['size'] . '|';
+    $savelist .= $stat['name'] . '|';
 }
 $sizefiles2 = explode("|", $sizelist);
 $sizelist2 = array_sum($sizefiles2);
@@ -70,9 +63,7 @@ $zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
 $tfl = strtolower(format($fname));
 $df = array("asp", "aspx", "shtml", "htd", "php", "php3", "php4", "php5", "phtml", "htt", "cfm", "tpl", "dtd", "hta", "pl", "js", "jsp");
 if (!in_array($tfl, $df)) {
-    $content = $zip->extract(PCLZIP_OPT_BY_NAME, $path, PCLZIP_OPT_EXTRACT_AS_STRING);
-    $content1 = $zip->extract(PCLZIP_OPT_BY_NAME, $open, PCLZIP_OPT_EXTRACT_IN_OUTPUT);
-    $content = $content[0]['content'];
+    $content = $zip->getFromName($path);
     $FileName = "$filesroot/arctemp/$fname";
     $fid = @ fopen($FileName, "wb");
     if ($fid) {

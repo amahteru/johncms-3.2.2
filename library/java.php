@@ -60,9 +60,18 @@ TCBR-Platform: Generic version (all phones)';
         fclose($files);
 
         // Создаем архив
-        require_once ('../incfiles/class_pclzip.php');
-        $archive = new PclZip('files/' . $id . '.jar');
-        $list = $archive->create('java', PCLZIP_OPT_REMOVE_PATH, 'java');
+        $archive = new ZipArchive();
+        if ($archive->open('files/' . $id . '.jar', ZipArchive::CREATE) === true) {
+            $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('java', FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
+            foreach ($items as $item) {
+                $name = str_replace('\\', '/', substr($item->getPathname(), strlen('java') + 1));
+                if ($item->isDir())
+                    $archive->addEmptyDir($name);
+                else
+                    $archive->addFile($item->getPathname(), $name);
+            }
+            $archive->close();
+        }
         if (!file_exists('files/' . $id . '.jar')) {
             echo '<p>Ошибка создания JAR файла</p>';
             require_once ("../incfiles/end.php");

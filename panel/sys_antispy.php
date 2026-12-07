@@ -151,7 +151,7 @@ class scaner {
         '../incfiles/char.php',
         '../incfiles/class_ipinit.php',
         '../incfiles/class_mainpage.php',
-        '../incfiles/class_pclzip.php',
+        '../incfiles/mysql_compat.php',
         '../incfiles/class_upload.php',
         '../incfiles/core.php',
         '../incfiles/db.php',

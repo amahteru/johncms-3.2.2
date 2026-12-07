@@ -157,7 +157,7 @@ else {
                     }
                 }
                 closedir($delimag);
-                $totalim = count($im);
+                $totalim = count($im ?? array());
                 for ($imi = 0; $imi < $totalim; $imi++) {
                     $filtime[$imi] = filemtime("temp/$im[$imi]");
                     $tim = time();

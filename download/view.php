@@ -24,7 +24,7 @@ while ($imd = readdir($delimag)) {
     }
 }
 closedir($delimag);
-$totalim = count($im);
+$totalim = count($im ?? array());
 for ($imi = 0; $imi < $totalim; $imi++) {
     $filtime[$imi] = filemtime("$filesroot/graftemp/$im[$imi]");
     $tim = time();
@@ -238,7 +238,7 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
             }
         }
 
-        $it = count($arr);
+        $it = count($arr ?? array());
         $ii = rand(0, $it - 1);
         $fontus = "$filesroot/fonts/$arr[$ii]";
         $font_size = ceil(($width + $height) / 15);
