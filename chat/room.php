@@ -19,8 +19,8 @@ defined('_IN_JOHNCMS') or die('Error:restricted access');
 ////////////////////////////////////////////////////////////
 // Комнаты Чата                                           //
 ////////////////////////////////////////////////////////////
-$type = mysql_query("SELECT * FROM `chat` WHERE `id`= '$id' LIMIT 1");
-$type1 = mysql_fetch_array($type);
+$type = db_query("SELECT * FROM `chat` WHERE `id`= ? LIMIT 1", array ($id));
+$type1 = $type->fetch();
 $tip = $type1['type'];
 switch ($tip) {
     case "r" :
@@ -37,18 +37,18 @@ switch ($tip) {
             }
         }
         if ($type1['dpar'] == "vik") {
-            $prvik = mysql_query("select * from `chat` where dpar='vop' and type='m';");
-            $prvik1 = mysql_num_rows($prvik);
+            $prvik = db_query("select * from `chat` where dpar='vop' and type='m'");
+            $prvik1 = $prvik->rowCount();
             if ($prvik1 == "0") {
-                mysql_query("INSERT INTO `chat` VALUES(
-'0', '" . $id . "','', 'm', '" . $realtime . "','Умник','','vop','Начинаем Викторину', '127.0.0.1', 'Nokia3310','','5');");
+                db_query("INSERT INTO `chat` VALUES(
+'0', ?,'', 'm', ?,'Умник','','vop','Начинаем Викторину', '127.0.0.1', 'Nokia3310','','5')", array ($id, $realtime));
             }
-            $protv = mysql_query("select * from `chat` where dpar='vop' and type='m' order by time desc;");
-            while ($protv1 = mysql_fetch_array($protv)) {
+            $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
+            while ($protv1 = $protv->fetch()) {
                 $prr[] = $protv1['id'];
             }
-            $pro = mysql_query("select * from `chat` where dpar='vop' and type='m' and id='" . $prr[0] . "';");
-            $prov = mysql_fetch_array($pro);
+            $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
+            $prov = $pro->fetch();
             $prr = array();
 
             ////////////////////////////////////////////////////////////
@@ -57,8 +57,8 @@ switch ($tip) {
             if ($prov['otv'] == "2" && $prov['time'] < intval($realtime - 50))                // Время ожидания от начала до первой подсказки
 
                 {
-                $vopr = mysql_query("select * from `vik` where id='" . $prov['realid'] . "';");
-                $vopr1 = mysql_fetch_array($vopr);
+                $vopr = db_query("select * from `vik` where id=?", array ($prov['realid']));
+                $vopr1 = $vopr->fetch();
                 $ans = $vopr1['otvet'];
                 $b = mb_strlen($ans);
                 if ($b < 4) {
@@ -72,9 +72,9 @@ switch ($tip) {
                 for ($i = $d; $i < $b;++$i) {
                     $c = "$c*";
                 }
-                mysql_query("INSERT INTO `chat` VALUES(
-'0', '" . $id . "','', 'm','" . $realtime . "','Умник','','', 'Подсказка " . $c . "', '127.0.0.1', 'Nokia3310', '', '');");
-                mysql_query("update `chat` set otv='" . $e . "' where id='" . $prov['id'] . "';");
+                db_query("INSERT INTO `chat` VALUES(
+'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'П' . 'о' . 'д' . 'с' . 'к' . 'а' . 'з' . 'к' . 'а' . ' ' . $c));
+                db_query("update `chat` set otv=? where id=?", array ($e, $prov['id']));
             }
 
             ////////////////////////////////////////////////////////////
@@ -83,8 +83,8 @@ switch ($tip) {
             if ($prov['otv'] == "3" && $prov['time'] < intval($realtime - 100))                // Время ожидания от начала до второй подсказки
 
                 {
-                $vopr = mysql_query("select * from `vik` where id='" . $prov['realid'] . "';");
-                $vopr1 = mysql_fetch_array($vopr);
+                $vopr = db_query("select * from `vik` where id=?", array ($prov['realid']));
+                $vopr1 = $vopr->fetch();
                 $ans = $vopr1['otvet'];
                 $b = mb_strlen($ans);
                 $d = (round($b / 3)) + 1;
@@ -94,23 +94,23 @@ switch ($tip) {
                 for ($i = $d; $i < $b;++$i) {
                     $c = "$c*";
                 }
-                mysql_query("INSERT INTO `chat` VALUES(
-'0', '" . $id . "','', 'm','" . $realtime . "','Умник','','', 'Вторая подсказка " . $c . "', '127.0.0.1', 'Nokia3310', '', '');");
-                mysql_query("update `chat` set otv='4' where id='" . $prov['id'] . "';");
+                db_query("INSERT INTO `chat` VALUES(
+'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'В' . 'т' . 'о' . 'р' . 'а' . 'я' . ' ' . 'п' . 'о' . 'д' . 'с' . 'к' . 'а' . 'з' . 'к' . 'а' . ' ' . $c));
+                db_query("update `chat` set otv='4' where id=?", array ($prov['id']));
             }
 
             if ($prov['otv'] == "5" && $prov['time'] < intval($realtime - 15))                // Пауза перед новым вопросом
 
                 {
-                $v = mysql_query("select * from `vik` ;");
-                $c = mysql_num_rows($v);
+                $v = db_query("select * from `vik` ");
+                $c = $v->rowCount();
                 $num = rand(1, $c);
-                $vik = mysql_query("select * from `vik` where id='" . $num . "';");
-                $vik1 = mysql_fetch_array($vik);
+                $vik = db_query("select * from `vik` where id=?", array ($num));
+                $vik1 = $vik->fetch();
                 $vopros = $vik1['vopros'];
                 $len = mb_strlen($vik1['otvet']);
-                mysql_query("INSERT INTO `chat` VALUES(
-'0', '" . $id . "','" . $num . "', 'm','" . $realtime . "','Умник','','vop', '<b>Вопрос: " . $vopros . " (" . $len . " букв)</b>', '127.0.0.1', 'Nokia3310', '', '2');");
+                db_query("INSERT INTO `chat` VALUES(
+'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<' . 'b' . '>' . 'В' . 'о' . 'п' . 'р' . 'о' . 'с' . ':' . ' ' . $vopros . ' ' . '(' . $len . ' ' . 'б' . 'у' . 'к' . 'в' . ')' . '<' . '/' . 'b' . '>'));
             }
 
             ////////////////////////////////////////////////////////////
@@ -121,22 +121,21 @@ switch ($tip) {
                 {
                 // Задаем вопрос в викторине
                 if ($prov['otv'] == "1") {
-                    $v = mysql_query("select * from `vik` ;");
-                    $c = mysql_num_rows($v);
+                    $v = db_query("select * from `vik` ");
+                    $c = $v->rowCount();
                     $num = rand(1, $c);
-                    $vik = mysql_query("select * from `vik` where id='" . $num . "';");
-                    $vik1 = mysql_fetch_array($vik);
+                    $vik = db_query("select * from `vik` where id=?", array ($num));
+                    $vik1 = $vik->fetch();
                     $vopros = $vik1['vopros'];
                     $len = mb_strlen($vik1['otvet']);
-                    mysql_query("INSERT INTO `chat` VALUES(
-'0', '" . $id . "','" . $num . "', 'm','" . $realtime . "','Умник','','vop', '<b>Вопрос: " . $vopros . " (" . $len .
-                    " букв)</b>', '127.0.0.1', 'Nokia3310', '', '2');");
+                    db_query("INSERT INTO `chat` VALUES(
+'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<' . 'b' . '>' . 'В' . 'о' . 'п' . 'р' . 'о' . 'с' . ':' . ' ' . $vopros . ' ' . '(' . $len . ' ' . 'б' . 'у' . 'к' . 'в' . ')' . '<' . '/' . 'b' . '>'));
                 }
                 // Если не было правильного ответа, то выводим сообшение
                 if ($prov['otv'] == "4") {
-                    mysql_query("INSERT INTO `chat` VALUES(
-'0', '" . $id . "','', 'm','" . $realtime . "','Умник','','', 'Время истекло! Вопрос не был угадан!','127.0.0.1', 'Nokia3310', '', '1');");
-                    mysql_query("update `chat` set otv='1' where id='" . $prov['id'] . "';");
+                    db_query("INSERT INTO `chat` VALUES(
+'0', ?,'', 'm',?,'Умник','','', 'Время истекло! Вопрос не был угадан!','127.0.0.1', 'Nokia3310', '', '1')", array ($id, $realtime));
+                    db_query("update `chat` set otv='1' where id=?", array ($prov['id']));
                 }
             }
         }
@@ -155,22 +154,22 @@ switch ($tip) {
         }
         echo '[2] <a href="index.php?id=' . $id . '&amp;refr=' . $refr . '" accesskey="2">Обновить</a><br/>';
         echo '<div class="title1">' . $type1['text'] . '</div>';
-        $req = mysql_query("SELECT COUNT(*) FROM `chat` WHERE `refid` = '" . $id . "' AND `type` = 'm'");
-        $colmes = mysql_result($req, 0);
-        $req = mysql_query("SELECT * FROM `chat` WHERE `refid` = '" . $id . "' AND `type` = 'm' ORDER BY `time` DESC LIMIT $start," . $set_chat['chmes']);
+        $req = db_query("SELECT COUNT(*) FROM `chat` WHERE `refid` = ? AND `type` = 'm'", array ($id));
+        $colmes = $req->fetchColumn();
+        $req = db_query("SELECT * FROM `chat` WHERE `refid` = ? AND `type` = 'm' ORDER BY `time` DESC LIMIT " . $start . "," . $set_chat['chmes'], array ($id));
         $i = 0;
         $lr = 0;
-        while ($mass = mysql_fetch_array($req)) {
-            $ign = mysql_query("SELECT COUNT(*) FROM `privat` WHERE `me` = '" . $login . "' AND `ignor` = '" . $mass['from'] . "'");
-            $ign1 = mysql_result($ign, 0);
-            $als = mysql_query("select * from `users` where name='" . $mass['from'] . "';");
-            $als1 = mysql_fetch_array($als);
+        while ($mass = $req->fetch()) {
+            $ign = db_query("SELECT COUNT(*) FROM `privat` WHERE `me` = ? AND `ignor` = ?", array ($login, $mass['from']));
+            $ign1 = $ign->fetchColumn();
+            $als = db_query("select * from `users` where name=?", array ($mass['from']));
+            $als1 = $als->fetch();
             $psw = $als1['alls'] ?? null;
             if (($mass['dpar'] != 1 || $mass['to'] == $login || $mass['from'] == $login || $rights == 9) && ($ign1 == 0 || $rights == 2 || $rights >= 6)) {
                 if ($type1['dpar'] != 'in' || $psw == $datauser['alls']) {
                     if ($mass['from'] != "Умник") {
-                        $uz = @ mysql_query("select * from `users` where name='" . $mass['from'] . "';");
-                        $mass1 = @ mysql_fetch_array($uz);
+                        $uz = db_query("select * from `users` where name=?", array ($mass['from']));
+                        $mass1 = $uz->fetch();
                     }
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     if ($mass['from'] != "Умник") {

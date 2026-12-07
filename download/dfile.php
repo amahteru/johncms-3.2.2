@@ -24,18 +24,18 @@ if ($rights == 4 || $rights >= 6) {
         exit;
     }
     $file = intval(trim($_GET['file']));
-    $file1 = mysql_query("select * from `download` where type = 'file' and id = '" . $file . "';");
-    $file2 = mysql_num_rows($file1);
-    $adrfile = mysql_fetch_array($file1);
+    $file1 = db_query("select * from `download` where type = 'file' and id = ?", array ($file));
+    $file2 = $file1->rowCount();
+    $adrfile = $file1->fetch();
     if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
         echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
-    $refd = mysql_query("select * from `download` where type = 'cat' and id = '" . $adrfile['refid'] . "';");
-    $refd1 = mysql_fetch_array($refd);
+    $refd = db_query("select * from `download` where type = 'cat' and id = ?", array ($adrfile['refid']));
+    $refd1 = $refd->fetch();
     unlink("$adrfile[adres]/$adrfile[name]");
-    mysql_query("delete from `download` where id='" . $adrfile['id'] . "' LIMIT 1;");
+    db_query("delete from `download` where id=? LIMIT 1", array ($adrfile['id']));
     echo "Файл удалён<br/>";
 }
 else {

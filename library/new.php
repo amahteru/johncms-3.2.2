@@ -18,12 +18,12 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 echo '<div class="phdr"><b>Новые статьи</b></div>';
 $old = $realtime - (3 * 24 * 3600);
-$req = mysql_query("SELECT COUNT(*) FROM `lib` WHERE `time` > '" . $old . "' AND `type` = 'bk' AND `moder` = '1'");
-$total = mysql_result($req, 0);
+$req = db_query("SELECT COUNT(*) FROM `lib` WHERE `time` > ? AND `type` = 'bk' AND `moder` = '1'", array ($old));
+$total = $req->fetchColumn();
 if ($total > 0) {
-    $req = mysql_query("SELECT * FROM `lib` WHERE `time` > '" . $old . "' AND `type` = 'bk' AND `moder` = '1' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
+    $req = db_query("SELECT * FROM `lib` WHERE `time` > ? AND `type` = 'bk' AND `moder` = '1' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($old));
     $i = 0;
-    while ($newf = mysql_fetch_array($req)) {
+    while ($newf = $req->fetch()) {
         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
         $vr = $newf['time'] + $set_user['sdvig'] * 3600;
         $vr = date("d.m.y / H:i", $vr);
@@ -34,8 +34,8 @@ if ($total > 0) {
         $dirlink = $nadir;
         $pat = "";
         while ($nadir != "0") {
-            $dnew = mysql_query("select * from `lib` where type = 'cat' and id = '" . $nadir . "';");
-            $dnew1 = mysql_fetch_array($dnew);
+            $dnew = db_query("select * from `lib` where type = 'cat' and id = ?", array ($nadir));
+            $dnew1 = $dnew->fetch();
             $pat = $dnew1['text'] . '/' . $pat;
             $nadir = $dnew1['refid'];
         }

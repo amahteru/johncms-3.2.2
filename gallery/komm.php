@@ -27,15 +27,15 @@ if (!$set['mod_gal_comm'] && $rights < 7) {
     exit;
 }
 // Запрос имени статьи
-$req = mysql_query("SELECT * FROM `gallery` WHERE `type` = 'ft' AND `id` = '" . $id . "' LIMIT 1");
-if (mysql_num_rows($req) != 1) {
+$req = db_query("SELECT * FROM `gallery` WHERE `type` = 'ft' AND `id` = ? LIMIT 1", array ($id));
+if ($req->rowCount() != 1) {
     // если статья не существует, останавливаем скрипт
     echo '<p>Не выбрано фото<br/><a href="index.php">Назад</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
-$mess = mysql_query("SELECT * FROM `gallery` WHERE `type` = 'km' AND `refid` = '" . $id . "' ORDER BY `time` DESC");
-$countm = mysql_num_rows($mess);
+$mess = db_query("SELECT * FROM `gallery` WHERE `type` = 'km' AND `refid` = ? ORDER BY `time` DESC", array ($id));
+$countm = $mess->rowCount();
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo "<a href='?act=addkomm&amp;id=" . $id . "'>Написать</a><br/>";
 }
@@ -53,7 +53,7 @@ else {
     $end = $start + $kmess;
 }
 $i = 0;
-while ($mass = mysql_fetch_array($mess)) {
+while ($mass = $mess->fetch()) {
     if ($i >= $start && $i < $end) {
         $d = $i / 2;
         $d1 = ceil($d);
@@ -65,8 +65,8 @@ while ($mass = mysql_fetch_array($mess)) {
         else {
             $div = "<div class='b'>";
         }
-        $uz = @ mysql_query("select * from `users` where name='" . $mass['avtor'] . "';");
-        $mass1 = @ mysql_fetch_array($uz);
+        $uz = db_query("select * from `users` where name=?", array ($mass['avtor']));
+        $mass1 = $uz->fetch();
         echo "$div";
         if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
             echo "<a href='../str/anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";

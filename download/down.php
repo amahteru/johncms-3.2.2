@@ -16,12 +16,12 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-$fil = mysql_query("select * from `download` where id='$id';");
-$mas = mysql_fetch_array($fil);
+$fil = db_query("select * from `download` where id=?", array ($id));
+$mas = $fil->fetch();
 if (!empty ($mas['name'])) {
     if (file_exists("$mas[adres]/$mas[name]")) {
         $sc = $mas['ip'] + 1;
-        mysql_query("update `download` set ip = '" . $sc . "' where id = '" . $id . "';");
+        db_query("update `download` set ip = ? where id = ?", array ($sc, $id));
         $_SESSION['upl'] = "";
         header("location: $mas[adres]/$mas[name]");
     }

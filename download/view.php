@@ -39,9 +39,9 @@ if ($_GET['file'] == "") {
     exit;
 }
 $file = intval(trim($_GET['file']));
-$file1 = mysql_query("select * from `download` where type = 'file' and id = '" . $file . "';");
-$file2 = mysql_num_rows($file1);
-$adrfile = mysql_fetch_array($file1);
+$file1 = db_query("select * from `download` where type = 'file' and id = ?", array ($file));
+$file2 = $file1->rowCount();
+$adrfile = $file1->fetch();
 
 if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
     echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
@@ -292,20 +292,20 @@ if ($prg == "zip") {
     echo "<a href='?act=zip&amp;file=" . $file . "'>Открыть архив</a><br/>";
 }
 if ($set['mod_down_comm'] || $rights >= 7) {
-    $totalkomm = mysql_result(mysql_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'komm' AND `refid` = '$file'"), 0);
+    $totalkomm = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'komm' AND `refid` = ?", array ($file))->fetchColumn();
     echo "<a href='?act=down&amp;id=" . $file . "'>Скачать</a><br/><a href='?act=komm&amp;id=" . $file . "'>Комментарии ($totalkomm)</a><br/>";
 }
-$dnam = mysql_query("select * from `download` where type = 'cat' and id = '" . $adrfile['refid'] . "';");
-$dnam1 = mysql_fetch_array($dnam);
+$dnam = db_query("select * from `download` where type = 'cat' and id = ?", array ($adrfile['refid']));
+$dnam1 = $dnam->fetch();
 $dirname = "$dnam1[text]";
 $dirid = "$dnam1[id]";
 $nadir = $adrfile['refid'];
 while ($nadir != "" && $nadir != "0") {
     echo "&#187;<a href='?cat=" . $nadir . "'>$dirname</a><br/>";
-    $dnamm = mysql_query("select * from `download` where type = 'cat' and id = '" . $nadir . "';");
-    $dnamm1 = mysql_fetch_array($dnamm);
-    $dnamm2 = mysql_query("select * from `download` where type = 'cat' and id = '" . $dnamm1['refid'] . "';");
-    $dnamm3 = mysql_fetch_array($dnamm2);
+    $dnamm = db_query("select * from `download` where type = 'cat' and id = ?", array ($nadir));
+    $dnamm1 = $dnamm->fetch();
+    $dnamm2 = db_query("select * from `download` where type = 'cat' and id = ?", array ($dnamm1['refid']));
+    $dnamm3 = $dnamm2->fetch();
     $nadir = $dnamm1['refid'];
     $dirname = $dnamm3['text'] ?? null;
 }

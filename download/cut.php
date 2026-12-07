@@ -40,8 +40,8 @@ if (!empty ($_POST['fid'])) {
 }
 if (!empty ($_GET['id'])) {
     $id = intval($_GET['id']);
-    $muz = mysql_query("select * from `download` where type = 'file' and id = '" . $id . "';");
-    $muz1 = mysql_fetch_array($muz);
+    $muz = db_query("select * from `download` where type = 'file' and id = ?", array ($id));
+    $muz1 = $muz->fetch();
     $mp3 = "$muz1[adres]/$muz1[name]";
     $mp3 = str_replace("../", "", $mp3);
     $mp3 = "$home/$mp3";

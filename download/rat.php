@@ -23,8 +23,8 @@ if ($_GET['id'] == "") {
     exit;
 }
 $id = intval(trim($_GET['id']));
-$typ = mysql_query("select * from `download` where id='" . $id . "';");
-$ms = mysql_fetch_array($typ);
+$typ = db_query("select * from `download` where id=?", array ($id));
+$ms = $typ->fetch();
 if ($ms['type'] != "file") {
     echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
     require_once ('../incfiles/end.php');
@@ -46,7 +46,7 @@ else {
     $rat1 = "$rat,1";
 }
 $_SESSION['rat'] = $id;
-mysql_query("update `download` set soft = '" . $rat1 . "' where id = '" . $id . "';");
+db_query("update `download` set soft = ? where id = ?", array ($rat1, $id));
 echo "Спасибо, Ваша оценка принята!<br/><a href='index.php?act=view&amp;file=" . $id . "'>К файлу</a><br/>";
 
 ?>

@@ -22,9 +22,9 @@ if (!$set['mod_chat'])
 
 echo '<div class="phdr"><b>Чат</b></div>';
 $_SESSION['intim'] = '';
-$q = mysql_query("select * from `chat` where type='r' order by realid ;");
+$q = db_query("select * from `chat` where type='r' order by realid ");
 $i = 0;
-while ($mass = mysql_fetch_array($q)) {
+while ($mass = $q->fetch()) {
     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
     echo '<a href="index.php?id=' . $mass['id'] . '">' . $mass['text'] . '</a> (' . wch($mass['id']) . ')</div>';
     ++$i;

@@ -31,8 +31,8 @@ if ($datauser['lastpost'] > ($realtime - $old)) {
     exit;
 }
 
-$typ = mysql_query("select * from `lib` where id='" . $id . "';");
-$ms = mysql_fetch_array($typ);
+$typ = db_query("select * from `lib` where id=?", array ($id));
+$ms = $typ->fetch();
 if ($id != 0 && $ms['type'] != "cat") {
     echo "Ошибка<br/><a href='index.php?'>В библиотеку</a><br/>";
     require_once ('../incfiles/end.php');
@@ -64,20 +64,18 @@ if ($ms['ip'] == 0) {
             else {
                 $md = 0;
             }
-            mysql_query("INSERT INTO `lib` SET
-			`refid` = '" . $id . "',
-			`time` = '" . $realtime . "',
+            db_query("INSERT INTO `lib` SET
+			`refid` = ?,
+			`time` = ?,
 			`type` = 'bk',
-			`name` = '" . mysql_real_escape_string(mb_substr(trim($_POST['name']), 0, 100)) . "',
-			`announce` = '" .
-            mysql_real_escape_string($anons) . "',
-			`text` = '" . mysql_real_escape_string($text) . "',
-			`avtor` = '" . $login . "',
-			`ip` = '" . $ipl . "',
-			`soft` = '" . mysql_real_escape_string($agn) . "',
-			`moder` = '" . $md .
-            "'");
-            $cid = mysql_insert_id();
+			`name` = ?,
+			`announce` = ?,
+			`text` = ?,
+			`avtor` = ?,
+			`ip` = ?,
+			`soft` = ?,
+			`moder` = ?", array ($id, $realtime, mb_substr(trim($_POST['name']), 0, 100), $anons, $text, $login, $ipl, $agn, $md));
+            $cid = $db->lastInsertId();
             if ($md == 1) {
                 echo '<p>Статья добавлена</p>';
             }
@@ -85,7 +83,7 @@ if ($ms['ip'] == 0) {
                 echo
                 '<p>Статья добавлена<br/>Спасибо за то, что нам написали.</p><p>После проверки Модератором, Ваша статья будет опубликована в библиотеке.</p>';
             }
-            mysql_query("UPDATE `users` SET `lastpost` = '" . $realtime . "' WHERE `id` = '" . $user_id . "'");
+            db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             echo '<p><a href="index.php?id=' . $cid . '">К статье</a></p>';
         }
         else {

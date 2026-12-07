@@ -23,15 +23,15 @@ if (!empty ($_SESSION['uid'])) {
         exit;
     }
     $id = intval($_GET['id']);
-    $type = mysql_query("select * from `gallery` where id='" . $id . "';");
-    $ms = mysql_fetch_array($type);
+    $type = db_query("select * from `gallery` where id=?", array ($id));
+    $ms = $type->fetch();
     if ($ms['type'] != "rz") {
         echo "Ошибка!";
         require_once ("../incfiles/end.php");
         exit;
     }
-    mysql_query("insert into `gallery` values(0,'" . $id . "','" . $realtime . "','al','" . $login . "','" . $login . "','','1','','');");
-    $al = mysql_insert_id();
+    db_query("insert into `gallery` values(0,?,?,'al',?,?,'','1','','')", array ($id, $realtime, $login, $login));
+    $al = $db->lastInsertId();
     header("location: index.php?id=$al");
 }
 else {

@@ -23,14 +23,14 @@ if ($rights >= 6) {
         exit;
     }
     $id = intval($_GET['id']);
-    $typ = mysql_query("select * from `gallery` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `gallery` where id=?", array ($id));
+    $ms = $typ->fetch();
     if ($ms['type'] != "km") {
         echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
-    mysql_query("delete from `gallery` where `id`='" . $id . "';");
+    db_query("delete from `gallery` where `id`=?", array ($id));
     header("location: index.php?act=komm&id=$ms[refid]");
 }
 else {

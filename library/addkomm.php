@@ -22,8 +22,8 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
         require_once ('../incfiles/end.php');
         exit;
     }
-    $req = mysql_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = '" . $id . "' LIMIT 1");
-    if (mysql_num_rows($req) != 1) {
+    $req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount() != 1) {
         // если статья не существует, останавливаем скрипт
         echo '<p>Не выбрана статья<br/><a href="index.php">К категориям</a></p>';
         require_once ('../incfiles/end.php');
@@ -49,21 +49,20 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
         }
         $msg = mb_substr($msg, 0, 500);
         $agn = strtok($agn, ' ');
-        mysql_query("INSERT INTO `lib` SET
-        `refid` = '" . $id . "',
-        `time` = '" . $realtime . "',
+        db_query("INSERT INTO `lib` SET
+        `refid` = ?,
+        `time` = ?,
         `type` = 'komm',
-        `avtor` = '" . $login . "',
-        `count` = '" . $user_id . "',
-        `text` = '" . $msg
-        . "',
-        `ip` = '" . $ipl . "',
-        `soft` = '" . mysql_real_escape_string($agn) . "'");
+        `avtor` = ?,
+        `count` = ?,
+        `text` = ?,
+        `ip` = ?,
+        `soft` = ?", array ($id, $realtime, $login, $user_id, $msg, $ipl, $agn));
         $fpst = $datauser['komm'] + 1;
-        mysql_query("UPDATE `users` SET
-		`komm`='" . $fpst . "',
-		`lastpost` = '" . $realtime . "'
-		WHERE `id`='" . $user_id . "'");
+        db_query("UPDATE `users` SET
+		`komm`=?,
+		`lastpost` = ?
+		WHERE `id`=?", array ($fpst, $realtime, $user_id));
         echo '<p>Комментарий успешно добавлен<br />';
     }
     else {

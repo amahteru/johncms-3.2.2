@@ -22,8 +22,8 @@ if ($rights == 5 || $rights >= 6) {
         require_once ('../incfiles/end.php');
         exit;
     }
-    $req = mysql_query("SELECT * FROM `lib` WHERE `id` = '" . $id . "'");
-    $ms = mysql_fetch_array($req);
+    $req = db_query("SELECT * FROM `lib` WHERE `id` = ?", array ($id));
+    $ms = $req->fetch();
     if (isset ($_POST['submit'])) {
         switch ($ms['type']) {
             case "bk" :
@@ -49,14 +49,13 @@ if ($rights == 5 || $rights >= 6) {
                 else {
                     $anons = mb_substr($text, 0, 100);
                 }
-                mysql_query("UPDATE `lib` SET
-				`name` = '" . mysql_real_escape_string(mb_substr(trim($_POST['name']), 0, 100)) . "',
-				`announce` = '" . mysql_real_escape_string($anons) . "',
-				`text` = '" . mysql_real_escape_string(
-                $text) . "',
-				`avtor` = '" . $autor . "',
-				`count` = '" . $count . "'
-				WHERE `id` = '" . $id . "'");
+                db_query("UPDATE `lib` SET
+				`name` = ?,
+				`announce` = ?,
+				`text` = ?,
+				`avtor` = ?,
+				`count` = ?
+				WHERE `id` = ?", array (mb_substr(trim($_POST['name']), 0, 100), $anons, $text, $autor, $count, $id));
                 header('location: index.php?id=' . $id);
                 break;
 
@@ -72,11 +71,11 @@ if ($rights == 5 || $rights >= 6) {
                     $user = 0;
                 }
                 $mod = intval($_POST['mod']);
-                mysql_query("UPDATE `lib` SET
-				`text` = '" . $text . "',
-				`ip` = '" . $mod . "',
-				`soft` = '" . $user . "'
-				WHERE `id` = '" . $id . "'");
+                db_query("UPDATE `lib` SET
+				`text` = ?,
+				`ip` = ?,
+				`soft` = ?
+				WHERE `id` = ?", array ($text, $mod, $user, $id));
                 header('location: index.php?id=' . $id);
                 break;
 
@@ -85,7 +84,7 @@ if ($rights == 5 || $rights >= 6) {
                 // Сохраняем отредактированный комментарий                //
                 ////////////////////////////////////////////////////////////
                 $text = check($_POST['text']);
-                mysql_query("update `lib` set text='" . $text . "' where id='" . $id . "';");
+                db_query("update `lib` set text=? where id=?", array ($text, $id));
                 header("location: index.php?id=$ms[refid]");
                 break;
         }

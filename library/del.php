@@ -23,41 +23,41 @@ if ($rights == 5 || $rights >= 6) {
         exit;
     }
     $id = intval(trim($_GET['id']));
-    $typ = mysql_query("select * from `lib` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `lib` where id=?", array ($id));
+    $ms = $typ->fetch();
     $rid = $ms['refid'];
     if (isset ($_GET['yes'])) {
         switch ($ms['type']) {
             case "komm" :
-                mysql_query("delete from `lib` where `id`='" . $id . "';");
+                db_query("delete from `lib` where `id`=?", array ($id));
                 header("location: index.php?act=komm&id=$rid");
                 break;
             case "bk" :
-                $km = mysql_query("select `id` from `lib` where type='komm' and refid='" . $id . "';");
-                while ($km1 = mysql_fetch_array($km)) {
-                    mysql_query("delete from `lib` where `id`='" . $km1['id'] . "';");
+                $km = db_query("select `id` from `lib` where type='komm' and refid=?", array ($id));
+                while ($km1 = $km->fetch()) {
+                    db_query("delete from `lib` where `id`=?", array ($km1['id']));
                 }
-                mysql_query("delete from `lib` where `id`='" . $id . "';");
+                db_query("delete from `lib` where `id`=?", array ($id));
                 header("location: index.php?id=$rid");
                 break;
             case "cat" :
-                $ct = mysql_query("select `id` from `lib` where type='cat' and refid='" . $id . "';");
-                $ct1 = mysql_num_rows($ct);
+                $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
+                $ct1 = $ct->rowCount();
                 if ($ct1 != 0) {
                     echo "Сначала удалите вложенные категории<br/><a href='index.php?id=" . $id . "'>Назад</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                $st = mysql_query("select `id` from `lib` where type='bk' and refid='" . $id . "';");
-                while ($st1 = mysql_fetch_array($st)) {
-                    $km = mysql_query("select `id` from `lib` where type='komm' and refid='" . $st1['id'] . "';");
-                    while ($km1 = mysql_fetch_array($km)) {
-                        mysql_query("delete from `lib` where `id`='" . $km1['id'] . "';");
+                $st = db_query("select `id` from `lib` where type='bk' and refid=?", array ($id));
+                while ($st1 = $st->fetch()) {
+                    $km = db_query("select `id` from `lib` where type='komm' and refid=?", array ($st1['id']));
+                    while ($km1 = $km->fetch()) {
+                        db_query("delete from `lib` where `id`=?", array ($km1['id']));
                     }
 
-                    mysql_query("delete from `lib` where `id`='" . $st1['id'] . "';");
+                    db_query("delete from `lib` where `id`=?", array ($st1['id']));
                 }
-                mysql_query("delete from `lib` where `id`='" . $id . "';");
+                db_query("delete from `lib` where `id`=?", array ($id));
                 header("location: index.php?id=$rid");
                 break;
         }
@@ -72,8 +72,8 @@ if ($rights == 5 || $rights >= 6) {
                 "'>Нет</a><br/><a href='index.php'>В галерею</a><br/>";
                 break;
             case "cat" :
-                $ct = mysql_query("select `id` from `lib` where type='cat' and refid='" . $id . "';");
-                $ct1 = mysql_num_rows($ct);
+                $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
+                $ct1 = $ct->rowCount();
                 if ($ct1 != 0) {
                     echo "Сначала удалите вложенные категории<br/><a href='index.php?id=" . $id . "'>Назад</a><br/>";
                     require_once ('../incfiles/end.php');

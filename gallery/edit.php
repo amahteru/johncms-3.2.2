@@ -23,13 +23,13 @@ if ($rights >= 6) {
         exit;
     }
     $id = intval(trim($_GET['id']));
-    $typ = mysql_query("select * from `gallery` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `gallery` where id=?", array ($id));
+    $ms = $typ->fetch();
     switch ($ms['type']) {
         case "al" :
             if (isset ($_POST['submit'])) {
                 $text = check($_POST['text']);
-                mysql_query("update `gallery` set text='" . $text . "' where id='" . $id . "';");
+                db_query("update `gallery` set text=? where id=?", array ($text, $id));
                 header("location: index.php?id=$id");
             }
             else {
@@ -47,7 +47,7 @@ if ($rights >= 6) {
                 else {
                     $user = 0;
                 }
-                mysql_query("update `gallery` set text='" . $text . "', user='" . $user . "' where id='" . $id . "';");
+                db_query("update `gallery` set text=?, user=? where id=?", array ($text, $user, $id));
                 header("location: index.php?id=$id");
             }
             else {

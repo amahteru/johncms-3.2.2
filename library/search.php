@@ -32,9 +32,9 @@ if (mb_strlen($_POST['srh']) < 2) {
 }
 $mod = isset ($_POST['mod']) ? intval($_POST['mod']) : 1;
 
-$psk = mysql_query("select * from `lib` where  type='bk' and moder='1';");
+$psk = db_query("select * from `lib` where  type='bk' and moder='1'");
 $res = array();
-while ($array = mysql_fetch_array($psk)) {
+while ($array = $psk->fetch()) {
     switch ($mod) {
         case 1 :
             if (stristr($array ['name'], $srh)) {

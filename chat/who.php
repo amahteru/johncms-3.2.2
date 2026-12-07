@@ -26,8 +26,8 @@ require_once ("../incfiles/head.php");
 if (!empty ($_SESSION['uid'])) {
     if (!empty ($_GET['id'])) {
         $id = intval(check($_GET['id']));
-        $typ = mysql_query("select * from `chat` where id='" . $id . "';");
-        $ms = mysql_fetch_array($typ);
+        $typ = db_query("select * from `chat` where id=?", array ($id));
+        $ms = $typ->fetch();
         if ($ms['type'] != "r") {
             echo "Ошибка!<br/><a href='index.php?'>В чат</a><br/>";
             require_once ("../incfiles/end.php");
@@ -36,8 +36,8 @@ if (!empty ($_SESSION['uid'])) {
         echo "Кто в комнате <font color=''>$ms[text]</font><hr/>";
         $onltime = $realtime - 300;
         $i = 0;
-        $q = mysql_query("SELECT * FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat,$id'");
-        while ($arr = mysql_fetch_array($q)) {
+        $q = db_query("SELECT * FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'c' . 'h' . 'a' . 't' . ',' . $id));
+        while ($arr = $q->fetch()) {
             if ($ms['dpar'] != "in") {
                 echo "<b>$arr[name]</b>";
                 switch ($arr['rights']) {
@@ -65,8 +65,8 @@ if (!empty ($_SESSION['uid'])) {
         echo "В прихожей:<br/>";
         $onltime = $realtime - 300;
         $uz = array();
-        $q1 = mysql_query("SELECT `name` FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat'");
-        while ($arr1 = mysql_fetch_array($q1)) {
+        $q1 = db_query("SELECT `name` FROM `users` WHERE `lastdate` >= ? AND `place` = 'chat'", array (intval($onltime)));
+        while ($arr1 = $q1->fetch()) {
             $uz[] = $arr1['name'];
         }
         $c = count($uz);
@@ -78,12 +78,12 @@ if (!empty ($_SESSION['uid'])) {
             echo "Никого...<br/>";
         }
         $uz = array();
-        $kom = mysql_query("select * from `chat` where type='r' order by realid ;");
-        while ($mass = mysql_fetch_array($kom)) {
+        $kom = db_query("select * from `chat` where type='r' order by realid ");
+        while ($mass = $kom->fetch()) {
             echo "<a href='index.php?id=" . $mass['id'] . "'><font color=''>$mass[text]</font></a><br/>";
 
-            $q = mysql_query("SELECT `name` FROM `users` WHERE `lastdate` >= '" . intval($onltime) . "' AND `place` = 'chat,$mass[id]'");
-            while ($arr = mysql_fetch_array($q)) {
+            $q = db_query("SELECT `name` FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'c' . 'h' . 'a' . 't' . ',' . $mass['id']));
+            while ($arr = $q->fetch()) {
                 $uz[] = $arr['name'];
             }
             $c = count($uz);

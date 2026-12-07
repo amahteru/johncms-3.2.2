@@ -49,7 +49,7 @@ else {
         echo '<p><font color="#FF0000"><b>Загруз-зона закрыта!</b></font></p>';
     // Ссылка на новые файлы
     $old = $realtime - (3 * 24 * 3600);
-    echo '<p><a href="?act=new">Новые файлы</a> (' . mysql_result(mysql_query("SELECT COUNT(*) FROM `download` WHERE `time` > '" . $old . "' AND `type` = 'file'"), 0) . ')</p>';
+    echo '<p><a href="?act=new">Новые файлы</a> (' . db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old))->fetchColumn() . ')</p>';
     if (empty ($_GET['cat'])) {
         // Заголовок начальной страницы загрузок
         echo '<div class="phdr">Загрузки</div>';
@@ -57,9 +57,9 @@ else {
     else {
         // Заголовок страниц категорий
         $cat = intval($_GET['cat']);
-        $req = mysql_query("SELECT * FROM `download` WHERE `type` = 'cat' AND `id` = '" . $cat . "' LIMIT 1");
-        $res = mysql_fetch_array($req);
-        if (mysql_num_rows($req) == 0 || !is_dir($res['adres'] . '/' . $res['name'])) {
+        $req = db_query("SELECT * FROM `download` WHERE `type` = 'cat' AND `id` = ? LIMIT 1", array ($cat));
+        $res = $req->fetch();
+        if ($req->rowCount() == 0 || !is_dir($res['adres'] . '/' . $res['name'])) {
             // Если неправильно выбран каталог, выводим ошибку
             echo '<p>ОШИБКА!<br />Каталог не существует<br /><a href="index.php">Назад</a></p>';
             require_once ('../incfiles/end.php');
@@ -71,8 +71,8 @@ else {
         $tree = array();
         $dirid = $cat;
         while ($dirid != '0' && $dirid != "") {
-            $req = mysql_query("SELECT * FROM `download` WHERE `type` = 'cat' and `id` = '" . $dirid . "' LIMIT 1");
-            $res = mysql_fetch_array($req);
+            $req = db_query("SELECT * FROM `download` WHERE `type` = 'cat' and `id` = ? LIMIT 1", array ($dirid));
+            $res = $req->fetch();
             $tree[] = '<a href="index.php?cat=' . $dirid . '">' . $res['text'] . '</a>';
             $dirid = $res['refid'];
         }
@@ -85,15 +85,15 @@ else {
         echo '<b>' . strip_tags($cdir) . '</b></div>';
     }
     // Подсчитываем число папок
-    $req = mysql_query("SELECT COUNT(*) FROM `download` WHERE `refid` = '" . $cat . "' AND `type` = 'cat'");
-    $totalcat = mysql_result($req, 0);
+    $req = db_query("SELECT COUNT(*) FROM `download` WHERE `refid` = ? AND `type` = 'cat'", array ($cat));
+    $totalcat = $req->fetchColumn();
     // Подсчитываем число файлов
-    $req = mysql_query("SELECT COUNT(*) FROM `download` WHERE `refid` = '" . $cat . "' AND `type` = 'file'");
-    $totalfile = mysql_result($req, 0);
+    $req = db_query("SELECT COUNT(*) FROM `download` WHERE `refid` = ? AND `type` = 'file'", array ($cat));
+    $totalfile = $req->fetchColumn();
     $total = $totalcat + $totalfile;
     if ($total > 0) {
-        $zap = mysql_query("SELECT * FROM `download` WHERE `refid` = '" . $cat . "' ORDER BY `type` ASC, `text` ASC, `name` ASC LIMIT " . $start . "," . $kmess);
-        while ($zap2 = mysql_fetch_array($zap)) {
+        $zap = db_query("SELECT * FROM `download` WHERE `refid` = ? ORDER BY `type` ASC, `text` ASC, `name` ASC LIMIT " . $start . "," . $kmess, array ($cat));
+        while ($zap2 = $zap->fetch()) {
         ////////////////////////////////////////////////////////////
         // Выводим список папок                                   //
         ////////////////////////////////////////////////////////////
@@ -102,12 +102,12 @@ else {
                 echo '<a href="?cat=' . $zap2['id'] . '">' . $zap2['text'] . '</a>';
                 $g1 = 0;
                 // Считаем число файлов в подкаталогах
-                $req = mysql_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file' AND `adres` LIKE '" . ($zap2['adres'] . '/' . $zap2['name']) . "%'");
-                $g = mysql_result($req, 0);
+                $req = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file' AND `adres` LIKE ?", array ($zap2['adres'] . '/' . $zap2['name'] . '%'));
+                $g = $req->fetchColumn();
                 // Считаем новые файлы в подкаталогах
                 $old = $realtime - (3 * 24 * 3600);
-                $req = mysql_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file' AND `adres` LIKE '" . ($zap2['adres'] . '/' . $zap2['name']) . "%' AND `time` > '" . $old . "'");
-                $g1 = mysql_result($req, 0);
+                $req = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file' AND `adres` LIKE ? AND `time` > ?", array ($zap2['adres'] . '/' . $zap2['name'] . '%', $old));
+                $g1 = $req->fetchColumn();
                 echo "($g";
                 if ($g1 != 0) {
                     echo "/+$g1)</div>";
@@ -182,8 +182,8 @@ else {
         echo '<p><div class="func">';
         echo '<a href="?act=makdir&amp;cat=' . $cat . '">Создать папку</a><br/>';
         if (!empty ($_GET['cat'])) {
-            $delcat = mysql_query("select * from `download` where type = 'cat' and refid = '" . $cat . "';");
-            $delcat1 = mysql_num_rows($delcat);
+            $delcat = db_query("select * from `download` where type = 'cat' and refid = ?", array ($cat));
+            $delcat1 = $delcat->rowCount();
             if ($delcat1 == 0) {
                 echo "<a href='?act=delcat&amp;cat=" . $cat . "'>Удалить каталог</a><br/>";
             }

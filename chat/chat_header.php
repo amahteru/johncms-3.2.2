@@ -35,8 +35,8 @@ echo "\n" . '<title>' . $textl . '</title>';
 ////////////////////////////////////////////////////////////
 echo "\n" . '<link rel="stylesheet" href="' . $home . '/chat/style.css" type="text/css" />' . "\n";
 echo '</head><body><div>';
-$newl = mysql_query("select * from `privat` where user = '" . $login . "' and type = 'in' and chit = 'no';");
-$countnew = mysql_num_rows($newl);
+$newl = db_query("select * from `privat` where user = ? and type = 'in' and chit = 'no'", array ($login));
+$countnew = $newl->rowCount();
 if ($countnew > 0) {
     echo "<div><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>Вам письмо: $countnew</font></b></a></div>";
 }

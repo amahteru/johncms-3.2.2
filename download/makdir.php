@@ -28,8 +28,8 @@ if ($rights == 4 || $rights >= 6) {
         else {
             $cat = intval(trim($cat));
             provcat($cat);
-            $cat1 = mysql_query("select * from `download` where type = 'cat' and id = '" . $cat . "';");
-            $adrdir = mysql_fetch_array($cat1);
+            $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($cat));
+            $adrdir = $cat1->fetch();
             $droot = "$adrdir[adres]/$adrdir[name]";
         }
         $drn = check(trim($_POST['drn']));
@@ -38,9 +38,9 @@ if ($rights == 4 || $rights >= 6) {
         if ($mk == true) {
             chmod("$droot/$drn", 0777);
             echo "Папка создана<br/>";
-            mysql_query("insert into `download` values(0,'" . $cat . "','" . $droot . "','" . $realtime . "','" . $drn . "','cat','','','','" . $rusn . "','');");
-            $categ = mysql_query("select * from `download` where type = 'cat' and name='$drn' and refid = '" . $cat . "';");
-            $newcat = mysql_fetch_array($categ);
+            db_query("insert into `download` values(0,?,?,?,?,'cat','','','',?,'')", array ($cat, $droot, $realtime, $drn, $rusn));
+            $categ = db_query("select * from `download` where type = 'cat' and name=? and refid = ?", array ($drn, $cat));
+            $newcat = $categ->fetch();
             echo "&#187;<a href='?cat=" . $newcat['id'] . "'>В папку</a><br/>";
         }
         else {

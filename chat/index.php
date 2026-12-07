@@ -52,7 +52,7 @@ if (empty ($set_chat)) {
 $where = !empty ($id) ? 'chat,' . $id : 'chat';
 $headmod = $where;
 if ($user_id)
-    mysql_query("UPDATE `users` SET `place` = '$where', `lastdate` = '$realtime' WHERE `id` = '$user_id'");
+    db_query("UPDATE `users` SET `place` = ?, `lastdate` = ? WHERE `id` = ?", array ($where, $realtime, $user_id));
 
 switch ($act) {
     case "room" :
@@ -60,8 +60,8 @@ switch ($act) {
         // Очищаем комнату                                        //
         ////////////////////////////////////////////////////////////
         if (($rights == 2 || $rights >= 6) && $id) {
-            $typ = mysql_query("SELECT * FROM `chat` WHERE `id` = '" . $id . "' LIMIT 1");
-            $ms = mysql_fetch_array($typ);
+            $typ = db_query("SELECT * FROM `chat` WHERE `id` = ? LIMIT 1", array ($id));
+            $ms = $typ->fetch();
             if ($ms['type'] != "r") {
                 require_once ("../incfiles/head.php");
                 echo "Ошибка!<br/><a href='index.php?'>В чат</a><br/>";
@@ -69,7 +69,7 @@ switch ($act) {
                 exit;
             }
             if (isset ($_GET['yes'])) {
-                mysql_query("DELETE FROM `chat` WHERE `refid` = '" . $id . "'");
+                db_query("DELETE FROM `chat` WHERE `refid` = ?", array ($id));
                 header("Location: $home/chat/index.php?id=$id");
             }
             else {
@@ -86,10 +86,10 @@ switch ($act) {
         ////////////////////////////////////////////////////////////
         require_once ("../incfiles/head.php");
         echo "<b>Модераторы чата</b><br/>";
-        $mod = mysql_query("select * from `users` where rights='2';");
-        $mod2 = mysql_num_rows($mod);
+        $mod = db_query("select * from `users` where rights='2'");
+        $mod2 = $mod->rowCount();
         if ($mod2 != 0) {
-            while ($mod1 = mysql_fetch_array($mod)) {
+            while ($mod1 = $mod->fetch()) {
                 if ($login != $mod1['name']) {
                     echo "<a href='../str/anketa.php?id=" . $mod1['id'] . "'><font color='" . $conik . "'>$mod1[name]</font></a>";
                 }
@@ -142,8 +142,8 @@ switch ($act) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        $type = mysql_query("SELECT * FROM `chat` WHERE `id` = '" . $id . "' LIMIT 1");
-        $type1 = mysql_fetch_array($type);
+        $type = db_query("SELECT * FROM `chat` WHERE `id` = ? LIMIT 1", array ($id));
+        $type1 = $type->fetch();
         $tip = $type1['type'];
         switch ($tip) {
             case "r" :
@@ -161,28 +161,28 @@ switch ($act) {
                         $msg = trans($msg);
                     }
                     $agn = strtok($agn, ' ');
-                    mysql_query("insert into `chat` values(0,'" . $id . "','','m','" . $realtime . "','" . $login . "','','0','" . $msg . "','" . $ipp . "','" . mysql_real_escape_string($agn) . "','','');");
+                    db_query("insert into `chat` values(0,?,'','m',?,?,'','0',?,?,?,'','')", array ($id, $realtime, $login, $msg, $ipp, $agn));
                     if (empty ($datauser['postchat'])) {
                         $fpst = 1;
                     }
                     else {
                         $fpst = $datauser['postchat'] + 1;
                     }
-                    mysql_query("UPDATE `users` SET
-						`postchat` = '" . $fpst . "',
-						`lastpost` = '" . $realtime . "'
-						WHERE `id` = '" . $user_id . "';");
+                    db_query("UPDATE `users` SET
+						`postchat` = ?,
+						`lastpost` = ?
+						WHERE `id` = ?", array ($fpst, $realtime, $user_id));
                     if ($type1['dpar'] == "vik") {
-                        $protv = mysql_query("select * from `chat` where dpar='vop' and type='m' order by time desc;");
-                        while ($protv2 = mysql_fetch_array($protv)) {
+                        $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
+                        while ($protv2 = $protv->fetch()) {
                             $prr[] = $protv2['id'];
                         }
-                        $pro = mysql_query("select * from `chat` where dpar='vop' and type='m' and id='" . $prr[0] . "';");
-                        $protv1 = mysql_fetch_array($pro);
+                        $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
+                        $protv1 = $pro->fetch();
                         $prr = array();
                         $ans = $protv1['realid'];
-                        $vopr = mysql_query("select * from `vik` where id='" . $ans . "';");
-                        $vopr1 = mysql_fetch_array($vopr);
+                        $vopr = db_query("select * from `vik` where id=?", array ($ans));
+                        $vopr1 = $vopr->fetch();
                         $answer = $vopr1['otvet'];
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (preg_match("/$answer/i", "$msg")) {
@@ -212,10 +212,10 @@ switch ($act) {
                                     "молодец! Ты угадала правильный ответ:  $answer за $otvtime секунд $pods ,и заработала $bls баллов. Всего правильных ответов:<b>$itg</b>, твой игровой баланс $balans баллов.";
                                 }
                                 $mtim = $realtime + 1;
-                                mysql_query("INSERT INTO `chat` VALUES(
-'0','" . $id . "','','m','" . $mtim . "','Умник','" . $login . "','', '" . $tx . "', '127.0.0.1', 'Nokia3310', '','');");
-                                mysql_query("update `chat` set otv='1' where id='" . $protv1['id'] . "';");
-                                mysql_query("update `users` set otvetov='" . $itg . "',balans='" . $balans . "' where id='" . intval($_SESSION['uid']) . "';");
+                                db_query("INSERT INTO `chat` VALUES(
+'0',?,'','m',?,'Умник',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($id, $mtim, $login, $tx));
+                                db_query("update `chat` set otv='1' where id=?", array ($protv1['id']));
+                                db_query("update `users` set otvetov=?,balans=? where id=?", array ($itg, $balans, intval($_SESSION['uid'])));
                             }
                         }
                     }
@@ -240,12 +240,12 @@ switch ($act) {
                 //
                 ////////////////////////////////////////////////////////////
                 $th = $type1['refid'];
-                $th2 = mysql_query("select * from `chat` where id= '" . $th . "';");
-                $th1 = mysql_fetch_array($th2);
+                $th2 = db_query("select * from `chat` where id= ?", array ($th));
+                $th1 = $th2->fetch();
                 if (isset ($_POST['submit'])) {
                     $flt = $realtime - 10;
-                    $af = mysql_query("select * from `chat` where type='m' and time>'" . $flt . "' and `from`= '" . $login . "';");
-                    $af1 = mysql_num_rows($af);
+                    $af = db_query("select * from `chat` where type='m' and time>? and `from`= ?", array ($flt, $login));
+                    $af1 = $af->rowCount();
                     if ($af1 != 0) {
                         require_once ("../incfiles/head.php");
                         echo "Антифлуд!Вы не можете так часто добавлять сообщения<br/>Порог 10 секунд<br/><a href='index.php?id=" . $th . "'>Назад</a><br/>";
@@ -266,26 +266,25 @@ switch ($act) {
                     if (($_POST['msgtrans'] ?? null) == 1) {
                         $msg = trans($msg);
                     }
-                    mysql_query("insert into `chat` values(0,'" . $th . "','','m','" . $realtime . "','" . $login . "','" . $to . "','" . $priv . "','" . $msg . "','" . $ipp . "','" . mysql_real_escape_string($agn) . "','" . $nas . "','');"
-                    );
+                    db_query("insert into `chat` values(0,?,'','m',?,?,?,?,?,?,?,?,'')", array ($th, $realtime, $login, $to, $priv, $msg, $ipp, $agn, $nas));
                     if (empty ($datauser['postchat'])) {
                         $fpst = 1;
                     }
                     else {
                         $fpst = $datauser['postchat'] + 1;
                     }
-                    mysql_query("update `users` set  postchat='" . $fpst . "' where id='" . intval($_SESSION['uid']) . "';");
+                    db_query("update `users` set  postchat=? where id=?", array ($fpst, intval($_SESSION['uid'])));
                     if ($th1['dpar'] == "vik") {
-                        $protv = mysql_query("select * from `chat` where dpar='vop' and type='m' order by time desc;");
-                        while ($protv2 = mysql_fetch_array($protv)) {
+                        $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
+                        while ($protv2 = $protv->fetch()) {
                             $prr[] = $protv2['id'];
                         }
-                        $pro = mysql_query("select * from `chat` where dpar='vop' and type='m' and id='" . $prr[0] . "';");
-                        $protv1 = mysql_fetch_array($pro);
+                        $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
+                        $protv1 = $pro->fetch();
                         $prr = array();
                         $ans = $protv1['realid'];
-                        $vopr = mysql_query("select * from `vik` where id='" . $ans . "';");
-                        $vopr1 = mysql_fetch_array($vopr);
+                        $vopr = db_query("select * from `vik` where id=?", array ($ans));
+                        $vopr1 = $vopr->fetch();
                         $answer = $vopr1['otvet'];
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (preg_match("/$answer/i", "$msg")) {
@@ -315,10 +314,10 @@ switch ($act) {
                                     "молодец! Ты угадала правильный ответ:  $answer за $otvtime секунд $pods ,и заработала $bls баллов. Всего правильных ответов:<b>$itg</b>, твой игровой баланс $balans баллов.";
                                 }
                                 $mtim = $realtime + 1;
-                                mysql_query("INSERT INTO `chat` VALUES(
-'0','" . $th . "','','m','" . $mtim . "','Умник','" . $login . "','', '" . $tx . "', '127.0.0.1', 'Nokia3310', '','');");
-                                mysql_query("update `chat` set otv='1' where id='" . $protv1['id'] . "';");
-                                mysql_query("update `users` set otvetov='" . $itg . "',balans='" . $balans . "' where id='" . intval($_SESSION['uid']) . "';");
+                                db_query("INSERT INTO `chat` VALUES(
+'0',?,'','m',?,'Умник',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($th, $mtim, $login, $tx));
+                                db_query("update `chat` set otv='1' where id=?", array ($protv1['id']));
+                                db_query("update `users` set otvetov=?,balans=? where id=?", array ($itg, $balans, intval($_SESSION['uid'])));
                             }
                         }
                     }
@@ -326,10 +325,10 @@ switch ($act) {
                 }
                 else {
                     require_once ("chat_header.php");
-                    $user = mysql_query("select * from `users` where name='" . $type1['from'] . "';");
-                    $ruz = mysql_num_rows($user);
+                    $user = db_query("select * from `users` where name=?", array ($type1['from']));
+                    $ruz = $user->rowCount();
                     if ($ruz != 0) {
-                        $udat = mysql_fetch_array($user);
+                        $udat = $user->fetch();
                         echo "<a href='../str/anketa.php?id=" . $udat['id'] . "'><b>$type1[from]</b></a>";
                         echo " (id: $udat[id])";
                         $ontime = $udat['lastdate'];
@@ -462,7 +461,7 @@ switch ($act) {
         ////////////////////////////////////////////////////////////
         $parol = check($_POST['parol']);
         $_SESSION['intim'] = $parol;
-        mysql_query("update `users` set alls='" . $parol . "' where id='" . intval($_SESSION['uid']) . "';");
+        db_query("update `users` set alls=? where id=?", array ($parol, intval($_SESSION['uid'])));
         header("location: $home/chat/index.php?id=$id");
         break;
 

@@ -18,8 +18,8 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 // Рейтинг самых читаемых статей
 echo "<p><b>50 самых читаемых статей</b></p><hr/>";
-$req = mysql_query("select * from `lib` where `type` = 'bk' and `moder`='1' and `count`>'0' ORDER BY `count` DESC LIMIT 50;");
-$totalnew = mysql_num_rows($req);
+$req = db_query("select * from `lib` where `type` = 'bk' and `moder`='1' and `count`>'0' ORDER BY `count` DESC LIMIT 50");
+$totalnew = $req->rowCount();
 if (empty ($_GET['page'])) {
     $page = 1;
 }
@@ -35,7 +35,7 @@ else {
 }
 if ($totalnew != 0) {
     $i = 0;
-    while ($res = mysql_fetch_array($req)) {
+    while ($res = $req->fetch()) {
         if ($i >= $start && $i < $end) {
             $d = $i / 2;
             $d1 = ceil($d);
@@ -57,8 +57,8 @@ if ($totalnew != 0) {
             $dirlink = $nadir;
             $pat = "";
             while ($nadir != "0") {
-                $dnew = mysql_query("select * from `lib` where type = 'cat' and id = '" . $nadir . "';");
-                $dnew1 = mysql_fetch_array($dnew);
+                $dnew = db_query("select * from `lib` where type = 'cat' and id = ?", array ($nadir));
+                $dnew1 = $dnew->fetch();
                 $pat = $dnew1['text'] . '/' . $pat;
                 $nadir = $dnew1['refid'];
             }

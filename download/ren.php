@@ -25,8 +25,8 @@ if ($rights == 4 || $rights >= 6) {
     }
     $cat = intval(trim($_GET['cat']));
     provcat($cat);
-    $cat1 = mysql_query("select * from `download` where type = 'cat' and id = '" . $cat . "';");
-    $adrdir = mysql_fetch_array($cat1);
+    $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($cat));
+    $adrdir = $cat1->fetch();
     $namedir = "$adrdir[adres]/$adrdir[name]";
     if (isset ($_POST['submit'])) {
         if (!empty ($_POST['newrus'])) {
@@ -36,7 +36,7 @@ if ($rights == 4 || $rights >= 6) {
             $newrus = "$adrdir[text]";
         }
 
-        if (mysql_query("update `download` set text='" . $newrus . "' where id='" . $cat . "';")) {
+        if (db_query("update `download` set text=? where id=?", array ($newrus, $cat))) {
             echo "Название для отображения изменено<br/>";
         }
     }

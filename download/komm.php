@@ -27,10 +27,10 @@ if (!$set['mod_down_comm'] || $rights < 7) {
     require_once ('../incfiles/end.php');
     exit;
 }
-$mess = mysql_query("select * from `download` where type='komm' and refid='" . $id . "' order by time desc ;");
-$countm = mysql_num_rows($mess);
-$fayl = mysql_query("select * from `download` where type='file' and id='" . $id . "';");
-$fayl1 = mysql_fetch_array($fayl);
+$mess = db_query("select * from `download` where type='komm' and refid=? order by time desc ", array ($id));
+$countm = $mess->rowCount();
+$fayl = db_query("select * from `download` where type='file' and id=?", array ($id));
+$fayl1 = $fayl->fetch();
 echo "Комментируем файл <font color=''>$fayl1[name]</font><br/>";
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo "<a href='?act=addkomm&amp;id=" . $id . "'>Написать</a><br/>";
@@ -50,7 +50,7 @@ else {
 }
 
 $i = 0;
-while ($mass = mysql_fetch_array($mess)) {
+while ($mass = $mess->fetch()) {
     if ($i >= $start && $i < $end) {
         $d = $i / 2;
         $d1 = ceil($d);
@@ -62,8 +62,8 @@ while ($mass = mysql_fetch_array($mess)) {
         else {
             $div = "<div class='b'>";
         }
-        $uz = @ mysql_query("select * from `users` where name='" . check($mass['avtor']) . "';");
-        $mass1 = @ mysql_fetch_array($uz);
+        $uz = db_query("select * from `users` where name=?", array (check($mass['avtor'])));
+        $mass1 = $uz->fetch();
         echo "$div";
         if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
             echo "<a href='anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";

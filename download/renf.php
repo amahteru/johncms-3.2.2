@@ -23,9 +23,9 @@ if ($rights == 4 || $rights >= 6) {
         exit;
     }
     $file = intval(trim($_GET['file']));
-    $file1 = mysql_query("select * from `download` where type = 'file' and id = '" . $file . "';");
-    $file2 = mysql_num_rows($file1);
-    $adrfile = mysql_fetch_array($file1);
+    $file1 = db_query("select * from `download` where type = 'file' and id = ?", array ($file));
+    $file2 = $file1->rowCount();
+    $adrfile = $file1->fetch();
     if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
         echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
         require_once ('../incfiles/end.php');
@@ -51,7 +51,7 @@ if ($rights == 4 || $rights >= 6) {
         if ($rn == true) {
             $ch = "$newf.$tf";
             echo "Файл переименован <br/>";
-            mysql_query("update `download` set name='" . $ch . "' where id='" . $file . "';");
+            db_query("update `download` set name=? where id=?", array ($ch, $file));
         }
     }
     else {

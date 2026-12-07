@@ -24,15 +24,15 @@ if ($rights == 4 || $rights >= 6) {
         exit;
     }
     $id = intval(trim($_GET['id']));
-    $typ = mysql_query("select * from `download` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `download` where id=?", array ($id));
+    $ms = $typ->fetch();
     if ($ms['type'] != "komm") {
         require_once ("../incfiles/head.php");
         echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
-    mysql_query("delete from `download` where `id`='" . $id . "';");
+    db_query("delete from `download` where `id`=?", array ($id));
     header("location: index.php?act=komm&id=$ms[refid]");
 }
 else {

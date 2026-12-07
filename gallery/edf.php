@@ -23,8 +23,8 @@ if ($rights >= 6) {
         exit;
     }
     $id = intval(trim($_GET['id']));
-    $typ = mysql_query("select * from `gallery` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `gallery` where id=?", array ($id));
+    $ms = $typ->fetch();
     if ($ms['type'] != "ft") {
         echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
         require_once ('../incfiles/end.php');
@@ -32,7 +32,7 @@ if ($rights >= 6) {
     }
     if (isset ($_POST['submit'])) {
         $text = check($_POST['text']);
-        mysql_query("update `gallery` set text='" . $text . "' where id='" . $id . "';");
+        db_query("update `gallery` set text=? where id=?", array ($text, $id));
         header("location: index.php?id=$ms[refid]");
     }
     else {

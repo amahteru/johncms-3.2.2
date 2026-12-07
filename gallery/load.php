@@ -34,15 +34,15 @@ if ($flood){
     exit;
 }
 
-$type = mysql_query("select * from `gallery` where id='" . $id . "';");
-$ms = mysql_fetch_array($type);
+$type = db_query("select * from `gallery` where id=?", array ($id));
+$ms = $type->fetch();
 if ($ms['type'] != "al") {
     echo "Ошибка!<br/><a href='index.php'>В галерею</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
-$rz = mysql_query("select * from `gallery` where type='rz' and id='" . $ms['refid'] . "';");
-$rz1 = mysql_fetch_array($rz);
+$rz = db_query("select * from `gallery` where type='rz' and id=?", array ($ms['refid']));
+$rz1 = $rz->fetch();
 if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) || $rights >= 6) {
     $text = check($_POST['text']);
     $dopras = array("gif", "jpg", "png");
@@ -85,8 +85,8 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             @ chmod("$ch", 0777);
             @ chmod("foto/$ch", 0777);
             echo "Фото загружено!<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";
-            mysql_query("insert into `gallery` values(0,'" . $id . "','" . $realtime . "','ft','" . $login . "','" . $text . "','" . $ch . "','','','');");
-            mysql_query("UPDATE `users` SET `lastpost` = '" . $realtime . "' WHERE `id` = '" . $user_id . "'");
+            db_query("insert into `gallery` values(0,?,?,'ft',?,?,?,'','','')", array ($id, $realtime, $login, $text, $ch));
+            db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
         }
         else {
             echo "Ошибка при загрузке фото<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";
@@ -144,8 +144,8 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
                 echo "Фото загружено!<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";
                 $ch = "$tmp_name";
-                mysql_query("insert into `gallery` values(0,'" . $id . "','" . $realtime . "','ft','" . $login . "','" . $text . "','" . $ch . "','','','');");
-                mysql_query("UPDATE `users` SET `lastpost` = '" . $realtime . "' WHERE `id` = '" . $user_id . "'");
+                db_query("insert into `gallery` values(0,?,?,'ft',?,?,?,'','','')", array ($id, $realtime, $login, $text, $ch));
+                db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             }
             else {
                 echo "Ошибка при загрузке фото<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";

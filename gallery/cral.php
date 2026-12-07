@@ -23,8 +23,8 @@ if ($rights >= 6) {
         exit;
     }
     $id = intval($_GET['id']);
-    $type = mysql_query("select * from `gallery` where id='" . $id . "';");
-    $ms = mysql_fetch_array($type);
+    $type = db_query("select * from `gallery` where id=?", array ($id));
+    $ms = $type->fetch();
     if ($ms['type'] != "rz") {
         echo "Ошибка!<br/><a href='index.php'>В галерею</a><br/>";
         require_once ("../incfiles/end.php");
@@ -33,7 +33,7 @@ if ($rights >= 6) {
 
     if (isset ($_POST['submit'])) {
         $text = check($_POST['text']);
-        mysql_query("insert into `gallery` values(0,'" . $id . "','" . $realtime . "','al','','" . $text . "','','','','');");
+        db_query("insert into `gallery` values(0,?,?,'al','',?,'','','','')", array ($id, $realtime, $text));
         header("location: index.php?id=$id");
     }
     else {

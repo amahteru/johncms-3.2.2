@@ -42,17 +42,17 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_gal_comm'] |
         }
         $msg = mb_substr($msg, 0, 500);
         $agn = strtok($agn, ' ');
-        mysql_query("insert into `gallery` values(0,'" . $id . "','" . $realtime . "','km','" . $login . "','" . $msg . "','','','" . $ipp . "','" . $agn . "');");
+        db_query("insert into `gallery` values(0,?,?,'km',?,?,'','',?,?)", array ($id, $realtime, $login, $msg, $ipp, $agn));
         if (empty ($datauser['komm'])) {
             $fpst = 1;
         }
         else {
             $fpst = $datauser['komm'] + 1;
         }
-        mysql_query("UPDATE `users` SET
-		`komm` = '" . $fpst . "',
-		`lastpost` = '" . $realtime . "'
-		WHERE `id` = '" . $user_id . "';");
+        db_query("UPDATE `users` SET
+		`komm` = ?,
+		`lastpost` = ?
+		WHERE `id` = ?", array ($fpst, $realtime, $user_id));
         header("Location: index.php?act=komm&id=$id");
     }
     else {

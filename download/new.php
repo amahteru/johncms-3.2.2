@@ -20,14 +20,14 @@ require_once ("../incfiles/head.php");
 echo '<div class="phdr">Новые файлы</div>';
 
 $old = $realtime - (3 * 24 * 3600);
-$req = mysql_query("SELECT COUNT(*) FROM `download` WHERE `time` > '" . $old . "' AND `type` = 'file'");
-$total = mysql_result($req, 0);
+$req = db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old));
+$total = $req->fetchColumn();
 if ($total > 0) {
     ////////////////////////////////////////////////////////////
     // Выводим список новых файлов                            //
     ////////////////////////////////////////////////////////////
-    $req = mysql_query("SELECT * FROM `download` WHERE `time` > '" . $old . "' AND `type` = 'file' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
-    while ($newf = mysql_fetch_array($req)) {
+    $req = db_query("SELECT * FROM `download` WHERE `time` > ? AND `type` = 'file' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($old));
+    while ($newf = $req->fetch()) {
         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
         $fsz = filesize("$newf[adres]/$newf[name]");
         $fsz = round($fsz / 1024, 2);
@@ -73,8 +73,8 @@ if ($total > 0) {
         $nadir = $newf['refid'];
         $pat = "";
         while ($nadir != "") {
-            $dnew = mysql_query("select * from `download` where type = 'cat' and id = '" . $nadir . "'");
-            $dnew1 = mysql_fetch_array($dnew);
+            $dnew = db_query("select * from `download` where type = 'cat' and id = ?", array ($nadir));
+            $dnew1 = $dnew->fetch();
             $pat = "$dnew1[text]/$pat";
             $nadir = $dnew1['refid'];
         }

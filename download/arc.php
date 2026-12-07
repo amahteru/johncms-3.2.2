@@ -29,9 +29,9 @@ if ($_GET['f'] == "") {
     exit;
 }
 $file = intval(trim($_GET['file']));
-$file1 = mysql_query("select * from `download` where type = 'file' and id = '" . $file . "';");
-$file2 = mysql_num_rows($file1);
-$adrfile = mysql_fetch_array($file1);
+$file1 = db_query("select * from `download` where type = 'file' and id = ?", array ($file));
+$file2 = $file1->rowCount();
+$adrfile = $file1->fetch();
 if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
     require_once ("../incfiles/head.php");
     echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";

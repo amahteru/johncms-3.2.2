@@ -24,8 +24,8 @@ if ($rights == 4 || $rights >= 6) {
     else {
         $cat = intval(trim($_POST['cat']));
         provcat($cat);
-        $cat1 = mysql_query("select * from `download` where type = 'cat' and id = '" . $cat . "';");
-        $adrdir = mysql_fetch_array($cat1);
+        $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($cat));
+        $adrdir = $cat1->fetch();
         $loaddir = "$adrdir[adres]/$adrdir[name]";
     }
     $opis = check(trim($_POST['opis']));
@@ -100,7 +100,7 @@ if ($rights == 4 || $rights >= 6) {
             @ chmod("$ch", 0777);
             @ chmod("$loaddir/$ch", 0777);
             echo "Файл загружен!<br/>";
-            mysql_query("insert into `download` values(0,'" . $cat . "','" . $loaddir . "','" . $realtime . "','" . $ch . "','file','','','','" . $opis . "','" . ($ch1 ?? '') . "');");
+            db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
         }
         else {
             echo "Ошибка при загрузке файла<br/>";
@@ -219,7 +219,7 @@ if ($rights == 4 || $rights >= 6) {
                 echo 'Файл загружен!<br/>';
 
                 $ch = "$newname.$ftip";
-                mysql_query("insert into `download` values(0,'" . $cat . "','" . $loaddir . "','" . $realtime . "','" . $ch . "','file','','','','" . $opis . "','" . ($ch1 ?? '') . "');");
+                db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
             }
             else {
                 echo 'Ошибка при загрузке файла<br/>';

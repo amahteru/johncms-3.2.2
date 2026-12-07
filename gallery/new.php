@@ -19,8 +19,8 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 echo '<div class="phdr">Новые фотографии</div>';
 $old = $realtime - (3 * 24 * 3600);
 
-$newfile = mysql_query("select * from `gallery` where time > '" . $old . "' and type='ft' order by time desc;");
-$totalnew = mysql_num_rows($newfile);
+$newfile = db_query("select * from `gallery` where time > ? and type='ft' order by time desc", array ($old));
+$totalnew = $newfile->rowCount();
 if (empty ($_GET['page'])) {
     $page = 1;
 }
@@ -36,7 +36,7 @@ else {
 }
 if ($totalnew != 0) {
     $i = 0;
-    while ($newf = mysql_fetch_array($newfile)) {
+    while ($newf = $newfile->fetch()) {
         if ($i >= $start && $i < $end) {
             $d = $i / 2;
             $d1 = ceil($d);
@@ -119,13 +119,13 @@ if ($totalnew != 0) {
             }
             $vrf = $newf['time'] + $set_user['sdvig'] * 3600;
             $vrf1 = date("d.m.y / H:i", $vrf);
-            $kom = mysql_query("select * from `gallery` where type='km' and refid='" . $newf['id'] . "';");
-            $kom1 = mysql_num_rows($kom);
+            $kom = db_query("select * from `gallery` where type='km' and refid=?", array ($newf['id']));
+            $kom1 = $kom->rowCount();
             echo "</a><br/>Добавлено: $vrf1<br/>Подпись: $newf[text]<br/><a href='index.php?act=komm&amp;id=" . $newf['id'] . "'>Комментарии</a> ($kom1)<br/>";
-            $al = mysql_query("select * from `gallery` where type = 'al' and id = '" . $newf['refid'] . "';");
-            $al1 = mysql_fetch_array($al);
-            $rz = mysql_query("select * from `gallery` where type = 'rz' and id = '" . $al1['refid'] . "';");
-            $rz1 = mysql_fetch_array($rz);
+            $al = db_query("select * from `gallery` where type = 'al' and id = ?", array ($newf['refid']));
+            $al1 = $al->fetch();
+            $rz = db_query("select * from `gallery` where type = 'rz' and id = ?", array ($al1['refid']));
+            $rz1 = $rz->fetch();
             echo '<a href="index.php?id=' . $al1['id'] . '">' . $rz1['text'] . '&nbsp;/&nbsp;' . $al1['text'] . '</a></div>';
         }
         ++$i;

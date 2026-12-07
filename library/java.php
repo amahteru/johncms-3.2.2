@@ -18,13 +18,13 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 $id = intval(trim($_GET['id']));
 if ($user_id && $user_ps) {
-    $req = mysql_query("select `name`, `text` from `lib` where `id` = '" . $id . "' and `type` = 'bk' and `moder`='1' LIMIT 1;");
-    if (mysql_num_rows($req) == 0) {
+    $req = db_query("select `name`, `text` from `lib` where `id` = ? and `type` = 'bk' and `moder`='1' LIMIT 1", array ($id));
+    if ($req->rowCount() == 0) {
         echo '<p>Статья не найдена</p>';
         require_once ("../incfiles/end.php");
         exit;
     }
-    $res = mysql_fetch_array($req);
+    $res = $req->fetch();
 
     // Создаем JAR файл
     if (!file_exists('files/' . $id . '.jar')) {

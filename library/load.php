@@ -23,8 +23,8 @@ if ($rights == 5 || $rights >= 6) {
         exit;
     }
     $id = intval(trim($_GET['id']));
-    $typ = mysql_query("select * from `lib` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `lib` where id=?", array ($id));
+    $ms = $typ->fetch();
     if ($id != 0 && $ms['type'] != "cat") {
         echo "Ошибка<br/><a href='index.php?'>В библиотеку</a><br/>";
         require_once ('../incfiles/end.php');
@@ -83,21 +83,19 @@ if ($rights == 5 || $rights >= 6) {
                     else {
                         $anons = mb_substr($txt, 0, 100);
                     }
-                    mysql_query("insert into `lib` set
-							`refid`='" . $id . "',
-							`time`='" . $realtime . "',
+                    db_query("insert into `lib` set
+							`refid`=?,
+							`time`=?,
 							`type`='bk',
-							`name`='" . mysql_real_escape_string($name) . "',
-							`announce`='" .
-                    mysql_real_escape_string($anons) . "',
-							`avtor`='" . $login . "',
-							`text`='" . mysql_real_escape_string($txt) . "',
-							`ip`='" . $ipl . "',
-							`soft`='" . mysql_real_escape_string($agn) .
-                    "',
-							`moder`='1';");
+							`name`=?,
+							`announce`=?,
+							`avtor`=?,
+							`text`=?,
+							`ip`=?,
+							`soft`=?,
+							`moder`='1'", array ($id, $realtime, $name, $anons, $login, $txt, $ipl, $agn));
                     unlink("temp/$ch");
-                    $cid = mysql_insert_id();
+                    $cid = $db->lastInsertId();
                     echo "Статья добавлена<br/><a href='index.php?id=" . $cid . "'>К статье</a><br/>";
                 }
                 else {
@@ -166,7 +164,7 @@ if ($rights == 5 || $rights >= 6) {
                         else {
                             $anons = mb_substr($txt, 0, 100);
                         }
-                        mysql_query("INSERT INTO `lib` (
+                        db_query("INSERT INTO `lib` (
 								refid,
 								time,
 								type,
@@ -178,21 +176,19 @@ if ($rights == 5 || $rights >= 6) {
 								soft,
 								moder
 								) VALUES(
-								'" . $id .
-                        "',
-								'" . $realtime . "',
+								?,
+								?,
 								'bk',
-								'" . $name . "',
-								'" . mysql_real_escape_string($anons) . "',
-								'" . mysql_real_escape_string($txt) . "',
-								'" . $login . "',
-								'" . $ipl
-                        . "',
-								'" . mysql_real_escape_string($agn) . "',
+								?,
+								?,
+								?,
+								?,
+								?,
+								?,
 								'1'
-								);");
+								)", array ($id, $realtime, $name, $anons, $txt, $login, $ipl, $agn));
                         unlink("temp/$tmp_name");
-                        $cid = mysql_insert_id();
+                        $cid = $db->lastInsertId();
                         echo "Статья добавлена<br/><a href='index.php?id=" . $cid . "'>К статье</a><br/>";
                     }
                     else {

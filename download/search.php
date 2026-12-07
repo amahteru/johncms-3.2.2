@@ -30,13 +30,13 @@ else {
 if (!empty ($_GET['srh'])) {
     $srh = check(trim($_GET['srh']));
 }
-$psk = mysql_query("select * from `download` where  type='file' ;");
+$psk = db_query("select * from `download` where  type='file' ");
 if (empty ($_GET['start']))
     $start = 0;
 else
     $start = $_GET['start'];
 
-while ($array = mysql_fetch_array($psk)) {
+while ($array = $psk->fetch()) {
     if (stristr($array ['name'], $srh)) {
         $res[] = "Найдено по названию:<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
     }

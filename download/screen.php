@@ -24,9 +24,9 @@ if ($rights == 4 || $rights >= 6) {
         exit;
     }
     $file = intval(trim($_GET['file']));
-    $file1 = mysql_query("select * from `download` where type = 'file' and id = '" . $file . "';");
-    $file2 = mysql_num_rows($file1);
-    $adrfile = mysql_fetch_array($file1);
+    $file1 = db_query("select * from `download` where type = 'file' and id = ?", array ($file));
+    $file2 = $file1->rowCount();
+    $adrfile = $file1->fetch();
     if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
         echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
         require_once ('../incfiles/end.php');
@@ -63,7 +63,7 @@ if ($rights == 4 || $rights >= 6) {
                 @ chmod("$ch1", 0777);
                 @ chmod("$screenroot/$ch1", 0777);
                 echo "Скриншот загружен!<br/>";
-                mysql_query("update `download` set screen='" . $ch1 . "' where id='" . $file . "';");
+                db_query("update `download` set screen=? where id=?", array ($ch1, $file));
             }
         }
         if (!empty ($_POST['fail1'])) {
@@ -115,7 +115,7 @@ if ($rights == 4 || $rights >= 6) {
                     }
                     echo 'Скриншот загружен!<br/>';
                     $ch1 = "$filnam.$formfot";
-                    mysql_query("update `download` set screen='" . $ch1 . "' where id='" . $file . "';");
+                    db_query("update `download` set screen=? where id=?", array ($ch1, $file));
                 }
                 else {
                     echo 'Ошибка при загрузке скриншота<br/>';

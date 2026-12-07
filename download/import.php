@@ -24,8 +24,8 @@ if ($rights == 4 || $rights >= 6) {
     else {
         $cat = intval(trim($_GET['cat']));
         provcat($cat);
-        $cat1 = mysql_query("select * from `download` where type = 'cat' and id = '" . $cat . "';");
-        $adrdir = mysql_fetch_array($cat1);
+        $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($cat));
+        $adrdir = $cat1->fetch();
         $loaddir = "$adrdir[adres]/$adrdir[name]";
     }
     if (isset ($_POST['submit'])) {
@@ -46,7 +46,7 @@ if ($rights == 4 || $rights >= 6) {
             if (copy($url, $import)) {
                 $ch = "$newn.$tipf";
                 echo "Файл успешно загружен<br/>";
-                mysql_query("insert into `download` values(0,'" . $cat . "','" . $loaddir . "','" . $realtime . "','" . $ch . "','file','','','','" . $opis . "','');");
+                db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,'')", array ($cat, $loaddir, $realtime, $ch, $opis));
             }
             else {
                 echo "Загрузка файла не удалась!<br/>";

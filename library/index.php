@@ -38,8 +38,8 @@ if (empty ($id)) {
     $textl = 'Библиотека';
 }
 else {
-    $req = mysql_query("SELECT * FROM `lib` WHERE `id`= '" . $id . "' LIMIT 1;");
-    $zag = mysql_fetch_array($req);
+    $req = db_query("SELECT * FROM `lib` WHERE `id`= ? LIMIT 1", array ($id));
+    $zag = $req->fetch();
     $hdr = $zag['type'] == 'bk' ? $zag['name'] : $zag['text'];
     $hdr = htmlentities(mb_substr($hdr, 0, 30), ENT_QUOTES, 'UTF-8');
     $textl = mb_strlen($zag['type'] == 'bk' ? $zag['name'] : $zag['text']) > 30 ? $hdr . '...' : $hdr;
@@ -59,16 +59,16 @@ else {
         echo '<div class="phdr"><b>Библиотека</b></div>';
         if ($rights == 5 || $rights >= 6) {
             // Считаем число статей, ожидающих модерацию
-            $req = mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
-            $res = mysql_result($req, 0);
+            $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
+            $res = $req->fetchColumn();
             if ($res > 0)
                 echo '<div class="rmenu">Модерации ожидают <a href="index.php?act=moder">' . $res . '</a> статей</div>';
         }
         // Сколько суток считать статьи новыми?
         $old = $realtime - (3 * 24 * 3600);
         // Считаем новое в библиотеке
-        $req = mysql_query("SELECT COUNT(*) FROM `lib` WHERE `time` > '" . $old . "' AND `type`='bk' AND `moder`='1'");
-        $res = mysql_result($req, 0);
+        $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `time` > ? AND `type`='bk' AND `moder`='1'", array ($old));
+        $res = $req->fetchColumn();
         echo '<div class="gmenu"><p>';
         if ($res > 0)
             echo '<a href="index.php?act=new">Новые статьи</a> (' . $res . ')<br/>';
@@ -84,19 +84,19 @@ else {
     }
     switch ($tip) {
         case 'cat' :
-            $req = mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'cat' AND `refid` = '" . $id . "'");
-            $totalcat = mysql_result($req, 0);
-            $bkz = mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `refid` = '" . $id . "' AND `moder`='1'");
-            $totalbk = mysql_result($bkz, 0);
+            $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'cat' AND `refid` = ?", array ($id));
+            $totalcat = $req->fetchColumn();
+            $bkz = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `refid` = ? AND `moder`='1'", array ($id));
+            $totalbk = $bkz->fetchColumn();
             if ($totalcat > 0) {
                 $total = $totalcat;
-                $req = mysql_query("SELECT `id`, `text`  FROM `lib` WHERE `type` = 'cat' AND `refid` = '" . $id . "' LIMIT " . $start . "," . $kmess);
+                $req = db_query("SELECT `id`, `text`  FROM `lib` WHERE `type` = 'cat' AND `refid` = ? LIMIT " . $start . "," . $kmess, array ($id));
                 $i = 0;
-                while ($cat1 = mysql_fetch_array($req)) {
-                    $cat2 = mysql_query("select `id` from `lib` where type = 'cat' and refid = '" . $cat1['id'] . "'");
-                    $totalcat2 = mysql_num_rows($cat2);
-                    $bk2 = mysql_query("select `id` from `lib` where type = 'bk' and refid = '" . $cat1['id'] . "' and moder='1'");
-                    $totalbk2 = mysql_num_rows($bk2);
+                while ($cat1 = $req->fetch()) {
+                    $cat2 = db_query("select `id` from `lib` where type = 'cat' and refid = ?", array ($cat1['id']));
+                    $totalcat2 = $cat2->rowCount();
+                    $bk2 = db_query("select `id` from `lib` where type = 'bk' and refid = ? and moder='1'", array ($cat1['id']));
+                    $totalbk2 = $bk2->rowCount();
                     if ($totalcat2 != 0) {
                         $kol = "$totalcat2 кат.";
                     }
@@ -114,9 +114,9 @@ else {
             }
             elseif ($totalbk > 0) {
                 $total = $totalbk;
-                $bk = mysql_query("select * from `lib` where type = 'bk' and refid = '" . $id . "' and moder='1' order by `time` desc LIMIT " . $start . "," . $kmess);
+                $bk = db_query("select * from `lib` where type = 'bk' and refid = ? and moder='1' order by `time` desc LIMIT " . $start . "," . $kmess, array ($id));
                 $i = 0;
-                while ($bk1 = mysql_fetch_array($bk)) {
+                while ($bk1 = $bk->fetch()) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     $vr = $bk1['time'] + $set_user['sdvig'] * 3600;
                     $vr = date("d.m.y / H:i", $vr);
@@ -138,8 +138,8 @@ else {
                 echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
             }
             if (($rights == 5 || $rights >= 6) && $id != 0) {
-                $ct = mysql_query("select `id` from `lib` where type='cat' and refid='" . $id . "'");
-                $ct1 = mysql_num_rows($ct);
+                $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
+                $ct1 = $ct->rowCount();
                 if ($ct1 == 0) {
                     echo "<a href='index.php?act=del&amp;id=" . $id . "'>Удалить категорию</a><br/>";
                 }
@@ -157,20 +157,20 @@ else {
                 }
             }
             if ($id != 0) {
-                $dnam = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $id . "'");
-                $dnam1 = mysql_fetch_array($dnam);
-                $dnam2 = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $dnam1['refid'] . "'");
-                $dnam3 = mysql_fetch_array($dnam2);
+                $dnam = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($id));
+                $dnam1 = $dnam->fetch();
+                $dnam2 = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($dnam1['refid']));
+                $dnam3 = $dnam2->fetch();
                 $catname = $dnam3['text'] ?? '';
                 $dirid = "$dnam1[id]";
 
                 $nadir = $dnam1['refid'];
                 while ($nadir != "0") {
                     echo "&#187;<a href='index.php?id=" . $nadir . "'>$catname</a><br/>";
-                    $dnamm = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $nadir . "'");
-                    $dnamm1 = mysql_fetch_array($dnamm);
-                    $dnamm2 = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $dnamm1['refid'] . "'");
-                    $dnamm3 = mysql_fetch_array($dnamm2);
+                    $dnamm = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($nadir));
+                    $dnamm1 = $dnamm->fetch();
+                    $dnamm2 = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($dnamm1['refid']));
+                    $dnamm3 = $dnamm2->fetch();
                     $nadir = $dnamm1['refid'];
                     $catname = $dnamm3['text'] ?? null;
                 }
@@ -200,7 +200,7 @@ else {
             if (($_SESSION['lib'] ?? null) != $id) {
                 $_SESSION['lib'] = $id;
                 $libcount = intval($zag['count']) + 1;
-                mysql_query("UPDATE `lib` SET  `count` = '" . $libcount . "' WHERE `id` = '" . $id . "'");
+                db_query("UPDATE `lib` SET  `count` = ? WHERE `id` = ?", array ($libcount, $id));
             }
             // Заголовок статьи
             echo '<p><b>' . htmlentities($zag['name'], ENT_QUOTES, 'UTF-8') . '</b></p>';
@@ -264,22 +264,22 @@ else {
             }
             // Ссылка на комментарии
             if ($set['mod_lib_comm'] || $rights >= 7) {
-                $km = mysql_query("select `id` from `lib` where type = 'komm' and refid = '" . $id . "'");
-                $km1 = mysql_num_rows($km);
+                $km = db_query("select `id` from `lib` where type = 'komm' and refid = ?", array ($id));
+                $km1 = $km->rowCount();
                 echo "<a href='index.php?act=komm&amp;id=" . $id . "'>Комментарии</a>($km1)<br />";
             }
             echo '<a href="index.php?act=java&amp;id=' . $id . '">Скачать Java книгу</a><br /><br />';
-            $dnam = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $zag['refid'] . "'");
-            $dnam1 = mysql_fetch_array($dnam);
+            $dnam = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($zag['refid']));
+            $dnam1 = $dnam->fetch();
             $catname = "$dnam1[text]";
             $dirid = "$dnam1[id]";
             $nadir = $zag['refid'];
             while ($nadir != "0") {
                 echo "&#187;<a href='index.php?id=" . $nadir . "'>$catname</a><br/>";
-                $dnamm = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $nadir . "'");
-                $dnamm1 = mysql_fetch_array($dnamm);
-                $dnamm2 = mysql_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = '" . $dnamm1['refid'] . "'");
-                $dnamm3 = mysql_fetch_array($dnamm2);
+                $dnamm = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($nadir));
+                $dnamm1 = $dnamm->fetch();
+                $dnamm2 = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($dnamm1['refid']));
+                $dnamm3 = $dnamm2->fetch();
                 $nadir = $dnamm1['refid'];
                 $catname = $dnamm3['text'] ?? null;
             }

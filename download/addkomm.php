@@ -44,12 +44,12 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
         }
         $msg = mb_substr($msg, 0, 500);
         $agn = strtok($agn, ' ');
-        mysql_query("insert into `download` values(0,'" . $id . "','','" . $realtime . "','','komm','" . $login . "','" . $ipp . "','" . $agn . "','" . $msg . "','');");
+        db_query("insert into `download` values(0,?,'',?,'','komm',?,?,?,?,'')", array ($id, $realtime, $login, $ipp, $agn, $msg));
         $fpst = $datauser['komm'] + 1;
-        mysql_query("UPDATE `users` SET
-		`komm`='" . $fpst . "',
-		`lastpost` = '" . $realtime . "'
-		WHERE `id`='" . $user_id . "'");
+        db_query("UPDATE `users` SET
+		`komm`=?,
+		`lastpost` = ?
+		WHERE `id`=?", array ($fpst, $realtime, $user_id));
         header("Location: index.php?act=komm&id=$id");
     }
     else {

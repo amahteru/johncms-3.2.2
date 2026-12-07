@@ -20,7 +20,7 @@ if ($rights >= 6) {
     if (isset ($_POST['submit'])) {
         $user = intval($_POST['user'] ?? null);
         $text = check($_POST['text']);
-        mysql_query("insert into `gallery` values(0,'0','" . $realtime . "','rz','','" . $text . "','','" . $user . "','','');");
+        db_query("insert into `gallery` values(0,'0',?,'rz','',?,'',?,'','')", array ($realtime, $text, $user));
         header("location: index.php");
     }
     else {

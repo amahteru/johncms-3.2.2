@@ -45,12 +45,12 @@ else {
         echo '<p><font color="#FF0000"><b>Галерея закрыта!</b></font></p>';
     if (!empty ($_GET['id'])) {
         $id = intval($_GET['id']);
-        $type = mysql_query("select * from `gallery` where id='" . $id . "';");
-        $ms = mysql_fetch_array($type);
+        $type = db_query("select * from `gallery` where id=?", array ($id));
+        $ms = $type->fetch();
         switch ($ms['type']) {
             case "rz" :
-                $al = mysql_query("select * from `gallery` where type='al' and  refid='" . $id . "' order by time desc;");
-                $count = mysql_num_rows($al);
+                $al = db_query("select * from `gallery` where type='al' and  refid=? order by time desc", array ($id));
+                $count = $al->rowCount();
                 if (empty ($_GET['page'])) {
                     $page = 1;
                 }
@@ -66,10 +66,10 @@ else {
                 }
                 echo '<p><b>' . $ms['text'] . '</b></p><hr />';
                 $i = 0;
-                while ($al1 = mysql_fetch_array($al)) {
+                while ($al1 = $al->fetch()) {
                     if ($i >= $start && $i < $end) {
-                        $fot = mysql_query("select * from `gallery` where type='ft' and  refid='" . $al1['id'] . "';");
-                        $countf = mysql_num_rows($fot);
+                        $fot = db_query("select * from `gallery` where type='ft' and  refid=?", array ($al1['id']));
+                        $countf = $fot->rowCount();
                         echo '<div class="menu"><a href="index.php?id=' . $al1['id'] . '">' . $al1['text'] . '</a> (' . $countf . ')</div>';
                     }
                     ++$i;
@@ -132,10 +132,10 @@ else {
                 }
                 echo "Всего альбомов: $count<br/>";
                 if (!empty ($_SESSION['uid']) && $ms['user'] == 1) {
-                    $alb = mysql_query("select * from `gallery` where type='al' and  refid='" . $id . "' and avtor='" . $login . "';");
-                    $cnt = mysql_num_rows($alb);
+                    $alb = db_query("select * from `gallery` where type='al' and  refid=? and avtor=?", array ($id, $login));
+                    $cnt = $alb->rowCount();
                     if ($cnt == 1) {
-                        $alb1 = mysql_fetch_array($alb);
+                        $alb1 = $alb->fetch();
                         echo "<a href='index.php?id=" . $alb1['id'] . "'>В свой альбом</a><br/>";
                     }
                     else {
@@ -168,8 +168,8 @@ else {
                     }
                 }
                 echo "<p>Альбом <b>$ms[text]</b></p><hr/>";
-                $fot = mysql_query("select * from `gallery` where type='ft' and  refid='" . $id . "' order by time desc;");
-                $count = mysql_num_rows($fot);
+                $fot = db_query("select * from `gallery` where type='ft' and  refid=? order by time desc", array ($id));
+                $count = $fot->rowCount();
                 if (empty ($_GET['page'])) {
                     $page = 1;
                 }
@@ -184,7 +184,7 @@ else {
                     $end = $start + 10;
                 }
                 $i = 0;
-                while ($fot1 = mysql_fetch_array($fot)) {
+                while ($fot1 = $fot->fetch()) {
                     if ($i >= $start && $i < $end) {
                         $d = $i / 2;
                         $d1 = ceil($d);
@@ -272,7 +272,7 @@ else {
                         if (!empty ($fot1['text']))
                             echo "$fot1[text]<br/>";
                         if ($set['mod_gal_comm'] || $rights >= 7) {
-                            $comm = mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'km' AND `refid` = '" . $fot1['id'] . "'"), 0);
+                            $comm = db_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'km' AND `refid` = ?", array ($fot1['id']))->fetchColumn();
                             if ($comm > 0)
                                 echo '<a href="index.php?act=komm&amp;id=' . $fot1['id'] . '">Комментарии</a> (' . $comm . ')<br/>';
                         }
@@ -346,8 +346,8 @@ else {
                 else {
                     echo "В этом альбоме нет фотографий<br/>";
                 }
-                $rz = mysql_query("select * from `gallery` where type='rz' and  id='" . $ms['refid'] . "';");
-                $rz1 = mysql_fetch_array($rz);
+                $rz = db_query("select * from `gallery` where type='rz' and  id=?", array ($ms['refid']));
+                $rz1 = $rz->fetch();
                 if (($user_id && $rz1['user'] == 1 && $ms['text'] == $login && empty($ban['1']) && empty($ban['14'])) || $rights >= 6) {
                     echo "<a href='index.php?act=upl&amp;id=" . $id . "'>Выгрузить фото</a><br/>";
                 }
@@ -424,7 +424,7 @@ else {
                 $vrf1 = date("d.m.y / H:i", $vrf);
                 echo "<p>Подпись: $ms[text]<br/>";
                 if ($set['mod_gal_comm'] || $rights >= 7) {
-                    $comm = mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'km' AND `refid` = '" . $id . "'"), 0);
+                    $comm = db_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'km' AND `refid` = ?", array ($id))->fetchColumn();
                     echo '<a href="index.php?act=komm&amp;id=' . $id . '">Комментарии</a> (' . $comm . ')<br/>';
                 }
                 echo "Размеры: $fwidth*$fheight пкс.<br/>";
@@ -444,11 +444,11 @@ else {
     else {
         // Главная страница Галлереи
         echo '<p><a href="index.php?act=new">Новые фото</a> (' . fgal(1) . ')</p><hr/>';
-        $rz = mysql_query("select * from `gallery` where type='rz';");
-        $count = mysql_num_rows($rz);
-        while ($rz1 = mysql_fetch_array($rz)) {
-            $al = mysql_query("select * from `gallery` where type='al' and  refid='" . $rz1['id'] . "';");
-            $countal = mysql_num_rows($al);
+        $rz = db_query("select * from `gallery` where type='rz'");
+        $count = $rz->rowCount();
+        while ($rz1 = $rz->fetch()) {
+            $al = db_query("select * from `gallery` where type='al' and  refid=?", array ($rz1['id']));
+            $countal = $al->rowCount();
             echo '<div class="menu"><a href="index.php?id=' . $rz1['id'] . '">' . $rz1['text'] . '</a> (' . $countal . ')</div>';
         }
         echo '<hr /><p>';

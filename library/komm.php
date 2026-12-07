@@ -27,28 +27,28 @@ if (!$set['mod_lib_comm'] && $rights < 7) {
     exit;
 }
 // Запрос имени статьи
-$req = mysql_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = '" . $id . "' LIMIT 1");
-if (mysql_num_rows($req) != 1) {
+$req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
+if ($req->rowCount() != 1) {
     // если статья не существует, останавливаем скрипт
     echo '<p>Не выбрана статья<br/><a href="index.php">К категориям</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
-$article = mysql_fetch_array($req);
+$article = $req->fetch();
 // Запрос числа каментов
-$req = mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'komm' AND `refid` = '" . $id . "'");
-$countm = mysql_result($req, 0);
+$req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'komm' AND `refid` = ?", array ($id));
+$countm = $req->fetchColumn();
 echo '<div class="phdr">Комментируем статью:<br /><b>' . htmlentities($article['name'], ENT_QUOTES, 'UTF-8') . '</b></div>';
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo '<div class="gmenu"><a href="index.php?act=addkomm&amp;id=' . $id . '">Написать</a></div>';
 }
 // Запрос списка комментариев
-$mess = mysql_query("SELECT * FROM `lib` WHERE `type` = 'komm' AND `refid` = '" . $id . "' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
+$mess = db_query("SELECT * FROM `lib` WHERE `type` = 'komm' AND `refid` = ? ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($id));
 $i = 0;
-while ($mass = mysql_fetch_array($mess)) {
+while ($mass = $mess->fetch()) {
     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-    $uz = mysql_query("select * from `users` where name='" . check($mass['avtor']) . "';");
-    $mass1 = mysql_fetch_array($uz);
+    $uz = db_query("select * from `users` where name=?", array (check($mass['avtor'])));
+    $mass1 = $uz->fetch();
     if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
         echo "<a href='../str/anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";
     }

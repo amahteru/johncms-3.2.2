@@ -23,20 +23,20 @@ if ($rights >= 6) {
         exit;
     }
     $id = intval($_GET['id']);
-    $typ = mysql_query("select * from `gallery` where id='" . $id . "';");
-    $ms = mysql_fetch_array($typ);
+    $typ = db_query("select * from `gallery` where id=?", array ($id));
+    $ms = $typ->fetch();
     if ($ms['type'] != "ft") {
         echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
     if (isset ($_GET['yes'])) {
-        $km = mysql_query("select * from `gallery` where type='km' and refid='" . $id . "';");
-        while ($km1 = mysql_fetch_array($km)) {
-            mysql_query("delete from `gallery` where `id`='" . $km1['id'] . "';");
+        $km = db_query("select * from `gallery` where type='km' and refid=?", array ($id));
+        while ($km1 = $km->fetch()) {
+            db_query("delete from `gallery` where `id`=?", array ($km1['id']));
         }
         unlink("foto/$ms[name]");
-        mysql_query("delete from `gallery` where `id`='" . $id . "';");
+        db_query("delete from `gallery` where `id`=?", array ($id));
         header("location: index.php?id=$ms[refid]");
     }
     else {
