@@ -36,7 +36,6 @@ require_once('incfiles/db.php');
 require_once('incfiles/func.php');
 $connect = mysql_connect($db_host, $db_user, $db_pass) or die('cannot connect to server</body></html>');
 mysql_select_db($db_name) or die('cannot connect to db');
-mysql_query("SET NAMES 'utf8'", $connect);
 
 $do = isset($_GET['do']) ? $_GET['do'] : '';
 switch ($do) {
@@ -130,7 +129,7 @@ switch ($do) {
         KEY `user_id` (`user_id`),
         KEY `karma_user` (`karma_user`),
         KEY `type` (`type`)
-        ) ENGINE=MyISAM  DEFAULT CHARSET=utf8");
+        ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
         echo '<span class="green">OK</span> таблица `karma_users` создана.<br />';
         // Настройки системы
         $newarr = array (

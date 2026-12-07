@@ -18,7 +18,7 @@ CREATE TABLE `cms_ads` (
   `font` int(2) NOT NULL,
   `mesto` int(2) NOT NULL,
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `cms_ban_ip`
@@ -36,7 +36,7 @@ CREATE TABLE `cms_ban_ip` (
   PRIMARY KEY  (`id`),
   UNIQUE KEY `ip1` (`ip1`),
   UNIQUE KEY `ip2` (`ip2`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `cms_ban_users`
@@ -55,7 +55,7 @@ CREATE TABLE `cms_ban_users` (
   PRIMARY KEY  (`id`),
   KEY `user_id` (`user_id`),
   KEY `ban_time` (`ban_time`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `cms_counters`
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS `cms_counters` (
   `mode` tinyint(4) NOT NULL default '1',
   `switch` tinyint(1) NOT NULL default '0',
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `chat`
@@ -96,7 +96,7 @@ CREATE TABLE `chat` (
   KEY `time` (`time`),
   KEY `from` (`from`),
   KEY `to` (`to`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `cms_guests`
@@ -113,7 +113,7 @@ CREATE TABLE `cms_guests` (
   PRIMARY KEY  (`session_id`),
   KEY `time` (`lastdate`),
   KEY `place` (`place`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `download`
@@ -135,7 +135,7 @@ CREATE TABLE `download` (
   KEY `refid` (`refid`),
   KEY `type` (`type`),
   KEY `time` (`time`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `forum`
@@ -165,7 +165,7 @@ CREATE TABLE `forum` (
   KEY `close` (`close`),
   KEY `user_id` (`user_id`),
   FULLTEXT KEY `text` (`text`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `cms_forum_rdm`
@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS `cms_forum_rdm` (
   `time` int(11) NOT NULL,
   PRIMARY KEY  (`topic_id`,`user_id`),
   KEY `time` (`time`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `cms_forum_files`
@@ -199,7 +199,7 @@ CREATE TABLE `cms_forum_files` (
   KEY `subcat` (`subcat`),
   KEY `topic` (`topic`),
   KEY `post` (`post`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `forum_vote`
@@ -213,7 +213,7 @@ CREATE TABLE `forum_vote` (
   `name` varchar(200) NOT NULL,
   `count` int(11) NOT NULL,
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `forum_vote_us`
@@ -225,7 +225,7 @@ CREATE TABLE `forum_vote_us` (
   `topic` int(11) NOT NULL,
   `vote` int(11) NOT NULL,
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `gallery`
@@ -247,7 +247,7 @@ CREATE TABLE `gallery` (
   KEY `time` (`time`),
   KEY `type` (`type`),
   KEY `avtor` (`avtor`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `guest`
@@ -272,7 +272,7 @@ CREATE TABLE `guest` (
   KEY `adm` (`adm`),
   KEY `time` (`time`),
   KEY `ip` (`ip`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `lib`
@@ -296,7 +296,7 @@ CREATE TABLE `lib` (
   KEY `moder` (`moder`),
   KEY `time` (`time`),
   KEY `refid` (`refid`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `news`
@@ -310,7 +310,7 @@ CREATE TABLE `news` (
   `text` text NOT NULL,
   `kom` int(11) NOT NULL,
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `privat`
@@ -333,7 +333,7 @@ CREATE TABLE `privat` (
   PRIMARY KEY  (`id`),
   KEY `me` (`me`),
   KEY `ignor` (`ignor`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `cms_settings`
@@ -343,7 +343,7 @@ CREATE TABLE `cms_settings` (
   `key` tinytext NOT NULL,
   `val` text NOT NULL,
   PRIMARY KEY  (`key`(30))
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Дамп данных таблицы `cms_settings`
@@ -434,7 +434,7 @@ CREATE TABLE `users` (
   KEY `name_lat` (`name_lat`),
   KEY `lastdate` (`lastdate`),
   KEY `place` (`place`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `karma_users`
@@ -453,7 +453,7 @@ CREATE TABLE `karma_users` (
   KEY `user_id` (`user_id`),
   KEY `karma_user` (`karma_user`),
   KEY `type` (`type`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Структура таблицы `vik`
@@ -464,4 +464,4 @@ CREATE TABLE `vik` (
   `vopros` text NOT NULL,
   `otvet` text NOT NULL,
   PRIMARY KEY  (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

@@ -16,6 +16,7 @@ function mysql_connect($host, $user, $pass)
     $link = mysqli_connect($host, $user, $pass);
     if (!$link)
         return false;
+    mysqli_set_charset($link, 'utf8mb4');
     mysqli_query($link, "SET SESSION sql_mode = 'NO_ENGINE_SUBSTITUTION'");
     $GLOBALS['__mysql_link'] = $link;
     return $link;

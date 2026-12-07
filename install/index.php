@@ -40,7 +40,6 @@ switch ($_GET['act']) {
         require_once ("../incfiles/func.php");
         $connect = mysql_connect($db_host, $db_user, $db_pass) or die('cannot connect to server</div></body></html>');
         mysql_select_db($db_name) or die('cannot connect to db</div></body></html>');
-        mysql_query("SET NAMES 'utf8'", $connect);
         $error = '';
         // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/install.sql', 'r'), filesize('data/install.sql'));
@@ -124,7 +123,6 @@ switch ($_GET['act']) {
         require_once ("../incfiles/func.php");
         $connect = mysql_connect($db_host, $db_user, $db_pass) or die('cannot connect to server</div></body></html>');
         mysql_select_db($db_name) or die('cannot connect to db');
-        mysql_query("SET NAMES 'utf8'", $connect);
         $error = '';
         // Читаем SQL файл и заносим его в базу данных
         $query = fread(fopen('data/demo.sql', 'r'), filesize('data/demo.sql'));
@@ -145,8 +143,7 @@ switch ($_GET['act']) {
             echo $error;
             echo '<br /><span class="red">Error!</span><br />В процессе установки ДЕМО данных возникли ошибки.<br />';
         }
-        echo "Поздравляем! Установка " . $version . "" . $codename .
-        " закончена.<br />Не забудьте:<br />1) Сменить права к папке incfiles на 755<br />2) Сменить права на файл incfiles/db.php 644<br />3) Удалить папку install с сайта.<br />";
+        echo "Поздравляем! Установка закончена.<br />Не забудьте:<br />1) Сменить права к папке incfiles на 755<br />2) Сменить права на файл incfiles/db.php 644<br />3) Удалить папку install с сайта.<br />";
         echo "<p style='step'><a class='button' href='../login.php?id=" . $_GET['id'] . "&amp;p=" . $_GET['ps'] . "'>Вход на сайт</a></p>";
         break;
 
@@ -197,20 +194,12 @@ switch ($_GET['act']) {
         $err = false;
         // Проверка настроек PHP
         echo '<h2>Настройки PHP</h2><ul>';
-        if (version_compare(phpversion(), '5.1.0', '>')) {
+        if (version_compare(phpversion(), '8.0.0', '>=')) {
             echo '<div><span class="green">OK</span> - Версия PHP ' . phpversion() . '</div>';
         }
         else {
             $err = 1;
             echo '<div><span class="red">ОШИБКА! - Версия PHP ' . phpversion() . ' устаревшая и не поддерживается системой.</span></div>';
-        }
-        if (!ini_get('register_globals')) {
-            echo '<div><span class="green">OK</span> - register_globals OFF</div>';
-        }
-        else {
-            $err = 2;
-            echo
-            '<div><span class="red">Внимание! - register_globals OFF</span><br /><span class="gray">Вы можете продолжить установку, однако система в большей степени будет подвержена уязвимостям.</span></div>';
         }
         if (ini_get('arg_separator.output') == '&amp;') {
             echo '<div><span class="green">OK</span> - arg_separator.output "&amp;amp;"</div>';
@@ -244,6 +233,13 @@ switch ($_GET['act']) {
         else {
             $err = 1;
             echo '<div><span class="red">ОШИБКА! - расширение "zlib" не загружено</span></div>';
+        }
+        if (extension_loaded('zip')) {
+            echo '<div><span class="green">OK</span> - zip</div>';
+        }
+        else {
+            $err = 1;
+            echo '<div><span class="red">ОШИБКА! - расширение "zip" не загружено</span></div>';
         }
         if (extension_loaded('iconv')) {
             echo '<div><span class="green">OK</span> - iconv</div>';

@@ -26,8 +26,8 @@
 - и многое другое...
 
 ## Системные требования
-- Версия PHP не ниже 5.1
-- MySQL версии не ниже 4.1
+- PHP 8.0 и выше (проверено на PHP 8.6) с расширениями mysqli, gd, zlib, zip, iconv, mbstring
+- MySQL с поддержкой utf8mb4 (проверено на MySQL 9.7)
 - Поддержка .htaccess
 
 ## Установка
@@ -61,3 +61,31 @@
    После жмем ссылку "Продолжить"
 8. Вводим данные Администратора системы и жмем ссылку "Продолжить"
 9. Если все было введено правильно, то запустится процедура установки базы данных MySQL, после завершения которой, установка завершена.
+
+## Переход на utf8mb4 для ранее установленных сайтов
+Таблицы новой установки создаются в кодировке utf8mb4. Ранее установленный сайт продолжит работать без изменений, но эмодзи и другие 4-байтовые символы будут сохраняться как «?». Чтобы это исправить, сделайте резервную копию базы и один раз выполните (вместо `имя_базы` укажите свою базу):
+
+```sql
+ALTER DATABASE `имя_базы` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `chat` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_ads` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_ban_ip` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_ban_users` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_counters` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_forum_files` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_forum_rdm` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_guests` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `cms_settings` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `download` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `forum` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `forum_vote` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `forum_vote_us` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `gallery` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `guest` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `karma_users` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `lib` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `news` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `privat` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `users` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `vik` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+```
