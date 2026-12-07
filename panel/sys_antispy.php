@@ -150,7 +150,6 @@ class scaner {
         '../incfiles/ban.php',
         '../incfiles/class_ipinit.php',
         '../incfiles/class_mainpage.php',
-        '../incfiles/mysql_compat.php',
         '../incfiles/class_upload.php',
         '../incfiles/core.php',
         '../incfiles/db.php',

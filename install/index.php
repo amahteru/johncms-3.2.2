@@ -13,7 +13,6 @@
 */
 
 define('_IN_JOHNCMS', 1);
-require_once ('../incfiles/mysql_compat.php');
 session_start();
 if (file_exists('../incfiles/db.php') && empty($_SESSION['install']))
     die('Система уже установлена. Для повторной установки удалите файл incfiles/db.php');

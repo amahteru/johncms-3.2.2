@@ -52,7 +52,6 @@ session_start();
 ////////////////////////////////////////////////////////////
 // Подключаемся к базе данных                             //
 ////////////////////////////////////////////////////////////
-require_once ($rootpath . 'incfiles/mysql_compat.php');
 require_once ($rootpath . 'incfiles/db.php');
 require_once ($rootpath . 'incfiles/func.php');
 $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
