@@ -55,7 +55,7 @@ switch ($act) {
                 $set_forum['farea_h'] = 1;
             elseif ($set_forum['farea_h'] > 9)
                 $set_forum['farea_h'] = 9;
-            mysql_query("UPDATE `users` SET `set_forum` = '" . mysql_real_escape_string(serialize($set_forum)) . "' WHERE `id` = '$user_id' LIMIT 1");
+            db_query("UPDATE `users` SET `set_forum` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_forum), $user_id));
             echo '<div class="rmenu">Настройки сохранены</div>';
         }
         if (isset ($_GET['reset']) || empty ($set_forum)) {
@@ -66,7 +66,7 @@ switch ($act) {
             $set_forum['farea_h'] = 4;
             $set_forum['postclip'] = 1;
             $set_forum['postcut'] = 2;
-            mysql_query("UPDATE `users` SET `set_forum` = '" . mysql_real_escape_string(serialize($set_forum)) . "' WHERE `id` = '$user_id' LIMIT 1");
+            db_query("UPDATE `users` SET `set_forum` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_forum), $user_id));
             echo '<div class="rmenu">Установлены настройки по умолчанию</div>';
         }
         echo '<form action="my_set.php?act=forum" method="post"><div class="menu"><p><h3>Основные настройки</h3>';
@@ -127,7 +127,7 @@ switch ($act) {
                 $set_chat['carea_h'] = 9;
             if ($rights >= 7 && !empty ($mood_adm))
                 $set_chat['mood'] = $mood_adm;
-            mysql_query("UPDATE `users` SET `set_chat` = '" . mysql_real_escape_string(serialize($set_chat)) . "' WHERE `id` = '$user_id' LIMIT 1");
+            db_query("UPDATE `users` SET `set_chat` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_chat), $user_id));
             echo '<div class="rmenu">Настройки сохранены</div>';
         }
         if (isset ($_GET['reset']) || empty ($set_chat)) {
@@ -138,7 +138,7 @@ switch ($act) {
             $set_chat['carea_w'] = 20;
             $set_chat['carea_h'] = 2;
             $set_chat['mood'] = 'нейтральное';
-            mysql_query("UPDATE `users` SET `set_chat` = '" . mysql_real_escape_string(serialize($set_chat)) . "' WHERE `id` = '$user_id' LIMIT 1");
+            db_query("UPDATE `users` SET `set_chat` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_chat), $user_id));
             echo '<div class="rmenu">Установлены настройки по умолчанию</div>';
         }
         echo '<form action="my_set.php?act=chat" method="post"><div class="menu"><p><h3>Основные настройки</h3>';
@@ -199,7 +199,7 @@ switch ($act) {
             closedir($dir);
             if (!in_array($set_user['skin'], $arr))
                 $set_user['skin'] = 'default';
-            mysql_query("UPDATE `users` SET `set_user` = '" . mysql_real_escape_string(serialize($set_user)) . "' WHERE `id` = '$user_id' LIMIT 1");
+            db_query("UPDATE `users` SET `set_user` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_user), $user_id));
             echo '<div class="rmenu">Настройки сохранены</div>';
         }
         if (isset ($_GET['reset']) || empty ($set_user)) {
@@ -215,7 +215,7 @@ switch ($act) {
             $set_user['sdvig'] = 0;
             $set_user['kmess'] = 10;
             $set_user['skin'] = 'default';
-            mysql_query("UPDATE `users` SET `set_user` = '" . mysql_real_escape_string(serialize($set_user)) . "' WHERE `id` = '$user_id' LIMIT 1");
+            db_query("UPDATE `users` SET `set_user` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_user), $user_id));
             echo '<div class="rmenu">Установлены настройки по умолчанию</div>';
         }
         echo '<form action="my_set.php" method="post" ><div class="menu"><p><h3>Настройка часов</h3>';

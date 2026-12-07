@@ -25,8 +25,8 @@ $page = $_GET['page'];
 if ($page <= 0) {
     $page = 1;
 }
-$q = mysql_query("select * from `users` where `dayb`='" . $day . "' and `monthb`='" . $mon . "' and `preg`='1';");
-$count = mysql_num_rows($q);
+$q = db_query("select * from `users` where `dayb`=? and `monthb`=? and `preg`='1'", array ($day, $mon));
+$count = $q->rowCount();
 if (empty ($_GET['page'])) {
     $page = 1;
 }
@@ -40,7 +40,7 @@ if ($count < $start + 10) {
 else {
     $end = $start + 10;
 }
-while ($arr = mysql_fetch_array($q)) {
+while ($arr = $q->fetch()) {
     if ($i >= $start && $i < $end) {
         if ($arr['sex'] == "m") {
             $pol = "<img src='../images/m.gif' alt=''/>";

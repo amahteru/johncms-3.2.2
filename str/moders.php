@@ -25,87 +25,87 @@ $sw = $adm = $smd = $lmod = $dmod = $fmod = $cmod = $kil = 0;
 echo '<div class="phdr"><b>Администрация ресурса</b></div>';
 
 // Супервайзоры
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '9'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '9'");
+if ($req->rowCount()) {
     echo '<div class="bmenu">Супервайзоры</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($sw % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$sw;
     }
 }
 // Администраторы
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '7'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '7'");
+if ($req->rowCount()) {
     $i = 0;
     echo '<div class="bmenu">Администраторы</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($adm % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$adm;
     }
 }
 // Старшие Модераторы
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '6'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '6'");
+if ($req->rowCount()) {
     $i = 0;
     echo '<div class="bmenu">Старшие Модераторы</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($smd % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$smd;
     }
 }
 // Модераторы Библиотеки
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '5'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '5'");
+if ($req->rowCount()) {
     $i = 0;
     echo '<div class="bmenu">Модераторы Библиотеки</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($lmod % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$lmod;
     }
 }
 // Модераторы Загрузок
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '4'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '4'");
+if ($req->rowCount()) {
     $i = 0;
     echo '<div class="bmenu">Модераторы Загрузок</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($dmod % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$dmod;
     }
 }
 // Модераторы Форума
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '3'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '3'");
+if ($req->rowCount()) {
     $i = 0;
     echo '<div class="bmenu">Модераторы Форума</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($fmod % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$fmod;
     }
 }
 // Модераторы Чата
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '2'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '2'");
+if ($req->rowCount()) {
     $i = 0;
     echo '<div class="bmenu">Модераторы Чата</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($cmod % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$cmod;
     }
 }
 // Киллеры
-$req = mysql_query("SELECT * FROM `users` WHERE `rights` = '1'");
-if (mysql_num_rows($req)) {
+$req = db_query("SELECT * FROM `users` WHERE `rights` = '1'");
+if ($req->rowCount()) {
     $i = 0;
     echo '<div class="bmenu">Киллеры</div>';
-    while ($res = mysql_fetch_assoc($req)) {
+    while ($res = $req->fetch()) {
         echo ($kil % 2) ? '<div class="list2">' : '<div class="list1">';
         echo show_user($res, 1) . '</div>';
         ++$kil;

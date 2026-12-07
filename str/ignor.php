@@ -47,16 +47,16 @@ if (!empty ($_SESSION['uid'])) {
                     require_once ("../incfiles/end.php");
                     exit;
                 }
-                $nk = mysql_query("select * from `users` where id='" . $id . "';");
-                $nk1 = mysql_fetch_array($nk);
+                $nk = db_query("select * from `users` where id=?", array ($id));
+                $nk1 = $nk->fetch();
                 $nik = $nk1['name'];
             }
             $add = empty($_GET['add']) ? 0 : intval($_GET['add']);
-            $adc = mysql_query("select * from `privat` where me='" . $login . "' and ignor='" . $nik . "';");
-            $adc1 = mysql_num_rows($adc);
-            $addc = mysql_query("select * from `users` where name='" . $nik . "';");
-            $addc2 = mysql_fetch_array($addc);
-            $addc1 = mysql_num_rows($addc);
+            $adc = db_query("select * from `privat` where me=? and ignor=?", array ($login, $nik));
+            $adc1 = $adc->rowCount();
+            $addc = db_query("select * from `users` where name=?", array ($nik));
+            $addc2 = $addc->fetch();
+            $addc1 = $addc->rowCount();
             if ($add == 1) {
                 if (($addc2['rights'] ?? null) >= 1 || empty($nik)) {
                     echo '<p>Администрацию нельзя в игнор!!!<br/><a href="ignor.php">В список</a></p>';
@@ -65,7 +65,7 @@ if (!empty ($_SESSION['uid'])) {
                 }
                 if ($adc1 == 0) {
                     if ($addc1 == 1) {
-                        mysql_query("insert into `privat` values(0,'" . $foruser . "','','" . $realtime . "','','','','','0','" . $login . "','','" . $nik . "','');");
+                        db_query("insert into `privat` values(0,'','',?,'','','','','0',?,'',?,'')", array ($realtime, $login, $nik));
                         echo "Юзер добавлен в игнор<br/>";
                     }
                     else {
@@ -79,7 +79,7 @@ if (!empty ($_SESSION['uid'])) {
             else {
                 if ($adc1 == 1) {
                     if ($addc1 == 1) {
-                        mysql_query("delete from `privat` where me='" . $login . "' and ignor='" . $nik . "';");
+                        db_query("delete from `privat` where me=? and ignor=?", array ($login, $nik));
                         echo "Юзер удалён из игнора<br/>";
                     }
                     else {
@@ -94,10 +94,10 @@ if (!empty ($_SESSION['uid'])) {
             break;
 
         case 'del' :
-            $req = mysql_query("SELECT * FROM `privat` WHERE `id`='" . $id . "' AND `me`='" . $login . "';");
-            $res = mysql_fetch_array($req);
-            if (mysql_num_rows($req) == 1) {
-                mysql_query("DELETE FROM `privat` WHERE `id`='" . $id . "';");
+            $req = db_query("SELECT * FROM `privat` WHERE `id`=? AND `me`=?", array ($id, $login));
+            $res = $req->fetch();
+            if ($req->rowCount() == 1) {
+                db_query("DELETE FROM `privat` WHERE `id`=?", array ($id));
                 echo '<p>Юзер <b>' . $res['ignor'] . '</b> удалён из игнора</p>';
             }
             else {
@@ -108,11 +108,11 @@ if (!empty ($_SESSION['uid'])) {
 
         default :
             echo '<div class="phdr">Игнор-лист</div>';
-            $ig = mysql_query("select * from `privat` where me='" . $login . "' and ignor!='';");
-            $colig = mysql_num_rows($ig);
-            while ($mass = mysql_fetch_array($ig)) {
-                $uz = mysql_query("select * from `users` where name='$mass[ignor]';");
-                $mass1 = mysql_fetch_array($uz);
+            $ig = db_query("select * from `privat` where me=? and ignor!=''", array ($login));
+            $colig = $ig->rowCount();
+            while ($mass = $ig->fetch()) {
+                $uz = db_query("select * from `users` where name=?", array ($mass['ignor']));
+                $mass1 = $uz->fetch();
                 echo '<div class="menu">' . $mass['ignor'];
                 $ontime = $mass1['lastdate'];
                 $ontime2 = $ontime + 300;

@@ -29,9 +29,9 @@ if (!$user_id) {
 
 if ($id && $id != $user_id && $rights >= 7) {
     // Если был запрос на юзера, то получаем его данные
-    $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $user = mysql_fetch_assoc($req);
+    $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount()) {
+        $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
             // Если не хватает прав, выводим ошибку
             echo display_error('Вы не можете менять пароль старшего Вас по должности');
@@ -75,7 +75,7 @@ switch ($act) {
         if (!$error) {
             // Записываем в базу
             $newhash = password_hash($newpass, PASSWORD_DEFAULT);
-            mysql_query("UPDATE `users` SET `password` = '" . mysql_real_escape_string($newhash) . "' WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+            db_query("UPDATE `users` SET `password` = ? WHERE `id` = ? LIMIT 1", array ($newhash, $user['id']));
             // Проверяем и записываем COOKIES
             if ($user['id'] == $user_id && isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
                 setcookie('cups', md5($newhash), time() + 3600 * 24 * 365, str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))));

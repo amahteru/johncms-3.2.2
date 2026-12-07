@@ -53,19 +53,19 @@ if (!empty ($_SESSION['uid'])) {
                 }
 
                 $id = intval($_GET['id']);
-                $nk = mysql_query("select * from `users` where id='" . $id . "';");
-                $nk1 = mysql_fetch_array($nk);
+                $nk = db_query("select * from `users` where id=?", array ($id));
+                $nk1 = $nk->fetch();
                 $nik = $nk1['name'];
             }
             $add = empty($_GET['add']) ? 0 : intval($_GET['add']);
-            $adc = mysql_query("select * from `privat` where me='" . $login . "' and cont='" . $nik . "';");
-            $adc1 = mysql_num_rows($adc);
-            $addc = mysql_query("select * from `users` where name='" . $nik . "';");
-            $addc1 = mysql_num_rows($addc);
+            $adc = db_query("select * from `privat` where me=? and cont=?", array ($login, $nik));
+            $adc1 = $adc->rowCount();
+            $addc = db_query("select * from `users` where name=?", array ($nik));
+            $addc1 = $addc->rowCount();
             if ($add == 1) {
                 if ($adc1 == 0) {
                     if ($addc1 == 1) {
-                        mysql_query("insert into `privat` values(0,'','','" . $realtime . "','','','','','0','" . $login . "','" . $nik . "','','');");
+                        db_query("insert into `privat` values(0,'','',?,'','','','','0',?,?,'','')", array ($realtime, $login, $nik));
                         echo "Контакт добавлен<br/>";
                     }
                     else {
@@ -79,7 +79,7 @@ if (!empty ($_SESSION['uid'])) {
             else {
                 if ($adc1 == 1) {
                     if ($addc1 == 1) {
-                        mysql_query("delete from `privat` where me='" . $login . "' and cont='" . $nik . "';");
+                        db_query("delete from `privat` where me=? and cont=?", array ($login, $nik));
                         echo "Контакт удалён<br/>";
                     }
                     else {
@@ -95,11 +95,11 @@ if (!empty ($_SESSION['uid'])) {
 
         case "write" :
             if (!empty ($_GET['user'])) {
-                $messages = mysql_query("select * from `users` where id='" . intval($_GET['user']) . "';");
-                $userr = mysql_fetch_array($messages);
+                $messages = db_query("select * from `users` where id=?", array (intval($_GET['user'])));
+                $userr = $messages->fetch();
                 $adresat = $userr['name'];
-                $contime = mysql_query("select * from `privat` where me='$login' and cont='" . $userr['name'] . "';");
-                $ctim = mysql_fetch_array($contime);
+                $contime = db_query("select * from `privat` where me=? and cont=?", array ($login, $userr['name']));
+                $ctim = $contime->fetch();
                 $dtime = date("d.m.Y / H:i", $ctim['time']);
                 echo "<form action='pradd.php?act=send' method='post' enctype='multipart/form-data'>
 	 Для: $adresat<br/>";
@@ -152,11 +152,11 @@ if (!empty ($_SESSION['uid'])) {
 
         default :
             echo '<div class="phdr">Контакты</div>';
-            $contacts = mysql_query("select * from `privat` where me='$login' and cont!='';");
-            $colcon = mysql_num_rows($contacts);
-            while ($mass = mysql_fetch_array($contacts)) {
-                $uz = mysql_query("select * from `users` where name='$mass[cont]';");
-                $mass1 = mysql_fetch_array($uz);
+            $contacts = db_query("select * from `privat` where me=? and cont!=''", array ($login));
+            $colcon = $contacts->rowCount();
+            while ($mass = $contacts->fetch()) {
+                $uz = db_query("select * from `users` where name=?", array ($mass['cont']));
+                $mass1 = $uz->fetch();
                 echo '<div class="menu"><a href="?act=write&amp;user=' . $mass1['id'] . '">' . $mass['cont'] . '</a>';
                 $ontime = $mass1['lastdate'];
                 $ontime2 = $ontime + 300;

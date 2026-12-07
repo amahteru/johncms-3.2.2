@@ -25,11 +25,11 @@ if ($set_karma['on'] && $user_id) {
         case 'user':
             if (!$datauser['karma_off']) {
                 $error = array ();
-                $req = mysql_query("SELECT `ip`, `name`, `karma`, `plus_minus`, `rights` FROM `users` WHERE `id` = '$id' LIMIT 1");
-                if (!mysql_num_rows($req) || $id == $user_id)
+                $req = db_query("SELECT `ip`, `name`, `karma`, `plus_minus`, `rights` FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+                if (!$req->rowCount() || $id == $user_id)
                     $error[] = 'Пользователь не найден';
                 if (!$error) {
-                    $res = mysql_fetch_assoc($req);
+                    $res = $req->fetch();
                     if ($res['rights'] && $set_karma['adm'])
                         $error[] = 'За администрацию голосовать запрещено';
                     if ($res['ip'] == $datauser['ip'])
@@ -37,12 +37,10 @@ if ($set_karma['on'] && $user_id) {
                     if ($datauser['total_on_site'] < $set_karma['karma_time'] || $datauser['postforum'] < $set_karma['forum'])
                         $error[] = 'В голосовании могут принимать участие только пользователи, пробывшие на сайте не менее '
                             . ($set_karma['time'] ? ($set_karma['karma_time'] / 3600) . ' час.' : ($set_karma['karma_time'] / 86400) . ' дн.') . ' и набравших на форуме ' . $set_karma['forum'] . ' пост.';
-                    $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `karma_users` WHERE `user_id` = '$user_id' AND `karma_user` = '$id' AND `time` > '"
-                        . ($realtime - 86400) . "'"), 0);
+                    $count = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `user_id` = ? AND `karma_user` = ? AND `time` > ?", array ($user_id, $id, $realtime - 86400))->fetchColumn();
                     if ($count)
                         $error[] = 'За пользователя можно отдавать голос раз в 24 часа';
-                    $sum = mysql_result(mysql_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = '$user_id' AND `time` >= '"
-                        . $datauser['karma_time'] . "'"), 0);
+                    $sum = db_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = ? AND `time` >= ?", array ($user_id, $datauser['karma_time']))->fetchColumn();
                     if (($set_karma['karma_points'] - $sum) <= 0)
                         $error[] = 'Лимит голосов на сегодня исчерпан. Голоса будут начислены '
                             . date('d.m.y в H:i:s', ($datauser['karma_time'] + 86400));
@@ -57,8 +55,8 @@ if ($set_karma['on'] && $user_id) {
                         $points = abs(intval($_POST['points']));
                         if (!$points || $points > ($set_karma['karma_points'] - $sum))
                             $points = 1;
-                        $text = mysql_real_escape_string(mb_substr($text, 0, 500));
-                        mysql_query("INSERT INTO `karma_users` SET `user_id` = '$user_id', `name` = '$login', `karma_user` = '$id', `points` = '$points', `type` = '$type', `time` = '$realtime', `text` = '$text'");
+                        $text = mb_substr($text, 0, 500);
+                        db_query("INSERT INTO `karma_users` SET `user_id` = ?, `name` = ?, `karma_user` = ?, `points` = ?, `type` = ?, `time` = ?, `text` = ?", array ($user_id, $login, $id, $points, $type, $realtime, $text));
                         $plm = explode('|', $res['plus_minus']);
                         if ($type) {
                             $karma = $res['karma'] + $points;
@@ -68,7 +66,7 @@ if ($set_karma['on'] && $user_id) {
                             $plm[1] = $plm[1] + $points;
                         }
                         $plus_minus = $plm[0] . '|' . $plm[1];
-                        mysql_query("UPDATE `users` SET `karma`='$karma', `plus_minus`='$plus_minus' WHERE `id` = '$id' LIMIT 1");
+                        db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
                         echo '<div class="gmenu">Выполнено!<br /><a href="anketa.php?id=' . $id . '">Продолжить</a></div>';
                     } else {
                         echo '<div class="phdr"><b>Отдаем голос за ' . $res['name'] . '</b></div><form action="karma.php?act=user&amp;id=' . $id
@@ -91,11 +89,11 @@ if ($set_karma['on'] && $user_id) {
             if ($rights == 9) {
                 $type = isset($_GET['type']) ? abs(intval($_GET['type'])) : NULL;
                 $del = isset($_GET['del']) ? intval($_GET['del']) : NULL;
-                $req = mysql_query("SELECT * FROM `karma_users` WHERE `id`='$del' AND `karma_user` = '$id' LIMIT 1");
-                if (mysql_num_rows($req)) {
+                $req = db_query("SELECT * FROM `karma_users` WHERE `id`=? AND `karma_user` = ? LIMIT 1", array ($del, $id));
+                if ($req->rowCount()) {
                     if (isset($_GET['yes'])) {
-                        $res = mysql_fetch_assoc($req);
-                        $user = mysql_fetch_assoc(mysql_query("SELECT `karma`, `plus_minus` FROM `users` WHERE `id` = '$id' LIMIT 1"));
+                        $res = $req->fetch();
+                        $user = db_query("SELECT `karma`, `plus_minus` FROM `users` WHERE `id` = ? LIMIT 1", array ($id))->fetch();
                         $plm = explode('|', $user['plus_minus']);
                         if ($res['type']) {
                             $karma = $user['karma'] - $res['points'];
@@ -104,8 +102,8 @@ if ($set_karma['on'] && $user_id) {
                             $karma = $user['karma'] + $res['points'];
                             $plus_minus = $plm[0] . '|' . ($plm[1] - $res['points']);
                         }
-                        mysql_query("DELETE FROM `karma_users` WHERE `id` = '$del' LIMIT 1");
-                        mysql_query("UPDATE `users` SET `karma`='$karma', `plus_minus`='$plus_minus' WHERE `id` = '$id' LIMIT 1");
+                        db_query("DELETE FROM `karma_users` WHERE `id` = ? LIMIT 1", array ($del));
+                        db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
                         header('Location: karma.php?id=' . $id . '&type=' . $type);
                     } else {
                         echo '<p>Вы действительно хотите удалить отзыв?<br/>';
@@ -118,8 +116,8 @@ if ($set_karma['on'] && $user_id) {
         case 'clean':
             if ($id && $rights == 9) {
                 if (isset($_GET['yes'])) {
-                    mysql_query("DELETE FROM `karma_users` WHERE `karma_user`='$id'");
-                    mysql_query("UPDATE `users` SET `karma`='0', `plus_minus`='0|0' WHERE `id` = '$id' LIMIT 1");
+                    db_query("DELETE FROM `karma_users` WHERE `karma_user`=?", array ($id));
+                    db_query("UPDATE `users` SET `karma`='0', `plus_minus`='0|0' WHERE `id` = ? LIMIT 1", array ($id));
                     header('Location: karma.php?id=' . $id);
                 } else {
                     echo '<p>Вы действительно хотите удалить все отзывы о пользователи?<br/>';
@@ -131,12 +129,10 @@ if ($set_karma['on'] && $user_id) {
 
         case 'new':
             echo '<div class="phdr"><b>Новые отзывы</b></div>';
-            $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = '$user_id' AND `time` > "
-                . ($realtime - 86400)), 0);
+            $total = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = ? AND `time` > " . ($realtime - 86400), array ($user_id))->fetchColumn();
             if ($total) {
-                $req = mysql_query("SELECT * FROM `karma_users` WHERE `karma_user`='$user_id' AND `time` > "
-                    . ($realtime - 86400) . " ORDER BY `time` DESC LIMIT $start, $kmess");
-                while ($res = mysql_fetch_assoc($req)) {
+                $req = db_query("SELECT * FROM `karma_users` WHERE `karma_user`=? AND `time` > " . ($realtime - 86400) . " ORDER BY `time` DESC LIMIT " . $start . ", " . $kmess, array ($user_id));
+                while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo $res['type'] ? '<span class="green">+' . $res['points'] . '</span> ' : '<span class="red">-' . $res['points'] . '</span> ';
                     echo $user_id == $res['user_id'] || !$res['user_id'] ? '<b>' . $res['name'] . '</b>' : '<a href="anketa.php?id=' . $res['user_id'] . '"><b>' . $res['name'] . '</b></a>';
@@ -159,13 +155,13 @@ if ($set_karma['on'] && $user_id) {
 
         default:
             if ($id && $id != $user_id) {
-                $req = mysql_query("SELECT `name`, `karma`, `plus_minus` FROM `users` WHERE `id` = '$id' LIMIT 1");
-                if (!mysql_num_rows($req)) {
+                $req = db_query("SELECT `name`, `karma`, `plus_minus` FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+                if (!$req->rowCount()) {
                     echo display_error('Пользователь не найден');
                     require_once('../incfiles/end.php');
                     exit;
                 }
-                $user = mysql_fetch_assoc($req);
+                $user = $req->fetch();
             } else {
                 $user = $datauser;
                 $id = $user_id;
@@ -191,10 +187,10 @@ if ($set_karma['on'] && $user_id) {
             }
             echo '</p><div class="phdr"><b>Карма ' . $user['name'] . '</b> ' . $user['karma'] . ' (<span class="green">'
                 . $exp[0] . '</span>/<span class="red">' . $exp[1] . '</span>)</div>';
-            $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user`='$id' $sql"), 0);
+            $total = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user`=? " . $sql, array ($id))->fetchColumn();
             if ($total) {
-                $req = mysql_query("SELECT * FROM `karma_users` WHERE `karma_user`='$id' $sql ORDER BY `time` DESC LIMIT $start, $kmess");
-                while ($res = mysql_fetch_assoc($req)) {
+                $req = db_query("SELECT * FROM `karma_users` WHERE `karma_user`=? " . $sql . " ORDER BY `time` DESC LIMIT " . $start . ", " . $kmess, array ($id));
+                while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo $res['type'] ? '<span class="green">+' . $res['points'] . '</span> ' : '<span class="red">-' . $res['points'] . '</span> ';
                     echo $user_id == $res['user_id'] || !$res['user_id'] ? '<b>' . $res['name'] . '</b>' : '<a href="anketa.php?id=' . $res['user_id'] . '"><b>' . $res['name'] . '</b></a>';

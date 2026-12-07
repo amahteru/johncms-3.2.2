@@ -26,9 +26,9 @@ if (!$user_id) {
 }
 if ($id && $id != $user_id) {
     // Если был запрос на юзера, то получаем его данные
-    $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $user = mysql_fetch_assoc($req);
+    $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount()) {
+        $user = $req->fetch();
         $textl = 'Список нарушений: ' . $user['name'];
     } else {
         require_once('../incfiles/head.php');
@@ -70,7 +70,7 @@ switch ($act) {
                     $error = 'Отсутствуют необходимые данные';
                 if ($rights == 1 && $term != 14 || $rights == 2 && $term != 12 || $rights == 3 && $term != 11 || $rights == 4 && $term != 16 || $rights == 5 && $term != 15)
                     $error = 'Вы не имеете права банить не в своем разделе';
-                if (mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = '$id' AND `ban_time` > '$realtime' AND `ban_type` = '$term'"), 0))
+                if (db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ? AND `ban_time` > ? AND `ban_type` = ?", array ($id, $realtime, $term))->fetchColumn())
                     $error = 'Такой бан уже есть';
                 switch ($time) {
                     case 2:
@@ -104,21 +104,20 @@ switch ($act) {
                     $timeval = 2592000;
                 if (!$error) {
                     // Заносим в базу
-                    mysql_query("INSERT INTO `cms_ban_users` SET
-                    `user_id` = '$id',
-                    `ban_time` = '" . ($realtime + $timeval) .
-                        "',
-                    `ban_while` = '$realtime',
-                    `ban_type` = '$term',
-                    `ban_who` = '$login',
-                    `ban_reason` = '" . mysql_real_escape_string($reason) . "'") or die('error');
+                    db_query("INSERT INTO `cms_ban_users` SET
+                    `user_id` = ?,
+                    `ban_time` = ?,
+                    `ban_while` = ?,
+                    `ban_type` = ?,
+                    `ban_who` = ?,
+                    `ban_reason` = ?", array ($id, $realtime + $timeval, $realtime, $term, $login, $reason)) or die('error');
                     if ($set_karma['on']) {
                         $points = $set_karma['karma_points'] * 2;
-                        mysql_query("INSERT INTO `karma_users` SET `user_id` = '0', `name` = 'Система', `karma_user` = '$id', `points` = '$points', `type` = '0', `time` = '$realtime', `text` = 'Бан ($ban_term[$term])'");
+                        db_query("INSERT INTO `karma_users` SET `user_id` = '0', `name` = 'Система', `karma_user` = ?, `points` = ?, `type` = '0', `time` = ?, `text` = ?", array ($id, $points, $realtime, 'Б' . 'а' . 'н' . ' ' . '(' . $ban_term[$term] . ')'));
                         $plm = explode('|', $user['plus_minus']);
                         $karma = $user['karma'] - $points;
                         $plus_minus = $plm[0] . '|' . ($plm[1] + $points);
-                        mysql_query("UPDATE `users` SET `karma`='$karma', `plus_minus`='$plus_minus' WHERE `id` = '$id' LIMIT 1");
+                        db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
                         $text = ' и получил <span class="red">-' . $points . ' очков</span> к карме';
                     }
                     echo '<div class="rmenu"><p><h3>Пользователь забанен ' . $text . '</h3></p></div>';
@@ -174,9 +173,9 @@ switch ($act) {
         if (!$ban || $user['id'] == $user_id || $rights < 7)
             echo display_error('Неверные данные');
         else {
-            $req = mysql_query("SELECT * FROM `cms_ban_users` WHERE `id` = '$ban' AND `user_id` = '" . $user['id'] . "' LIMIT 1");
-            if (mysql_num_rows($req)) {
-                $res = mysql_fetch_assoc($req);
+            $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? AND `user_id` = ? LIMIT 1", array ($ban, $user['id']));
+            if ($req->rowCount()) {
+                $res = $req->fetch();
                 $error = false;
                 if ($res['ban_time'] < $realtime)
                     $error = 'Бан уже не активен';
@@ -184,7 +183,7 @@ switch ($act) {
                     echo '<div class="phdr"><b>Прекращение действия Бана</b></div>';
                     echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
                     if (isset($_POST['submit'])) {
-                        mysql_query("UPDATE `cms_ban_users` SET `ban_time` = '$realtime' WHERE `id` = '$ban' LIMIT 1");
+                        db_query("UPDATE `cms_ban_users` SET `ban_time` = ? WHERE `id` = ? LIMIT 1", array ($realtime, $ban));
                         echo '<div class="gmenu"><p><h3>Пользователь разбанен</h3></p></div>';
                     } else {
                         echo '<form action="users_ban.php?act=razban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '" method="POST">';
@@ -209,19 +208,19 @@ switch ($act) {
         if (!$ban || $rights < 9)
             echo display_error('Неверные данные');
         else {
-            $req = mysql_query("SELECT * FROM `cms_ban_users` WHERE `id` = '$ban' AND `user_id` = '" . $user['id'] . "' LIMIT 1");
-            if (mysql_num_rows($req)) {
-                $res = mysql_fetch_assoc($req);
+            $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? AND `user_id` = ? LIMIT 1", array ($ban, $user['id']));
+            if ($req->rowCount()) {
+                $res = $req->fetch();
                 echo '<div class="phdr"><b>Удаление Бана</b></div>';
                 echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
                 if (isset($_POST['submit'])) {
-                    mysql_query("DELETE FROM `karma_users` WHERE `karma_user` = '$id' AND `user_id` = '0' AND `time` = '" . $res['ban_while'] . "' LIMIT 1");
+                    db_query("DELETE FROM `karma_users` WHERE `karma_user` = ? AND `user_id` = '0' AND `time` = ? LIMIT 1", array ($id, $res['ban_while']));
                     $points = $set_karma['karma_points'] * 2;
                     $plm = explode('|', $user['plus_minus']);
                     $karma = $user['karma'] + $points;
                     $plus_minus = $plm[0] . '|' . ($plm[1] - $points);
-                    mysql_query("UPDATE `users` SET `karma`='$karma', `plus_minus`='$plus_minus' WHERE `id` = '$id' LIMIT 1");
-                    mysql_query("DELETE FROM `cms_ban_users` WHERE `id` = '$ban' LIMIT 1");
+                    db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
+                    db_query("DELETE FROM `cms_ban_users` WHERE `id` = ? LIMIT 1", array ($ban));
                     echo '<div class="gmenu"><p><h3>Бан удален</h3></p></div>';
                 } else {
                     echo '<form action="users_ban.php?act=delban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '" method="POST">';
@@ -244,7 +243,7 @@ switch ($act) {
             echo '<div class="phdr"><b>История нарушений</b></div>';
             echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
             if (isset($_POST['submit'])) {
-                mysql_query("DELETE FROM `cms_ban_users` WHERE `user_id` = '" . $user['id'] . "'");
+                db_query("DELETE FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']));
                 echo '<div class="gmenu"><h3>История нарушений очищена</h3></div>';
             } else {
                 echo '<form action="users_ban.php?act=delhist&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p>';
@@ -252,7 +251,7 @@ switch ($act) {
                 echo '</p><p><input type="submit" value="Очистить" name="submit" />';
                 echo '</p></div></form>';
             }
-            $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = '" . $user['id'] . "'"), 0);
+            $total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
             echo '<div class="phdr">Всего нарушений: ' . $total . '</div>';
             echo '<p>' . ($total ? '<a href="users_ban.php?id=' . $user['id'] . '">История нарушений</a><br />' : '') . '<a href="../' . $admp . '/index.php?act=usr_ban">Бан панель</a></p>';
         } else {
@@ -264,9 +263,9 @@ switch ($act) {
         ////////////////////////////////////////////////////////////
         // Детали отдельного Бана                                 //
         ////////////////////////////////////////////////////////////
-        $req = mysql_query("SELECT * FROM `cms_ban_users` WHERE `id` = '$ban' LIMIT 1");
-        if (mysql_num_rows($req)) {
-            $res = mysql_fetch_assoc($req);
+        $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? LIMIT 1", array ($ban));
+        if ($req->rowCount()) {
+            $res = $req->fetch();
             echo '<div class="phdr"><b>История нарушений</b></div>';
             if ($user['id'] != $user_id)
                 echo '<div class="gmenu"><p>' . show_user($user, 0, ($rights >= 1 && $rights >= $user['rights'] ? 1 : 0)) . '</p></div>';
@@ -279,7 +278,7 @@ switch ($act) {
             echo '<li><span class="gray">Осталось:</span> ' . timecount($res['ban_time'] - $realtime) . '</li>';
             echo '</ul></p><p><h3>Причина Бана</h3><ul>' . smileys(checkout($res['ban_reason'], 1, 1), 1);
             echo '</ul></p></div>';
-            $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = '" . $user['id'] . "'"), 0);
+            $total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
             echo '<div class="phdr">Всего нарушений: ' . $total . '</div>';
             echo '<p>';
             if ($rights >= 7 && $res['ban_time'] > $realtime)
@@ -301,10 +300,10 @@ switch ($act) {
             echo '<div class="gmenu"><p>' . show_user($user, 0, ($rights >= 6 ? 1 : 0)) . '</p></div>';
         else
             echo '<div class="gmenu"><p>Мои нарушения</p></div>';
-        $req = mysql_query("SELECT * FROM `cms_ban_users` WHERE `user_id`='" . $user['id'] . "' ORDER BY `ban_time` DESC");
-        $total = mysql_num_rows($req);
+        $req = db_query("SELECT * FROM `cms_ban_users` WHERE `user_id`=? ORDER BY `ban_time` DESC", array ($user['id']));
+        $total = $req->rowCount();
         if ($total) {
-            while ($res = mysql_fetch_array($req)) {
+            while ($res = $req->fetch()) {
                 echo '<div class="' . ($res['ban_time'] > $realtime ? 'rmenu' : 'menu') . '">';
                 echo '<a href="users_ban.php?act=details&amp;id=' . $user['id'] . '&amp;ban=' . $res['id'] . '">' . date("d.m.Y", $res['ban_while']) . '</a> <b>' . $ban_term[$res['ban_type']] . '</b>';
                 echo '</div>';

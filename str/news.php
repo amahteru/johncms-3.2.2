@@ -55,38 +55,34 @@ switch ($do
                         $pf = intval($_POST['pf']);
                         $rz = $_POST['rz'];
                         $arr = array();
-                        $pr = mysql_query("SELECT * FROM `forum` WHERE `refid` = '$pf' AND `type` = 'r'");
-                        while ($pr1 = mysql_fetch_array($pr)) {
+                        $pr = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'r'", array ($pf));
+                        while ($pr1 = $pr->fetch()) {
                             $arr[] = $pr1['id'];
                         }
                         foreach ($rz as $v) {
                             if (in_array($v, $arr)) {
-                                mysql_query(
-                                "INSERT INTO `forum` SET
-                            `refid` = '$v',
+                                db_query("INSERT INTO `forum` SET
+                            `refid` = ?,
                             `type` = 't',
-                            `time` = '$realtime',
-                            `user_id` = '$user_id',
-                            `from` = '$login',
-                            `text` = '$name'"
-                                );
-                                $rid = mysql_insert_id();
-                                mysql_query(
-                                "INSERT INTO `forum` SET
-                            `refid` = '$rid',
+                            `time` = ?,
+                            `user_id` = ?,
+                            `from` = ?,
+                            `text` = ?", array ($v, $realtime, $user_id, $login, $name));
+                                $rid = $db->lastInsertId();
+                                db_query("INSERT INTO `forum` SET
+                            `refid` = ?,
                             `type` = 'm',
-                            `time` = '$realtime',
-                            `user_id` = '$user_id',
-                            `from` = '$login',
-                            `ip` = '$ipp',
-                            `soft` = '"
-                                . mysql_real_escape_string($agn) . "',
-                            `text` = '" . mysql_real_escape_string($text) . "'");
+                            `time` = ?,
+                            `user_id` = ?,
+                            `from` = ?,
+                            `ip` = ?,
+                            `soft` = ?,
+                            `text` = ?", array ($rid, $realtime, $user_id, $login, $ipp, $agn, $text));
                             }
                         }
                     }
-                    mysql_query("insert into `news` values(0,'$realtime','$login','$name','" . mysql_real_escape_string($text) . "','$rid')");
-                    mysql_query("UPDATE `users` SET `lastpost` = '$realtime' WHERE `id` = '$user_id'");
+                    db_query("insert into `news` values(0,?,?,?,?,?)", array ($realtime, $login, $name, $text, $rid));
+                    db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
                     echo "Новость добавлена.<p><a href='news.php'>Продолжить</a></p>";
                 }
                 else {
@@ -94,12 +90,12 @@ switch ($do
                     echo '<div class="menu"><u>Заголовок</u><br/><input type="text" name="name"/></div>';
                     echo '<div class="menu"><u>Текст</u><br/><textarea rows="4" name="text"></textarea></div>';
                     echo '<div class="menu"><u>Раздел форума для обсуждения новости</u><br/>';
-                    $fr = mysql_query("SELECT * FROM `forum` WHERE `type` = 'f'");
+                    $fr = db_query("SELECT * FROM `forum` WHERE `type` = 'f'");
                     echo '<input type="radio" name="pf" value="0" checked="checked" />Не обсуждать<br />';
-                    while ($fr1 = mysql_fetch_array($fr)) {
+                    while ($fr1 = $fr->fetch()) {
                         echo "<input type='radio' name='pf' value='" . $fr1['id'] . "'/>$fr1[text]<select name='rz[]'>";
-                        $pr = mysql_query("select * from `forum` where type='r' and refid= '" . $fr1['id'] . "'");
-                        while ($pr1 = mysql_fetch_array($pr)) {
+                        $pr = db_query("select * from `forum` where type='r' and refid= ?", array ($fr1['id']));
+                        while ($pr1 = $pr->fetch()) {
                             echo '<option value="' . $pr1['id'] . '">' . $pr1['text'] . '</option>';
                         }
                         echo '</select><br/>';
@@ -135,16 +131,16 @@ switch ($do
                     exit;
                 }
                 $name = check($_POST['name']);
-                $text = mysql_real_escape_string(trim($_POST['text']));
-                mysql_query("UPDATE `news` SET
-			`name` = '" . $name . "',
-			`text` = '" . $text . "'
-			WHERE `id` = '" . $id . "';");
+                $text = trim($_POST['text']);
+                db_query("UPDATE `news` SET
+			`name` = ?,
+			`text` = ?
+			WHERE `id` = ?", array ($name, $text, $id));
                 echo '<p>Новость изменена.<br /><a href="news.php">Продолжить</a></p>';
             }
             else {
-                $req = mysql_query("SELECT * FROM `news` WHERE `id` = '" . $id . "'");
-                $res = mysql_fetch_array($req);
+                $req = db_query("SELECT * FROM `news` WHERE `id` = ?", array ($id));
+                $res = $req->fetch();
                 echo '<form action="news.php?do=edit&amp;id=' . $id . '" method="post">Заголовок:<br/><input type="text" name="name" value="' . $res['name'] . '"/><br/>Текст:<br/><textarea cols="30" rows="5" name="text">' .
                 htmlentities($res['text'], ENT_QUOTES, 'UTF-8') . '</textarea><br/><input type="submit" name="submit" value="Ok!"/></form><p><a href="news.php">К новостям</a></p>';
             }
@@ -165,21 +161,21 @@ switch ($do
                 switch ($cl) {
                     case '1' :
                         // Чистим новости, старше 1 недели
-                        mysql_query("DELETE FROM `news` WHERE `time`<='" . ($realtime - 604800) . "'");
-                        mysql_query("OPTIMIZE TABLE `news`;");
+                        db_query("DELETE FROM `news` WHERE `time`<=?", array ($realtime - 604800));
+                        db_query("OPTIMIZE TABLE `news`");
                         echo '<p>Удалены все новости, старше 1 дня.</p><p><a href="news.php">К новостям</a></p>';
                         break;
 
                     case '2' :
                         // Проводим полную очистку
-                        mysql_query("TRUNCATE TABLE `news`");
+                        db_query("TRUNCATE TABLE `news`");
                         echo '<p>Удалены все новости.</p><p><a href="news.php">К новостям</a></p>';
                         break;
 
                     default :
                         // Чистим сообщения, старше 1 месяца
-                        mysql_query("DELETE FROM `news` WHERE `time`<='" . ($realtime - 2592000) . "'");
-                        mysql_query("OPTIMIZE TABLE `news`;");
+                        db_query("DELETE FROM `news` WHERE `time`<=?", array ($realtime - 2592000));
+                        db_query("OPTIMIZE TABLE `news`");
                         echo '<p>Удалены все новости, старше 1 недели.</p><p><a href="news.php">К новостям</a></p>';
                 }
             }
@@ -206,7 +202,7 @@ switch ($do
         if ($rights >= 6) {
             echo '<div class="phdr">Удалить новость</div>';
             if (isset ($_GET['yes'])) {
-                mysql_query("DELETE FROM `news` WHERE `id` = '" . $id . "' LIMIT 1");
+                db_query("DELETE FROM `news` WHERE `id` = ? LIMIT 1", array ($id));
                 echo '<p>Новость удалена!<br/><a href="news.php">К новостям</a></p>';
             }
             else {
@@ -223,11 +219,11 @@ switch ($do
         // Вывод списка новостей                                  //
         ////////////////////////////////////////////////////////////
         echo '<div class="phdr">Новости ресурса</div>';
-        $req = mysql_query("SELECT COUNT(*) FROM `news`");
-        $total = mysql_result($req, 0);
-        $req = mysql_query("SELECT * FROM `news` ORDER BY `time` DESC LIMIT " . $start . "," . $kmess . ";");
+        $req = db_query("SELECT COUNT(*) FROM `news`");
+        $total = $req->fetchColumn();
+        $req = db_query("SELECT * FROM `news` ORDER BY `time` DESC LIMIT " . $start . "," . $kmess . "");
         $i = 0;
-        while ($nw1 = mysql_fetch_array($req)) {
+        while ($nw1 = $req->fetch()) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
             $text = $nw1['text'];
             $text = htmlentities($text, ENT_QUOTES, 'UTF-8');
@@ -239,8 +235,8 @@ switch ($do
             $vr1 = date("d.m.y / H:i", $vr);
             echo '<b>' . $nw1['name'] . '</b><br/>' . $text . '<div class="func"><font color="#999999">Добавил: ' . $nw1['avt'] . ' (' . $vr1 . ')</font><br/>';
             if ($nw1['kom'] != 0 && $nw1['kom'] != "") {
-                $mes = mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = '" . $nw1['kom'] . "'");
-                $komm = mysql_result($mes, 0) - 1;
+                $mes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($nw1['kom']));
+                $komm = $mes->fetchColumn() - 1;
                 if ($komm >= 0)
                     echo '<a href="../forum/?id=' . $nw1['kom'] . '">Обсудить на форуме (' . $komm . ')</a><br/>';
             }

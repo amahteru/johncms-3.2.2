@@ -25,9 +25,9 @@ if (!$user_id) {
 }
 if ($id && $id != $user_id) {
     // Если был запрос на юзера, то получаем его данные
-    $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $user = mysql_fetch_assoc($req);
+    $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount()) {
+        $user = $req->fetch();
         $textl = 'Анкета: ' . $user['name'];
     } else {
         require_once('../incfiles/head.php');
@@ -112,14 +112,14 @@ if ($set_karma['on']) {
    <span class="green"><a href="karma.php?id=' . $id . '&amp;type=1">За (' . $exp[0] . ')</a></span> | <span class="red"><a href="karma.php?id=' . $id . '&amp;type=2">Против (' . $exp[1] . ')</a></span>';
     if ($id) {
         if (!$datauser['karma_off'] && (!$user['rights'] || ($user['rights'] && !$set_karma['adm'])) && $user['ip'] != $datauser['ip']) {
-            $sum = mysql_result(mysql_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = '$user_id' AND `time` >= '" . $datauser['karma_time'] . "'"), 0);
-            $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `karma_users` WHERE `user_id` = '$user_id' AND `karma_user` = '$id' AND `time` > '" . ($realtime - 86400) . "'"), 0);
+            $sum = db_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = ? AND `time` >= ?", array ($user_id, $datauser['karma_time']))->fetchColumn();
+            $count = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `user_id` = ? AND `karma_user` = ? AND `time` > ?", array ($user_id, $id, $realtime - 86400))->fetchColumn();
             if ($datauser['postforum'] >= $set_karma['forum'] && $datauser['total_on_site'] >= $set_karma['karma_time'] && ($set_karma['karma_points'] - $sum) > 0 && !$count) {
                 echo '<br /><a href="karma.php?act=user&amp;id=' . $id . '">Отдать голос</a>';
             }
         }
     } else {
-        $total_karma = mysql_result(mysql_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = '$user_id' AND `time` > " . ($realtime - 86400)), 0);
+        $total_karma = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = ? AND `time` > " . ($realtime - 86400), array ($user_id))->fetchColumn();
         if ($total_karma > 0)
             echo '<br /><a href="karma.php?act=new">Новые отзывы</a> (' . $total_karma . ')';
     }
@@ -129,9 +129,9 @@ if ($set_karma['on']) {
 // Личные данные
 echo '<div class="menu">';
 $out = '';
-$req = mysql_query("select * from `gallery` where `type`='al' and `user`=1 and `avtor`='" . $user['name'] . "' LIMIT 1");
-if (mysql_num_rows($req)) {
-    $res = mysql_fetch_array($req);
+$req = db_query("select * from `gallery` where `type`='al' and `user`=1 and `avtor`=? LIMIT 1", array ($user['name']));
+if ($req->rowCount()) {
+    $res = $req->fetch();
     $out .= '<li><a href="../gallery/index.php?id=' . $res['id'] . '">Личный альбом</a></li>';
 }
 if (!empty($user['imname']))
@@ -185,7 +185,7 @@ echo '<li><span class="gray">' . ($user['sex'] == 'm' ? 'Пробыл' : 'Про
 echo '<li><a href="my_stat.php?id=' . $user['id'] . '">Статистика активности</a></li>';
 echo '<li><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">Последние записи</a></li>';
 // Если были нарушения, показываем ссылку на их историю
-$ban = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = '" . $user['id'] . "'"), 0);
+$ban = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
 if ($ban)
     echo '<li><a href="users_ban.php' . ($id && $id != $user_id ? '?id=' . $user['id'] : '') . '">Нарушения</a>&nbsp;<span class="red">(' . $ban . ')</span></li>';
 echo '</ul></p></div>';
@@ -201,15 +201,15 @@ echo '</div>';
 if ($id && $id != $user_id) {
     echo '<p>';
     // Контакты
-    $contacts = mysql_query("select * from `privat` where me='" . $login . "' and cont='" . $user['name'] . "'");
-    $conts = mysql_num_rows($contacts);
+    $contacts = db_query("select * from `privat` where me=? and cont=?", array ($login, $user['name']));
+    $conts = $contacts->rowCount();
     if ($conts != 1)
         echo "<a href='cont.php?act=edit&amp;id=" . $id . "&amp;add=1'>Добавить в контакты</a><br/>";
     else
         echo "<a href='cont.php?act=edit&amp;id=" . $id . "'>Удалить из контактов</a><br/>";
     // Игнор
-    $igns = mysql_query("select * from `privat` where me='" . $login . "' and ignor='" . $user['name'] . "'");
-    $ignss = mysql_num_rows($igns);
+    $igns = db_query("select * from `privat` where me=? and ignor=?", array ($login, $user['name']));
+    $ignss = $igns->rowCount();
     if ($igns != 1) {
         if ($user['rights'] == 0) {
             echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;add=1'>Добавить в игнор</a><br/>";

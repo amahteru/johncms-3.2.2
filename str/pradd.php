@@ -45,19 +45,19 @@ if ($user_id) {
             if (!empty($ban['1']) || !empty($ban['3']))
                 exit;
             require_once ("../incfiles/head.php");
-            $ign = mysql_query("select * from `privat` where me='" . $foruser . "' and ignor='" . $login . "';");
-            $ign1 = mysql_num_rows($ign);
+            $ign = db_query("select * from `privat` where me=? and ignor=?", array ($foruser, $login));
+            $ign1 = $ign->rowCount();
             if ($ign1 != 0) {
                 echo "Вы не можете отправить письмо для $foruser ,поскольку находитесь в его игнор-листе!!!<br/><a href='../index.php?act=cab'>В приват</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
             if (!empty ($foruser) and !empty ($msg)) {
-                $m = mysql_query("select * from `users` where name='" . $foruser . "';");
-                $count = mysql_num_rows($m);
+                $m = db_query("select * from `users` where name=?", array ($foruser));
+                $count = $m->rowCount();
                 if ($count == 1) {
-                    $messag = mysql_query("select * from `users` where name='" . $foruser . "';");
-                    $us = mysql_fetch_array($messag);
+                    $messag = db_query("select * from `users` where name=?", array ($foruser));
+                    $us = $messag->fetch();
                     $adres = $us['id'];
                     // Проверка, был ли выгружен файл и с какого браузера
                     $do_file = false;
@@ -160,12 +160,12 @@ if ($user_id) {
                             }
                         }
                     }
-                    mysql_query("insert into `privat` values(0,'" . $foruser . "','" . $msg . "','" . $realtime . "','" . $login . "','in','no','" . $tem . "','0','','','','" . mysql_real_escape_string($fname) . "');");
-                    mysql_query("insert into `privat` values(0,'" . $foruser . "','" . $msg . "','" . $realtime . "','" . $login . "','out','no','" . $tem . "','0','','','','" . mysql_real_escape_string($fname) . "');");
+                    db_query("insert into `privat` values(0,?,?,?,?,'in','no',?,'0','','','',?)", array ($foruser, $msg, $realtime, $login, $tem, $fname));
+                    db_query("insert into `privat` values(0,?,?,?,?,'out','no',?,'0','','','',?)", array ($foruser, $msg, $realtime, $login, $tem, $fname));
                     if (!empty ($idm)) {
-                        mysql_query("update `privat` set otvet='1' where id='" . $idm . "';");
+                        db_query("update `privat` set otvet='1' where id=?", array ($idm));
                     }
-                    mysql_query("UPDATE `users` SET `lastpost` = '" . $realtime . "' WHERE `id` = '" . $user_id . "'");
+                    db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
                     echo "<p>Письмо отправлено!</p>";
                     if (!empty ($_SESSION['refpr'])) {
                         echo "<a href='" . $_SESSION['refpr'] . "'>Вернуться откуда пришли</a><br/>";
@@ -186,8 +186,8 @@ if ($user_id) {
             // Скачивание файла                                       //
             ////////////////////////////////////////////////////////////
             $id = intval($_GET['id']);
-            $fil = mysql_query("select * from `privat` where id='" . $id . "';");
-            $mas = mysql_fetch_array($fil);
+            $fil = db_query("select * from `privat` where id=?", array ($id));
+            $mas = $fil->fetch();
             $att = $mas['attach'];
             if (!empty ($att)) {
                 $tfl = strtolower(format(trim($att)));
@@ -220,12 +220,12 @@ if ($user_id) {
             }
             require_once ("../incfiles/head.php");
             if (!empty ($_GET['adr'])) {
-                $messages = mysql_query("select * from `users` where id='" . intval($_GET['adr']) . "';");
-                $user = mysql_fetch_array($messages);
+                $messages = db_query("select * from `users` where id=?", array (intval($_GET['adr'])));
+                $user = $messages->fetch();
                 $adresat = $user['name'];
                 $tema = "Привет, $adresat!";
-                $ign = mysql_query("select * from `privat` where me='" . $adresat . "' and ignor='" . $login . "';");
-                $ign1 = mysql_num_rows($ign);
+                $ign = db_query("select * from `privat` where me=? and ignor=?", array ($adresat, $login));
+                $ign1 = $ign->rowCount();
                 if ($ign1 != 0) {
                     echo "Вы не можете отправить письмо для $adresat ,поскольку находитесь в его игнор-листе!!!<br/><a href='../index.php?act=cab'>В приват</a><br/>";
                     require_once ("../incfiles/end.php");
@@ -237,8 +237,8 @@ if ($user_id) {
             }
             if (!empty ($_GET['id'])) {
                 $id = intval($_GET['id']);
-                $messages2 = mysql_query("select * from `privat` where id='" . $id . "';");
-                $tm = mysql_fetch_array($messages2);
+                $messages2 = db_query("select * from `privat` where id=?", array ($id));
+                $tm = $messages2->fetch();
                 $thm = $tm['temka'];
                 if (stristr($thm, "Re:")) {
                     $thm = str_replace("Re:", "", $thm);
@@ -286,7 +286,7 @@ if ($user_id) {
                 $dc = $_SESSION['dc'];
                 $prd = $_SESSION['prd'];
                 foreach ($dc as $delid) {
-                    mysql_query("DELETE FROM `privat` WHERE (`user` = '$login' OR `author` = '$login') AND `id`='" . intval($delid) . "'");
+                    db_query("DELETE FROM `privat` WHERE (`user` = ? OR `author` = ?) AND `id`=?", array ($login, $login, intval($delid)));
                 }
                 echo "Отмеченные письма удалены<br/><a href='" . $prd . "'>Назад</a><br/>";
             }
@@ -313,17 +313,17 @@ if ($user_id) {
             require_once ("../incfiles/head.php");
             if (isset ($_GET['new'])) {
                 $_SESSION['refpr'] = htmlspecialchars(getenv("HTTP_REFERER"));
-                $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `user` = '$login' AND `type` = 'in' AND `chit` = 'no'"), 0);
-                $req = mysql_query("SELECT * FROM `privat` WHERE `user` = '$login' AND `type` = 'in' AND `chit` = 'no' ORDER BY `id` DESC LIMIT $start,$kmess");
+                $total = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
+                $req = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess, array ($login));
                 echo '<div class="phdr">Новые входящие</div>';
             }
             else {
-                $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `user` = '$login' AND `type` = 'in'"), 0);
-                $req = mysql_query("SELECT * FROM `privat` WHERE `user` = '$login' AND `type` = 'in' ORDER BY `id` DESC LIMIT $start,$kmess");
+                $total = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in'", array ($login))->fetchColumn();
+                $req = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `type` = 'in' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess, array ($login));
                 echo '<div class="phdr"><b>Входящие письма</b></div>';
             }
             echo '<form action="pradd.php?act=delch" method="post">';
-            while ($res = mysql_fetch_assoc($req)) {
+            while ($res = $req->fetch()) {
                 if ($res['chit'] == "no") {
                     echo '<div class="gmenu">';
                 }
@@ -362,8 +362,8 @@ if ($user_id) {
             // Удаление прочитанных писем                             //
             ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
-            $mess1 = mysql_query("select * from `privat` where user='" . $login . "' and type='in' and chit='yes';");
-            while ($mas1 = mysql_fetch_array($mess1)) {
+            $mess1 = db_query("select * from `privat` where user=? and type='in' and chit='yes'", array ($login));
+            while ($mas1 = $mess1->fetch()) {
                 $delid = $mas1['id'];
                 $delfile = $mas1['attach'];
                 if (!empty ($delfile)) {
@@ -371,7 +371,7 @@ if ($user_id) {
                         unlink("../pratt/$delfile");
                     }
                 }
-                mysql_query("delete from `privat` where `id`='" . intval($delid) . "';");
+                db_query("delete from `privat` where `id`=?", array (intval($delid)));
             }
             echo "Прочитанные письма удалены<br/>";
             break;
@@ -381,8 +381,8 @@ if ($user_id) {
             // Удаление всех входящих писем                           //
             ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
-            $mess1 = mysql_query("select * from `privat` where user='$login' and type='in'");
-            while ($mas1 = mysql_fetch_array($mess1)) {
+            $mess1 = db_query("select * from `privat` where user=? and type='in'", array ($login));
+            while ($mas1 = $mess1->fetch()) {
                 $delfile = $mas1['attach'];
                 if (!empty ($delfile)) {
                     if (file_exists("../pratt/$delfile")) {
@@ -390,7 +390,7 @@ if ($user_id) {
                     }
                 }
             }
-            mysql_query("DELETE FROM `privat` WHERE `user` = '$login' AND `type` = 'in'");
+            db_query("DELETE FROM `privat` WHERE `user` = ? AND `type` = 'in'", array ($login));
             echo "Входящие письма удалены<br/>";
             break;
 
@@ -400,17 +400,17 @@ if ($user_id) {
             ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
             $id = intval($_GET['id']);
-            $messages1 = mysql_query("select * from `privat` where user='" . $login . "' and type='in' and id='" . $id . "';");
-            $massiv1 = mysql_fetch_array($messages1);
+            $messages1 = db_query("select * from `privat` where user=? and type='in' and id=?", array ($login, $id));
+            $massiv1 = $messages1->fetch();
             if ($massiv1['chit'] == "no") {
-                mysql_query("update `privat` set `chit`='yes' where `id`='" . $massiv1['id'] . "';");
+                db_query("update `privat` set `chit`='yes' where `id`=?", array ($massiv1['id']));
             }
-            $newl = mysql_query("select * from `privat` where user = '" . $login . "' and type = 'in' and chit = 'no';");
-            $countnew = mysql_num_rows($newl);
+            $newl = db_query("select * from `privat` where user = ? and type = 'in' and chit = 'no'", array ($login));
+            $countnew = $newl->rowCount();
             if ($countnew > 0) {
                 echo "<div style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>Вам письмо: $countnew</font></b></a></div>";
             }
-            $mass = mysql_fetch_array(@ mysql_query("select * from `users` where `name`='" . $massiv1['author'] . "';"));
+            $mass = db_query("select * from `users` where `name`=?", array ($massiv1['author']))->fetch();
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])
@@ -422,12 +422,12 @@ if ($user_id) {
                 echo "<p>Прикреплённый файл: <a href='?act=load&amp;id=" . $id . "'>$massiv1[attach]</a></p>";
             }
             echo "<hr /><p><a href='pradd.php?act=write&amp;adr=" . $mass['id'] . "&amp;id=" . $massiv1['id'] . "'>Ответить</a><br/><a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "'>Удалить</a></p>";
-            $mas2 = mysql_fetch_array(@ mysql_query("select * from `privat` where `time`='$massiv1[time]' and author='$massiv1[author]' and type='out';"));
+            $mas2 = db_query("select * from `privat` where `time`=? and author=? and type='out'", array ($massiv1['time'], $massiv1['author']))->fetch();
             if ($mas2['chit'] == "no") {
-                mysql_query("update `privat` set `chit`='yes' where `id`='" . $mas2['id'] . "';");
+                db_query("update `privat` set `chit`='yes' where `id`=?", array ($mas2['id']));
             }
             if ($massiv1['chit'] == "no") {
-                mysql_query("update `privat` set `chit`='yes' where `id`='" . $massiv1['id'] . "';");
+                db_query("update `privat` set `chit`='yes' where `id`=?", array ($massiv1['id']));
             }
             break;
 
@@ -436,15 +436,15 @@ if ($user_id) {
             // Удаление отдельного сообщения                          //
             ////////////////////////////////////////////////////////////
             require_once ('../incfiles/head.php');
-            $mess1 = mysql_query("SELECT * FROM `privat` WHERE `user` = '$login' AND `id` = '" . intval($_GET['del']) . "' LIMIT 1");
-            $mas1 = mysql_fetch_array($mess1);
+            $mess1 = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `id` = ? LIMIT 1", array ($login, intval($_GET['del'])));
+            $mas1 = $mess1->fetch();
             $delfile = $mas1['attach'];
             if (!empty ($delfile)) {
                 if (file_exists("../pratt/$delfile")) {
                     unlink("../pratt/$delfile");
                 }
             }
-            mysql_query("DELETE FROM `privat` WHERE (`user` = '$login' OR `author` = '$login') AND `id` = '" . intval($_GET['del']) . "' LIMIT 1");
+            db_query("DELETE FROM `privat` WHERE (`user` = ? OR `author` = ?) AND `id` = ? LIMIT 1", array ($login, $login, intval($_GET['del'])));
             echo 'Сообщение удалено!<br/>';
             break;
 
@@ -453,10 +453,10 @@ if ($user_id) {
             // Удаление отправленных писем                            //
             ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
-            $mess1 = mysql_query("select * from `privat` where author='$login' and type='out';");
-            while ($mas1 = mysql_fetch_array($mess1)) {
+            $mess1 = db_query("select * from `privat` where author=? and type='out'", array ($login));
+            while ($mas1 = $mess1->fetch()) {
                 $delid = $mas1['id'];
-                mysql_query("delete from `privat` where `id`='" . intval($delid) . "';");
+                db_query("delete from `privat` where `id`=?", array (intval($delid)));
             }
             echo "Исходящие письма удалены<br/>";
             break;
@@ -466,12 +466,12 @@ if ($user_id) {
             // Список отправленных                                    //
             ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
-            $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `author` = '$login' AND `type` = 'out'"), 0);
-            $req = mysql_query("SELECT * FROM `privat` WHERE `author` = '$login' AND `type` = 'out' ORDER BY `id` DESC LIMIT $start,$kmess");
+            $total = db_query("SELECT COUNT(*) FROM `privat` WHERE `author` = ? AND `type` = 'out'", array ($login))->fetchColumn();
+            $req = db_query("SELECT * FROM `privat` WHERE `author` = ? AND `type` = 'out' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess, array ($login));
             echo '<div class="phdr"><b>Отправленные письма</b></div>';
             echo "<form action='pradd.php?act=delch' method='post'>";
             $i = 0;
-            while ($res = mysql_fetch_assoc($req)) {
+            while ($res = $req->fetch()) {
                 if ($res['chit'] == "no") {
                     echo '<div class="gmenu">';
                 }
@@ -506,9 +506,9 @@ if ($user_id) {
             // Читаем исходящие письма                                //
             ////////////////////////////////////////////////////////////
             require_once ("../incfiles/head.php");
-            $messages1 = mysql_query("select * from `privat` where author='" . $login . "' and type='out' and id='" . $id . "';");
-            $massiv1 = mysql_fetch_array($messages1);
-            $mass = mysql_fetch_array(@ mysql_query("select * from `users` where `name`='$massiv1[user]';"));
+            $messages1 = db_query("select * from `privat` where author=? and type='out' and id=?", array ($login, $id));
+            $massiv1 = $messages1->fetch();
+            $mass = db_query("select * from `users` where `name`=?", array ($massiv1['user']))->fetch();
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])

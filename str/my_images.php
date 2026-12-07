@@ -30,9 +30,9 @@ if (!$user_id) {
 
 if ($id && $id != $user_id && $rights >= 7) {
     // Если был запрос на юзера, то получаем его данные
-    $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $user = mysql_fetch_assoc($req);
+    $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount()) {
+        $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
             // Если не хватает прав, выводим ошибку
             echo display_error('Вы не можете редактировать анкету старшего Вас по должности');

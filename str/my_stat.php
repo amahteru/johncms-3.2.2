@@ -27,9 +27,9 @@ if (!$user_id) {
 }
 
 $user = $id ? $id : $user_id;
-$req_u = mysql_query("SELECT * FROM `users` WHERE `id` = '$user' LIMIT 1");
-if (mysql_num_rows($req_u)) {
-    $res_u = mysql_fetch_assoc($req_u);
+$req_u = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($user));
+if ($req_u->rowCount()) {
+    $res_u = $req_u->fetch();
     switch ($act) {
         case 'go' :
             // Переход к последнему посту
@@ -43,10 +43,10 @@ if (mysql_num_rows($req_u)) {
                         $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
                         if (empty ($set_forum))
                             $set_forum['upfp'] = 0;
-                        $req = mysql_query("SELECT * FROM `forum` WHERE `id` = '$doid' AND `type` = 'm' LIMIT 1");
-                        if (mysql_num_rows($req)) {
-                            $res = mysql_fetch_assoc($req);
-                            $page = ceil(mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = '" . $res['refid'] . "' AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " '" . $doid . "'"), 0) / $kmess);
+                        $req = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 'm' LIMIT 1", array ($doid));
+                        if ($req->rowCount()) {
+                            $res = $req->fetch();
+                            $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?", array ($res['refid'], $doid))->fetchColumn() / $kmess);
                             header('Location: ../forum/index.php?id=' . $res['refid'] . '&page=' . $page);
                         }
                         else {
@@ -63,19 +63,19 @@ if (mysql_num_rows($req_u)) {
             echo '<div class="phdr"><b>Последняя активность на Форуме</b></div>';
             if ($id)
                 echo '<div class="gmenu">Пользователь: <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
-            $req = mysql_query("SELECT `refid`, MAX(time) FROM `forum` WHERE `user_id` = '$user' AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " GROUP BY `refid` ORDER BY `time` DESC LIMIT 10");
-            if (mysql_num_rows($req)) {
-                while ($res = mysql_fetch_assoc($req)) {
+            $req = db_query("SELECT `refid`, MAX(time) FROM `forum` WHERE `user_id` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " GROUP BY `refid` ORDER BY `time` DESC LIMIT 10", array ($user));
+            if ($req->rowCount()) {
+                while ($res = $req->fetch()) {
                     $arrid = $res['MAX(time)'];
                     $arr[$arrid] = $res['refid'];
                 }
                 krsort($arr);
                 $i = 0;
                 foreach ($arr as $key => $val) {
-                    $req_t = mysql_query("SELECT * FROM `forum` WHERE `id` = '" . $val . "' AND `type` = 't' LIMIT 1");
-                    $res_t = mysql_fetch_assoc($req_t);
-                    $req_m = mysql_query("SELECT * FROM `forum` WHERE `refid` = '" . $val . "' AND `user_id` = '$user' AND`type` = 'm' ORDER BY `id` DESC LIMIT 1");
-                    $res_m = mysql_fetch_assoc($req_m);
+                    $req_t = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($val));
+                    $res_t = $req_t->fetch();
+                    $req_m = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `user_id` = ? AND`type` = 'm' ORDER BY `id` DESC LIMIT 1", array ($val, $user));
+                    $res_m = $req_m->fetch();
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo '<span class="gray">(' . date("d.m.Y / H:i", $res_m['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     echo ' <a href="my_stat.php?act=go&amp;do=f&amp;doid=' . $res_m['id'] . '">' . $res_t['text'] . '</a>';
@@ -98,10 +98,10 @@ if (mysql_num_rows($req_u)) {
             echo '<div class="phdr"><b>Последняя активность в Гостевой</b></div>';
             if ($id)
                 echo '<div class="gmenu">Пользователь: <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
-            $req = mysql_query("SELECT * FROM `guest` WHERE `user_id` = '$user' AND `adm` = '0' ORDER BY `id` DESC LIMIT 10");
-            if (mysql_num_rows($req)) {
+            $req = db_query("SELECT * FROM `guest` WHERE `user_id` = ? AND `adm` = '0' ORDER BY `id` DESC LIMIT 10", array ($user));
+            if ($req->rowCount()) {
                 $i = 0;
-                while ($res = mysql_fetch_array($req)) {
+                while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     $text = checkout($res['text'], 1, 1);
@@ -130,7 +130,7 @@ if (mysql_num_rows($req_u)) {
             echo '<li>Комментариев: ' . $res_u['komm'] . '</li>';
             echo '</ul></p></div>';
             // Если были нарушения, то показываем их
-            if ($total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = '$user'"), 0))
+            if ($total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user))->fetchColumn())
                 echo '<div class="rmenu">Нарушения: <a href="anketa.php?act=ban&amp;id=' . $user . '">' . $total . '</a></div>';
             echo '<div class="phdr"><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">Последние записи</a></div>';
     }

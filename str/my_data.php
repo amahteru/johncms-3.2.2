@@ -29,9 +29,9 @@ if (!$user_id) {
 
 if ($id && $id != $user_id && $rights >= 7) {
     // Если был запрос на юзера, то получаем его данные
-    $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $user = mysql_fetch_assoc($req);
+    $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+    if ($req->rowCount()) {
+        $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
             // Если не хватает прав, выводим ошибку
             echo display_error('Вы не можете редактировать анкету старшего Вас по должности');
@@ -52,7 +52,7 @@ else {
 
 if ($id && $rights >= 7 && $act == 'reset') {
     // Сброс настроек
-    mysql_query("UPDATE `users` SET `set_user` = '', `set_forum` = '', `set_chat` = '' WHERE `id` = '" . $user['id'] . "'");
+    db_query("UPDATE `users` SET `set_user` = '', `set_forum` = '', `set_chat` = '' WHERE `id` = ?", array ($user['id']));
     echo '<div class="gmenu"><p>Для пользователя <b>' . $user['name'] . '</b> установлены настройки по умолчанию<br /><a href="anketa.php?id=' . $user['id'] . '">В анкету</a></p></div>';
     require_once ('../incfiles/end.php');
     exit;
@@ -107,30 +107,30 @@ if (isset($_GET['delavatar'])) {
     if ($user['icq'] && ($user['icq'] < 10000 || $user['icq'] > 999999999))
         $error[] = 'Номер ICQ должен состоять минимум из 5 цифр и максимум из 10';
     if (!$error) {
-        mysql_query("UPDATE `users` SET
-        `imname` = '" . $user['imname'] . "',
-        `live` = '" . $user['live'] . "',
-        `dayb` = '" . $user['dayb'] . "',
-        `monthb` = '" . $user['monthb'] . "',
-        `yearofbirth` = '" . $user['yearofbirth'] . "',
-        `about` = '" . $user['about'] . "',
-        `mibile` = '" . $user['mibile'] . "',
-        `mail` = '" . $user['mail'] . "',
-        `mailvis` = '" . $user['mailvis'] . "',
-        `icq` = '" . $user['icq'] . "',
-        `skype` = '" . $user['skype'] . "',
-        `jabber` = '" . $user['jabber'] . "',
-        `www` = '" . $user['www'] . "'
-        WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+        db_query("UPDATE `users` SET
+        `imname` = ?,
+        `live` = ?,
+        `dayb` = ?,
+        `monthb` = ?,
+        `yearofbirth` = ?,
+        `about` = ?,
+        `mibile` = ?,
+        `mail` = ?,
+        `mailvis` = ?,
+        `icq` = ?,
+        `skype` = ?,
+        `jabber` = ?,
+        `www` = ?
+        WHERE `id` = ? LIMIT 1", array ($user['imname'], $user['live'], $user['dayb'], $user['monthb'], $user['yearofbirth'], $user['about'], $user['mibile'], $user['mail'], $user['mailvis'], $user['icq'], $user['skype'], $user['jabber'], $user['www'], $user['id']));
         if ($rights >= 7) {
-            mysql_query("UPDATE `users` SET
-            `name` = '" . $user['name'] . "',
-            `status` = '" . $user['status'] . "',
-            `immunity` = '" . $user['immunity'] . "',
-            `karma_off` = '" . $user['karma_off'] . "',
-            `sex` = '" . $user['sex'] . "',
-            `rights` = '" . $user['rights'] . "'
-            WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+            db_query("UPDATE `users` SET
+            `name` = ?,
+            `status` = ?,
+            `immunity` = ?,
+            `karma_off` = ?,
+            `sex` = ?,
+            `rights` = ?
+            WHERE `id` = ? LIMIT 1", array ($user['name'], $user['status'], $user['immunity'], $user['karma_off'], $user['sex'], $user['rights'], $user['id']));
         }
         echo '<div class="gmenu">Данные сохранены</div>';
     }

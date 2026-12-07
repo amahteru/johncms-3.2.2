@@ -42,9 +42,9 @@ switch ($act) {
         unset($_SESSION['code']);
         if (!$error) {
             // Проверяем данные по базе
-            $req = mysql_query("SELECT * FROM `users` WHERE `name_lat` = '$nick' LIMIT 1");
-            if (mysql_num_rows($req) == 1) {
-                $res = mysql_fetch_array($req);
+            $req = db_query("SELECT * FROM `users` WHERE `name_lat` = ? LIMIT 1", array ($nick));
+            if ($req->rowCount() == 1) {
+                $res = $req->fetch();
                 if (empty($res['mail']) || $res['mail'] != $email)
                     $error = 'E-mail адрес указан неверно';
                 if ($res['rest_time'] > $realtime - 86400)
@@ -63,7 +63,7 @@ switch ($act) {
             $adds = "From: <" . $emailadmina . ">\r\n";
             $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
             if (mail($res['mail'], $subject, $mail, $adds)) {
-                mysql_query("UPDATE `users` SET `rest_code` = '" . session_id() . "', `rest_time` = '$realtime' WHERE `id` = '" . $res['id'] . "'");
+                db_query("UPDATE `users` SET `rest_code` = ?, `rest_time` = ? WHERE `id` = ?", array (session_id(), $realtime, $res['id']));
                 echo '<div class="gmenu"><p>Инструкции по восстановлению пароля высланы на указанный Вами адрес E-mail</p></div>';
             } else {
                 echo '<div class="rmenu"><p>Ошибка отправки E-mail</p></div>';
@@ -79,15 +79,15 @@ switch ($act) {
         $error = false;
         if (!$id || !$code)
             $error = 'Отсутствуют необходимые данные';
-        $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$id' LIMIT 1");
-        if (mysql_num_rows($req) == 1) {
-            $res = mysql_fetch_array($req);
+        $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
+        if ($req->rowCount() == 1) {
+            $res = $req->fetch();
             if (empty($res['rest_code']) || empty($res['rest_time']) || $code != $res['rest_code']) {
                 $error = 'Восстановление пароля невозможно';
             }
             if (!$error && $res['rest_time'] < $realtime - 3600) {
                 $error = 'Время, отведенное на восстановления пароля прошло';
-                mysql_query("UPDATE `users` SET `rest_code` = '', `rest_time` = '' WHERE `id` = '$id'");
+                db_query("UPDATE `users` SET `rest_code` = '', `rest_time` = '' WHERE `id` = ?", array ($id));
             }
         } else {
             $error = 'Такого пользователя нет';
@@ -102,7 +102,7 @@ switch ($act) {
             $adds = "From: <" . $emailadmina . ">\n";
             $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
             if (mail($res['mail'], $subject, $mail, $adds)) {
-                mysql_query("UPDATE `users` SET `rest_code` = '', `password` = '" . mysql_real_escape_string(password_hash($pass, PASSWORD_DEFAULT)) . "' WHERE `id` = '$id'");
+                db_query("UPDATE `users` SET `rest_code` = '', `password` = ? WHERE `id` = ?", array (password_hash($pass, PASSWORD_DEFAULT), $id));
                 echo '<div class="phdr">Меняем пароль</div>';
                 echo '<div class="gmenu"><p>Пароль успешно изменен.<br />Новый пароль выслан на ваш адрес E-mail</p></div>';
             } else {

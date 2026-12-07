@@ -41,7 +41,7 @@ switch ($act) {
         ////////////////////////////////////////////////////////////
         if ($rights >= 6 && $id) {
             if (isset($_GET['yes'])) {
-                mysql_query("DELETE FROM `guest` WHERE `id`='" . $id . "' LIMIT 1");
+                db_query("DELETE FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
                 header("Location: guest.php");
             } else {
                 echo '<p>Вы действительно хотите удалить пост?<br/>';
@@ -68,7 +68,7 @@ switch ($act) {
         $msg = isset($_POST['msg']) ? mb_substr(trim($_POST['msg']), 0, 5000) : '';
         $trans = isset($_POST['msgtrans']) ? 1 : 0;
         $code = isset($_POST['code']) ? trim($_POST['code']) : '';
-        $from = $user_id ? $login : mysql_real_escape_string($name);
+        $from = $user_id ? $login : $name;
         // Транслит сообщения
         if ($trans)
             $msg = trans($msg);
@@ -90,9 +90,9 @@ switch ($act) {
             $flood = antiflood();
         } else {
             // Антифлуд для гостей
-            $req = mysql_query("SELECT `time` FROM `guest` WHERE `ip` = '$ipl' AND `browser` = '" . mysql_real_escape_string($agn) . "' AND `time` > '" . ($realtime - 60) . "'");
-            if (mysql_num_rows($req)) {
-                $res = mysql_fetch_assoc($req);
+            $req = db_query("SELECT `time` FROM `guest` WHERE `ip` = ? AND `browser` = ? AND `time` > ?", array ($ipl, $agn, $realtime - 60));
+            if ($req->rowCount()) {
+                $res = $req->fetch();
                 $flood = $realtime - $res['time'];
             }
         }
@@ -100,8 +100,8 @@ switch ($act) {
             $error = 'Вы не можете так часто добавлять сообщения<br />Пожалуйста, подождите ' . $flood . ' сек.';
         if (!$error) {
             // Проверка на одинаковые сообщения
-            $req = mysql_query("SELECT * FROM `guest` WHERE `user_id` = '$user_id' ORDER BY `time` DESC");
-            $res = mysql_fetch_array($req);
+            $req = db_query("SELECT * FROM `guest` WHERE `user_id` = ? ORDER BY `time` DESC", array ($user_id));
+            $res = $req->fetch();
             if (($res['text'] ?? null) == $msg) {
                 header("location: guest.php");
                 exit;
@@ -109,18 +109,18 @@ switch ($act) {
         }
         if (!$error) {
             // Вставляем сообщение в базу
-            mysql_query("INSERT INTO `guest` SET
-            `adm` = '$admset',
-            `time` = '$realtime',
-            `user_id` = '$user_id',
-            `name` = '$from',
-            `text` = '" . mysql_real_escape_string($msg) . "',
-            `ip` = '$ipl',
-            `browser` = '" . mysql_real_escape_string($agn) . "'");
+            db_query("INSERT INTO `guest` SET
+            `adm` = ?,
+            `time` = ?,
+            `user_id` = ?,
+            `name` = ?,
+            `text` = ?,
+            `ip` = ?,
+            `browser` = ?", array ($admset, $realtime, $user_id, $from, $msg, $ipl, $agn));
             // Фиксируем время последнего поста (антиспам)
             if ($user_id) {
                 $postguest = $datauser['postguest'] + 1;
-                mysql_query("UPDATE `users` SET `postguest` = '$postguest', `lastpost` = '$realtime' WHERE `id` = '$user_id'");
+                db_query("UPDATE `users` SET `postguest` = ?, `lastpost` = ? WHERE `id` = ?", array ($postguest, $realtime, $user_id));
             }
             header("location: guest.php");
         } else {
@@ -135,15 +135,15 @@ switch ($act) {
         if ($rights >= 6 && $id) {
             if (isset($_POST['submit'])) {
                 $otv = mb_substr($_POST['otv'], 0, 5000);
-                mysql_query("UPDATE `guest` SET
-                `admin` = '" . $login . "',
-                `otvet` = '" . mysql_real_escape_string($otv) . "',
-                `otime` = '" . $realtime . "'
-                WHERE `id` = '" . $id . "'");
+                db_query("UPDATE `guest` SET
+                `admin` = ?,
+                `otvet` = ?,
+                `otime` = ?
+                WHERE `id` = ?", array ($login, $otv, $realtime, $id));
                 header("location: guest.php");
             } else {
-                $ps = mysql_query("select * from `guest` where id='" . $id . "'");
-                $ps1 = mysql_fetch_array($ps);
+                $ps = db_query("select * from `guest` where id=?", array ($id));
+                $ps1 = $ps->fetch();
                 if (!empty($ps1['otvet'])) {
                     echo "<br /><b>Внимание!<br />На этот пост уже ответили.</b><br/><br/>";
                 }
@@ -161,20 +161,20 @@ switch ($act) {
         ////////////////////////////////////////////////////////////
         if ($rights >= 6 && $id) {
             if (isset($_POST['submit'])) {
-                $req = mysql_query("SELECT `edit_count` FROM `guest` WHERE `id`='" . $id . "' LIMIT 1");
-                $res = mysql_fetch_array($req);
+                $req = db_query("SELECT `edit_count` FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
+                $res = $req->fetch();
                 $edit_count = $res['edit_count'] + 1;
                 $msg = mb_substr($_POST['msg'], 0, 500);
-                mysql_query("UPDATE `guest` SET
-                `text`='" . mysql_real_escape_string($msg) . "',
-                `edit_who`='" . $login . "',
-                `edit_time`='" . $realtime . "',
-                `edit_count`='" . $edit_count . "'
-                WHERE `id`='" . $id . "'");
+                db_query("UPDATE `guest` SET
+                `text`=?,
+                `edit_who`=?,
+                `edit_time`=?,
+                `edit_count`=?
+                WHERE `id`=?", array ($msg, $login, $realtime, $edit_count, $id));
                 header("location: guest.php");
             } else {
-                $req = mysql_query("SELECT * FROM `guest` WHERE `id` = '" . $id . "' LIMIT 1");
-                $res = mysql_fetch_array($req);
+                $req = db_query("SELECT * FROM `guest` WHERE `id` = ? LIMIT 1", array ($id));
+                $res = $req->fetch();
                 $text = htmlentities($res['text'], ENT_QUOTES, 'UTF-8');
                 echo '<div class="phdr"><b>Гостевая</b>: редактируем пост</div>';
                 echo '<div class="rmenu"><form action="guest.php?act=edit&amp;id=' . $id . '" method="post">
@@ -198,21 +198,21 @@ switch ($act) {
                 switch ($cl) {
                     case '1':
                         // Чистим сообщения, старше 1 дня
-                        mysql_query("DELETE FROM `guest` WHERE `adm`='$adm' AND `time` < '" . ($realtime - 86400) . "'");
+                        db_query("DELETE FROM `guest` WHERE `adm`=? AND `time` < ?", array ($adm, $realtime - 86400));
                         echo '<p>Удалены все сообщения, старше 1 дня.</p><p><a href="guest.php">Вернуться</a></p>';
                         break;
 
                     case '2':
                         // Проводим полную очистку
-                        mysql_query("DELETE FROM `guest` WHERE `adm`='$adm'");
+                        db_query("DELETE FROM `guest` WHERE `adm`=?", array ($adm));
                         echo '<p>Удалены все сообщения.</p><p><a href="guest.php">Вернуться</a></p>';
                         break;
                         default :
                         // Чистим сообщения, старше 1 недели
-                        mysql_query("DELETE FROM `guest` WHERE `adm`='$adm' AND `time`<='" . ($realtime - 604800) . "';");
+                        db_query("DELETE FROM `guest` WHERE `adm`=? AND `time`<=?", array ($adm, $realtime - 604800));
                         echo '<p>Все сообщения, старше 1 недели удалены из Гостевой.</p><p><a href="guest.php">В Гостевую</a></p>';
                 }
-                mysql_query("OPTIMIZE TABLE `guest`");
+                db_query("OPTIMIZE TABLE `guest`");
             } else {
                 echo '<p><b>Очистка сообщений</b></p>';
                 echo '<u>Что чистим?</u>';
@@ -267,32 +267,30 @@ switch ($act) {
             echo '<div class="rmenu">Писать могут только <a href="../login.php">авторизованные</a> посетители</div>';
         }
         if (isset($_SESSION['ga']) && (empty($login) || $rights >= "1")) {
-            $req = mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1'");
+            $req = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1'");
         } else {
-            $req = mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0'");
+            $req = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0'");
         }
-        $colmes = mysql_result($req, 0); // Число сообщений в гастивухе
+        $colmes = $req->fetchColumn(); // Число сообщений в гастивухе
         if ($colmes > 0) {
             if (isset($_SESSION['ga']) && (empty($login) || $rights >= "1")) {
                 // Запрос для Админ клуба
                 echo '<div class="rmenu"><b>АДМИН-КЛУБ</b></div>';
-                $req = mysql_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
-                FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='1' ORDER BY `time` DESC LIMIT "
-                    . $start . "," . $kmess);
+                $req = db_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
+                FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='1' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
             } else {
                 // Запрос для обычной Гастивухи
-                $req = mysql_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
-                FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='0' ORDER BY `time` DESC LIMIT "
-                    . $start . "," . $kmess);
+                $req = db_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
+                FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='0' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
             }
             $i = 0;
-            while ($res = mysql_fetch_assoc($req)) {
+            while ($res = $req->fetch()) {
                 $text = '';
                 echo $i % 2 ? '<div class="list2">' : '<div class="list1">';
                 if (empty($res['id'])) {
                     // Запрос по гостям
-                    $req_g = mysql_query("SELECT `lastdate` FROM `cms_guests` WHERE `session_id` = '" . md5($res['ip'] . $res['browser']) . "' LIMIT 1");
-                    $res_g = mysql_fetch_assoc($req_g);
+                    $req_g = db_query("SELECT `lastdate` FROM `cms_guests` WHERE `session_id` = ? LIMIT 1", array (md5($res['ip'] . $res['browser'])));
+                    $res_g = $req_g->fetch();
                     $res['lastdate'] = $res_g['lastdate'];
                 }
                 // Время создания поста
