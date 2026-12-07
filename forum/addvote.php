@@ -53,6 +53,7 @@ if ($rights == 3 || $rights >= 6) {
     else {
         echo '<form action="index.php?act=addvote&amp;id=' . $id . '" method="post">';
         echo '<br />Опрос(max. 150):<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($_POST['name_vote'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
+        $_POST['count_vote'] = isset ($_POST['count_vote']) ? intval($_POST['count_vote']) : 0;
         if (isset ($_POST['plus']))
             ++$_POST['count_vote'];
         elseif (isset ($_POST['minus']))

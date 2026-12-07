@@ -242,7 +242,7 @@ else {
                         switch ($format) {
                             case "gif" :
                                 $imagnam = "temp/$namefile.temp.gif";
-                                ImageGif($im1, $imagnam, $quality);
+                                ImageGif($im1, $imagnam);
                                 echo "<img src='" . $imagnam . "' alt=''/><br/>";
                                 break;
                             case "jpg" :
@@ -258,7 +258,7 @@ else {
                                 break;
                             case "png" :
                                 $imagnam = "temp/$namefile.temp.png";
-                                imagePng($im1, $imagnam, $quality);
+                                imagePng($im1, $imagnam);
                                 echo "<img src='" . $imagnam . "' alt=''/><br/>";
 
                                 break;
@@ -394,7 +394,7 @@ else {
                 switch ($format) {
                     case "gif" :
                         $imagnam = "temp/$namefile.gif";
-                        ImageGif($im1, $imagnam, $quality);
+                        ImageGif($im1, $imagnam);
                         echo "<img src='" . $imagnam . "' alt=''/><br/>";
                         break;
                     case "jpg" :
@@ -410,7 +410,7 @@ else {
                         break;
                     case "png" :
                         $imagnam = "temp/$namefile.png";
-                        imagePng($im1, $imagnam, $quality);
+                        imagePng($im1, $imagnam);
                         echo "<img src='" . $imagnam . "' alt=''/><br/>";
 
                         break;

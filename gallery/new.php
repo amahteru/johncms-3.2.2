@@ -95,7 +95,7 @@ if ($totalnew != 0) {
             switch ($format) {
                 case "gif" :
                     $imagnam = "temp/$namefile.temp.gif";
-                    ImageGif($im1, $imagnam, $quality);
+                    ImageGif($im1, $imagnam);
                     echo "<img src='" . $imagnam . "' alt=''/><br/>";
                     break;
                 case "jpg" :
@@ -111,7 +111,7 @@ if ($totalnew != 0) {
                     break;
                 case "png" :
                     $imagnam = "temp/$namefile.temp.png";
-                    imagePng($im1, $imagnam, $quality);
+                    imagePng($im1, $imagnam);
                     echo "<img src='" . $imagnam . "' alt=''/><br/>";
 
                     break;

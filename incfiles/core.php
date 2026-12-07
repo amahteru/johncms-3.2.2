@@ -28,7 +28,7 @@ if (!isset ($rootpath))
 // Получаем и фильтруем основные переменные для системы   //
 ////////////////////////////////////////////////////////////
 $id = isset ($_REQUEST['id']) ? abs(intval($_REQUEST['id'])) : false;
-$page = isset ($_REQUEST['page']) && $_REQUEST['page'] > 0 ? intval($_REQUEST['page']) : 1;
+$page = isset ($_REQUEST['page']) && intval($_REQUEST['page']) > 0 ? intval($_REQUEST['page']) : 1;
 $start = isset ($_GET['start']) ? abs(intval($_GET['start'])) : 0;
 $act = isset ($_GET['act']) ? trim($_GET['act']) : '';
 $mod = isset ($_GET['mod']) ? trim($_GET['mod']) : '';

@@ -35,7 +35,7 @@ if ($rights == 4 || $rights >= 6) {
     if (isset ($_POST['submit'])) {
         $scrname = $_FILES['screens']['name'];
         $scrsize = $_FILES['screens']['size'];
-        $scsize = GetImageSize($_FILES['screens']['tmp_name']);
+        $scsize = empty($_FILES['screens']['tmp_name']) ? false : GetImageSize($_FILES['screens']['tmp_name']);
         $scwidth = $scsize[0];
         $scheight = $scsize[1];
         $ffot = strtolower($scrname);
