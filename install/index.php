@@ -49,8 +49,8 @@ switch ($_GET['act'] ?? '') {
         for ($i = 0; $i < count($pieces); $i++) {
             $pieces[$i] = trim($pieces[$i]);
             if (!empty ($pieces[$i]) && $pieces[$i] != "#") {
-                if (!mysql_query($pieces[$i])) {
-                    $error = $error . mysql_error() . '<br />';
+                if ($db->exec($pieces[$i]) === false) {
+                    $error = $error . $db->errorInfo()[2] . '<br />';
                 }
             }
         }
@@ -68,27 +68,26 @@ switch ($_GET['act'] ?? '') {
             $ip = $_SERVER["REMOTE_ADDR"];
 
             // Настройка администратора
-            mysql_query("insert into `users` set
-			`name`='" . mysql_real_escape_string($log) . "',
-			`name_lat`='" . mysql_real_escape_string($latlog) . "',
-			`password`='" . mysql_real_escape_string($par1) .
-            "',
+            db_query("insert into `users` set
+			`name`=?,
+			`name_lat`=?,
+			`password`=?,
 			`sex`='m',
-			`datereg`='" . time() . "',
-			`lastdate`='" . time() . "',
-			`mail`='" . mysql_real_escape_string($meil) . "',
-			`www`='" . mysql_real_escape_string($hom) . "',
+			`datereg`=?,
+			`lastdate`=?,
+			`mail`=?,
+			`www`=?,
 			`rights`='9',
-			`ip`='" . $ip . "',
-			`browser`='" . mysql_real_escape_string($brow) . "',
-			`preg`='1'") or die('Ошибка настройки администратора</div></body></html>');
-            $user_id = mysql_insert_id();
+			`ip`=?,
+			`browser`=?,
+			`preg`='1'", array ($log, $latlog, $par1, time(), time(), $meil, $hom, $ip, $brow))->rowCount() or die('Ошибка настройки администратора</div></body></html>');
+            $user_id = $db->lastInsertId();
             echo '<span class="green">Oк</span> - администратор настроен<br />';
 
             // Импорт настроек
-            mysql_query("UPDATE `cms_settings` SET `val`='" . mysql_real_escape_string($meil) . "' WHERE `key`='emailadmina';");
-            mysql_query("UPDATE `cms_settings` SET `val`='" . mysql_real_escape_string(trim($_POST['wcopyright'])) . "' WHERE `key`='copyright';");
-            mysql_query("UPDATE `cms_settings` SET `val`='" . mysql_real_escape_string($hom) . "' WHERE `key`='homeurl';");
+            db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='emailadmina'", array ($meil));
+            db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='copyright'", array (trim($_POST['wcopyright'])));
+            db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='homeurl'", array ($hom));
             echo '<span class="green">Oк</span> - настройки импортированы<br />';
 
             // Импорт вопросов Викторины
@@ -96,10 +95,10 @@ switch ($_GET['act'] ?? '') {
             $count = count($file);
             for ($i = 0; $i < $count; $i++) {
                 $tx = explode("||", $file[$i]);
-                mysql_query("INSERT INTO `vik` SET
-				`vopros`='" . mysql_real_escape_string(trim($tx[0])) . "',
-				`otvet`='" . mysql_real_escape_string(trim($tx[1])) . "'
-				");
+                db_query("INSERT INTO `vik` SET
+				`vopros`=?,
+				`otvet`=?
+				", array (trim($tx[0]), trim($tx[1])));
             }
             echo '<span class="green">Oк</span> - викторина импортирована (' . $i . ' вопросов)</ul>';
             echo '<br /><h2 class="green">Установка завершена</h2>';
@@ -130,8 +129,8 @@ switch ($_GET['act'] ?? '') {
         for ($i = 0; $i < count($pieces); $i++) {
             $pieces[$i] = trim($pieces[$i]);
             if (!empty ($pieces[$i]) && $pieces[$i] != "#") {
-                if (!mysql_query($pieces[$i])) {
-                    $error = $error . mysql_error() . '<br />';
+                if ($db->exec($pieces[$i]) === false) {
+                    $error = $error . $db->errorInfo()[2] . '<br />';
                 }
             }
         }

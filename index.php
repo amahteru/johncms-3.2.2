@@ -47,7 +47,7 @@ switch ($act) {
         if (substr($day, 0, 1) == 0) {
             $day = str_replace("0", "", $day);
         }
-        $brth = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `dayb` = '" . $day . "' AND `monthb` = '" . $mon . "' AND `preg` = '1'"), 0);
+        $brth = db_query("SELECT COUNT(*) FROM `users` WHERE `dayb` = ? AND `monthb` = ? AND `preg` = '1'", array ($day, $mon))->fetchColumn();
         if ($brth)
             echo '<div class="menu"><a href="str/brd.php">Именинники</a> (' . $brth . ')</div>';
         echo '<div class="menu"><a href="str/moders.php">Администрация</a></div>';
@@ -89,21 +89,21 @@ switch ($act) {
         echo '</ul></p></div>';
         echo '<div class="menu"><p><h3><img src="images/mail.png" width="16" height="16" class="left" />&nbsp;Моя почта</h3><ul>';
         // Блок почты
-        $count_mail = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `user` = '$login' AND `type` = 'in'"), 0);
-        $count_newmail = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `user` = '" . $login . "' AND `type` = 'in' AND `chit` = 'no'"), 0);
+        $count_mail = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in'", array ($login))->fetchColumn();
+        $count_newmail = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
         echo '<li><a href="str/pradd.php?act=in">Входящие</a>&nbsp;(' . $count_mail . ($count_newmail ? '&nbsp;/&nbsp;<span class="red"><a href="str/pradd.php?act=in&amp;new">+' . $count_newmail . '</a></span>' : '') . ')</li>';
-        $count_sentmail = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `author` = '$login' AND `type` = 'out'"), 0);
-        $count_sentunread = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `author` = '$login' AND `type` = 'out' AND `chit` = 'no'"), 0);
+        $count_sentmail = db_query("SELECT COUNT(*) FROM `privat` WHERE `author` = ? AND `type` = 'out'", array ($login))->fetchColumn();
+        $count_sentunread = db_query("SELECT COUNT(*) FROM `privat` WHERE `author` = ? AND `type` = 'out' AND `chit` = 'no'", array ($login))->fetchColumn();
         echo '<li><a href="str/pradd.php?act=out">Отправленные</a>&nbsp;(' . $count_sentmail . ($count_sentunread ? '&nbsp;/&nbsp;<span class="red">' . $count_sentunread . '</span>' : '') . ')</li>';
-        $count_files = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `user` = '$login' AND `type` = 'in' AND `attach` != ''"), 0);
+        $count_files = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `attach` != ''", array ($login))->fetchColumn();
         //echo '<li><a href="str/pradd.php?act=files">Файлы</a>&nbsp;(' . $count_files . ')</li>';
         if (empty($ban['1']) && empty($ban['3']))
             echo '<p><form action="str/pradd.php?act=write" method="post"><input type="submit" value=" Написать " /></form></p>';
         // Блок контактов
         echo '</ul><h3><img src="images/contacts.png" width="16" height="16" class="left" />&nbsp;Мои контакты</h3><ul>';
-        $count_contacts = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `me` = '$login' AND `cont` != ''"), 0);
+        $count_contacts = db_query("SELECT COUNT(*) FROM `privat` WHERE `me` = ? AND `cont` != ''", array ($login))->fetchColumn();
         echo '<li><a href="str/cont.php">Контакты</a>&nbsp;(' . $count_contacts . ')</li>';
-        $count_ignor = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `me` = '$login' AND `ignor` != ''"), 0);
+        $count_ignor = db_query("SELECT COUNT(*) FROM `privat` WHERE `me` = ? AND `ignor` != ''", array ($login))->fetchColumn();
         echo '<li><a href="str/ignor.php">Игнор</a>&nbsp;(' . $count_ignor . ')</li>';
         echo '</ul></p></div>';
         // Блок настроек
@@ -133,9 +133,9 @@ switch ($act) {
         }
         // Дайджест Администратора
         if ($rights >= 1) {
-            $newusers_total = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `datereg` > '" . ($realtime - 86400) . "' AND `preg` = '1'"), 0);
-            $reg_total = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `preg` = 0"), 0);
-            $ban_total = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `ban_time`>'" . $realtime . "'"), 0);
+            $newusers_total = db_query("SELECT COUNT(*) FROM `users` WHERE `datereg` > ? AND `preg` = '1'", array ($realtime - 86400))->fetchColumn();
+            $reg_total = db_query("SELECT COUNT(*) FROM `users` WHERE `preg` = 0")->fetchColumn();
+            $ban_total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `ban_time`>?", array ($realtime))->fetchColumn();
             echo '<div class="bmenu">События в админке</div>';
             echo '<div class="menu"><ul>';
             if ($newusers_total > 0)
@@ -144,7 +144,7 @@ switch ($act) {
                 echo '<li><a href="' . $admp . '/index.php?act=usr_reg">На регистрации</a> (' . $reg_total . ')</li>';
             if ($ban_total > 0)
                 echo '<li><a href="' . $admp . '/index.php?act=usr_ban">Имеют Бан</a> (' . $ban_total . ')</li>';
-            $total_libmod = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = 0"), 0);
+            $total_libmod = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = 0")->fetchColumn();
             if ($total_libmod > 0)
                 echo '<li><a href="library/index.php?act=moder">Мод. Библиотеки</a> (' . $total_libmod . ')</li>';
             $total_admin = gbook(2);
@@ -156,7 +156,7 @@ switch ($act) {
         }
         // Дайджест юзеров
         echo '<div class="bmenu">Новое на сайте</div><div class="menu"><ul>';
-        $total_news = mysql_result(mysql_query("SELECT COUNT(*) FROM `news` WHERE `time` > " . ($realtime - 86400)), 0);
+        $total_news = db_query("SELECT COUNT(*) FROM `news` WHERE `time` > " . ($realtime - 86400))->fetchColumn();
         if ($total_news > 0)
             echo '<li><a href="str/news.php">Новости</a> (' . $total_news . ')</li>';
         $total_forum = forum_new();
@@ -169,12 +169,12 @@ switch ($act) {
         if ($total_gal > 0)
             echo '<li><a href="gallery/index.php?act=new">Галерея</a> (' . $total_gal . ')</li>';
         if($set_karma['on']) {
-           $total_karma = mysql_result(mysql_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = '$user_id' AND `time` > " . ($realtime - 86400)), 0);
+           $total_karma = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = ? AND `time` > " . ($realtime - 86400), array ($user_id))->fetchColumn();
            if ($total_karma > 0)
                echo '<li><a href="str/karma.php?act=new">Новые отзывы</a> (' . $total_karma . ')</li>';
         }
         $old = $realtime - (3 * 24 * 3600);
-        $total_lib = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = 1 AND `time` > " . $old), 0);
+        $total_lib = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = 1 AND `time` > " . $old)->fetchColumn();
         if ($total_lib > 0)
             echo '<li><a href="library/index.php?act=new">Библиотека</a> (' . $total_lib . ')</li>';
         // Если нового нет, выводим сообщение

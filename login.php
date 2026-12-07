@@ -38,9 +38,9 @@ if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 15))
     $error[] = 'Допустимая длина пароля не менее 3 и не более 15 символов';
 if (!$error && $user_pass && $user_login) {
     // Запрос в базу на юзера
-    $req = mysql_query("SELECT * FROM `users` WHERE `name_lat`='" . rus_lat(mb_strtolower($user_login)) . "' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $user = mysql_fetch_assoc($req);
+    $req = db_query("SELECT * FROM `users` WHERE `name_lat`=? LIMIT 1", array (rus_lat(mb_strtolower($user_login))));
+    if ($req->rowCount()) {
+        $user = $req->fetch();
         if ($user['failed_login'] > 2) {
             if ($user_code) {
                 if (mb_strlen($user_code) > 3 && $user_code == $_SESSION['code']) {
@@ -71,7 +71,7 @@ if (!$error && $user_pass && $user_login) {
                 $rehash = strlen($user['password']) == 32 || password_needs_rehash($user['password'], PASSWORD_DEFAULT);
                 if ($rehash)
                     $user['password'] = password_hash($user_pass, PASSWORD_DEFAULT);
-                mysql_query("UPDATE `users` SET `failed_login` = '0'" . ($rehash ? ", `password` = '" . mysql_real_escape_string($user['password']) . "'" : '') . " WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+                db_query("UPDATE `users` SET `failed_login` = '0'" . ($rehash ? ", `password` = ?" : '') . " WHERE `id` = ? LIMIT 1", $rehash ? array ($user['password'], $user['id']) : array ($user['id']));
                 if (!$user['preg']) {
                     // Если регистрация не подтверждена
                     echo '<div class="rmenu"><p>';
@@ -92,7 +92,7 @@ if (!$error && $user_pass && $user_login) {
                     // Установка данных сессии
                     $_SESSION['uid'] = $user['id'];
                     $_SESSION['ups'] = $user['password'];
-                    mysql_query("UPDATE `users` SET `sestime` = '$realtime' WHERE `id` = '" . $user['id'] . "'");
+                    db_query("UPDATE `users` SET `sestime` = ? WHERE `id` = ?", array ($realtime, $user['id']));
                     $set_user = empty($user['set_user']) ? array() : unserialize($user['set_user']);
                     if ($user['lastdate'] < ($realtime - 3600) && $set_user['digest'])
                         header('Location: ' . $home . '/index.php?act=digest&last=' . $user['lastdate']);
@@ -105,7 +105,7 @@ if (!$error && $user_pass && $user_login) {
                 if ($user['failed_login'] < 3) {
                     // Прибавляем к счетчику неудачных логинов
                     $failed_login = $user['failed_login'] + 1;
-                    mysql_query("UPDATE `users` SET `failed_login` = '$failed_login' WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+                    db_query("UPDATE `users` SET `failed_login` = ? WHERE `id` = ? LIMIT 1", array ($failed_login, $user['id']));
                 }
                 $error[] = 'Авторизация не прошла';
             }

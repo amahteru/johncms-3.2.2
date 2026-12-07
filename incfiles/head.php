@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-$headmod = isset ($headmod) ? mysql_real_escape_string($headmod) : '';
+$headmod = $headmod ?? '';
 if ($headmod == 'mainpage')
     $textl = $copyright;
 
@@ -45,12 +45,12 @@ echo "\n" . '</head><body>';
 ////////////////////////////////////////////////////////////
 $view = $user_id ? 2 : 1;
 $layout = ($headmod == 'mainpage' && !$act) ? 1 : 2;
-$req = mysql_query("SELECT * FROM `cms_ads` WHERE `to` = '0' AND (`layout` = '$layout' or `layout` = '0') AND (`view` = '$view' or `view` = '0') ORDER BY  `mesto` ASC");
-if (mysql_num_rows($req) > 0) {
+$req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '0' AND (`layout` = ? OR `layout` = '0') AND (`view` = ? OR `view` = '0') ORDER BY `mesto` ASC", array ($layout, $view));
+if ($req->rowCount()) {
     $array = array(2 => 'font-weight: bold;', 3 => 'font-style:italic;', 4 => 'text-decoration:underline;', 5 => 'font-weight: bold;font-style:italic;', 6 => 'font-weight: bold;text-decoration:underline;', 7 =>
     'font-style:italic;text-decoration:underline;', 9 => 'font-weight: bold;font-style:italic;text-decoration:underline;');
     $cms_ads = array();
-    while ($res = mysql_fetch_array($req)) {
+    while ($res = $req->fetch()) {
         $name = explode("|", $res['name']);
         $name = htmlentities($name[mt_rand(0, (count($name) - 1))], ENT_QUOTES, 'UTF-8');
         if (!empty ($res['color']))
@@ -59,7 +59,7 @@ if (mysql_num_rows($req) > 0) {
             $name = '<span style="' . $array [$res['font']] . '">' . $name . '</span>';
         $cms_ads[$res['type']] .= '<a href="' . $home . '/str/redirect.php?id=' . $res['id'] . '">' . $name . '</a><br/>';
         if (($res['day'] != 0 && $realtime >= ($res['time'] + $res['day'] * 3600 * 24)) || ($res['count_link'] != 0 && $res['count'] >= $res['count_link']))
-            mysql_query("UPDATE `cms_ads` SET `to` = '1'  WHERE `id` = '" . $res['id'] . "'");
+            db_query("UPDATE `cms_ads` SET `to` = '1' WHERE `id` = ?", array ($res['id']));
     }
 }
 
@@ -89,68 +89,71 @@ if (!empty ($cms_ads[1]))
 // Фиксация местоположений посетителей                    //
 ////////////////////////////////////////////////////////////
 $sql = '';
+$params = array ();
 $set_karma = unserialize($set['karma']);
 if ($user_id) {
 	// Фиксируем местоположение авторизованных
     if(!$datauser['karma_off'] && $set_karma['on'] && $datauser['karma_time'] <= ($realtime-86400)) {
-       $sql = "`karma_time` = '$realtime', ";
+       $sql = "`karma_time` = ?, ";
+       $params[] = $realtime;
     }
     $movings = $datauser['movings'];
     if ($datauser['lastdate'] < ($realtime - 300)) {
         $movings = 0;
-        $sql .= "`sestime` = '$realtime',";
+        $sql .= "`sestime` = ?,";
+        $params[] = $realtime;
     }
     if ($datauser['place'] != $headmod) {
         $movings = $movings + 1;
-        $sql .= "`movings` = '$movings', `place` = '$headmod',";
+        $sql .= "`movings` = ?, `place` = ?,";
+        array_push($params, $movings, $headmod);
     }
-    if ($datauser['ip'] != $ipl)
-        $sql .= "`ip` = '$ipl',";
-    if ($datauser['browser'] != $agn)
-        $sql .= "`browser` = '" . mysql_real_escape_string($agn) . "',";
+    if ($datauser['ip'] != $ipl) {
+        $sql .= "`ip` = ?,";
+        $params[] = $ipl;
+    }
+    if ($datauser['browser'] != $agn) {
+        $sql .= "`browser` = ?,";
+        $params[] = $agn;
+    }
     $totalonsite = $datauser['total_on_site'];
     if ($datauser['lastdate'] > ($realtime - 300))
         $totalonsite = $totalonsite + $realtime - $datauser['lastdate'];
-    mysql_query("UPDATE `users` SET $sql
-    `total_on_site` = '$totalonsite',
-    `lastdate` = '$realtime'
-    WHERE `id` = '$user_id'");
+    array_push($params, $totalonsite, $realtime, $user_id);
+    db_query("UPDATE `users` SET $sql `total_on_site` = ?, `lastdate` = ? WHERE `id` = ?", $params);
 }
 else {
     // Фиксируем местоположение гостей
     $sid = md5($ipl . $agn);
     $movings = 0;
-    $req = mysql_query("SELECT * FROM `cms_guests` WHERE `session_id` = '$sid' LIMIT 1");
-    if (mysql_num_rows($req)) {
+    $res = db_query("SELECT * FROM `cms_guests` WHERE `session_id` = ? LIMIT 1", array ($sid))->fetch();
+    if ($res) {
         // Если есть в базе, то обновляем данные
-        $res = mysql_fetch_assoc($req);
         $movings = $res['movings'];
         if ($res['sestime'] < ($realtime - 300)) {
             $movings = 0;
-            $sql .= "`sestime` = '$realtime',";
+            $sql .= "`sestime` = ?,";
+            $params[] = $realtime;
         }
-        if ($res['ip'] != $ipl)
-            $sql .= "`ip` = '$ipl',";
-        if ($res['browser'] != $agn)
-            $sql .= "`browser` = '" . mysql_real_escape_string($agn) . "',";
+        if ($res['ip'] != $ipl) {
+            $sql .= "`ip` = ?,";
+            $params[] = $ipl;
+        }
+        if ($res['browser'] != $agn) {
+            $sql .= "`browser` = ?,";
+            $params[] = $agn;
+        }
         if ($res['place'] != $headmod) {
             $movings = $movings + 1;
-            $sql .= "`movings` = '$movings', `place` = '$headmod',";
+            $sql .= "`movings` = ?, `place` = ?,";
+            array_push($params, $movings, $headmod);
         }
-        mysql_query("UPDATE `cms_guests` SET $sql
-        `lastdate` = '$realtime'
-        WHERE `session_id` = '$sid'");
+        array_push($params, $realtime, $sid);
+        db_query("UPDATE `cms_guests` SET $sql `lastdate` = ? WHERE `session_id` = ?", $params);
     }
     else {
         // Если еще небыло в базе, то добавляем запись
-        mysql_query("INSERT INTO `cms_guests` SET
-        `session_id` = '$sid',
-        `ip` = '$ipl',
-        `browser` = '" . mysql_real_escape_string($agn) .
-        "',
-        `lastdate` = '$realtime',
-        `sestime` = '$realtime',
-        `place` = '$headmod'");
+        db_query("INSERT INTO `cms_guests` SET `session_id` = ?, `ip` = ?, `browser` = ?, `lastdate` = ?, `sestime` = ?, `place` = ?", array ($sid, $ipl, $agn, $realtime, $realtime, $headmod));
     }
 }
 
@@ -160,7 +163,7 @@ if (isset ($ban))
 
 // Проверяем, есть ли новые письма
 if ($headmod != "pradd" && $user_id) {
-    $countnew = mysql_result(mysql_query("SELECT COUNT(*) FROM `privat` WHERE `user` = '$login' AND `type` = 'in' AND `chit` = 'no'"), 0);
+    $countnew = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
     if ($countnew > 0) {
         echo "<div class=\"rmenu\" style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>Вам письмо: $countnew</font></b></a></div>";
     }

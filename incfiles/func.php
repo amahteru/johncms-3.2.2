@@ -32,14 +32,21 @@ function db_connect($host, $user, $pass, $name) {
     return $db;
 }
 
+function db_query($sql, $params = array ()) {
+    global $db;
+    $st = $db->prepare($sql);
+    $st->execute($params);
+    return $st;
+}
+
 function counters() {
     ////////////////////////////////////////////////////////////
     // Показ различных счетчиков внизу страницы               //
     ////////////////////////////////////////////////////////////
     global $headmod;
-    $req = mysql_query("SELECT * FROM `cms_counters` WHERE `switch` = '1' ORDER BY `sort` ASC");
-    if (mysql_num_rows($req) > 0) {
-        while ($res = mysql_fetch_array($req)) {
+    $req = db_query("SELECT * FROM `cms_counters` WHERE `switch` = '1' ORDER BY `sort` ASC");
+    if ($req->rowCount() > 0) {
+        while ($res = $req->fetch()) {
             $link1 = ($res['mode'] == 1 || $res['mode'] == 2) ? $res['link1'] : $res['link2'];
             $link2 = $res['mode'] == 2 ? $res['link1'] : $res['link2'];
             $count = ($headmod == 'mainpage') ? $link1 : $link2;
@@ -54,8 +61,8 @@ function usersonline() {
     // Счетчик посетителей онлайн                             //
     ////////////////////////////////////////////////////////////
     global $realtime, $user_id, $home;
-    $users = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > '" . ($realtime - 300) . "'"), 0);
-    $guests = mysql_result(mysql_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > '" . ($realtime - 300) . "'"), 0);
+    $users = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
+    $guests = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
     return ($user_id ? '<a href="' . $home . '/str/online.php">Онлайн: ' . $users . ' / ' . $guests . '</a>' : 'Онлайн: ' . $users . ' / ' . $guests);
 }
 
@@ -93,12 +100,12 @@ function forum_new($mod = 0) {
     ////////////////////////////////////////////////////////////
     global $user_id, $rights;
     if ($user_id) {
-        $req = mysql_query("SELECT COUNT(*) FROM `forum`
-        LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = '" . $user_id . "'
+        $req = db_query("SELECT COUNT(*) FROM `forum`
+        LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = ?
         WHERE `forum`.`type`='t'" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . "
         AND (`cms_forum_rdm`.`topic_id` Is Null
-        OR `forum`.`time` > `cms_forum_rdm`.`time`)");
-        $total = mysql_result($req, 0);
+        OR `forum`.`time` > `cms_forum_rdm`.`time`)", array ($user_id));
+        $total = $req->fetchColumn();
         if ($mod)
             echo '<p><a href="index.php?act=new">Непрочитанное</a>&nbsp;' . ($total ? '<span class="red">(<b>' . $total . '</b>)</span>' : '') . '</p>';
         else
@@ -116,8 +123,8 @@ function kuser() {
     // Колличество зарегистрированных пользователей           //
     ////////////////////////////////////////////////////////////
     global $realtime;
-    $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `users`"), 0);
-    $res = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `datereg` > '" . ($realtime - 86400) . "'"), 0);
+    $total = db_query("SELECT COUNT(*) FROM `users`")->fetchColumn();
+    $res = db_query("SELECT COUNT(*) FROM `users` WHERE `datereg` > ?", array ($realtime - 86400))->fetchColumn();
     if ($res > 0)
         $total .= '&nbsp;<span class="red">+' . $res . '</span>';
     return $total;
@@ -128,8 +135,8 @@ function wfrm() {
     // Статистика Форума                                      //
     ////////////////////////////////////////////////////////////
     global $user_id, $rights, $home;
-    $total_thm = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'")), 0);
-    $total_msg = mysql_result(mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm'" . ($rights >= 7 ? "" : " AND `close` != '1'")), 0);
+    $total_thm = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'"))->fetchColumn();
+    $total_msg = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm'" . ($rights >= 7 ? "" : " AND `close` != '1'"))->fetchColumn();
     $out = $total_thm . '&nbsp;/&nbsp;' . $total_msg . '';
     if ($user_id) {
         $new = forum_new();
@@ -144,9 +151,9 @@ function dload() {
     // Статистика загрузок                                    //
     ////////////////////////////////////////////////////////////
     global $realtime;
-    $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file'"), 0);
+    $total = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file'")->fetchColumn();
     $old = $realtime - (3 * 24 * 3600);
-    $new = mysql_result(mysql_query("SELECT COUNT(*) FROM `download` WHERE `time` > '" . $old . "' AND `type` = 'file'"), 0);
+    $new = db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old))->fetchColumn();
     if ($new > 0)
         $total .= '&nbsp;/&nbsp;<span class="red"><a href="/download/?act=new">+' . $new . '</a></span>';
     return $total;
@@ -159,9 +166,9 @@ function fgal($mod = 0) {
     // Если вызвать с параметром 1, будет выдавать только колличество новых картинок
     global $realtime;
     $old = $realtime - (3 * 24 * 3600);
-    $new = mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `time` > '" . $old . "' AND `type` = 'ft'"), 0);
+    $new = db_query("SELECT COUNT(*) FROM `gallery` WHERE `time` > ? AND `type` = 'ft'", array ($old))->fetchColumn();
     if ($mod == 0) {
-        $total = mysql_result(mysql_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'ft'"), 0);
+        $total = db_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'ft'")->fetchColumn();
         $out = $total;
         if ($new > 0)
             $out .= '&nbsp;/&nbsp;<span class="red"><a href="/gallery/index.php?act=new">+' . $new . '</a></span>';
@@ -176,13 +183,13 @@ function stlib() {
     // Статистика библиотеки                                  //
     ////////////////////////////////////////////////////////////
     global $realtime, $rights, $home;
-    $countf = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '1'"), 0);
+    $countf = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '1'")->fetchColumn();
     $old = $realtime - (3 * 24 * 3600);
-    $countf1 = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `time` > '" . $old . "' AND `type` = 'bk' AND `moder` = '1'"), 0);
+    $countf1 = db_query("SELECT COUNT(*) FROM `lib` WHERE `time` > ? AND `type` = 'bk' AND `moder` = '1'", array ($old))->fetchColumn();
     $out = $countf;
     if ($countf1 > 0)
         $out = $out . '&nbsp;/&nbsp;<span class="red"><a href="/library/index.php?act=new">+' . $countf1 . '</a></span>';
-    $countm = mysql_result(mysql_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'"), 0);
+    $countm = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'")->fetchColumn();
 
     if (($rights == 5 || $rights >= 6) && $countm > 0)
         $out = $out . "/<a href='" . $home . "/library/index.php?act=moder'><font color='#FF0000'> Мод:$countm</font></a>";
@@ -195,7 +202,7 @@ function wch($id = false, $mod = false) {
 ////////////////////////////////////////////////////////////
     global $realtime;
     $place = $mod ? "LIKE 'chat%'" : "= 'chat," . intval($id) . "'";
-    return mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` >= '" . ($realtime - 300) . "' AND `place` $place"), 0);
+    return db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` >= ? AND `place` " . $place, array ($realtime - 300))->fetchColumn();
 }
 
 function gbook($mod = 0) {
@@ -207,17 +214,17 @@ function gbook($mod = 0) {
     global $realtime, $rights;
     switch ($mod) {
         case 1:
-            $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0' AND `time` > '" . ($realtime - 86400) . "'"), 0);
+            $count = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0' AND `time` > ?", array ($realtime - 86400))->fetchColumn();
             break;
         case 2:
             if ($rights >= 1)
-                $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1' AND `time` > '" . ($realtime - 86400) . "'"), 0);
+                $count = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1' AND `time` > ?", array ($realtime - 86400))->fetchColumn();
             break;
         default:
-            $count = mysql_result(mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0' AND `time` > '" . ($realtime - 86400) . "'"), 0);
+            $count = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='0' AND `time` > ?", array ($realtime - 86400))->fetchColumn();
             if ($rights >= 1) {
-                $req = mysql_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1' AND `time`>'" . ($realtime - 86400) . "'");
-                $count = $count . '&nbsp;/&nbsp;<span class="red"><a href="str/guest.php?act=ga&amp;do=set">' . mysql_result($req, 0) . '</a></span>';
+                $req = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1' AND `time`>?", array ($realtime - 86400));
+                $count = $count . '&nbsp;/&nbsp;<span class="red"><a href="str/guest.php?act=ga&amp;do=set">' . $req->fetchColumn() . '</a></span>';
             }
     }
     return $count;
@@ -492,7 +499,6 @@ function check($str) {
     $str = str_replace("|", "I", $str);
     $str = str_replace("||", "I", $str);
     $str = str_replace("/\\\$/", "&#36;", $str);
-    $str = mysql_real_escape_string($str);
     return $str;
 }
 
@@ -796,7 +802,7 @@ function antiflood() {
         case 1:
             // Адаптивный режим
             $onltime = $realtime - 600;
-            $adm = mysql_result(mysql_query("SELECT COUNT(*) FROM `users` WHERE `rights` > 0 AND `lastdate` > '$onltime'"), 0);
+            $adm = db_query("SELECT COUNT(*) FROM `users` WHERE `rights` > 0 AND `lastdate` > ?", array ($onltime))->fetchColumn();
             $limit = $adm > 0 ? $af['day'] : $af['night'];
             break;
         case 3:
@@ -833,9 +839,9 @@ function forum_link($m) {
         $p = parse_url($m[3]);
         if ('http://' . $p['host'] . $p['path'] . '?id=' == $home . '/forum/index.php?id=') {
             $thid = abs(intval(preg_replace('/(.*?)id=/si', '', $m[3])));
-            $req = mysql_query("SELECT `text` FROM `forum` WHERE `id`= '$thid' AND `type` = 't' AND `close` != '1'");
-            if (mysql_num_rows($req) > 0) {
-                $res = mysql_fetch_array($req);
+            $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ? AND `type` = 't' AND `close` != '1'", array ($thid));
+            if ($req->rowCount() > 0) {
+                $res = $req->fetch();
                 $name = strtr($res['text'], array('&quot;' => '', '&amp;' => '', '&lt;' => '', '&gt;' => '', '&#039;' => '', '[' => '', ']' => ''));
                 if (mb_strlen($name) > 40)
                     $name = mb_substr($name, 0, 40) . '...';
@@ -860,9 +866,9 @@ function forum_link($m) {
 */
 
 function provcat($catalog) {
-    $cat1 = mysql_query("select * from `download` where type = 'cat' and id = '" . $catalog . "';");
-    $cat2 = mysql_num_rows($cat1);
-    $adrdir = mysql_fetch_array($cat1);
+    $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($catalog));
+    $cat2 = $cat1->rowCount();
+    $adrdir = $cat1->fetch();
     if (($cat2 == 0) || (!is_dir("$adrdir[adres]/$adrdir[name]"))) {
         echo 'Ошибка при выборе категории<br/><a href="?">К категориям</a><br/>';
         require_once('../incfiles/end.php');

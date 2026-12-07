@@ -35,11 +35,11 @@ class mainpage {
         global $realtime;
         if ($this->settings['view'] > 0) {
             $reqtime = $this->settings['days'] ? $realtime - ($this->settings['days'] * 86400) : 0;
-            $req = mysql_query("SELECT * FROM `news` WHERE `time` > '$reqtime' ORDER BY `time` DESC LIMIT " . $this->settings['quantity']);
-            if (mysql_num_rows($req) > 0) {
+            $req = db_query("SELECT * FROM `news` WHERE `time` > ? ORDER BY `time` DESC LIMIT " . $this->settings['quantity'], array ($reqtime));
+            if ($req->rowCount() > 0) {
                 $news = '<div class="phdr"><b>Новости</b></div>';
                 $i = 0;
-                while ($res = mysql_fetch_array($req)) {
+                while ($res = $req->fetch()) {
                     $text = $res['text'];
                     // Если текст больше заданного предела, обрезаем
                     if (mb_strlen($text) > $this->settings['size']) {
@@ -78,8 +78,8 @@ class mainpage {
                     }
                     // Ссылка на каменты
                     if (!empty ($res['kom']) && $this->settings['view'] != 2 && $this->settings['kom'] == 1) {
-                        $mes = mysql_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = '" . $res['kom'] . "'");
-                        $komm = mysql_result($mes, 0) - 1;
+                        $mes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['kom']));
+                        $komm = $mes->fetchColumn() - 1;
                         if ($komm >= 0)
                             $news .= '<br /><a href="../forum/?id=' . $res['kom'] . '">Обсудить</a> (' . $komm . ')';
                     }
@@ -96,8 +96,8 @@ class mainpage {
 
     // Счетчик всех новостей
     private function newscount() {
-        $req = mysql_query("SELECT COUNT(*) FROM `news`");
-        $res = mysql_result($req, 0);
+        $req = db_query("SELECT COUNT(*) FROM `news`");
+        $res = $req->fetchColumn();
         return ($res > 0 ? $res : '0');
     }
 
@@ -105,8 +105,8 @@ class mainpage {
     private function lastnewscount() {
         global $realtime;
         $ltime = $realtime - (86400 * 3);
-        $req = mysql_query("SELECT COUNT(*) FROM `news` WHERE `time` > '" . $ltime . "'");
-        $res = mysql_result($req, 0);
+        $req = db_query("SELECT COUNT(*) FROM `news` WHERE `time` > ?", array ($ltime));
+        $res = $req->fetchColumn();
         return ($res > 0 ? '/<span class="red">+' . $res . '</span>' : false);
     }
 }

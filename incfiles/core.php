@@ -60,9 +60,8 @@ $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect 
 ////////////////////////////////////////////////////////////
 // Проверяем адрес IP на Бан                              //
 ////////////////////////////////////////////////////////////
-$req = mysql_query("SELECT `ban_type`, `link` FROM `cms_ban_ip` WHERE '" . $ipl . "' BETWEEN `ip1` AND `ip2` LIMIT 1;") or die('Error: table "cms_ban_ip"');
-if (mysql_num_rows($req) > 0) {
-    $res = mysql_fetch_array($req);
+$res = db_query("SELECT `ban_type`, `link` FROM `cms_ban_ip` WHERE ? BETWEEN `ip1` AND `ip2` LIMIT 1", array ($ipl))->fetch();
+if ($res) {
     switch ($res['ban_type']) {
         case 3 :
             // Закрытие регистрации
@@ -98,10 +97,7 @@ $dostmod = 0;
 $rights = 0;
 
 // Задаем настройки системы
-$req = mysql_query("SELECT * FROM `cms_settings`;");
-$set = array();
-while ($res = mysql_fetch_row($req)) $set[$res[0]] = $res[1];
-mysql_free_result($req);
+$set = $db->query("SELECT `key`, `val` FROM `cms_settings`")->fetchAll(PDO::FETCH_KEY_PAIR);
 $emailadmina = $set['emailadmina'];// E-mail администратора
 $sdvigclock = $set['sdvigclock'];// Временной сдвиг по умолчанию для системы
 $copyright = $set['copyright'];// Коприайт сайта
@@ -140,9 +136,9 @@ $mesyac = array(1 => "января", "февраля", "марта", "апрел
 ////////////////////////////////////////////////////////////
 if ($set['clean_time'] <= ($realtime - 43200)) {
     // Очищаем таблицу `cms_guests`
-    mysql_query("DELETE FROM `cms_guests` WHERE `lastdate` < '" . ($realtime - 600) . "'");
-    mysql_query("OPTIMIZE TABLE `cms_guests`");
-    mysql_query("UPDATE `cms_settings` SET  `val`='" . $realtime . "' WHERE `key`='clean_time'");
+    db_query("DELETE FROM `cms_guests` WHERE `lastdate` < ?", array ($realtime - 600));
+    $db->query("OPTIMIZE TABLE `cms_guests`")->fetchAll();
+    db_query("UPDATE `cms_settings` SET `val` = ? WHERE `key` = 'clean_time'", array ($realtime));
     // Очищаем Чат
 }
 
@@ -167,9 +163,8 @@ elseif (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups'])) {
 // Запрос в базе данных по юзеру                          //
 ////////////////////////////////////////////////////////////
 if ($user_id && $user_ps) {
-    $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$user_id' LIMIT 1");
-    if (mysql_num_rows($req)) {
-        $datauser = mysql_fetch_assoc($req);
+    $datauser = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($user_id))->fetch();
+    if ($datauser) {
         if (isset ($cookauth)) {
             $_SESSION['uid'] = $user_id;
             $_SESSION['ups'] = $user_ps = strlen($datauser['password']) == 32 ? md5($user_ps) : (md5($datauser['password']) === $user_ps ? $datauser['password'] : false);
@@ -199,12 +194,10 @@ if ($user_id && $user_ps) {
             ////////////////////////////////////////////////////////////
             // Проверка юзера на бан                                  //
             ////////////////////////////////////////////////////////////
-            $req = mysql_query("SELECT * FROM `cms_ban_users` WHERE `user_id` = '$user_id' AND `ban_time` > '$realtime'") or die('Error: table "cms_ban_users"');
-            if (mysql_num_rows($req)) {
+            $req = db_query("SELECT `ban_type` FROM `cms_ban_users` WHERE `user_id` = ? AND `ban_time` > ?", array ($user_id, $realtime));
+            if ($req->rowCount()) {
                 $rights = 0;
-                $ban = array();
-                while ($res = mysql_fetch_row($req)) $ban[$res[4]] = 1;
-                mysql_free_result($req);
+                $ban = array_fill_keys($req->fetchAll(PDO::FETCH_COLUMN), 1);
             }
             // Если юзера не было на сайте более 1-го часа , показываем дайджест
             if ($datauser['lastdate'] < ($realtime - 3600) && $set_user['digest'] && ($headmod ?? null) == 'mainpage')

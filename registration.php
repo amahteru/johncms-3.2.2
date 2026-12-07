@@ -85,27 +85,27 @@ if (isset($_POST['submit'])) {
         $reg_about = check(mb_substr($reg_about, 0, 500));
         $reg_sex = check(mb_substr($reg_sex, 0, 2));
         // Проверка, занят ли ник
-        $req = mysql_query("select * from `users` where `name_lat`='" . mysql_real_escape_string($lat_nick) . "';");
-        if (mysql_num_rows($req) != 0) {
+        $req = db_query("select * from `users` where `name_lat`=?", array ($lat_nick));
+        if ($req->rowCount() != 0) {
             $error = 'Этот ник уже зарегистрирован!<br/>Выберите другой.<br/>';
         }
     }
     if (empty($error)) {
         $preg = $set['mod_reg'] > 1 ? 1 : 0;
-        mysql_query("INSERT INTO `users` SET
-        `name` = '" . mysql_real_escape_string($reg_nick) . "',
-        `name_lat` = '" . mysql_real_escape_string($lat_nick) . "',
-        `password` = '" . mysql_real_escape_string($pass) . "',
-        `imname` = '$reg_name',
-        `about` = '$reg_about',
-        `sex` = '$reg_sex',
+        db_query("INSERT INTO `users` SET
+        `name` = ?,
+        `name_lat` = ?,
+        `password` = ?,
+        `imname` = ?,
+        `about` = ?,
+        `sex` = ?,
         `rights` = '0',
-        `ip` = '$ipl',
-        `browser` = '" . mysql_real_escape_string($agn) . "',
-        `datereg` = '$realtime',
-        `lastdate` = '$realtime',
-        `preg` = '$preg'");
-        $usid = mysql_insert_id();
+        `ip` = ?,
+        `browser` = ?,
+        `datereg` = ?,
+        `lastdate` = ?,
+        `preg` = ?", array ($reg_nick, $lat_nick, $pass, $reg_name, $reg_about, $reg_sex, $ipl, $agn, $realtime, $realtime, $preg));
+        $usid = $db->lastInsertId();
         echo "Вы зарегистрированы!<br/>";
         echo "Ваш id: " . $usid . "<br/>";
         echo "Ваш логин: " . $reg_nick . "<br/>";

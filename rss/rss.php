@@ -29,9 +29,9 @@ echo '<?xml version="1.0" encoding="utf-8"?>
 <webMaster>' . $emailadmina . '</webMaster> ';
 
 // Новости
-$req = mysql_query('SELECT * FROM `news` ORDER BY `time` DESC LIMIT 15;');
-if (mysql_num_rows($req) > 0) {
-    while ($res = mysql_fetch_assoc($req)) {
+$req = db_query("SELECT * FROM `news` ORDER BY `time` DESC LIMIT 15");
+if ($req->rowCount() > 0) {
+    while ($res = $req->fetch()) {
         echo '
 	<item>
 <title>Новости: ' . $res['name'] . '</title>
@@ -45,9 +45,9 @@ if (mysql_num_rows($req) > 0) {
 }
 
 // Библиотека
-$req = mysql_query("select * from `lib` where `type`='bk' and `moder`='1' order by `time` desc LIMIT 15;");
-if (mysql_num_rows($req) > 0) {
-    while ($res = mysql_fetch_array($req)) {
+$req = db_query("select * from `lib` where `type`='bk' and `moder`='1' order by `time` desc LIMIT 15");
+if ($req->rowCount() > 0) {
+    while ($res = $req->fetch()) {
         echo '
 	<item>
 <title>Библиотека: ' . $res['name'] . '</title>
