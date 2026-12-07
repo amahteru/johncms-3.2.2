@@ -28,7 +28,7 @@ if ($total > 0) {
     ////////////////////////////////////////////////////////////
     $req = mysql_query("SELECT * FROM `download` WHERE `time` > '" . $old . "' AND `type` = 'file' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
     while ($newf = mysql_fetch_array($req)) {
-        echo is_integer($i / 2) ? '<div class="list1">' : '<div class="list2">';
+        echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
         $fsz = filesize("$newf[adres]/$newf[name]");
         $fsz = round($fsz / 1024, 2);
         $ft = format("$newf[adres]/$newf[name]");

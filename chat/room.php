@@ -171,7 +171,7 @@ switch ($tip) {
                         $uz = @ mysql_query("select * from `users` where name='" . $mass['from'] . "';");
                         $mass1 = @ mysql_fetch_array($uz);
                     }
-                    echo is_integer($i / 2) ? '<div class="list1">' : '<div class="list2">';
+                    echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     if ($mass['from'] != "Умник") {
                         if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
                             echo "<a href='index.php?act=say&amp;id=" . $mass['id'] . "'><b><font color='" . $conik . "'>$mass[from]</font></b></a> ";

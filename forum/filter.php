@@ -59,7 +59,7 @@ switch ($do
             echo '<form action="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '&amp;do=set" method="post">';
             echo '<div class="phdr">Фильтрация постов</div>';
             while ($res = mysql_fetch_array($req)) {
-                echo is_integer($i / 2) ? '<div class="list1">' : '<div class="list2">';
+                echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                 echo '<input type="checkbox" name="users[]" value="' . $res['user_id'] . '"/>&nbsp;';
                 echo '<a href="../str/anketa.php?id=' . $res['user_id'] . '">' . $res['from'] . '</a> [' . $res['count'] . ']</div>';
                 ++$i;

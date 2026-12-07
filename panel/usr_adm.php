@@ -16,9 +16,11 @@
 
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
+$sw = $adm = $smd = $mod = 0;
+
 echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Список должностных лиц</div>';
 $req = mysql_query("SELECT * FROM `users` WHERE `rights` = '9' ORDER BY `name` ASC");
-if (mysql_num_rows) {
+if (mysql_num_rows($req)) {
     echo '<div class="bmenu">Супервайзоры</div>';
     while ($res = mysql_fetch_assoc($req)) {
         echo ($sw % 2) ? '<div class="list2">' : '<div class="list1">';
@@ -28,7 +30,7 @@ if (mysql_num_rows) {
     }
 }
 $req = mysql_query("SELECT * FROM `users` WHERE `rights` = '7' ORDER BY `name` ASC");
-if (mysql_num_rows) {
+if (mysql_num_rows($req)) {
     echo '<div class="bmenu">Администраторы</div>';
     while ($res = mysql_fetch_assoc($req)) {
         echo ($adm % 2) ? '<div class="list2">' : '<div class="list1">';
@@ -38,7 +40,7 @@ if (mysql_num_rows) {
     }
 }
 $req = mysql_query("SELECT * FROM `users` WHERE `rights` = '6' ORDER BY `name` ASC");
-if (mysql_num_rows) {
+if (mysql_num_rows($req)) {
     echo '<div class="bmenu">Старшие модераторы</div>';
     while ($res = mysql_fetch_assoc($req)) {
         echo ($smd % 2) ? '<div class="list2">' : '<div class="list1">';
@@ -48,7 +50,7 @@ if (mysql_num_rows) {
     }
 }
 $req = mysql_query("SELECT * FROM `users` WHERE `rights` BETWEEN '1' AND '5' ORDER BY `name` ASC");
-if (mysql_num_rows) {
+if (mysql_num_rows($req)) {
     echo '<div class="bmenu">Модераторы</div>';
     while ($res = mysql_fetch_assoc($req)) {
         echo ($mod % 2) ? '<div class="list2">' : '<div class="list1">';

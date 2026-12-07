@@ -43,14 +43,14 @@ if ($zip->open("$adrfile[adres]/$adrfile[name]") !== true) {
     die("Ошибка: не удалось открыть архив");
 }
 $sizelist = '';
+$sizelist2 = 0;
 $savelist = '';
 for ($i = 0; $i < $zip->numFiles; $i++) {
     $stat = $zip->statIndex($i);
     $sizelist .= $stat['size'] . '|';
+    $sizelist2 += $stat['size'];
     $savelist .= $stat['name'] . '|';
 }
-$sizefiles2 = explode("|", $sizelist);
-$sizelist2 = array_sum($sizefiles2);
 $obkb = round($sizelist2 / 1024, 2);
 $preview = "$savelist";
 $preview = explode("|", $preview);

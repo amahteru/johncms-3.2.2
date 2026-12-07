@@ -45,7 +45,7 @@ switch ($act) {
         if ($total > 0) {
             for ($i = $start; $i < $end; $i++) {
                 $smile = preg_replace('#^(.*?).(gif|jpg|png)$#isU', '$1', $array[$i], 1);
-                echo is_integer($i / 2) ? '<div class="list1">' : '<div class="list2">';
+                echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                 echo '<img src="../smileys/user/' . $id . '/' . $array[$i] . '" alt="" /> - :' . $smile . ': или :' . trans($smile) . ':</div>';
             }
         } else {
@@ -82,7 +82,7 @@ switch ($act) {
                 $end = $total;
             for ($i = $start; $i < $end; $i++) {
                 $smile = preg_replace('#^(.*?).(gif|jpg|png)$#isU', '$1', $array[$i], 1);
-                echo is_integer($i / 2) ? '<div class="list1">' : '<div class="list2">';
+                echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                 echo '<img src="../smileys/admin/' . $array[$i] . '" alt="" /> - :' . $smile . ': или :' . trans($smile) . ':</div>';
             }
         } else {
@@ -104,7 +104,7 @@ switch ($act) {
         $dir = glob($rootpath . 'smileys/user/*', GLOB_ONLYDIR);
         $total_dir = count($dir);
         for ($i = 0; $i < $total_dir; $i++) {
-            echo is_integer($i / 2) ? '<div class="list1">' : '<div class="list2">';
+            echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
             echo '<a href="smile.php?act=cat&amp;id=' . preg_replace('#^' . $rootpath . 'smileys/user/#isU', '', $dir[$i], 1) . '">' . htmlentities(file_get_contents($dir[$i] . '/name.dat'), ENT_QUOTES, 'utf-8') . '</a> ('
                 . (int)count(glob($dir[$i] . '/*.gif')) . ')</div>';
         }
