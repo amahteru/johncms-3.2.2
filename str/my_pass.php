@@ -65,7 +65,7 @@ switch ($act) {
             if (!$oldpass || !$newpass || !$newconf)
                 $error[] = 'Нужно заполнить все поля формы';
         }
-        if (!$error && $rights < 7 && md5(md5($oldpass)) !== $user['password'])
+        if (!$error && $rights < 7 && !pass_verify($oldpass, $user['password']))
             $error[] = 'Старый пароль введен неверно';
         if ($newpass != $newconf)
             $error[] = 'Подтверждение нового пароля введено неверно';
@@ -75,10 +75,11 @@ switch ($act) {
             $error[] = 'Длина пароля должна быть минимум 3 и максимум 10 символов';
         if (!$error) {
             // Записываем в базу
-            mysql_query("UPDATE `users` SET `password` = '" . mysql_real_escape_string(md5(md5($newpass))) . "' WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+            $newhash = password_hash($newpass, PASSWORD_DEFAULT);
+            mysql_query("UPDATE `users` SET `password` = '" . mysql_real_escape_string($newhash) . "' WHERE `id` = '" . $user['id'] . "' LIMIT 1");
             // Проверяем и записываем COOKIES
             if (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
-                setcookie('cups', md5($newpass), time() + 3600 * 24 * 365);
+                setcookie('cups', md5($newhash), time() + 3600 * 24 * 365);
             echo '<div class="gmenu"><p><b>Пароль успешно изменен</b><br />';
             if ($autologin) {
                 // Показываем ссылку на Автологин

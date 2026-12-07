@@ -89,3 +89,10 @@ ALTER TABLE `privat` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci
 ALTER TABLE `users` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 ALTER TABLE `vik` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 ```
+
+## Обновление хранения паролей для ранее установленных сайтов
+Пароли теперь хранятся через `password_hash()`. Старые хеши продолжают работать и заменяются на новые при следующем входе пользователя через форму. Для нового хеша поле `password` должно вмещать до 255 символов, поэтому **до** загрузки новой версии файлов выполните:
+
+```sql
+ALTER TABLE `users` MODIFY `password` varchar(255) NOT NULL DEFAULT '';
+```

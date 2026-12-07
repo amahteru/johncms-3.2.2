@@ -382,7 +382,7 @@ CREATE TABLE `users` (
   `immunity` tinyint(1) NOT NULL,
   `name` varchar(25) NOT NULL default '',
   `name_lat` varchar(40) NOT NULL default '',
-  `password` varchar(32) NOT NULL default '',
+  `password` varchar(255) NOT NULL default '',
   `failed_login` tinyint(4) NOT NULL default '0',
   `imname` varchar(25) NOT NULL default '',
   `sex` varchar(2) NOT NULL default '',

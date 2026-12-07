@@ -80,7 +80,7 @@ if (isset($_POST['submit'])) {
     unset($_SESSION['code']);
     // Проверка переменных
     if (empty($error)) {
-        $pass = md5(md5($reg_pass));
+        $pass = password_hash($reg_pass, PASSWORD_DEFAULT);
         $reg_name = check(mb_substr($reg_name, 0, 20));
         $reg_about = check(mb_substr($reg_about, 0, 500));
         $reg_sex = check(mb_substr($reg_sex, 0, 2));

@@ -33,7 +33,7 @@ $start = isset ($_GET['start']) ? abs(intval($_GET['start'])) : 0;
 $act = isset ($_GET['act']) ? trim($_GET['act']) : '';
 $mod = isset ($_GET['mod']) ? trim($_GET['mod']) : '';
 $do = isset ($_GET['do']) ? trim($_GET['do']) : '';
-$agn = htmlentities(substr($_SERVER['HTTP_USER_AGENT'], 0, 100), ENT_QUOTES);
+$agn = htmlentities(substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 100), ENT_QUOTES);
 
 ////////////////////////////////////////////////////////////
 // 1) Получаем реальный IP                                //
@@ -165,9 +165,7 @@ if (isset ($_SESSION['uid']) && isset ($_SESSION['ups'])) {
 ////////////////////////////////////////////////////////////
 elseif (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups'])) {
     $user_id = intval(base64_decode($_COOKIE['cuid']));
-    $_SESSION['uid'] = $user_id;
-    $user_ps = md5($_COOKIE['cups']);
-    $_SESSION['ups'] = $user_ps;
+    $user_ps = $_COOKIE['cups'];
     $cookauth = true;
 }
 
@@ -178,6 +176,10 @@ if ($user_id && $user_ps) {
     $req = mysql_query("SELECT * FROM `users` WHERE `id` = '$user_id' LIMIT 1");
     if (mysql_num_rows($req)) {
         $datauser = mysql_fetch_assoc($req);
+        if (isset ($cookauth)) {
+            $_SESSION['uid'] = $user_id;
+            $_SESSION['ups'] = $user_ps = strlen($datauser['password']) == 32 ? md5($user_ps) : (md5($datauser['password']) === $user_ps ? $datauser['password'] : false);
+        }
         if ($user_ps === $datauser['password']) {
             // Получаем общие настройки пользователя
             $set_user = empty($datauser['set_user']) ? array() : (unserialize($datauser['set_user']) ?: array());

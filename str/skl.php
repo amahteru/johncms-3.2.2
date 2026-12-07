@@ -103,7 +103,7 @@ switch ($act) {
             $adds = "From: <" . $emailadmina . ">\n";
             $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
             if (mail($res['mail'], $subject, $mail, $adds)) {
-                mysql_query("UPDATE `users` SET `rest_code` = '', `password` = '" . md5(md5($pass)) . "' WHERE `id` = '$id'");
+                mysql_query("UPDATE `users` SET `rest_code` = '', `password` = '" . mysql_real_escape_string(password_hash($pass, PASSWORD_DEFAULT)) . "' WHERE `id` = '$id'");
                 echo '<div class="phdr">Меняем пароль</div>';
                 echo '<div class="gmenu"><p>Пароль успешно изменен.<br />Новый пароль выслан на ваш адрес E-mail</p></div>';
             } else {

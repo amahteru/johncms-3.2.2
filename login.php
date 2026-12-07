@@ -66,10 +66,13 @@ if (!$error && $user_pass && ($user_login || $id)) {
             }
         }
         if ($user['failed_login'] < 3 || $captcha) {
-            if (md5(md5($user_pass)) == $user['password']) {
+            if (pass_verify($user_pass, $user['password'])) {
                 // Если логин удачный
                 $display_form = 0;
-                mysql_query("UPDATE `users` SET `failed_login` = '0' WHERE `id` = '" . $user['id'] . "' LIMIT 1");
+                $rehash = strlen($user['password']) == 32 || password_needs_rehash($user['password'], PASSWORD_DEFAULT);
+                if ($rehash)
+                    $user['password'] = password_hash($user_pass, PASSWORD_DEFAULT);
+                mysql_query("UPDATE `users` SET `failed_login` = '0'" . ($rehash ? ", `password` = '" . mysql_real_escape_string($user['password']) . "'" : '') . " WHERE `id` = '" . $user['id'] . "' LIMIT 1");
                 if (!$user['preg']) {
                     // Если регистрация не подтверждена
                     echo '<div class="rmenu"><p>';
@@ -80,16 +83,16 @@ if (!$error && $user_pass && ($user_login || $id)) {
                     echo '</p></div>';
                 } else {
                     // Если все проверки прошли удачно, подготавливаем вход на сайт
-                    if ($_POST['mem'] == 1) {
+                    if (($_POST['mem'] ?? null) == 1) {
                         // Установка данных COOKIE
                         $cuid = base64_encode($user['id']);
-                        $cups = md5($user_pass);
+                        $cups = md5($user['password']);
                         setcookie("cuid", $cuid, time() + 3600 * 24 * 365);
                         setcookie("cups", $cups, time() + 3600 * 24 * 365);
                     }
                     // Установка данных сессии
                     $_SESSION['uid'] = $user['id'];
-                    $_SESSION['ups'] = md5(md5($user_pass));
+                    $_SESSION['ups'] = $user['password'];
                     mysql_query("UPDATE `users` SET `sestime` = '$realtime' WHERE `id` = '" . $user['id'] . "'");
                     $set_user = empty($user['set_user']) ? array() : unserialize($user['set_user']);
                     if ($user['lastdate'] < ($realtime - 3600) && $set_user['digest'])

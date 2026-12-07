@@ -59,7 +59,7 @@ switch ($_GET['act']) {
             $log = trim($_POST['wnickadmina']);
             $latlog = rus_lat(mb_strtolower($log));
             $par = trim($_POST['wpassadmina']);
-            $par1 = md5(md5($par));
+            $par1 = password_hash($par, PASSWORD_DEFAULT);
             $meil = trim($_POST['wemailadmina']);
             $hom = trim($_POST['whome']);
             $brow = $_SERVER["HTTP_USER_AGENT"];
