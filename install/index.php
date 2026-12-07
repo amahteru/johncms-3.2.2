@@ -213,40 +213,14 @@ switch ($_GET['act']) {
 
         // Проверка загрузки необходимых расширений PHP
         echo '</ul><br /><h2>Расширения PHP</h2><ul>';
-        if (extension_loaded('mysqli')) {
-            echo '<div><span class="green">OK</span> - mysqli</div>';
-        }
-        else {
-            $err = 1;
-            echo '<div><span class="red">ОШИБКА! - расширение "mysqli" не загружено</span></div>';
-        }
-        if (extension_loaded('gd')) {
-            echo '<div><span class="green">OK</span> - gd</div>';
-        }
-        else {
-            $err = 1;
-            echo '<div><span class="red">ОШИБКА! - расширение "gd" не загружено</span></div>';
-        }
-        if (extension_loaded('zlib')) {
-            echo '<div><span class="green">OK</span> - zlib</div>';
-        }
-        else {
-            $err = 1;
-            echo '<div><span class="red">ОШИБКА! - расширение "zlib" не загружено</span></div>';
-        }
-        if (extension_loaded('zip')) {
-            echo '<div><span class="green">OK</span> - zip</div>';
-        }
-        else {
-            $err = 1;
-            echo '<div><span class="red">ОШИБКА! - расширение "zip" не загружено</span></div>';
-        }
-        if (extension_loaded('iconv')) {
-            echo '<div><span class="green">OK</span> - iconv</div>';
-        }
-        else {
-            $err = 1;
-            echo '<div><span class="red">ОШИБКА! - расширение "iconv" не загружено</span></div>';
+        foreach (array('mysqli', 'gd', 'zlib', 'zip', 'iconv') as $ext) {
+            if (extension_loaded($ext)) {
+                echo '<div><span class="green">OK</span> - ' . $ext . '</div>';
+            }
+            else {
+                $err = 1;
+                echo '<div><span class="red">ОШИБКА! - расширение "' . $ext . '" не загружено</span></div>';
+            }
         }
         if (extension_loaded('mbstring')) {
             echo '<div><span class="green">OK</span> - mb_string</div>';
