@@ -53,16 +53,12 @@ switch ($mod) {
                         echo '</p></div>';
                     }
                     else {
-                        echo '<form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><div class="rmenu"><p>' .
-                        '<h3>ВНИМАНИЕ!</h3>Есть подчиненные разделы.<br />Их необходимо переместить в другую категорию</p>' .
-                        '<p><h3>Выберите категорию</h3><select name="category" size="1">';
+                        echo '<form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><div class="rmenu"><p><h3>ВНИМАНИЕ!</h3>Есть подчиненные разделы.<br />Их необходимо переместить в другую категорию</p><p><h3>Выберите категорию</h3><select name="category" size="1">';
                         $req_c = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `id` != ? ORDER BY `realid` ASC", array ($id));
                         while ($res_c = $req_c->fetch()) echo '<option value="' . $res_c['id'] . '">' . $res_c['text'] . '</option>';
-                        echo '</select><br /><small>Все разделы, темы и файлы будут перемещены в выбранную категорию.<br />' .
-                        'Старая категория будет удалена</small></p><p><input type="submit" name="submit" value="Переместить" /></p></div>';
+                        echo '</select><br /><small>Все разделы, темы и файлы будут перемещены в выбранную категорию.<br />Старая категория будет удалена</small></p><p><input type="submit" name="submit" value="Переместить" /></p></div>';
                         if ($rights == 9) {
-                            echo '<div class="rmenu"><p><h3>Полное удаление</h3>' .
-                            'Если хотите удалить всю информацию, вначале удалите <a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $id . '">подчиненные разделы</a>.</p>';
+                            echo '<div class="rmenu"><p><h3>Полное удаление</h3>Если хотите удалить всю информацию, вначале удалите <a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $id . '">подчиненные разделы</a>.</p>';
                             echo '</div></form>';
                         }
                     }
@@ -113,8 +109,7 @@ switch ($mod) {
                         '">В категорию</a></p></div>';
                     }
                     else {
-                        echo '<form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><div class="rmenu"><p>' .
-                        '<h3>ВНИМАНИЕ!</h3>В разделе есть темы.<br />Их необходимо переместить в другой раздел</p>' . '<p><h3>Выберите раздел</h3>';
+                        echo '<form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><div class="rmenu"><p><h3>ВНИМАНИЕ!</h3>В разделе есть темы.<br />Их необходимо переместить в другой раздел</p><p><h3>Выберите раздел</h3>';
                         $cat = isset ($_GET['cat']) ? abs(intval($_GET['cat'])) : 0;
                         $ref = $cat ? $cat : $res['refid'];
                         $req_r = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `id` != ? AND `type` = 'r' ORDER BY `realid` ASC", array ($ref, $id));
@@ -126,8 +121,7 @@ switch ($mod) {
                         while ($res_c = $req_c->fetch()) {
                             echo '<li><a href="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '&amp;cat=' . $res_c['id'] . '">' . $res_c['text'] . '</a></li>';
                         }
-                        echo '</ul><small>Все темы и файлы будут перемещены в выбранный раздел.<br />' .
-                        'Старый раздел будет удален</small></p><p><input type="submit" name="submit" value="Переместить" /></p></div>';
+                        echo '</ul><small>Все темы и файлы будут перемещены в выбранный раздел.<br />Старый раздел будет удален</small></p><p><input type="submit" name="submit" value="Переместить" /></p></div>';
                         if ($rights == 9) {
                             echo '<div class="rmenu"><p><h3>Полное удаление</h3>ВНИМАНИЕ! Будет удалена вся информация раздела.';
                             echo '</p><p><input type="submit" name="delete" value="Удалить" /></p></div></form>';

@@ -37,13 +37,7 @@ if (!$error && $user_pass && $user_login) {
                 }
             } else {
                 $display_form = 0;
-                echo '<form action="login.php" method="post">' .
-                    '<div class="menu"><p><img src="captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />' .
-                    'Введите код с картинки:<br/><input type="text" size="5" maxlength="5"  name="code"/>' .
-                    '<input type="hidden" name="n" value="' . $user_login . '"/>' .
-                    '<input type="hidden" name="p" value="' . $user_pass . '"/>' .
-                    '<input type="hidden" name="mem" value="' . $user_mem . '"/>' .
-                    '<input type="submit" name="submit" value="Продолжить"/></p></div></form>';
+                echo '<form action="login.php" method="post"><div class="menu"><p><img src="captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />Введите код с картинки:<br/><input type="text" size="5" maxlength="5"  name="code"/><input type="hidden" name="n" value="' . $user_login . '"/><input type="hidden" name="p" value="' . $user_pass . '"/><input type="hidden" name="mem" value="' . $user_mem . '"/><input type="submit" name="submit" value="Продолжить"/></p></div></form>';
             }
         }
         if ($user['failed_login'] < 3 || $captcha) {
@@ -93,12 +87,7 @@ if (!$error && $user_pass && $user_login) {
 if ($display_form) {
     if ($error)
         echo display_error($error);
-    echo '<div class="gmenu"><form action="login.php" method="post">' .
-        'Имя:<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>' .
-        'Пароль:<br/><input type="password" name="p" maxlength="20"/><br/>' .
-        '<input type="checkbox" name="mem" value="1" checked="checked"/>Запомнить меня<br/>' .
-        '<input type="submit" value="Вход"/></form></div>' .
-        '<div class="phdr"><a href="str/skl.php?continue">Забыли пароль?</a></div>';
+    echo '<div class="gmenu"><form action="login.php" method="post">Имя:<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>Пароль:<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>Запомнить меня<br/><input type="submit" value="Вход"/></form></div><div class="phdr"><a href="str/skl.php?continue">Забыли пароль?</a></div>';
 }
 
 require_once('incfiles/end.php');

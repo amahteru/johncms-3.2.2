@@ -90,7 +90,7 @@ switch ($act) {
                     `ban_reason` = ?", array ($id, $realtime + $timeval, $realtime, $term, $login, $reason)) or die('error');
                     if ($set_karma['on']) {
                         $points = $set_karma['karma_points'] * 2;
-                        db_query("INSERT INTO `karma_users` SET `user_id` = '0', `name` = 'Система', `karma_user` = ?, `points` = ?, `type` = '0', `time` = ?, `text` = ?", array ($id, $points, $realtime, 'Б' . 'а' . 'н' . ' ' . '(' . $ban_term[$term] . ')'));
+                        db_query("INSERT INTO `karma_users` SET `user_id` = '0', `name` = 'Система', `karma_user` = ?, `points` = ?, `type` = '0', `time` = ?, `text` = ?", array ($id, $points, $realtime, 'Бан (' . $ban_term[$term] . ')'));
                         $plm = explode('|', $user['plus_minus']);
                         $karma = $user['karma'] - $points;
                         $plus_minus = $plm[0] . '|' . ($plm[1] + $points);

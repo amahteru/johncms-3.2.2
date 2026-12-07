@@ -504,8 +504,8 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 if ($user_id) {
                     $onltime = $realtime - 300;
-                    $online_u = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id))->fetchColumn();
-                    $online_g = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id))->fetchColumn();
+                    $online_u = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('forum,' . $id))->fetchColumn();
+                    $online_g = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('forum,' . $id))->fetchColumn();
                     echo '<a href="index.php?act=who&amp;id=' . $id . '">Кто здесь?&nbsp;(' . $online_u . '&nbsp;/&nbsp;' . $online_g . ')</a><br/>';
                 }
                 if ($filter)

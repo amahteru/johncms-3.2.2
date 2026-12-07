@@ -22,7 +22,7 @@ if (!empty ($_SESSION['uid'])) {
         echo "Кто в комнате <font color=''>$ms[text]</font><hr/>";
         $onltime = $realtime - 300;
         $i = 0;
-        $q = db_query("SELECT * FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'c' . 'h' . 'a' . 't' . ',' . $id));
+        $q = db_query("SELECT * FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'chat,' . $id));
         while ($arr = $q->fetch()) {
             if ($ms['dpar'] != "in") {
                 echo "<b>$arr[name]</b>";
@@ -68,7 +68,7 @@ if (!empty ($_SESSION['uid'])) {
         while ($mass = $kom->fetch()) {
             echo "<a href='index.php?id=" . $mass['id'] . "'><font color=''>$mass[text]</font></a><br/>";
 
-            $q = db_query("SELECT `name` FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'c' . 'h' . 'a' . 't' . ',' . $mass['id']));
+            $q = db_query("SELECT `name` FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'chat,' . $mass['id']));
             while ($arr = $q->fetch()) {
                 $uz[] = $arr['name'];
             }

@@ -328,7 +328,7 @@ function pagenav($base_url, $start, $max_value, $num_per_page) {
         $start = max(0, (int)$max_value - (((int)$max_value % (int)$num_per_page) == 0 ? $num_per_page : ((int)$max_value % (int)$num_per_page)));
     else
         $start = max(0, (int)$start - ((int)$start % (int)$num_per_page));
-    $base_link = '<a class="navpg" href="' . strtr($base_url, array ('%' => '%%')) . 'start=%d' . '">%s</a> ';
+    $base_link = '<a class="navpg" href="' . strtr($base_url, array ('%' => '%%')) . 'start=%d">%s</a> ';
     $pageindex = $start == 0 ? '' : sprintf($base_link, $start - $num_per_page, '&lt;&lt;');
     if ($start > $num_per_page * $pgcont)
         $pageindex .= sprintf($base_link, 0, '1');

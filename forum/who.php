@@ -20,10 +20,10 @@ if ($id) {
         $res = $req->fetch();
         echo '<div class="phdr"><b>Кто в теме</b> &quot;' . $res['text'] . '&quot;</div>';
         echo '<div class="bmenu">Список ' . ($do == 'guest' ? 'гостей' : 'авторизованных') . '</div>';
-        $total = db_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id))->fetchColumn();
+        $total = db_query("SELECT COUNT(*) FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > " . $onltime . " AND `place` = ?", array ('forum,' . $id))->fetchColumn();
         if ($total) {
             $req =
-                db_query("SELECT * FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > " . $onltime . " AND `place` = ? ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT " . $start . ", " . $kmess, array ('f' . 'o' . 'r' . 'u' . 'm' . ',' . $id));
+                db_query("SELECT * FROM `" . ($do == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > " . $onltime . " AND `place` = ? ORDER BY " . ($do == 'guest' ? "`movings` DESC" : "`name` ASC") . " LIMIT " . $start . ", " . $kmess, array ('forum,' . $id));
             $i = 0;
             while ($res = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';

@@ -53,7 +53,7 @@ switch ($tip) {
                     $c = "$c*";
                 }
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'П' . 'о' . 'д' . 'с' . 'к' . 'а' . 'з' . 'к' . 'а' . ' ' . $c));
+'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'Подсказка ' . $c));
                 db_query("update `chat` set otv=? where id=?", array ($e, $prov['id']));
             }
 
@@ -72,7 +72,7 @@ switch ($tip) {
                     $c = "$c*";
                 }
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'В' . 'т' . 'о' . 'р' . 'а' . 'я' . ' ' . 'п' . 'о' . 'д' . 'с' . 'к' . 'а' . 'з' . 'к' . 'а' . ' ' . $c));
+'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'Вторая подсказка ' . $c));
                 db_query("update `chat` set otv='4' where id=?", array ($prov['id']));
             }
 
@@ -87,7 +87,7 @@ switch ($tip) {
                 $vopros = $vik1['vopros'];
                 $len = mb_strlen($vik1['otvet']);
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<' . 'b' . '>' . 'В' . 'о' . 'п' . 'р' . 'о' . 'с' . ':' . ' ' . $vopros . ' ' . '(' . $len . ' ' . 'б' . 'у' . 'к' . 'в' . ')' . '<' . '/' . 'b' . '>'));
+'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<b>Вопрос: ' . $vopros . ' (' . $len . ' букв)</b>'));
             }
 
             if (!empty ($prov['time']) && $prov['time'] < ($realtime - 150))
@@ -102,7 +102,7 @@ switch ($tip) {
                     $vopros = $vik1['vopros'];
                     $len = mb_strlen($vik1['otvet']);
                     db_query("INSERT INTO `chat` VALUES(
-'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<' . 'b' . '>' . 'В' . 'о' . 'п' . 'р' . 'о' . 'с' . ':' . ' ' . $vopros . ' ' . '(' . $len . ' ' . 'б' . 'у' . 'к' . 'в' . ')' . '<' . '/' . 'b' . '>'));
+'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<b>Вопрос: ' . $vopros . ' (' . $len . ' букв)</b>'));
                 }
                 if ($prov['otv'] == "4") {
                     db_query("INSERT INTO `chat` VALUES(
