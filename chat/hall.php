@@ -3,9 +3,9 @@
 require_once ("../incfiles/head.php");
 
 if (!$set['mod_chat'])
-    echo '<p><font color="#FF0000"><b>Чат закрыт!</b></font></p>';
+    echo '<p><font color="#FF0000"><b>聊天室已关闭！</b></font></p>';
 
-echo '<div class="phdr"><b>Чат</b></div>';
+echo '<div class="phdr"><b>聊天室</b></div>';
 $_SESSION['intim'] = '';
 $q = db_query("select * from `chat` where type='r' order by realid ");
 $i = 0;
@@ -14,10 +14,10 @@ while ($mass = $q->fetch()) {
     echo '<a href="index.php?id=' . $mass['id'] . '">' . $mass['text'] . '</a> (' . wch($mass['id']) . ')</div>';
     ++$i;
 }
-echo '<div class="bmenu">В прихожей (' . wch() . ')</div>';
-echo '<p><a href="who.php">Кто в чате? (' . wch(0, 1) . ')</a><br/>';
-echo '<a href="index.php?act=moders&amp;id=' . $id . '">Модераторы</a><br/>';
-echo "<a href='../str/usset.php?act=chat'>Настройки чата</a></p>";
+echo '<div class="bmenu">大厅里 (' . wch() . ')</div>';
+echo '<p><a href="who.php">谁在聊天室？ (' . wch(0, 1) . ')</a><br/>';
+echo '<a href="index.php?act=moders&amp;id=' . $id . '">版主</a><br/>';
+echo "<a href='../str/usset.php?act=chat'>聊天室设置</a></p>";
 require_once ('../incfiles/end.php');
 
 ?>

@@ -3,12 +3,12 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'pass';
-$textl = 'Смена пароля';
+$textl = '修改密码';
 require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    display_error('Только для зарегистрированных посетителей');
+    display_error('仅限注册用户');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -18,13 +18,13 @@ if ($id && $id != $user_id && $rights >= 7) {
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            echo display_error('Вы не можете менять пароль старшего Вас по должности');
+            echo display_error('您不能修改职位比您高的用户的密码');
             require_once ('../incfiles/end.php');
             exit;
         }
     }
     else {
-        echo display_error('Такого пользователя не существует');
+        echo display_error('该用户不存在');
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -42,44 +42,44 @@ switch ($act) {
         $newconf = isset ($_POST['newconf']) ? trim($_POST['newconf']) : '';
         if ($rights >= 7) {
             if (!$newpass || !$newconf)
-                $error[] = 'Нужно заполнить все поля формы';
+                $error[] = '请填写所有字段';
         }
         else {
             if (!$oldpass || !$newpass || !$newconf)
-                $error[] = 'Нужно заполнить все поля формы';
+                $error[] = '请填写所有字段';
         }
         if (!$error && $rights < 7 && !pass_verify($oldpass, $user['password']))
-            $error[] = 'Старый пароль введен неверно';
+            $error[] = '旧密码错误';
         if ($newpass != $newconf)
-            $error[] = 'Подтверждение нового пароля введено неверно';
+            $error[] = '两次输入的新密码不一致';
         if (preg_match("/[^\da-zA-Z_]+/", $newpass) && !$error)
-            $error[] = 'Недопустимые символы в новом пароле';
+            $error[] = '新密码含有非法字符';
         if (!$error && (strlen($newpass) < 3 || strlen($newpass) > 10))
-            $error[] = 'Длина пароля должна быть минимум 3 и максимум 10 символов';
+            $error[] = '密码长度应为 3 到 10 个字符';
         if (!$error) {
             $newhash = password_hash($newpass, PASSWORD_DEFAULT);
             db_query("UPDATE `users` SET `password` = ? WHERE `id` = ? LIMIT 1", array ($newhash, $user['id']));
             if ($user['id'] == $user_id && isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
                 setcookie('cups', md5($newhash), time() + 3600 * 24 * 365, str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))));
-            echo '<div class="gmenu"><p><b>Пароль успешно изменен</b><br />';
+            echo '<div class="gmenu"><p><b>密码修改成功</b><br />';
             echo '</p></div>';
         }
         else {
-            $error[] = '<div><a href="my_pass.php">Повторить</a></div>';
+            $error[] = '<div><a href="my_pass.php">重试</a></div>';
             echo display_error($error);
         }
         break;
 
     default :
-        echo '<div class="phdr"><b>Меняем пароль:</b> ' . $user['name'] . '</div>';
+        echo '<div class="phdr"><b>修改密码：</b> ' . $user['name'] . '</div>';
         echo '<form action="my_pass.php?act=change' . ($id ? '&amp;id=' . $id : '') . '" method="post">';
         if (!$id || $rights < 7)
-            echo '<div class="menu"><p>Введите старый пароль:<br /><input type="password" name="oldpass" /></p></div>';
-        echo '<div class="gmenu"><p>Введите новый пароль:<br /><input type="password" name="newpass" /><br />Повторите пароль:<br /><input type="password" name="newconf" />';
-        echo '</p><p><input type="submit" value="Сохранить" name="submit" />';
+            echo '<div class="menu"><p>输入旧密码：<br /><input type="password" name="oldpass" /></p></div>';
+        echo '<div class="gmenu"><p>输入新密码：<br /><input type="password" name="newpass" /><br />再次输入密码：<br /><input type="password" name="newconf" />';
+        echo '</p><p><input type="submit" value="保存" name="submit" />';
         echo '</p></div></form>';
-        echo '<div class="phdr"><small>Длина пароля мин. 3, макс. 10 символов, разрешены буквы Латинского алфавита и цифры.</small></div>';
-        echo '<p><a href="anketa.php?id=' . $user['id'] . '">В анкету</a></p>';
+        echo '<div class="phdr"><small>密码长度 3 到 10 个字符，只能使用拉丁字母和数字。</small></div>';
+        echo '<p><a href="anketa.php?id=' . $user['id'] . '">返回资料</a></p>';
 }
 
 require_once ('../incfiles/end.php');

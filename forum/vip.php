@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($rights == 3 || $rights >= 6) {
     if (empty ($_GET['id'])) {
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+        echo "错误！<br/><a href='?'>返回论坛</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -16,7 +16,7 @@ if ($rights == 3 || $rights >= 6) {
     }
     else {
         require_once ("../incfiles/head.php");
-        echo '<p>ОШИБКА!<br/><a href="index.php">Назад</a></p>';
+        echo '<p>错误！<br/><a href="index.php">返回</a></p>';
         require_once ("../incfiles/end.php");
         exit;
     }

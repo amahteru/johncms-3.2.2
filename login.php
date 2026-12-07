@@ -5,7 +5,7 @@ define('_IN_JOHNCMS', 1);
 $rootpath = '';
 require_once('incfiles/core.php');
 require_once('incfiles/head.php');
-echo '<div class="phdr"><b>Вход в систему</b></div>';
+echo '<div class="phdr"><b>登录系统</b></div>';
 
 $error = array ();
 $captcha = false;
@@ -15,13 +15,13 @@ $user_pass = isset($_POST['p']) ? check($_POST['p']) : NULL;
 $user_mem = isset($_POST['mem']) ? 1 : 0;
 $user_code = isset($_POST['code']) ? trim($_POST['code']) : NULL;
 if ($user_pass && !$user_login)
-    $error[] = 'Вы не ввели имя';
+    $error[] = '您没有输入用户名';
 if ($user_login && !$user_pass)
-    $error[] = 'Вы не ввели пароль';
+    $error[] = '您没有输入密码';
 if ($user_login && (mb_strlen($user_login) < 2 || mb_strlen($user_login) > 20))
-    $error[] = 'Допустимая длина имени не менее 2 и не более 20 символов';
+    $error[] = '用户名长度应为 2 到 20 个字符';
 if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 15))
-    $error[] = 'Допустимая длина пароля не менее 3 и не более 15 символов';
+    $error[] = '密码长度应为 3 到 15 个字符';
 if (!$error && $user_pass && $user_login) {
     $req = db_query("SELECT * FROM `users` WHERE `name_lat`=? LIMIT 1", array (rus_lat(mb_strtolower($user_login))));
     if ($req->rowCount()) {
@@ -33,11 +33,11 @@ if (!$error && $user_pass && $user_login) {
                     $captcha = true;
                 } else {
                     unset($_SESSION['code']);
-                    $error[] = 'Проверочный код указан неверно';
+                    $error[] = '验证码错误';
                 }
             } else {
                 $display_form = 0;
-                echo '<form action="login.php" method="post"><div class="menu"><p><img src="captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />Введите код с картинки:<br/><input type="text" size="5" maxlength="5"  name="code"/><input type="hidden" name="n" value="' . $user_login . '"/><input type="hidden" name="p" value="' . $user_pass . '"/><input type="hidden" name="mem" value="' . $user_mem . '"/><input type="submit" name="submit" value="Продолжить"/></p></div></form>';
+                echo '<form action="login.php" method="post"><div class="menu"><p><img src="captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />请输入图片中的验证码：<br/><input type="text" size="5" maxlength="5"  name="code"/><input type="hidden" name="n" value="' . $user_login . '"/><input type="hidden" name="p" value="' . $user_pass . '"/><input type="hidden" name="mem" value="' . $user_mem . '"/><input type="submit" name="submit" value="继续"/></p></div></form>';
             }
         }
         if ($user['failed_login'] < 3 || $captcha) {
@@ -50,9 +50,9 @@ if (!$error && $user_pass && $user_login) {
                 if (!$user['preg']) {
                     echo '<div class="rmenu"><p>';
                     if (!empty($user['regadm']))
-                        echo 'Ваша заявка на регистроацию отклонена.<br />Причина:<br />' . $user['regadm'];
+                        echo '您的注册申请已被拒绝。<br />原因：<br />' . $user['regadm'];
                     else
-                        echo 'Приносим извинения, но Ваша заявка на регистрацию ещё не рассмотрена.<br />Пожалуйста ожидайте.';
+                        echo '抱歉，您的注册申请还未审核。<br />请耐心等待。';
                     echo '</p></div>';
                 } else {
                     if (($_POST['mem'] ?? null) == 1) {
@@ -69,25 +69,25 @@ if (!$error && $user_pass && $user_login) {
                         header('Location: ' . $home . '/index.php?act=digest&last=' . $user['lastdate']);
                     else
                         header('Location: ' . $home . '/index.php');
-                    echo '<div class="gmenu"><p><b><a href="index.php?act=digest">Войти на сайт</a></b></p></div>';
+                    echo '<div class="gmenu"><p><b><a href="index.php?act=digest">进入网站</a></b></p></div>';
                 }
             } else {
                 if ($user['failed_login'] < 3) {
                     $failed_login = $user['failed_login'] + 1;
                     db_query("UPDATE `users` SET `failed_login` = ? WHERE `id` = ? LIMIT 1", array ($failed_login, $user['id']));
                 }
-                $error[] = 'Авторизация не прошла';
+                $error[] = '登录失败';
             }
         }
     } else {
-        $error[] = 'Авторизация не прошла';
+        $error[] = '登录失败';
     }
 }
 
 if ($display_form) {
     if ($error)
         echo display_error($error);
-    echo '<div class="gmenu"><form action="login.php" method="post">Имя:<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>Пароль:<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>Запомнить меня<br/><input type="submit" value="Вход"/></form></div><div class="phdr"><a href="str/skl.php?continue">Забыли пароль?</a></div>';
+    echo '<div class="gmenu"><form action="login.php" method="post">名字：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
 }
 
 require_once('incfiles/end.php');

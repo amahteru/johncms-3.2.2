@@ -68,15 +68,15 @@ if ($rights == 4 || $rights >= 6) {
             $idf = $idf + 1;
         }
     }
-    echo "База обновлена<br/>Добавлено $totald папок и $totalf файлов<br/>
-Удалено $idd папок и $idf файлов<br/>";
+    echo "数据库已更新<br/>已添加 $totald 个文件夹和 $totalf 个文件<br/>
+已删除 $idd 个文件夹和 $idf 个文件<br/>";
     if ($totald != 0 || $totalf != 0) {
-        echo "<a href='?act=refresh'>Продолжить цикл</a><br/>";
+        echo "<a href='?act=refresh'>继续执行</a><br/>";
     }
 }
 else {
-    echo "Нет доступа!<br/>";
+    echo "无权访问！<br/>";
 }
-echo "&#187;<a href='?'>К категориям</a><br/>";
+echo "&#187;<a href='?'>返回分类</a><br/>";
 
 ?>

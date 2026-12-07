@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($rights == 3 || $rights >= 6) {
     if (empty ($_GET['id'])) {
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+        echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -15,14 +15,14 @@ if ($rights == 3 || $rights >= 6) {
     $ms = $typ->fetch();
     if (($ms['type'] ?? null) != "t") {
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+        echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
     if (isset ($_POST['submit'])) {
         if (empty ($_POST['nn'])) {
             require_once ("../incfiles/head.php");
-            echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+            echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -31,7 +31,7 @@ if ($rights == 3 || $rights >= 6) {
         $pt = db_query("select * from `forum` where type='t' and refid=? and text=?", array ($ms['refid'], $nn));
         if ($pt->rowCount() != 0) {
             require_once ("../incfiles/head.php");
-            echo "Ошибка!Тема с таким названием уже есть в этом разделе<br/><a href='index.php?act=ren&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "错误！本版块中已有同名主题<br/><a href='index.php?act=ren&amp;id=" . $id . "'>重试</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -40,13 +40,13 @@ if ($rights == 3 || $rights >= 6) {
     }
     else {
         require_once ("../incfiles/head.php");
-        echo "<form action='index.php?act=ren&amp;id=" . $id . "' method='post'>Переименование темы:<br/><input type='text' name='nn' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='Ok!'/></form>";
+        echo "<form action='index.php?act=ren&amp;id=" . $id . "' method='post'>重命名主题：<br/><input type='text' name='nn' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='Ok!'/></form>";
     }
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "Доступ закрыт!!!<br>";
+    echo "禁止访问！！！<br>";
 }
-echo "<a href='index.php?'>В форум</a><br/>";
+echo "<a href='index.php?'>返回论坛</a><br/>";
 
 ?>

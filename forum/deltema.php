@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($rights == 3 || $rights >= 6) {
     if (empty ($_GET['id'])) {
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+        echo "错误！<br/><a href='?'>返回论坛</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -13,7 +13,7 @@ if ($rights == 3 || $rights >= 6) {
     $res = $req->fetch();
     if (($res['type'] ?? null) != 't') {
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+        echo "错误！<br/><a href='?'>返回论坛</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -42,16 +42,16 @@ if ($rights == 3 || $rights >= 6) {
     }
 
     require_once ("../incfiles/head.php");
-    echo '<div class="phdr"><b>Форум:</b> удалить тему</div>';
-    echo '<div class="rmenu"><p>Вы действительно хотите удалить?';
-    echo '</p><p><a href="index.php?id=' . $id . '">Не удалять</a> | <a href="index.php?act=deltema&amp;id=' . $id . '&amp;yes">Удалить</a>';
+    echo '<div class="phdr"><b>论坛：</b> 删除主题</div>';
+    echo '<div class="rmenu"><p>确定要删除吗？';
+    echo '</p><p><a href="index.php?id=' . $id . '">不删除</a> | <a href="index.php?act=deltema&amp;id=' . $id . '&amp;yes">删除</a>';
     if ($rights == 9 && $res['close'] != 1)
-        echo ' | <a href="index.php?act=deltema&amp;id=' . $id . '&amp;hid">Скрыть</a>';
+        echo ' | <a href="index.php?act=deltema&amp;id=' . $id . '&amp;hid">隐藏</a>';
     echo '</p></div>';
     echo '<div class="phdr">&nbsp;</div>';
 }
 else {
-    echo '<p>Доступ закрыт!!!</p>';
+    echo '<p>禁止访问！！！</p>';
 }
 
 ?>

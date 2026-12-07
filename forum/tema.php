@@ -20,7 +20,7 @@ for ($it = 0; $it < $totalt; $it++) {
     }
 }
 if (empty ($_GET['id'])) {
-    echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+    echo "错误！<br/><a href='?'>返回论坛</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -28,7 +28,7 @@ $type = db_query("select * from `forum` where id= ?", array ($id));
 $type1 = $type->fetch();
 $tip = $type1['type'];
 if ($tip != "t") {
-    echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+    echo "错误！<br/><a href='?'>返回论坛</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -39,8 +39,8 @@ if (isset ($_POST['submit'])) {
         case 1 :
             $text = $type1['text'] . "\r\n\r\n";
             while ($arr = $tema->fetch()) {
-                $txt_tmp = str_replace("[c]", "Цитата:{", $arr['text']);
-                $txt_tmp = str_replace("[/c]", "}-Ответ:", $txt_tmp);
+                $txt_tmp = str_replace("[c]", "引用：{", $arr['text']);
+                $txt_tmp = str_replace("[/c]", "}-回复：", $txt_tmp);
                 $txt_tmp = str_replace("&quot;", "\"", $txt_tmp);
                 $txt_tmp = str_replace("[l]", "", $txt_tmp);
                 $txt_tmp = str_replace("[l/]", "-", $txt_tmp);
@@ -57,13 +57,13 @@ if (isset ($_POST['submit'])) {
             fclose($fp);
             @ chmod("$fp", 0777);
             @ chmod("temtemp/$num.txt", 0777);
-            echo "<a href='?act=loadtem&amp;n=" . $num . "'>Скачать</a><br/>Ссылка активна 5 минут!<br/><a href='?'>В форум</a><br/>";
+            echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
             break;
 
         case 2 :
             $text =
             "<!DOCTYPE html PUBLIC '-//W3C//DTD HTML 4.01 Transitional//EN'><html><head><meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
-<title>Форум</title>
+<title>论坛</title>
 <style type='text/css'>
 body { color: #000000; background-color: #FFFFFF }
 div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
@@ -93,7 +93,7 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
                 $text = "$text $stroka";
                 ++$i;
             }
-            $text = $text . '<p>Данная тема была скачана с форума сайта: <b>' . $copyright . '</b></p></body></html>';
+            $text = $text . '<p>本主题下载自网站论坛： <b>' . $copyright . '</b></p></body></html>';
             $num = "$realtime$id";
             $fp = fopen("temtemp/$num.htm", "a+");
             flock($fp, LOCK_EX);
@@ -103,12 +103,12 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
             fclose($fp);
             @ chmod("$fp", 0777);
             @ chmod("temtemp/$num.htm", 0777);
-            echo "<a href='?act=loadtem&amp;n=" . $num . "'>Скачать</a><br/>Ссылка активна 5 минут!<br/><a href='?'>В форум</a><br/>";
+            echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
             break;
     }
 }
 else {
-    echo "<p>Выберите формат<br/><form action='?act=tema&amp;id=" . $id .
+    echo "<p>选择格式<br/><form action='?act=tema&amp;id=" . $id .
     "' method='post'><br/><select name='mod'>
 	<option value='1'>.txt</option>
 	<option value='2'>.htm</option>

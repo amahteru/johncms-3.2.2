@@ -3,7 +3,7 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'birth';
-$textl = 'Именинники';
+$textl = '今日寿星';
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
 
@@ -82,7 +82,7 @@ if ($count > 10)
     {
     echo "<hr/>";
     $ba = ceil($count / 10);
-    echo "Страницы:<br/>";
+    echo "页码：<br/>";
     $asd = $start - (10);
     $asd2 = $start + (10 * 2);
     if ($start != 0) {
@@ -131,10 +131,10 @@ if ($count > 10)
         echo ' <a href="brd.php?page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
     echo
-    "<form action='brd.php'>Перейти к странице:<br/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+    "<form action='brd.php'>跳转到页：<br/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
 }
 
-echo "<hr/>Всего именинников сегодня: $count<br/>";
+echo "<hr/>今天过生日的人数： $count<br/>";
 
 require_once ("../incfiles/end.php");
 

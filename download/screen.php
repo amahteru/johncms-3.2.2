@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 require_once ("../incfiles/head.php");
 if ($rights == 4 || $rights >= 6) {
     if ($_GET['file'] == "") {
-        echo "Не выбран файл<br/><a href='?'>К категориям</a><br/>";
+        echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -14,7 +14,7 @@ if ($rights == 4 || $rights >= 6) {
     $file2 = $file1->rowCount();
     $adrfile = $file1->fetch();
     if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
-        echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
+        echo "选择文件时出错<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -28,17 +28,17 @@ if ($rights == 4 || $rights >= 6) {
         if ($scrname != "") {
             $formfot = format($ffot);
             if (!in_array($formfot, $dopras)) {
-                echo "Ошибка при загрузке скриншота.<br/><a href='?act=screen&amp;file=" . $file . "'>Повторить</a><br/>";
+                echo "上传截图时出错。<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
             if ($scwidth > 320 || $scheight > 320) {
-                echo "Размер картинки не должен превышать разрешения 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>Повторить</a><br/>";
+                echo "图片尺寸不得超过 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
             if (preg_match('/[^a-z0-9.()+_-]/i', $scrname)) {
-                echo "В названии изображения $scrname присутствуют недопустимые символы<br/><a href='?act=screen&amp;file=" . $file . "'>Повторить</a><br/>";
+                echo "图片名称 $scrname 含有非法字符<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -48,7 +48,7 @@ if ($rights == 4 || $rights >= 6) {
                 $ch1 = "$filnam.$formfot";
                 @ chmod("$ch1", 0777);
                 @ chmod("$screenroot/$ch1", 0777);
-                echo "Скриншот загружен!<br/>";
+                echo "截图已上传！<br/>";
                 db_query("update `download` set screen=? where id=?", array ($ch1, $file));
             }
         }
@@ -62,8 +62,8 @@ if ($rights == 4 || $rights >= 6) {
             }
             if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
                 echo
-                "В названии файла <b>$tmp_name</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=screen&amp;file="
-                . $file . "'>Повторить</a></div>";
+                "文件名 <b>$tmp_name</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=screen&amp;file="
+                . $file . "'>重试</a></div>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -72,7 +72,7 @@ if ($rights == 4 || $rights >= 6) {
 
             $formfot = format($ffot);
             if (!in_array($formfot, $dopras)) {
-                echo "Ошибка при загрузке скриншота.<br/><a href='?act=screen&amp;file=" . $file . "'>Повторить</a><br/>";
+                echo "上传截图时出错。<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -94,41 +94,41 @@ if ($rights == 4 || $rights >= 6) {
                     $widthf = $sizsf[0];
                     $heightf = $sizsf[1];
                     if ($widthf > 320 || $heightf > 320) {
-                        echo "Размер картинки не должен превышать разрешения 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>Повторить</a><br/>";
+                        echo "图片尺寸不得超过 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                         unlink("$FileName");
                         require_once ('../incfiles/end.php');
                         exit;
                     }
-                    echo 'Скриншот загружен!<br/>';
+                    echo '截图已上传！<br/>';
                     $ch1 = "$filnam.$formfot";
                     db_query("update `download` set screen=? where id=?", array ($ch1, $file));
                 }
                 else {
-                    echo 'Ошибка при загрузке скриншота<br/>';
+                    echo '上传截图时出错<br/>';
                 }
             }
         }
     }
     else {
         if (!empty ($adrfile['screen'])) {
-            echo "Заменить скриншот<br/>";
+            echo "更换截图<br/>";
         }
         else {
-            echo "Загрузить скриншот<br/>";
+            echo "上传截图<br/>";
         }
         echo "<form action='?act=screen&amp;file=" . $file .
         "' method='post' enctype='multipart/form-data'>
-         Выберите файл(max. 320*320):<br/>
+         选择文件(max. 320*320):<br/>
          <input type='file' name='screens'/><hr/>
-Для Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
-<a href='op:fileselect'>Выбрать файл(</a><hr/>
-<input type='submit' name='submit' value='Загрузить'/><br/>
+对于 Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
+<a href='op:fileselect'>选择文件(</a><hr/>
+<input type='submit' name='submit' value='上传'/><br/>
          </form>";
     }
 }
 else {
-    echo "Нет доступа!";
+    echo "无权访问！";
 }
-echo "&#187;<a href='?act=view&amp;file=" . $file . "'>К файлу</a><br/>";
+echo "&#187;<a href='?act=view&amp;file=" . $file . "'>返回文件</a><br/>";
 
 ?>

@@ -3,14 +3,14 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'lib';
-$textl = 'Библиотека';
+$textl = '文库';
 require_once ("../incfiles/core.php");
 
 $error = '';
 if (!$set['mod_lib'] && $rights < 7)
-    $error = 'Библиотека закрыта';
+    $error = '文库已关闭';
 elseif ($set['mod_lib'] == 1 && !$user_id)
-    $error = 'Доступ в Библиотеку открыт только <a href="../login.php">авторизованным</a> посетителям';
+    $error = '文库仅对<a href="../login.php">已登录</a>用户开放';
 if ($error) {
     require_once ("../incfiles/head.php");
     echo '<div class="rmenu"><p>' . $error . '</p></div>';
@@ -19,7 +19,7 @@ if ($error) {
 }
 
 if (empty ($id)) {
-    $textl = 'Библиотека';
+    $textl = '文库';
 }
 else {
     $req = db_query("SELECT * FROM `lib` WHERE `id`= ? LIMIT 1", array ($id));
@@ -38,22 +38,22 @@ if (in_array($act, $do
 }
 else {
     if (!$set['mod_lib'])
-        echo '<p><font color="#FF0000"><b>Библиотека закрыта!</b></font></p>';
+        echo '<p><font color="#FF0000"><b>文库已关闭！</b></font></p>';
     if (!$id) {
-        echo '<div class="phdr"><b>Библиотека</b></div>';
+        echo '<div class="phdr"><b>文库</b></div>';
         if ($rights == 5 || $rights >= 6) {
             $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
             $res = $req->fetchColumn();
             if ($res > 0)
-                echo '<div class="rmenu">Модерации ожидают <a href="index.php?act=moder">' . $res . '</a> статей</div>';
+                echo '<div class="rmenu">待审核 <a href="index.php?act=moder">' . $res . '</a> 篇文章</div>';
         }
         $old = $realtime - (3 * 24 * 3600);
         $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `time` > ? AND `type`='bk' AND `moder`='1'", array ($old));
         $res = $req->fetchColumn();
         echo '<div class="gmenu"><p>';
         if ($res > 0)
-            echo '<a href="index.php?act=new">Новые статьи</a> (' . $res . ')<br/>';
-        echo '<a href="index.php?act=topread">Самые читаемые</a></p></div>';
+            echo '<a href="index.php?act=new">最新文章</a> (' . $res . ')<br/>';
+        echo '<a href="index.php?act=topread">最多阅读</a></p></div>';
         $id = 0;
         $tip = "cat";
     }
@@ -79,10 +79,10 @@ else {
                     $bk2 = db_query("select `id` from `lib` where type = 'bk' and refid = ? and moder='1'", array ($cat1['id']));
                     $totalbk2 = $bk2->rowCount();
                     if ($totalcat2 != 0) {
-                        $kol = "$totalcat2 кат.";
+                        $kol = "$totalcat2 类";
                     }
                     elseif ($totalbk2 != 0) {
-                        $kol = "$totalbk2 ст.";
+                        $kol = "$totalbk2 篇";
                     }
                     else {
                         $kol = "0";
@@ -91,7 +91,7 @@ else {
                     echo '<a href="index.php?id=' . $cat1['id'] . '">' . $cat1['text'] . '</a>(' . $kol . ')</div>';
                     ++$i;
                 }
-                echo '<div class="phdr">Всего категорий: ' . $totalcat . '</div>';
+                echo '<div class="phdr">分类总数： ' . $totalcat . '</div>';
             }
             elseif ($totalbk > 0) {
                 $total = $totalbk;
@@ -103,11 +103,11 @@ else {
                     $vr = date("d.m.y / H:i", $vr);
                     echo '<b><a href="index.php?id=' . $bk1['id'] . '">' . htmlentities($bk1['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';
                     echo htmlentities($bk1['announce'], ENT_QUOTES, 'UTF-8') . '<br />';
-                    echo 'Добавил: ' . $bk1['avtor'] . ' (' . $vr . ')<br />';
-                    echo 'Прочтений: ' . $bk1['count'] . '</div>';
+                    echo '作者： ' . $bk1['avtor'] . ' (' . $vr . ')<br />';
+                    echo '阅读次数： ' . $bk1['count'] . '</div>';
                     ++$i;
                 }
-                echo '<div class="phdr">Всего статей: ' . $totalbk . '</div>';
+                echo '<div class="phdr">文章总数： ' . $totalbk . '</div>';
             }
             else {
                 $total = 0;
@@ -115,25 +115,25 @@ else {
             echo '<p>';
             if ($total > $kmess) {
                 echo '<p>' . pagenav('index.php?id=' . $id . '&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
             }
             if (($rights == 5 || $rights >= 6) && $id != 0) {
                 $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
                 $ct1 = $ct->rowCount();
                 if ($ct1 == 0) {
-                    echo "<a href='index.php?act=del&amp;id=" . $id . "'>Удалить категорию</a><br/>";
+                    echo "<a href='index.php?act=del&amp;id=" . $id . "'>删除分类</a><br/>";
                 }
-                echo "<a href='index.php?act=edit&amp;id=" . $id . "'>Изменить категорию</a><br/>";
+                echo "<a href='index.php?act=edit&amp;id=" . $id . "'>修改分类</a><br/>";
             }
             if (($rights == 5 || $rights >= 6) && (($zag['ip'] ?? null) == 1 || $id == 0)) {
-                echo "<a href='index.php?act=mkcat&amp;id=" . $id . "'>Создать категорию</a><br/>";
+                echo "<a href='index.php?act=mkcat&amp;id=" . $id . "'>创建分类</a><br/>";
             }
             if (($zag['ip'] ?? null) == 0 && $id != 0) {
                 if (($rights == 5 || $rights >= 6) || ($zag['soft'] == 1 && !empty ($_SESSION['uid']))) {
-                    echo "<a href='index.php?act=write&amp;id=" . $id . "'>Написать статью</a><br/>";
+                    echo "<a href='index.php?act=write&amp;id=" . $id . "'>写文章</a><br/>";
                 }
                 if ($rights == 5 || $rights >= 6) {
-                    echo "<a href='index.php?act=load&amp;id=" . $id . "'>Выгрузить статью</a><br/>";
+                    echo "<a href='index.php?act=load&amp;id=" . $id . "'>上传文章</a><br/>";
                 }
             }
             if ($id != 0) {
@@ -154,14 +154,14 @@ else {
                     $nadir = $dnamm1['refid'];
                     $catname = $dnamm3['text'] ?? null;
                 }
-                echo "&#187;<a href='index.php?'>В библиотеку</a><br/>";
+                echo "&#187;<a href='index.php?'>返回文库</a><br/>";
             }
             else {
-                echo "<a href='index.php?act=symb'>Настройки</a><br/>";
+                echo "<a href='index.php?act=symb'>设置</a><br/>";
                 echo "<form action='?act=search' method='post'>";
                 echo
-                "Поиск статьи: <br/><input type='text' name='srh' value=''/><br/>Метод поиска:<br/><select name='mod'><option value='1'>По названию</option><option value='2'>По тексту</option></select><br/>";
-                echo "<input type='submit' value='Найти!'/></form><br/>";
+                "搜索文章： <br/><input type='text' name='srh' value=''/><br/>搜索方式：<br/><select name='mod'><option value='1'>按标题</option><option value='2'>按正文</option></select><br/>";
+                echo "<input type='submit' value='查找！'/></form><br/>";
             }
             echo '</p>';
             break;
@@ -227,18 +227,18 @@ else {
             echo '<hr /><p>';
             if ($pages > 1) {
                 echo '<p>' . pagenav('index.php?id=' . $id . '&amp;', $start, $pages, 1) . '</p>';
-                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+                echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
             }
             if ($rights == 5 || $rights >= 6) {
-                echo '<p><a href="index.php?act=edit&amp;id=' . $id . '">Редактировать</a><br/>';
-                echo '<a href="index.php?act=del&amp;id=' . $id . '">Удалить статью</a></p>';
+                echo '<p><a href="index.php?act=edit&amp;id=' . $id . '">编辑</a><br/>';
+                echo '<a href="index.php?act=del&amp;id=' . $id . '">删除文章</a></p>';
             }
             if ($set['mod_lib_comm'] || $rights >= 7) {
                 $km = db_query("select `id` from `lib` where type = 'komm' and refid = ?", array ($id));
                 $km1 = $km->rowCount();
-                echo "<a href='index.php?act=komm&amp;id=" . $id . "'>Комментарии</a>($km1)<br />";
+                echo "<a href='index.php?act=komm&amp;id=" . $id . "'>评论</a>($km1)<br />";
             }
-            echo '<a href="index.php?act=java&amp;id=' . $id . '">Скачать Java книгу</a><br /><br />';
+            echo '<a href="index.php?act=java&amp;id=' . $id . '">下载 Java 电子书</a><br /><br />';
             $dnam = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($zag['refid']));
             $dnam1 = $dnam->fetch();
             $catname = "$dnam1[text]";
@@ -253,7 +253,7 @@ else {
                 $nadir = $dnamm1['refid'];
                 $catname = $dnamm3['text'] ?? null;
             }
-            echo "&#187;<a href='index.php?'>В библиотеку</a></p>";
+            echo "&#187;<a href='index.php?'>返回文库</a></p>";
             break;
 
         default :

@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($rights == 4 || $rights >= 6) {
     if ($_GET['id'] == "") {
         require_once ("../incfiles/head.php");
-        echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
+        echo "错误<br/><a href='index.php?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -14,7 +14,7 @@ if ($rights == 4 || $rights >= 6) {
     $ms = $typ->fetch();
     if (($ms['type'] ?? null) != "komm") {
         require_once ("../incfiles/head.php");
-        echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
+        echo "错误<br/><a href='index.php?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -23,7 +23,7 @@ if ($rights == 4 || $rights >= 6) {
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "Нет доступа!<br/><a href='index.php?'>К категориям</a><br/>";
+    echo "无权访问！<br/><a href='index.php?'>返回分类</a><br/>";
 }
 
 ?>

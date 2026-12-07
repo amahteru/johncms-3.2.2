@@ -7,7 +7,7 @@ if (!empty ($_GET['srh'])) {
 }
 else {
     if ($_POST['srh'] == "") {
-        echo "Вы не ввели условие поиска!<br/><a href='?'>В загрузки</a><br/>";
+        echo "您没有输入搜索条件！<br/><a href='?'>返回下载区</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -24,18 +24,18 @@ else
 
 while ($array = $psk->fetch()) {
     if (stristr($array ['name'], $srh)) {
-        $res[] = "Найдено по названию:<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
+        $res[] = "按名称找到：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
     }
     if (stristr($array ['text'], $srh)) {
-        $res[] = "Найдено по описанию:<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>$array[text]<br/>";
+        $res[] = "按描述找到：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>$array[text]<br/>";
     }
 }
 $g = count($res ?? array());
 if ($g == 0) {
-    echo "<br/>По вашему запросу ничего не найдено<br/>";
+    echo "<br/>没有找到符合条件的结果<br/>";
 }
 else {
-    echo "Результаты поиска<br/>";
+    echo "搜索结果<br/>";
 }
 if (empty ($_GET['page'])) {
     $page = 1;
@@ -67,7 +67,7 @@ if ($g > 10) {
     echo "<hr/>";
 
     $ba = ceil($g / 10);
-    echo "Страницы:<br/>";
+    echo "页码：<br/>";
     $asd = $start - 10;
     $asd2 = $start + 20;
 
@@ -116,12 +116,12 @@ if ($g > 10) {
     if ($g > $start + 10) {
         echo ' <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
-    echo "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh .
-    "'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh .
+    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
 }
 if ($g != 0) {
-    echo "<br/>Найдено совпадений: $g";
+    echo "<br/>找到匹配项： $g";
 }
-echo '<br/><a href="?">В загрузки</a><br/>';
+echo '<br/><a href="?">返回下载区</a><br/>';
 
 ?>

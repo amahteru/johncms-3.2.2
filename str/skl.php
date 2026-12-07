@@ -2,7 +2,7 @@
 
 define('_IN_JOHNCMS', 1);
 
-$textl = 'Пароль';
+$textl = '密码';
 require_once('../incfiles/core.php');
 require_once('../incfiles/head.php');
 
@@ -21,38 +21,38 @@ switch ($act) {
         $code = isset($_POST['code']) ? trim($_POST['code']) : '';
         $error = false;
         if (!$nick || !$email || !$code)
-            $error = 'Необходимо заполнить все поля формы';
+            $error = '请填写所有字段';
         elseif (!isset($_SESSION['code']) || mb_strlen($code) < 4 || $code != $_SESSION['code'])
-            $error = 'Проверочный код введен неверно';
+            $error = '验证码错误';
         unset($_SESSION['code']);
         if (!$error) {
             $req = db_query("SELECT * FROM `users` WHERE `name_lat` = ? LIMIT 1", array ($nick));
             if ($req->rowCount() == 1) {
                 $res = $req->fetch();
                 if (empty($res['mail']) || $res['mail'] != $email)
-                    $error = 'E-mail адрес указан неверно';
+                    $error = 'E-mail 地址填写有误';
                 if ($res['rest_time'] > $realtime - 86400)
-                    $error = 'Пароль можно восстанавливать не чаще 1 раза в сутки';
+                    $error = '每 24 小时只能找回一次密码';
             } else {
-                $error = 'Такой пользователь не зарегистрирован';
+                $error = '该用户没有注册';
             }
         }
         if (!$error) {
-            $subject = 'Востановление пароля';
-            $mail = "Здравствуйте, " . $res['name'] . "\r\nВы начали процедуру восстановлению пароля на сайте " . $home . "\r\n";
-            $mail .= "Для того чтобы восстановить пароль, вам необходимо перейти по ссылке: \n\n$home/str/skl.php?act=set&id=" . $res['id'] . "&code=" . session_id() . "\n\n";
-            $mail .= "Ссылка действительна в течение 1 часа\r\n";
-            $mail .= "Если это письмо попало к вам по ошибке или вы не собираетесь восстанавливать пароль, то просто проигнорируйте его";
+            $subject = '找回密码';
+            $mail = "您好，" . $res['name'] . "\r\n您在以下网站申请了找回密码：" . $home . "\r\n";
+            $mail .= "要找回密码，请打开以下链接： \n\n$home/str/skl.php?act=set&id=" . $res['id'] . "&code=" . session_id() . "\n\n";
+            $mail .= "链接在 1 小时内有效\r\n";
+            $mail .= "如果这封邮件是误发给您的，或者您不打算找回密码，请忽略它";
             $adds = "From: <" . $emailadmina . ">\r\n";
             $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
             if (mail($res['mail'], $subject, $mail, $adds)) {
                 db_query("UPDATE `users` SET `rest_code` = ?, `rest_time` = ? WHERE `id` = ?", array (session_id(), $realtime, $res['id']));
-                echo '<div class="gmenu"><p>Инструкции по восстановлению пароля высланы на указанный Вами адрес E-mail</p></div>';
+                echo '<div class="gmenu"><p>找回密码的说明已发送到您填写的邮箱 E-mail</p></div>';
             } else {
-                echo '<div class="rmenu"><p>Ошибка отправки E-mail</p></div>';
+                echo '<div class="rmenu"><p>发送失败 E-mail</p></div>';
             }
         } else {
-            echo '<div class="rmenu"><p>ОШИБКА!<br />' . $error . '<br /><a href="skl.php">Назад</a></p></div>';
+            echo '<div class="rmenu"><p>错误！<br />' . $error . '<br /><a href="skl.php">返回</a></p></div>';
         }
         break;
 
@@ -60,49 +60,49 @@ switch ($act) {
         $code = isset($_GET['code']) ? trim($_GET['code']) : '';
         $error = false;
         if (!$id || !$code)
-            $error = 'Отсутствуют необходимые данные';
+            $error = '缺少必要数据';
         $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
         if ($req->rowCount() == 1) {
             $res = $req->fetch();
             if (empty($res['rest_code']) || empty($res['rest_time']) || $code != $res['rest_code']) {
-                $error = 'Восстановление пароля невозможно';
+                $error = '无法找回密码';
             }
             if (!$error && $res['rest_time'] < $realtime - 3600) {
-                $error = 'Время, отведенное на восстановления пароля прошло';
+                $error = '找回密码的时限已过';
                 db_query("UPDATE `users` SET `rest_code` = '', `rest_time` = '' WHERE `id` = ?", array ($id));
             }
         } else {
-            $error = 'Такого пользователя нет';
+            $error = '该用户不存在';
         }
         if (!$error) {
             $pass = passgen(4);
-            $subject = 'Ваш новый пароль';
-            $mail = "Здравствуйте, " . $res['name'] . "\r\nВы изменили пароль на сайте " . $home . "\r\n";
-            $mail .= "Ваш новый пароль: $pass\r\n";
-            $mail .= "После входа на сайт, Вы сможете сменить пароль на другой, какой пожелаете.";
+            $subject = '您的新密码';
+            $mail = "您好，" . $res['name'] . "\r\n您在以下网站修改了密码：" . $home . "\r\n";
+            $mail .= "您的新密码： $pass\r\n";
+            $mail .= "登录网站后，您可以把密码改成任何您想要的。";
             $adds = "From: <" . $emailadmina . ">\n";
             $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
             if (mail($res['mail'], $subject, $mail, $adds)) {
                 db_query("UPDATE `users` SET `rest_code` = '', `password` = ? WHERE `id` = ?", array (password_hash($pass, PASSWORD_DEFAULT), $id));
-                echo '<div class="phdr">Меняем пароль</div>';
-                echo '<div class="gmenu"><p>Пароль успешно изменен.<br />Новый пароль выслан на ваш адрес E-mail</p></div>';
+                echo '<div class="phdr">修改密码</div>';
+                echo '<div class="gmenu"><p>密码修改成功。<br />新密码已发送到您的邮箱 E-mail</p></div>';
             } else {
-                echo '<div class="rmenu"><p>Ошибка отправки E-mail</p></div>';
+                echo '<div class="rmenu"><p>发送失败 E-mail</p></div>';
             }
         } else {
-            echo '<div class="rmenu"><p>ОШИБКА!<br />' . $error . '</p></div>';
+            echo '<div class="rmenu"><p>错误！<br />' . $error . '</p></div>';
         }
         break;
 
     default:
-        echo '<div class="phdr"><b>Восстановление пароля</b></div>';
+        echo '<div class="phdr"><b>找回密码</b></div>';
         echo '<div class="menu"><form action="skl.php?act=sent" method="post">';
-        echo '<p>Ваш логин:<br/><input type="text" name="nick" /><br/>';
-        echo 'Ваш e-mail:<br/><input type="text" name="email" /></p>';
-        echo '<p><img src="../captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />';
-        echo '<input type="text" size="4" maxlength="4"  name="code"/>&nbsp;Введите код</p>';
-        echo '<p><input type="submit" value="Отправить"/></p></form></div>';
-        echo '<div class="phdr"><small>Пароль будет выслан на E-mail Адрес, указанный в Вашей анкете.<br />ВНИМЕНИЕ! Если в анкете не был указан E-mail адрес, то Вы не сможете восстановить пароль</small></div>';
+        echo '<p>您的用户名：<br/><input type="text" name="nick" /><br/>';
+        echo '您的 e-mail:<br/><input type="text" name="email" /></p>';
+        echo '<p><img src="../captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />';
+        echo '<input type="text" size="4" maxlength="4"  name="code"/>&nbsp;输入验证码</p>';
+        echo '<p><input type="submit" value="发送"/></p></form></div>';
+        echo '<div class="phdr"><small>密码将发送到 E-mail 您资料中填写的邮箱。<br />注意！如果您的资料中没有填写 E-mail 邮箱，就无法找回密码</small></div>';
         break;
 }
 

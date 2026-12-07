@@ -11,7 +11,7 @@ if (($rights == 4 || $rights >= 6) && (!empty ($_GET['cat']))) {
         $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($cat));
         $adrdir = $cat1->fetch();
         deletcat("$adrdir[adres]/$adrdir[name]");
-        echo "Каталог удалён<br/>";
+        echo "目录已删除<br/>";
     }
 }
 

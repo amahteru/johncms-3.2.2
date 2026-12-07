@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights == 5 || $rights >= 6) {
     if ($_GET['id'] == "" || $_GET['id'] == "0") {
-        echo "Ошибка<br/><a href='index.php?'>В библиотеку</a><br/>";
+        echo "错误<br/><a href='index.php?'>返回文库</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -30,7 +30,7 @@ if ($rights == 5 || $rights >= 6) {
                 $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
                 $ct1 = $ct->rowCount();
                 if ($ct1 != 0) {
-                    echo "Сначала удалите вложенные категории<br/><a href='index.php?id=" . $id . "'>Назад</a><br/>";
+                    echo "请先删除子分类<br/><a href='index.php?id=" . $id . "'>返回</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -54,19 +54,19 @@ if ($rights == 5 || $rights >= 6) {
                 header("location: index.php?act=del&id=$id&yes");
                 break;
             case "bk" :
-                echo "Вы уверены в удалении статьи?<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>Да</a> | <a href='index.php?id=" . $id .
-                "'>Нет</a><br/><a href='index.php'>В галерею</a><br/>";
+                echo "确定要删除这篇文章吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
+                "'>否</a><br/><a href='index.php'>返回相册</a><br/>";
                 break;
             case "cat" :
                 $ct = db_query("select `id` from `lib` where type='cat' and refid=?", array ($id));
                 $ct1 = $ct->rowCount();
                 if ($ct1 != 0) {
-                    echo "Сначала удалите вложенные категории<br/><a href='index.php?id=" . $id . "'>Назад</a><br/>";
+                    echo "请先删除子分类<br/><a href='index.php?id=" . $id . "'>返回</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                echo "Вы уверены в удалении категории?<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>Да</a> | <a href='index.php?id=" . $id .
-                "'>Нет</a><br/><a href='index.php'>В галерею</a><br/>";
+                echo "确定要删除这个分类吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
+                "'>否</a><br/><a href='index.php'>返回相册</a><br/>";
                 break;
         }
     }

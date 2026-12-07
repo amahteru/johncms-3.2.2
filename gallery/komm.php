@@ -3,25 +3,25 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (!$id) {
-    echo '<p>Не выбрано фото<br/><a href="index.php">Назад</a></p>';
+    echo '<p>未选择照片<br/><a href="index.php">返回</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
 if (!$set['mod_gal_comm'] && $rights < 7) {
-    echo '<p>Комментарии закрыты<br/><a href="index.php">В библиотеку</a></p>';
+    echo '<p>评论已关闭<br/><a href="index.php">返回文库</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
 $req = db_query("SELECT * FROM `gallery` WHERE `type` = 'ft' AND `id` = ? LIMIT 1", array ($id));
 if ($req->rowCount() != 1) {
-    echo '<p>Не выбрано фото<br/><a href="index.php">Назад</a></p>';
+    echo '<p>未选择照片<br/><a href="index.php">返回</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
 $mess = db_query("SELECT * FROM `gallery` WHERE `type` = 'km' AND `refid` = ? ORDER BY `time` DESC", array ($id));
 $countm = $mess->rowCount();
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
-    echo "<a href='?act=addkomm&amp;id=" . $id . "'>Написать</a><br/>";
+    echo "<a href='?act=addkomm&amp;id=" . $id . "'>发表</a><br/>";
 }
 if (empty ($_GET['page'])) {
     $page = 1;
@@ -85,7 +85,7 @@ while ($mass = $mess->fetch()) {
             $text = smileys($text, ($mass1['rights'] ?? null) >= 1 ? 1 : 0);
         echo $text . '<br/>';
         if ($rights >= 6) {
-            echo '<div class="func"><a href="index.php?act=delmes&amp;id=' . $mass['id'] . '">Удалить</a><br />' . $mass['ip'] . ' - ' . $mass['soft'] . '</div>';
+            echo '<div class="func"><a href="index.php?act=delmes&amp;id=' . $mass['id'] . '">删除</a><br />' . $mass['ip'] . ' - ' . $mass['soft'] . '</div>';
         }
         echo "</div>";
     }
@@ -96,7 +96,7 @@ if ($countm > $kmess)
     {
     echo "<hr/>";
     $ba = ceil($countm / $kmess);
-    echo "Страницы:<br/>";
+    echo "页码：<br/>";
     $asd = $start - ($kmess);
     $asd2 = $start + ($kmess * 2);
     if ($start != 0) {
@@ -144,11 +144,11 @@ if ($countm > $kmess)
     if ($countm > $start + $kmess) {
         echo ' <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
-    echo "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='id' value='" . $id .
-    "'/><input type='hidden' name='act' value='komm'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='id' value='" . $id .
+    "'/><input type='hidden' name='act' value='komm'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
 }
-echo "<br/>Всего комментариев: $countm";
-echo '<br/><a href="?id=' . $id . '">К фото</a><br/>';
-echo "<a href='index.php'>В галерею</a><br/>";
+echo "<br/>评论总数： $countm";
+echo '<br/><a href="?id=' . $id . '">返回照片</a><br/>';
+echo "<a href='index.php'>返回相册</a><br/>";
 
 ?>

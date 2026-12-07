@@ -11,16 +11,16 @@ if ($id && $id != $user_id) {
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights'])
-            $error = 'Вы не можете удалять старшего Вас по должности';
+            $error = '您不能删除职位比您高的用户';
         if ($user['immunity'])
-            $error = 'Данный пользователь имеет иммунитет.';
+            $error = '该用户享有豁免权。';
     }
     else {
-        $error = 'Такого пользователя не существует';
+        $error = '该用户不存在';
     }
 }
 else {
-    $error = 'Не указан пользователь';
+    $error = '未指定用户';
 }
 
 if (!$error) {
@@ -41,7 +41,7 @@ if (!$error) {
     $guest_count = db_query("SELECT COUNT(*) FROM `guest` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
     $forumt_count = db_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = ? AND `type` = 't' AND `close` != '1'", array ($user['id']))->fetchColumn();
     $forump_count = db_query("SELECT COUNT(*) FROM `forum` WHERE `user_id` = ? AND `type` = 'm'  AND `close` != '1'", array ($user['id']))->fetchColumn();
-    echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Удаление пользователя</div>';
+    echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 删除用户</div>';
     echo '<div class="rmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
     switch ($mod) {
         case 'del' :
@@ -88,32 +88,32 @@ if (!$error) {
             db_query("DELETE FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']));
             db_query("OPTIMIZE TABLE `cms_ban_users`");
             db_query("DELETE FROM `users` WHERE `id` = ? LIMIT 1", array ($user['id']));
-            echo '<div class="rmenu"><p><h3>Пользователь удален!</h3></p></div>';
+            echo '<div class="rmenu"><p><h3>用户已删除！</h3></p></div>';
             break;
 
         default :
-            echo '<form action="index.php?act=usr_del&amp;mod=del&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p><h3>Чистка активности</h3>';
+            echo '<form action="index.php?act=usr_del&amp;mod=del&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p><h3>清理活动记录</h3>';
             if ($album)
-                echo '<div><input type="checkbox" value="1" name="gallery" checked="checked" />&nbsp;Галерея, удалить альбом <span class="red">(' . $images_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="gallery" checked="checked" />&nbsp;相册，删除相册 <span class="red">(' . $images_count . ')</span></div>';
             if ($comm_count)
-                echo '<div><input type="checkbox" value="1" name="comments" checked="checked" />&nbsp;Комментарии <span class="red">(' . $comm_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="comments" checked="checked" />&nbsp;评论 <span class="red">(' . $comm_count . ')</span></div>';
             if ($guest_count)
-                echo '<div><input type="checkbox" value="1" name="guest" checked="checked" />&nbsp;Гостевая <span class="red">(' . $guest_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="guest" checked="checked" />&nbsp;留言板 <span class="red">(' . $guest_count . ')</span></div>';
             if ($forumt_count)
-                echo '<div><input type="checkbox" value="1" name="forumt" checked="checked" />&nbsp;Форум, темы <span class="red">(' . $forumt_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="forumt" checked="checked" />&nbsp;论坛，主题 <span class="red">(' . $forumt_count . ')</span></div>';
             if ($forump_count)
-                echo '<div><input type="checkbox" value="1" name="forump" checked="checked" />&nbsp;Форум, посты <span class="red">(' . $forump_count . ')</span></div>';
+                echo '<div><input type="checkbox" value="1" name="forump" checked="checked" />&nbsp;论坛，帖子 <span class="red">(' . $forump_count . ')</span></div>';
             if ($forumt_count || $forump_count)
-                echo '<small><span class="gray">При чистке форума, темы и посты переходят в режим "скрытые"</span></small>';
-            echo '</p></div><div class="rmenu"><p>Вы действительно хотите удалить данного пользователя?';
-            echo '</p><p><input type="submit" value="Удалить" name="submit" />';
+                echo '<small><span class="gray">清理论坛时，主题和帖子将改为 "隐藏"</span></small>';
+            echo '</p></div><div class="rmenu"><p>确定要删除该用户吗？';
+            echo '</p><p><input type="submit" value="删除" name="submit" />';
             echo '</p></div></form>';
-            echo '<div class="phdr"><a href="../str/anketa.php?id=' . $user['id'] . '">В анкету</a></div>';
+            echo '<div class="phdr"><a href="../str/anketa.php?id=' . $user['id'] . '">返回资料</a></div>';
     }
 }
 else {
     echo display_error($error);
 }
-echo '<p><a href="index.php?act=usr_list">Список пользователей</a><br /><a href="index.php">Админ панель</a></p>';
+echo '<p><a href="index.php?act=usr_list">用户列表</a><br /><a href="index.php">管理面板</a></p>';
 
 ?>

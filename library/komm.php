@@ -3,27 +3,27 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (!$id) {
-    echo '<p>Не выбрана статья<br/><a href="index.php">В библиотеку</a></p>';
+    echo '<p>未选择文章<br/><a href="index.php">返回文库</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
 if (!$set['mod_lib_comm'] && $rights < 7) {
-    echo '<p>Комментарии закрыты<br/><a href="index.php">В библиотеку</a></p>';
+    echo '<p>评论已关闭<br/><a href="index.php">返回文库</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
 $req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
 if ($req->rowCount() != 1) {
-    echo '<p>Не выбрана статья<br/><a href="index.php">К категориям</a></p>';
+    echo '<p>未选择文章<br/><a href="index.php">返回分类</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
 $article = $req->fetch();
 $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'komm' AND `refid` = ?", array ($id));
 $countm = $req->fetchColumn();
-echo '<div class="phdr">Комментируем статью:<br /><b>' . htmlentities($article['name'], ENT_QUOTES, 'UTF-8') . '</b></div>';
+echo '<div class="phdr">评论文章：<br /><b>' . htmlentities($article['name'], ENT_QUOTES, 'UTF-8') . '</b></div>';
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
-    echo '<div class="gmenu"><a href="index.php?act=addkomm&amp;id=' . $id . '">Написать</a></div>';
+    echo '<div class="gmenu"><a href="index.php?act=addkomm&amp;id=' . $id . '">发表</a></div>';
 }
 $mess = db_query("SELECT * FROM `lib` WHERE `type` = 'komm' AND `refid` = ? ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($id));
 $i = 0;
@@ -70,18 +70,18 @@ while ($mass = $mess->fetch()) {
     }
     echo "$tekst<br/>";
     if ($rights == 5 || $rights >= 6) {
-        echo long2ip($mass['ip']) . " - $mass[soft]<br/><a href='index.php?act=del&amp;id=" . $mass['id'] . "'>(Удалить)</a>";
+        echo long2ip($mass['ip']) . " - $mass[soft]<br/><a href='index.php?act=del&amp;id=" . $mass['id'] . "'>（删除）</a>";
     }
     echo '</div>';
     ++$i;
 }
-echo '<div class="phdr">Всего каментов: ' . $countm . '</div>';
+echo '<div class="phdr">评论总数： ' . $countm . '</div>';
 if ($countm > $kmess) {
     echo '<p>' . pagenav('index.php?act=komm&amp;id=' . $id . '&amp;', $start, $countm, $kmess) . '</p>';
     echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="komm"/><input type="hidden" name="id" value="' . $id .
-    '"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+    '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
 }
 
-echo '<p><a href="?id=' . $id . '">К статье</a></p>';
+echo '<p><a href="?id=' . $id . '">返回文章</a></p>';
 
 ?>

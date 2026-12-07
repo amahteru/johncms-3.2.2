@@ -7,14 +7,14 @@ if (!$user_id || !empty($ban['1']) || !empty($ban['14'])) {
     exit;
 }
 if (empty ($_GET['id'])) {
-    echo "Ошибка!<br/><a href='index.php'>В галерею</a><br/>";
+    echo "错误！<br/><a href='index.php'>返回相册</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
 $flood = antiflood();
 if ($flood){
     require_once ('../incfiles/head.php');
-    echo display_error('Вы не можете так часто добавлять картинки<br />Пожалуйста, подождите ' . $flood . ' сек.', '<a href="index.php?id=' . $id . '">Назад</a>');
+    echo display_error('您上传图片过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="index.php?id=' . $id . '">返回</a>');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -22,7 +22,7 @@ if ($flood){
 $type = db_query("select * from `gallery` where id=?", array ($id));
 $ms = $type->fetch();
 if (($ms['type'] ?? null) != "al") {
-    echo "Ошибка!<br/><a href='index.php'>В галерею</a><br/>";
+    echo "错误！<br/><a href='index.php'>返回相册</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -39,23 +39,23 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         $ffail = strtolower($fname);
         $formfail = format($ffail);
         if ((preg_match("/php/i", $ffail)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
-            echo "Попытка отправить файл запрещенного типа.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "试图上传禁止的文件类型。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if ($fsize >= 1024 * $ftsz) {
-            echo "Вес файла превышает $ftsz кб<br/>
-<a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "文件大小超过 $ftsz KB<br/>
+<a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (!in_array($formfail, $dopras)) {
-            echo "Разрешены только следующие типы файлов: $tff !.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "只允许以下文件类型： $tff !.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
-            echo "В названии изображения $fname присутствуют недопустимые символы<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "图片名称 $fname 含有非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -69,12 +69,12 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             $ch = $fname;
             @ chmod("$ch", 0777);
             @ chmod("foto/$ch", 0777);
-            echo "Фото загружено!<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";
+            echo "照片已上传！<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
             db_query("insert into `gallery` values(0,?,?,'ft',?,?,?,'','','')", array ($id, $realtime, $login, $text, $ch));
             db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
         }
         else {
-            echo "Ошибка при загрузке фото<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";
+            echo "上传照片时出错<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
         }
     }
     if (!empty ($_POST['fail1'])) {
@@ -87,23 +87,23 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         $ffail = strtolower($tmp_name);
         $fftip = format($ffail);
         if ((preg_match("/php/i", $ffail)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
-            echo "Попытка отправить файл запрещенного типа.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "试图上传禁止的文件类型。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (strlen(base64_decode($filebase64)) >= 1024 * $ftsz) {
-            echo "Вес файла превышает $ftsz кб<br/>
-<a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "文件大小超过 $ftsz KB<br/>
+<a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (!in_array($fftip, $dopras)) {
-            echo "Разрешены только следующие типы файлов: $tff !.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "只允许以下文件类型： $tff !.<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
-            echo "В названии изображения $tmp_name присутствуют недопустимые символы<br/><a href='index.php?act=upl&amp;id=" . $id . "'>Повторить</a><br/>";
+            echo "图片名称 $tmp_name 含有非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -127,13 +127,13 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
                 fclose($fid);
             }
             if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                echo "Фото загружено!<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";
+                echo "照片已上传！<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
                 $ch = "$tmp_name";
                 db_query("insert into `gallery` values(0,?,?,'ft',?,?,?,'','','')", array ($id, $realtime, $login, $text, $ch));
                 db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             }
             else {
-                echo "Ошибка при загрузке фото<br/><a href='index.php?id=" . $id . "'>В альбом</a><br/>";
+                echo "上传照片时出错<br/><a href='index.php?id=" . $id . "'>返回相册</a><br/>";
             }
         }
     }

@@ -5,18 +5,18 @@ defined('_IN_JOHNADM') or die('Error: restricted access');
 if ($rights < 7)
     die('Error: restricted access');
 
-echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Управление Чатом</div>';
+echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 聊天室管理</div>';
 switch ($mod) {
     case 'del' :
         if (empty ($_GET['id'])) {
-            echo "Ошибка!<br/><a href='chat.php?'>В управление чатом</a><br/>";
+            echo "错误！<br/><a href='chat.php?'>返回聊天室管理</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
         if (($ms['type'] ?? null) != "r") {
-            echo "Ошибка!<br/><a href='chat.php?'>В управление чатом</a><br/>";
+            echo "错误！<br/><a href='chat.php?'>返回聊天室管理</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -31,11 +31,11 @@ switch ($mod) {
                     header("Location: index.php?act=mod_chat");
                 }
                 else {
-                    echo "Вы уверены,что хотите удалить комнату $ms[text]?<br/><a href='index.php?act=mod_chat&amp;mod=del&amp;id=" . $id . "&amp;yes'>Да</a> | <a href='index.php?act=mod_chat'>Нет</a><br/>";
+                    echo "确定要删除房间吗 $ms[text]?<br/><a href='index.php?act=mod_chat&amp;mod=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?act=mod_chat'>否</a><br/>";
                 }
                 break;
             default :
-                echo "Ошибка!<br/><a href='index.php?act=mod_chat'>В управление чатом</a><br/>";
+                echo "错误！<br/><a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
                 break;
@@ -45,17 +45,17 @@ switch ($mod) {
     case 'add' :
         if (isset ($_POST['submit'])) {
             if ((empty ($_POST['tr'])) && (empty ($_POST['nr']))) {
-                echo "Вы не ввели имя комнаты!<br/><a href='chat.php?act=crroom'>Повторить</a><br/>";
+                echo "您没有输入房间名称！<br/><a href='chat.php?act=crroom'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
             $nr = check($_POST['nr']);
             $tr = check($_POST['tr']);
             if ($tr == "vik") {
-                $nr = "Викторина";
+                $nr = "问答";
             }
             if ($tr == "in") {
-                $nr = "Интим";
+                $nr = "私密";
             }
             $q = db_query("select * from `chat` where type='r' order by realid desc");
             $q1 = $q->rowCount();
@@ -76,84 +76,84 @@ switch ($mod) {
             header("Location: index.php?act=mod_chat");
         }
         else {
-            echo "Добавление комнаты:<br/><form action='index.php?act=mod_chat&amp;mod=add' method='post'>Тип комнаты<br/><select name='tr'><option value=''>простая</option>";
+            echo "添加房间：<br/><form action='index.php?act=mod_chat&amp;mod=add' method='post'>房间类型<br/><select name='tr'><option value=''>普通</option>";
             $v = db_query("select * from `chat` where type='r' and dpar='vik'");
             $v1 = $v->rowCount();
             $a = db_query("select * from `chat` where type='r' and dpar='in'");
             $a1 = $a->rowCount();
             if ($v1 == 0) {
-                echo "<option value='vik'>викторина</option>";
+                echo "<option value='vik'>问答</option>";
             }
             if ($a1 == 0) {
-                echo "<option value='in'>интим</option>";
+                echo "<option value='in'>私密</option>";
             }
-            echo "</select><br/>Название(если простая):<br/><input type='text' name='nr'/><br/><input type='submit' name='submit' value='Ok!'/><br/></form>";
-            echo "<a href='index.php?act=mod_chat'>В управление чатом</a><br/>";
+            echo "</select><br/>名称（普通房间）：<br/><input type='text' name='nr'/><br/><input type='submit' name='submit' value='Ok!'/><br/></form>";
+            echo "<a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
         }
         break;
 
     case 'edit' :
         if (!$id) {
-            echo "Ошибка!<br/><a href='index.php?act=mod_chat'>В управление чатом</a><br/>";
+            echo "错误！<br/><a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
         if (($ms['type'] ?? null) != "r") {
-            echo "Ошибка!<br/><a href='chat.php?'>В управление чатом</a><br/>";
+            echo "错误！<br/><a href='chat.php?'>返回聊天室管理</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
         if (isset ($_POST['submit'])) {
-            if ((empty ($_POST['tr'])) && ((empty ($_POST['nr'])) || $_POST['nr'] == "Викторина" || $_POST['nr'] == "Интим")) {
-                echo "Вы не ввели новое название!<br/><a href='chat.php?act=edit&amp;id=" . $id . "'>Повторить</a><br/>";
+            if ((empty ($_POST['tr'])) && ((empty ($_POST['nr'])) || $_POST['nr'] == "问答" || $_POST['nr'] == "私密")) {
+                echo "您没有输入新名称！<br/><a href='chat.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
             $nr = check(trim($_POST['nr']));
             $tr = check(trim($_POST['tr']));
             if ($tr == "vik") {
-                $nr = "Викторина";
+                $nr = "问答";
             }
             if ($tr == "in") {
-                $nr = "Интим";
+                $nr = "私密";
             }
             db_query("update `chat` set  dpar=?,text=? where id=?", array ($tr, $nr, $id));
             header("Location: index.php?act=mod_chat");
         }
         else {
-            echo "Изменить комнату<br/><form action='index.php?act=mod_chat&amp;mod=edit&amp;id=" . $id . "' method='post'>Тип комнаты<br/><select name='tr'>";
+            echo "修改房间<br/><form action='index.php?act=mod_chat&amp;mod=edit&amp;id=" . $id . "' method='post'>房间类型<br/><select name='tr'>";
             $v = db_query("select * from `chat` where type='r' and dpar='vik'");
             $v1 = $v->rowCount();
             $a = db_query("select * from `chat` where type='r' and dpar='in'");
             $a1 = $a->rowCount();
             if (empty ($ms['dpar'])) {
-                echo "<option value=''>простая</option>";
+                echo "<option value=''>普通</option>";
                 if ($v1 == 0) {
-                    echo "<option value='vik'>викторина</option>";
+                    echo "<option value='vik'>问答</option>";
                 }
                 if ($a1 == 0) {
-                    echo "<option value='in'>интим</option>";
+                    echo "<option value='in'>私密</option>";
                 }
             }
 
             if ($ms['dpar'] == "vik") {
-                echo "<option value='vik'>викторина</option><option value=''>простая</option>";
+                echo "<option value='vik'>问答</option><option value=''>普通</option>";
                 if ($a1 == 0) {
-                    echo "<option value='in'>интим</option>";
+                    echo "<option value='in'>私密</option>";
                 }
             }
 
             if ($ms['dpar'] == "in") {
-                echo "<option value='in'>интим</option><option value=''>простая</option>";
+                echo "<option value='in'>私密</option><option value=''>普通</option>";
                 if ($v1 == 0) {
-                    echo "<option value='vik'>викторина</option>";
+                    echo "<option value='vik'>问答</option>";
                 }
             }
-            echo "</select><br/>Изменить название(если простая):<br/><input type='text' name='nr' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='Ok!'/><br/></form>";
+            echo "</select><br/>修改名称（普通房间）：<br/><input type='text' name='nr' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='Ok!'/><br/></form>";
         }
-        echo "<a href='index.php?act=mod_chat'>В управление чатом</a><br/>";
+        echo "<a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
         break;
 
     case 'up' :
@@ -200,16 +200,16 @@ switch ($mod) {
         while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo '<b>' . $res['text'] . '</b><br />';
-            echo '<div class="sub"><a href="index.php?act=mod_chat&amp;mod=up&amp;id=' . $res['id'] . '">Вверх</a> | ';
-            echo '<a href="index.php?act=mod_chat&amp;mod=down&amp;id=' . $res['id'] . '">Вниз</a> | ';
-            echo '<a href="index.php?act=mod_chat&amp;mod=edit&amp;id=' . $res['id'] . '">Изм.</a> | ';
-            echo '<a href="index.php?act=mod_chat&amp;mod=del&amp;id=' . $res['id'] . '">Удалить</a></div></div>';
+            echo '<div class="sub"><a href="index.php?act=mod_chat&amp;mod=up&amp;id=' . $res['id'] . '">上移</a> | ';
+            echo '<a href="index.php?act=mod_chat&amp;mod=down&amp;id=' . $res['id'] . '">下移</a> | ';
+            echo '<a href="index.php?act=mod_chat&amp;mod=edit&amp;id=' . $res['id'] . '">改</a> | ';
+            echo '<a href="index.php?act=mod_chat&amp;mod=del&amp;id=' . $res['id'] . '">删除</a></div></div>';
             ++$i;
         }
-        echo '<div class="gmenu"><form action="index.php?act=mod_chat&amp;mod=add" method="post"><input type="submit" value="Добавить комнату" /></form></div>';
-        echo '<div class="phdr"><a href="../chat/index.php">В чат</a></div>';
+        echo '<div class="gmenu"><form action="index.php?act=mod_chat&amp;mod=add" method="post"><input type="submit" value="添加房间" /></form></div>';
+        echo '<div class="phdr"><a href="../chat/index.php">返回聊天室</a></div>';
 }
 
-echo '<p>' . ($mod ? '<a href="index.php?act=mod_chat">Управление Чатом</a><br />' : '') . '<a href="index.php">Админ панель</a></p>';
+echo '<p>' . ($mod ? '<a href="index.php?act=mod_chat">聊天室管理</a><br />' : '') . '<a href="index.php">管理面板</a></p>';
 
 ?>

@@ -6,7 +6,7 @@ $headmod = 'userban';
 require_once('../incfiles/core.php');
 if (!$user_id) {
     require_once('../incfiles/head.php');
-    display_error('Только для авторизованных посетителей');
+    display_error('仅限已登录用户');
     require_once('../incfiles/end.php');
     exit;
 }
@@ -14,15 +14,15 @@ if ($id && $id != $user_id) {
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
-        $textl = 'Список нарушений: ' . $user['name'];
+        $textl = '违规列表： ' . $user['name'];
     } else {
         require_once('../incfiles/head.php');
-        echo display_error('Такого пользователя не существует');
+        echo display_error('该用户不存在');
         require_once("../incfiles/end.php");
         exit;
     }
 } else {
-    $textl = 'Мои нарушения';
+    $textl = '我的违规记录';
     $user = $datauser;
 }
 
@@ -33,11 +33,11 @@ $ban = isset($_GET['ban']) ? intval($_GET['ban']) : 0;
 switch ($act) {
     case 'ban':
         if ($rights < 1 || ($rights < 6 && $user['rights']) || ($rights <= $user['rights'])) {
-            echo display_error('У Вас не хватает прав, чтоб банить данного пользователя');
+            echo display_error('您没有权限封禁该用户');
         } elseif ($user['immunity']) {
-            echo display_error('Данный пользователь имеет Иннунитет, его банить нельзя');
+            echo display_error('该用户享有豁免权，不能封禁');
         } else {
-            echo '<div class="phdr"><b>Баним пользователя</b></div>';
+            echo '<div class="phdr"><b>封禁用户</b></div>';
             echo '<div class="rmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
             if (isset($_POST['submit'])) {
                 $error = false;
@@ -47,13 +47,13 @@ switch ($act) {
                 $reason = !empty($_POST['reason']) ? trim($_POST['reason']) : '';
                 $banref = isset($_POST['banref']) ? intval($_POST['banref']) : '';
                 if (empty($reason) && empty($banref))
-                    $reason = 'Причина не указана';
+                    $reason = '未注明原因';
                 if (empty($term) || empty($timeval) || empty($time) || $timeval < 1)
-                    $error = 'Отсутствуют необходимые данные';
+                    $error = '缺少必要数据';
                 if ($rights == 1 && $term != 14 || $rights == 2 && $term != 12 || $rights == 3 && $term != 11 || $rights == 4 && $term != 16 || $rights == 5 && $term != 15)
-                    $error = 'Вы не имеете права банить не в своем разделе';
+                    $error = '您不能在自己负责的版块之外封禁';
                 if (db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ? AND `ban_time` > ? AND `ban_type` = ?", array ($id, $realtime, $term))->fetchColumn())
-                    $error = 'Такой бан уже есть';
+                    $error = '已存在相同的封禁';
                 switch ($time) {
                     case 2:
                         if ($timeval > 24)
@@ -90,97 +90,97 @@ switch ($act) {
                     `ban_reason` = ?", array ($id, $realtime + $timeval, $realtime, $term, $login, $reason)) or die('error');
                     if ($set_karma['on']) {
                         $points = $set_karma['karma_points'] * 2;
-                        db_query("INSERT INTO `karma_users` SET `user_id` = '0', `name` = 'Система', `karma_user` = ?, `points` = ?, `type` = '0', `time` = ?, `text` = ?", array ($id, $points, $realtime, 'Бан (' . $ban_term[$term] . ')'));
+                        db_query("INSERT INTO `karma_users` SET `user_id` = '0', `name` = '系统', `karma_user` = ?, `points` = ?, `type` = '0', `time` = ?, `text` = ?", array ($id, $points, $realtime, '封禁 (' . $ban_term[$term] . ')'));
                         $plm = explode('|', $user['plus_minus']);
                         $karma = $user['karma'] - $points;
                         $plus_minus = $plm[0] . '|' . ($plm[1] + $points);
                         db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
-                        $text = ' и получил <span class="red">-' . $points . ' очков</span> к карме';
+                        $text = ' 并获得 <span class="red">-' . $points . ' 分</span> 声望';
                     }
-                    echo '<div class="rmenu"><p><h3>Пользователь забанен ' . $text . '</h3></p></div>';
+                    echo '<div class="rmenu"><p><h3>用户已被封禁 ' . $text . '</h3></p></div>';
                 } else {
                     echo display_error($error);
                 }
             } else {
-                echo '<form action="users_ban.php?act=ban&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p><h3>Тип бана</h3>';
+                echo '<form action="users_ban.php?act=ban&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p><h3>封禁类型</h3>';
                 echo '<select name="term" size="1">';
                 if ($rights == 2 || $rights >= 6)
-                    echo '<option value="12">Чат</option>';
+                    echo '<option value="12">聊天室</option>';
                 if ($rights == 3 || $rights >= 6)
-                    echo '<option value="11">Форум</option>';
+                    echo '<option value="11">论坛</option>';
                 if ($rights == 1 || $rights >= 6)
-                    echo '<option value="14">Галерея</option>';
+                    echo '<option value="14">相册</option>';
                 if ($rights == 5 || $rights >= 6)
-                    echo '<option value="15">Библиотека</option>';
+                    echo '<option value="15">文库</option>';
                 if ($rights >= 6) {
-                    echo '<option value="13">Гостевая</option>';
-                    echo '<option value="10">Коментарии</option>';
-                    echo '<option value="3">Приват (антиспам)</option>';
-                    echo '<option value="1" selected="selected">Блокировка</option>';
+                    echo '<option value="13">留言板</option>';
+                    echo '<option value="10">评论</option>';
+                    echo '<option value="3">私信（反垃圾）</option>';
+                    echo '<option value="1" selected="selected">封禁</option>';
                 }
                 echo '</select><br />';
-                echo '</p><p><h3>Срок бана</h3>';
-                echo '&nbsp;<input type="text" name="timeval" size="2" maxlength="2" value="12"/>&nbsp;Время<br/>';
-                echo '&nbsp;<input name="time" type="radio" value="1" />&nbsp;Минут (60 макс.)<br />';
-                echo '&nbsp;<input name="time" type="radio" value="2" checked="checked" />&nbsp;Часов (24 макс.)<br />';
+                echo '</p><p><h3>封禁期限</h3>';
+                echo '&nbsp;<input type="text" name="timeval" size="2" maxlength="2" value="12"/>&nbsp;时间<br/>';
+                echo '&nbsp;<input name="time" type="radio" value="1" />&nbsp;分钟（最多 60）<br />';
+                echo '&nbsp;<input name="time" type="radio" value="2" checked="checked" />&nbsp;小时（最多 24）<br />';
                 if ($rights >= 6)
-                    echo '&nbsp;<input name="time" type="radio" value="3" />&nbsp;Дней (30 макс.)<br />';
+                    echo '&nbsp;<input name="time" type="radio" value="3" />&nbsp;天（最多 30）<br />';
                 if ($rights >= 7)
-                    echo '&nbsp;<input name="time" type="radio" value="4" />&nbsp;<b>До отмены</b>';
-                echo '</p><p><h3>Причина бана</h3>';
+                    echo '&nbsp;<input name="time" type="radio" value="4" />&nbsp;<b>直至解除</b>';
+                echo '</p><p><h3>封禁原因</h3>';
                 if (isset($_GET['fid'])) {
                     $fid = intval($_GET['fid']);
-                    echo '&nbsp;Нарушение <a href="' . $home . '/forum/index.php?act=post&amp;id=' . $fid . '">на форуме</a><br />';
+                    echo '&nbsp;违规 <a href="' . $home . '/forum/index.php?act=post&amp;id=' . $fid . '">在论坛</a><br />';
                     echo '<input type="hidden" value="' . $fid . '" name="banref" />';
                 }
                 echo '&nbsp;<textarea cols="20" rows="4" name="reason"></textarea>';
-                echo '</p><p><input type="submit" value="Банить" name="submit" />';
+                echo '</p><p><input type="submit" value="封禁" name="submit" />';
                 echo '</p></div></form>';
             }
-            echo '<div class="phdr"><a href="anketa.php' . ($id ? '?id=' . $id : '') . '">В анкету</a></div>';
+            echo '<div class="phdr"><a href="anketa.php' . ($id ? '?id=' . $id : '') . '">返回资料</a></div>';
         }
         break;
 
     case 'razban':
         if (!$ban || $user['id'] == $user_id || $rights < 7)
-            echo display_error('Неверные данные');
+            echo display_error('数据有误');
         else {
             $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? AND `user_id` = ? LIMIT 1", array ($ban, $user['id']));
             if ($req->rowCount()) {
                 $res = $req->fetch();
                 $error = false;
                 if ($res['ban_time'] < $realtime)
-                    $error = 'Бан уже не активен';
+                    $error = '封禁已失效';
                 if (!$error) {
-                    echo '<div class="phdr"><b>Прекращение действия Бана</b></div>';
+                    echo '<div class="phdr"><b>提前解除封禁</b></div>';
                     echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
                     if (isset($_POST['submit'])) {
                         db_query("UPDATE `cms_ban_users` SET `ban_time` = ? WHERE `id` = ? LIMIT 1", array ($realtime, $ban));
-                        echo '<div class="gmenu"><p><h3>Пользователь разбанен</h3></p></div>';
+                        echo '<div class="gmenu"><p><h3>用户已解封</h3></p></div>';
                     } else {
                         echo '<form action="users_ban.php?act=razban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '" method="POST">';
-                        echo '<div class="menu"><p>Прекращается действие активного бана с сохранением записи в истории нарушений';
-                        echo '</p><p><input type="submit" name="submit" value="Разбанить" />';
+                        echo '<div class="menu"><p>解除生效中的封禁，违规记录保留';
+                        echo '</p><p><input type="submit" name="submit" value="解除封禁" />';
                         echo '</p></div></form>';
-                        echo '<div class="phdr"><a href="users_ban.php?act=details&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">Назад</a></div>';
+                        echo '<div class="phdr"><a href="users_ban.php?act=details&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">返回</a></div>';
                     }
                 } else {
                     echo display_error($error);
                 }
             } else {
-                echo display_error('Неверные данные');
+                echo display_error('数据有误');
             }
         }
         break;
 
     case 'delban':
         if (!$ban || $rights < 9)
-            echo display_error('Неверные данные');
+            echo display_error('数据有误');
         else {
             $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? AND `user_id` = ? LIMIT 1", array ($ban, $user['id']));
             if ($req->rowCount()) {
                 $res = $req->fetch();
-                echo '<div class="phdr"><b>Удаление Бана</b></div>';
+                echo '<div class="phdr"><b>删除封禁</b></div>';
                 echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
                 if (isset($_POST['submit'])) {
                     db_query("DELETE FROM `karma_users` WHERE `karma_user` = ? AND `user_id` = '0' AND `time` = ? LIMIT 1", array ($id, $res['ban_while']));
@@ -190,38 +190,38 @@ switch ($act) {
                     $plus_minus = $plm[0] . '|' . ($plm[1] - $points);
                     db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
                     db_query("DELETE FROM `cms_ban_users` WHERE `id` = ? LIMIT 1", array ($ban));
-                    echo '<div class="gmenu"><p><h3>Бан удален</h3></p></div>';
+                    echo '<div class="gmenu"><p><h3>封禁已删除</h3></p></div>';
                 } else {
                     echo '<form action="users_ban.php?act=delban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '" method="POST">';
-                    echo '<div class="menu"><p>Удаляется бан вместе с записью в истории нарушений';
-                    echo '</p><p><input type="submit" name="submit" value="Удалить" />';
+                    echo '<div class="menu"><p>删除封禁及其违规记录';
+                    echo '</p><p><input type="submit" name="submit" value="删除" />';
                     echo '</p></div></form>';
-                    echo '<div class="phdr"><a href="users_ban.php?act=details&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">Назад</a></div>';
+                    echo '<div class="phdr"><a href="users_ban.php?act=details&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">返回</a></div>';
                 }
             } else {
-                echo display_error('Неверные данные');
+                echo display_error('数据有误');
             }
         }
         break;
 
     case 'delhist':
         if ($rights == 9) {
-            echo '<div class="phdr"><b>История нарушений</b></div>';
+            echo '<div class="phdr"><b>违规记录</b></div>';
             echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
             if (isset($_POST['submit'])) {
                 db_query("DELETE FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']));
-                echo '<div class="gmenu"><h3>История нарушений очищена</h3></div>';
+                echo '<div class="gmenu"><h3>违规记录已清空</h3></div>';
             } else {
                 echo '<form action="users_ban.php?act=delhist&amp;id=' . $user['id'] . '" method="post"><div class="menu"><p>';
-                echo 'Вы действительно хотите очистить всю историю нарушений данного пользователя?';
-                echo '</p><p><input type="submit" value="Очистить" name="submit" />';
+                echo '确定要清空该用户的全部违规记录吗？';
+                echo '</p><p><input type="submit" value="清空" name="submit" />';
                 echo '</p></div></form>';
             }
             $total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
-            echo '<div class="phdr">Всего нарушений: ' . $total . '</div>';
-            echo '<p>' . ($total ? '<a href="users_ban.php?id=' . $user['id'] . '">История нарушений</a><br />' : '') . '<a href="../' . $admp . '/index.php?act=usr_ban">Бан панель</a></p>';
+            echo '<div class="phdr">违规总数： ' . $total . '</div>';
+            echo '<p>' . ($total ? '<a href="users_ban.php?id=' . $user['id'] . '">违规记录</a><br />' : '') . '<a href="../' . $admp . '/index.php?act=usr_ban">封禁管理</a></p>';
         } else {
-            echo display_error('Очищать историю нарушений могут только Супервайзоры');
+            echo display_error('只有超级管理员才能清空违规记录');
         }
         break;
 
@@ -229,37 +229,37 @@ switch ($act) {
         $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? LIMIT 1", array ($ban));
         if ($req->rowCount()) {
             $res = $req->fetch();
-            echo '<div class="phdr"><b>История нарушений</b></div>';
+            echo '<div class="phdr"><b>违规记录</b></div>';
             if ($user['id'] != $user_id)
                 echo '<div class="gmenu"><p>' . show_user($user, 0, ($rights >= 1 && $rights >= $user['rights'] ? 1 : 0)) . '</p></div>';
-            echo '<div class="' . ($res['ban_time'] > $realtime ? 'rmenu' : 'menu') . '"><p><h3>Подробности Бана</h3><ul>';
+            echo '<div class="' . ($res['ban_time'] > $realtime ? 'rmenu' : 'menu') . '"><p><h3>封禁详情</h3><ul>';
             if ($rights >= 1)
-                echo '<li><span class="gray">Забанил:</span> <b>' . $res['ban_who'] . '</b></li>';
-            echo '<li><span class="gray">Тип бана:</span> <b>' . $ban_term[$res['ban_type']] . '</b><br />' . $ban_desc[$res['ban_type']] . '</li>';
-            echo '<li><span class="gray">Когда:</span> ' . gmdate('d.m.Y, H:i:s', $res['ban_while']) . '</li>';
-            echo '<li><span class="gray">Срок:</span> ' . timecount($res['ban_time'] - $res['ban_while']) . '</li>';
-            echo '<li><span class="gray">Осталось:</span> ' . timecount($res['ban_time'] - $realtime) . '</li>';
-            echo '</ul></p><p><h3>Причина Бана</h3><ul>' . smileys(checkout($res['ban_reason'], 1, 1), 1);
+                echo '<li><span class="gray">封禁者：</span> <b>' . $res['ban_who'] . '</b></li>';
+            echo '<li><span class="gray">封禁类型：</span> <b>' . $ban_term[$res['ban_type']] . '</b><br />' . $ban_desc[$res['ban_type']] . '</li>';
+            echo '<li><span class="gray">时间：</span> ' . gmdate('d.m.Y, H:i:s', $res['ban_while']) . '</li>';
+            echo '<li><span class="gray">期限：</span> ' . timecount($res['ban_time'] - $res['ban_while']) . '</li>';
+            echo '<li><span class="gray">剩余：</span> ' . timecount($res['ban_time'] - $realtime) . '</li>';
+            echo '</ul></p><p><h3>封禁原因</h3><ul>' . smileys(checkout($res['ban_reason'], 1, 1), 1);
             echo '</ul></p></div>';
             $total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
-            echo '<div class="phdr">Всего нарушений: ' . $total . '</div>';
+            echo '<div class="phdr">违规总数： ' . $total . '</div>';
             echo '<p>';
             if ($rights >= 7 && $res['ban_time'] > $realtime)
-                echo '<a href="users_ban.php?act=razban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">Разбанить</a><br />';
+                echo '<a href="users_ban.php?act=razban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">解除封禁</a><br />';
             if ($rights == 9)
-                echo '<a href="users_ban.php?act=delban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">Удалить бан</a><br />';
-            echo '<a href="users_ban.php?id=' . $res['user_id'] . '">История нарушений</a></p>';
+                echo '<a href="users_ban.php?act=delban&amp;id=' . $user['id'] . '&amp;ban=' . $ban . '">删除封禁</a><br />';
+            echo '<a href="users_ban.php?id=' . $res['user_id'] . '">违规记录</a></p>';
         } else {
-            echo display_error('Неверные данные');
+            echo display_error('数据有误');
         }
         break;
 
     default:
-        echo '<div class="phdr"><b>История нарушений</b></div>';
+        echo '<div class="phdr"><b>违规记录</b></div>';
         if ($user['id'] != $user_id)
             echo '<div class="gmenu"><p>' . show_user($user, 0, ($rights >= 6 ? 1 : 0)) . '</p></div>';
         else
-            echo '<div class="gmenu"><p>Мои нарушения</p></div>';
+            echo '<div class="gmenu"><p>我的违规记录</p></div>';
         $req = db_query("SELECT * FROM `cms_ban_users` WHERE `user_id`=? ORDER BY `ban_time` DESC", array ($user['id']));
         $total = $req->rowCount();
         if ($total) {
@@ -269,11 +269,11 @@ switch ($act) {
                 echo '</div>';
             }
         } else {
-            echo '<div class="menu"><p>Список пуст</p></div>';
+            echo '<div class="menu"><p>列表为空</p></div>';
         }
-        echo '<div class="phdr">Всего нарушений: ' . $total . '</div>';
-        echo '<p>' . ($rights == 9 && $total ? '<a href="users_ban.php?act=delhist&amp;id=' . $user['id'] . '">Очистить историю</a><br />' : '') . ($rights >= 6 ? '<a href="../' . $admp .
-            '/index.php?act=usr_ban">Бан панель</a>' : '') . '</p>';
+        echo '<div class="phdr">违规总数： ' . $total . '</div>';
+        echo '<p>' . ($rights == 9 && $total ? '<a href="users_ban.php?act=delhist&amp;id=' . $user['id'] . '">清空记录</a><br />' : '') . ($rights >= 6 ? '<a href="../' . $admp .
+            '/index.php?act=usr_ban">封禁管理</a>' : '') . '</p>';
 }
 
 require_once('../incfiles/end.php');

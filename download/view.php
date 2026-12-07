@@ -20,7 +20,7 @@ for ($imi = 0; $imi < $totalim; $imi++) {
     }
 }
 if ($_GET['file'] == "") {
-    echo "Не выбран файл<br/><a href='?'>К категориям</a><br/>";
+    echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -30,7 +30,7 @@ $file2 = $file1->rowCount();
 $adrfile = $file1->fetch();
 
 if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
-    echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
+    echo "选择文件时出错<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -39,14 +39,14 @@ $siz = filesize("$adrfile[adres]/$adrfile[name]");
 $siz = round($siz / 1024, 2);
 $filtime = filemtime("$adrfile[adres]/$adrfile[name]");
 $filtime = date("d.m.Y", $filtime);
-echo "Файл: $adrfile[name]<br/>Вес:$siz кб<br/>Загружен:$filtime<br/>";
+echo "文件： $adrfile[name]<br/>大小：$siz KB<br/>上传于：$filtime<br/>";
 $graf = array("gif", "jpg", "png");
 $prg = strtolower(format($adrfile['name']));
 if (in_array($prg, $graf)) {
     $sizsf = GetImageSize("$adrfile[adres]/$adrfile[name]");
     $widthf = $sizsf[0];
     $heightf = $sizsf[1];
-    echo "Размеры $widthf*$heightf px<br/>";
+    echo "尺寸 $widthf*$heightf px<br/>";
     $namefile = $adrfile['name'];
     $infile = "$adrfile[adres]/$namefile";
 
@@ -125,30 +125,30 @@ if ($prg == "mp3") {
     $result = $id3->study();
 
     echo '<p>';
-    echo 'Исполнитель: <b>' . $id3->artists . '</b><br />';
-    echo 'Альбом: <b>' . $id3->album . '</b><br />';
-    echo 'Год выхода: <b>' . $id3->year . '</b><br />';
-    echo 'Композиция: <b>' . $id3->name . '</b>';
+    echo '演唱者： <b>' . $id3->artists . '</b><br />';
+    echo '专辑： <b>' . $id3->album . '</b><br />';
+    echo '发行年份： <b>' . $id3->year . '</b><br />';
+    echo '曲名： <b>' . $id3->name . '</b>';
     echo '</p>';
 
-    echo "Каналы:" . $id3->getTag('mode') . "<br/>";
+    echo "声道：" . $id3->getTag('mode') . "<br/>";
     if ($id3->getTag('bitrate') != 0) {
-        echo "Битрейт: " . $id3->getTag('bitrate') . " кбит/сек<br/>
-Длительность: " . $id3->getTag('length') . "<br/>";
+        echo "比特率： " . $id3->getTag('bitrate') . " kbps<br/>
+时长： " . $id3->getTag('length') . "<br/>";
     }
     else {
-        echo "Не удалось распознать кодек<br/>";
+        echo "无法识别编码格式<br/>";
     }
 }
 if (empty ($adrfile['text'])) {
-    echo "<p>Описание отсутствует</p>";
+    echo "<p>暂无描述</p>";
 }
 else {
-    echo "<p>Описание:<br/>$adrfile[text]</p>";
+    echo "<p>描述：<br/>$adrfile[text]</p>";
 }
 
 if (!empty ($adrfile['ip'])) {
-    echo "Скачиваний: $adrfile[ip]<br/>";
+    echo "下载次数： $adrfile[ip]<br/>";
 }
 
 if (!empty ($adrfile['soft'])) {
@@ -156,20 +156,20 @@ if (!empty ($adrfile['soft'])) {
 
     $rat = $rating[0] / $rating[1];
     $rat = round($rat, 2);
-    echo "Средний рейтинг: $rat<br/>Всего оценило: $rating[1] человек<br/>";
+    echo "平均评分： $rat<br/>评分人数： $rating[1] 人<br/>";
 }
 
-echo "Оценить:<br/><form action='index.php?act=rat&amp;id=" . $file . "' method='post'><select name='rat'>";
+echo "评分：<br/><form action='index.php?act=rat&amp;id=" . $file . "' method='post'><select name='rat'>";
 for ($i = 10; $i >= 1;--$i) {
     echo "<option>$i</option>";
 }
 echo "</select><input type='submit' value='Ok!'/></form><br/>";
 if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
     if (empty ($adrfile['screen'])) {
-        echo "Скриншот отсутствует<br/>";
+        echo "暂无截图<br/>";
     }
     else {
-        echo "Скриншот<br/>";
+        echo "截图<br/>";
         $infile = "$screenroot/$adrfile[screen]";
 
         if (!empty ($_SESSION['razm'])) {
@@ -264,21 +264,21 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
 if (($rights == 4 || $rights >= 6) && (!empty ($_GET['file']))) {
     echo "<hr/>";
     if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
-        echo "<a href='?act=screen&amp;file=" . $file . "'>Скриншот</a><br/>";
+        echo "<a href='?act=screen&amp;file=" . $file . "'>截图</a><br/>";
     }
-    echo "<a href='?act=opis&amp;file=" . $file . "'>Описание</a><br/>";
-    echo "<a href='?act=renf&amp;file=" . $file . "'>Переименовать файл</a><br/>";
-    echo "<a href='?act=dfile&amp;file=" . $file . "'>Удалить файл</a><hr/>";
+    echo "<a href='?act=opis&amp;file=" . $file . "'>描述</a><br/>";
+    echo "<a href='?act=renf&amp;file=" . $file . "'>重命名文件</a><br/>";
+    echo "<a href='?act=dfile&amp;file=" . $file . "'>删除文件</a><hr/>";
 }
 if ($prg == "mp3") {
-    echo "<a href='?act=cut&amp;id=" . $file . "'>Нарезать</a><br/>";
+    echo "<a href='?act=cut&amp;id=" . $file . "'>剪辑</a><br/>";
 }
 if ($prg == "zip") {
-    echo "<a href='?act=zip&amp;file=" . $file . "'>Открыть архив</a><br/>";
+    echo "<a href='?act=zip&amp;file=" . $file . "'>打开压缩包</a><br/>";
 }
 if ($set['mod_down_comm'] || $rights >= 7) {
     $totalkomm = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'komm' AND `refid` = ?", array ($file))->fetchColumn();
-    echo "<a href='?act=down&amp;id=" . $file . "'>Скачать</a><br/><a href='?act=komm&amp;id=" . $file . "'>Комментарии ($totalkomm)</a><br/>";
+    echo "<a href='?act=down&amp;id=" . $file . "'>下载</a><br/><a href='?act=komm&amp;id=" . $file . "'>评论 ($totalkomm)</a><br/>";
 }
 $dnam = db_query("select * from `download` where type = 'cat' and id = ?", array ($adrfile['refid']));
 $dnam1 = $dnam->fetch();
@@ -294,6 +294,6 @@ while ($nadir != "" && $nadir != "0") {
     $nadir = $dnamm1['refid'];
     $dirname = $dnamm3['text'] ?? null;
 }
-echo "&#187;<a href='?'>В загрузки</a><br/>";
+echo "&#187;<a href='?'>返回下载区</a><br/>";
 
 ?>

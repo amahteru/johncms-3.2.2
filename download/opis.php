@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 require_once ("../incfiles/head.php");
 if ($rights == 4 || $rights >= 6) {
     if ($_GET['file'] == "") {
-        echo "Не выбран файл<br/><a href='?'>К категориям</a><br/>";
+        echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -14,7 +14,7 @@ if ($rights == 4 || $rights >= 6) {
     $file2 = $file1->rowCount();
     $adrfile = $file1->fetch();
     if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
-        echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
+        echo "选择文件时出错<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -22,18 +22,18 @@ if ($rights == 4 || $rights >= 6) {
     if (isset ($_POST['submit'])) {
         $newt = check(trim($_POST['newt']));
         db_query("update `download` set `text`=? where `id`=?", array ($newt, $file));
-        echo "Описание изменено <br/>";
+        echo "描述已修改 <br/>";
     }
     else {
         $str = str_replace("<br/>", "\r\n", $adrfile['text']);
         echo "<form action='?act=opis&amp;file=" . $file . "' method='post'>";
-        echo 'Описание:<br/><textarea cols="20" rows="4" name="newt">' . $str . '</textarea><br/>';
-        echo "<input type='submit' name='submit' value='Изменить'/></form><br/>";
+        echo '描述：<br/><textarea cols="20" rows="4" name="newt">' . $str . '</textarea><br/>';
+        echo "<input type='submit' name='submit' value='修改'/></form><br/>";
     }
 }
 else {
-    echo "Нет доступа!";
+    echo "无权访问！";
 }
-echo "&#187;<a href='?act=view&amp;file=" . $file . "'>К файлу</a><br/>";
+echo "&#187;<a href='?act=view&amp;file=" . $file . "'>返回文件</a><br/>";
 
 ?>

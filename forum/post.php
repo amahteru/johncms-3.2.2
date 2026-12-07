@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
 if (empty ($_GET['id'])) {
-    echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+    echo "错误！<br/><a href='?'>返回论坛</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -16,14 +16,14 @@ WHERE `forum`.`type` = 'm' AND `forum`.`id` = ?" . ($rights
 $res = $req->fetch();
 
 $them = db_query("SELECT * FROM `forum` WHERE `type` = 't' AND `id` = ?", array ($res['refid']))->fetch();
-echo '<div class="phdr"><b>Тема:</b> ' . $them['text'] . '</div><div class="menu">';
+echo '<div class="phdr"><b>主题：</b> ' . $them['text'] . '</div><div class="menu">';
 if ($res['sex'])
     echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($res['sex'] == 'm' ? 'm' : 'w') . '.png" alt=""  width="16" height="16"/>&nbsp;';
 else
     echo '<img src="../images/del.png" width="12" height="12" />&nbsp;';
 if ($user_id && $user_id != $res['user_id']) {
     echo '<a href="../str/anketa.php?id=' . $res['user_id'] . '&amp;fid=' . $res['id'] . '"><b>' . $res['from'] . '</b></a> ';
-    echo '<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '"> [о]</a> <a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '&amp;cyt"> [ц]</a>';
+    echo '<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '"> [回]</a> <a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '&amp;cyt"> [引]</a>';
 }
 else {
     echo '<b>' . $res['from'] . '</b>';
@@ -53,7 +53,7 @@ if ($set_user['smileys'])
     $text = smileys($text, ($res['rights'] >= 1) ? 1 : 0);
 echo $text . '</div>';
 $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?", array ($res['refid'], $id))->fetchColumn() / $kmess);
-echo '<div class="phdr"><a href="index.php?id=' . $res['refid'] . '&amp;page=' . $page . '">Вернуться в тему</a></div>';
-echo '<p><a href="index.php">В форум</a></p>';
+echo '<div class="phdr"><a href="index.php?id=' . $res['refid'] . '&amp;page=' . $page . '">返回主题</a></div>';
+echo '<p><a href="index.php">返回论坛</a></p>';
 
 ?>

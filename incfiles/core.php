@@ -88,7 +88,7 @@ $day = date("d", $realtime);
 if (substr($day, 0, 1) == 0) {
     $day = str_replace("0", "", $day);
 }
-$mesyac = array(1 => "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря");
+$mesyac = array(1 => "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月");
 
 if ($set['clean_time'] <= ($realtime - 43200)) {
     db_query("DELETE FROM `cms_guests` WHERE `lastdate` < ?", array ($realtime - 600));

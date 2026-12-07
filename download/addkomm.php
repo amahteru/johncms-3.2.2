@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] || $rights < 7)) {
     if ($_GET['id'] == "") {
         require_once ("../incfiles/head.php");
-        echo "Не выбран файл<br/><a href='?'>К категориям</a><br/>";
+        echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -13,13 +13,13 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
         $flood = antiflood();
         if ($flood){
             require_once ('../incfiles/head.php');
-            echo display_error('Вы не можете так часто добавлять сообщения<br />Пожалуйста, подождите ' . $flood . ' сек.', '<a href="index.php?act=komm&amp;id=' . $id . '">Назад</a>');
+            echo display_error('您发言过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="index.php?act=komm&amp;id=' . $id . '">返回</a>');
             require_once ('../incfiles/end.php');
             exit;
         }
         if ($_POST['msg'] == "") {
             require_once ("../incfiles/head.php");
-            echo "Вы не ввели сообщение!<br/><a href='?act=komm&amp;id=" . $id . "'>К комментариям</a><br/>";
+            echo "您没有输入消息！<br/><a href='?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -39,20 +39,20 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
     }
     else {
         require_once ("../incfiles/head.php");
-        echo "Напишите комментарий<br/><br/><form action='?act=addkomm&amp;id=" . $id .
+        echo "发表评论<br/><br/><form action='?act=addkomm&amp;id=" . $id .
         "' method='post'>
-Cообщение(max. 500)<br/>
-<textarea rows='3' title='Введите комментарий' name='msg' ></textarea><br/><br/>
-<input type='checkbox' name='msgtrans' value='1' title='Поставьте флажок для транслитерации сообщения' /> Транслит<br/>
-<input type='submit' title='Нажмите для отправки' name='submit' value='добавить' />
+内容（最多 500）<br/>
+<textarea rows='3' title='请输入评论' name='msg' ></textarea><br/><br/>
+<input type='checkbox' name='msgtrans' value='1' title='勾选以转写消息' /> 转写<br/>
+<input type='submit' title='点击发送' name='submit' value='添加' />
   </form><br/>";
-        echo "<a href='index.php?act=trans'>Транслит</a><br /><a href='../str/smile.php'>Смайлы</a><br/>";
+        echo "<a href='index.php?act=trans'>转写</a><br /><a href='../str/smile.php'>表情</a><br/>";
     }
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "Вы не авторизованы!<br/>";
+    echo "您还没有登录！<br/>";
 }
-echo '<br/><br/><a href="?act=komm&amp;id=' . $id . '">К комментариям</a><br/><a href="?act=view&amp;file=' . $id . '">К файлу</a><br/>';
+echo '<br/><br/><a href="?act=komm&amp;id=' . $id . '">返回评论</a><br/><a href="?act=view&amp;file=' . $id . '">返回文件</a><br/>';
 
 ?>

@@ -13,7 +13,7 @@ header("Last-Modified: " . gmdate("D, d M Y H:i:s") . "GMT");
 header((stristr($agn, "msie") && stristr($agn, "windows")) ? 'Content-type: text/html; charset=UTF-8' : 'Content-type: application/xhtml+xml; charset=UTF-8');
 echo '<?xml version="1.0" encoding="utf-8"?>' . "\n";
 echo "\n" . '<!DOCTYPE html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.0//EN" "http://www.wapforum.org/DTD/xhtml-mobile10.dtd">';
-echo "\n" . '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru">';
+echo "\n" . '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="zh-CN">';
 echo "\n" . '<head><meta http-equiv="content-type" content="application/xhtml+xml; charset=utf-8"/>';
 echo "\n" . '<link rel="shortcut icon" href="' . $home . '/favicon.ico" />';
 echo "\n" . '<meta name="copyright" content="Powered by JohnCMS" />';
@@ -21,7 +21,7 @@ if (!empty ($set['meta_key']))
     echo "\n" . '<meta name="keywords" content="' . $set['meta_key'] . '" />';
 if (!empty ($set['meta_desc']))
     echo "\n" . '<meta name="description" content="' . $set['meta_desc'] . '" />';
-echo "\n" . '<link rel="alternate" type="application/rss+xml" title="RSS | Новости ресурса" href="' . $home . '/rss/rss.php" />';
+echo "\n" . '<link rel="alternate" type="application/rss+xml" title="RSS | 站点新闻" href="' . $home . '/rss/rss.php" />';
 echo "\n" . '<title>' . ($textl ?? '') . '</title>';
 echo "\n" . '<link rel="stylesheet" href="' . $home . '/theme/' . $set_user['skin'] . '/style.css" type="text/css" />';
 echo "\n" . '</head><body>';
@@ -51,12 +51,12 @@ if (!empty ($cms_ads[0]))
 
 echo '<div><img src="' . $home . '/theme/' . $set_user['skin'] . '/images/logo.gif" alt=""/></div>';
 
-echo '<div class="header">Привет ' . ($user_id ? '<b> ' . $login . '</b>!' : 'прохожий!') . '</div>';
+echo '<div class="header">你好 ' . ($user_id ? '<b> ' . $login . '</b>!' : '游客！') . '</div>';
 
 echo '<div class="tmn">';
-echo ($headmod != "mainpage" || ($headmod == 'mainpage' && $act)) ? '<a href=\'' . $home . '\'>На главную</a> | ' : '';
-echo ($user_id && $mod != 'cab') ? '<a href="' . $home . '/index.php?act=cab">Личное</a> | ' : '';
-echo $user_id ? '<a href="' . $home . '/exit.php">Выход</a>' : '<a href="' . $home . '/login.php">Вход</a> | <a href="' . $home . '/registration.php">Регистрация</a>';
+echo ($headmod != "mainpage" || ($headmod == 'mainpage' && $act)) ? '<a href=\'' . $home . '\'>首页</a> | ' : '';
+echo ($user_id && $mod != 'cab') ? '<a href="' . $home . '/index.php?act=cab">个人中心</a> | ' : '';
+echo $user_id ? '<a href="' . $home . '/exit.php">退出</a>' : '<a href="' . $home . '/login.php">登录</a> | <a href="' . $home . '/registration.php">注册</a>';
 echo '</div>';
 echo '<div class="maintxt">';
 
@@ -129,12 +129,12 @@ else {
 }
 
 if (isset ($ban))
-    echo '<div class="alarm">БАН&nbsp;<a href="' . $home . '/str/users_ban.php">Подробно</a></div>';
+    echo '<div class="alarm">封禁&nbsp;<a href="' . $home . '/str/users_ban.php">详情</a></div>';
 
 if ($headmod != "pradd" && $user_id) {
     $countnew = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
     if ($countnew > 0) {
-        echo "<div class=\"rmenu\" style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>Вам письмо: $countnew</font></b></a></div>";
+        echo "<div class=\"rmenu\" style='text-align: center'><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有新私信： $countnew</font></b></a></div>";
     }
 }
 

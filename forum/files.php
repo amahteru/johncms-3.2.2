@@ -5,8 +5,8 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 $headmod = 'forumfiles';
 require_once ('../incfiles/head.php');
 
-$types = array(1 => 'Приложения WIN', 2 => 'Приложения Java', 3 => 'Приложения SIS', 4 => 'Текстовые файлы', 5 => 'Картинки', 6 => 'Архивы', 7 => 'Видео', 8 => 'MP3', 9 =>
-'Другое');
+$types = array(1 => '附件 WIN', 2 => '附件 Java', 3 => '附件 SIS', 4 => '文本文件', 5 => '图片', 6 => '压缩包', 7 => '视频', 8 => 'MP3', 9 =>
+'其他');
 $new = $realtime - 86400;
 
 $c = abs(intval($_GET['c']));
@@ -18,28 +18,28 @@ if ($c) {
     $id = $c;
     $lnk = '&amp;c=' . $c;
     $sql = " AND `cat` = '" . $c . "'";
-    $caption = '<b>Файлы раздела</b>: ';
+    $caption = '<b>版块文件</b>: ';
     $input = '<input type="hidden" name="c" value="' . $c . '"/>';
 }
 elseif ($s) {
     $id = $s;
     $lnk = '&amp;s=' . $s;
     $sql = " AND `subcat` = '" . $s . "'";
-    $caption = '<b>Файлы подраздела</b>: ';
+    $caption = '<b>子版块文件</b>: ';
     $input = '<input type="hidden" name="s" value="' . $s . '"/>';
 }
 elseif ($t) {
     $id = $t;
     $lnk = '&amp;t=' . $t;
     $sql = " AND `topic` = '" . $t . "'";
-    $caption = '<b>Файлы темы</b>: ';
+    $caption = '<b>主题文件</b>: ';
     $input = '<input type="hidden" name="t" value="' . $t . '"/>';
 }
 else {
     $id = false;
     $sql = '';
     $lnk = '';
-    $caption = '<b>Файлы всего форума</b>';
+    $caption = '<b>全论坛文件</b>';
     $input = '';
 }
 if ($c || $s || $t) {
@@ -49,7 +49,7 @@ if ($c || $s || $t) {
         $caption .= $res['text'];
     }
     else {
-        echo '<div class="rmenu"><p><b>ОШИБКА!</b><br />Категории не существует<br /><a href="index.php">Вернуться в форум</a></p></div>';
+        echo '<div class="rmenu"><p><b>错误！</b><br />分类不存在<br /><a href="index.php">返回论坛</a></p></div>';
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -59,7 +59,7 @@ if ($do
         || isset ($_GET['new'])) {
         $total = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE " . (isset ($_GET['new']) ? " `time` > '$new'" : " `filetype` = '$do'") . $sql)->fetchColumn();
     if ($total > 0) {
-        echo '<div class="phdr">' . $caption . (isset ($_GET['new']) ? '<br />Новые файлы за последние 24 часа' : '') . ($do
+        echo '<div class="phdr">' . $caption . (isset ($_GET['new']) ? '<br />最近 24 小时的新文件' : '') . ($do
             ? '<br />' . $types[$do
                 ] : '' ) . '</div>';
         $req = db_query("SELECT `cms_forum_files`.*, `forum`.`from`, `forum`.`text`, `topicname`.`text` AS `topicname`
@@ -72,7 +72,7 @@ if ($do
             $fls = round($fls / 1024, 0);
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo ($res['del'] ? '<img src="../images/del.png" width="16" height="16" class="left" />' : '') . '<img src="images/' . $res['filetype'] . '.png" width="16" height="16" class="left" />&nbsp;<a href="index.php?act=file&amp;id=' .
-            $res['id'] . '">' . htmlspecialchars($res['filename']) . '</a>&nbsp;[' . $res['dlcount'] . '] <font color="#999999">' . $fls . 'кб.</font>';
+            $res['id'] . '">' . htmlspecialchars($res['filename']) . '</a>&nbsp;[' . $res['dlcount'] . '] <font color="#999999">' . $fls . 'KB。</font>';
             echo '<div class="sub">';
             $uz = db_query("SELECT `id`, 'from', `sex`, `rights`, `lastdate`, `dayb`, `status`, `datereg` FROM `users` WHERE `name`=? LIMIT 1", array ($res['from']));
             $mass1 = $uz->fetch();
@@ -121,21 +121,21 @@ if ($do
             echo '<b><a href="index.php?id=' . $res['topic'] . '&amp;page=' . $page . '">' . $res['topicname'] . '</a></b><br />' . $text . '</div></div>';
             ++$i;
         }
-        echo '<div class="phdr">Всего: ' . $total . '</div>';
+        echo '<div class="phdr">共计： ' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('index.php?act=files&amp;' . (isset ($_GET['new']) ? 'new' : 'do=' . $do
                 ) . $lnk . '&amp;', $start, $total, $kmess ) . '</p>';
             echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="files"/><input type="hidden" name="do" value="' . $do
-                . '"/>' . $input . '<input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+                . '"/>' . $input . '<input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
         }
     }
     else {
-        echo '<div class="list1">Прикрепленных файлов нет</div>';
+        echo '<div class="list1">没有附件</div>';
     }
 }
 else {
     $countnew = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `time` > ?" . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql, array ($new))->fetchColumn();
-    echo '<p>' . ($countnew > 0 ? '<a href="index.php?act=files&amp;new' . $lnk . '">Новые файлы (' . $countnew . ')</a>' : 'Новых файлов нет') . '</p>';
+    echo '<p>' . ($countnew > 0 ? '<a href="index.php?act=files&amp;new' . $lnk . '">最新文件 (' . $countnew . ')</a>' : '没有新文件') . '</p>';
     echo '<div class="phdr">' . $caption . '</div>';
     $link = array();
     $total = 0;
@@ -150,10 +150,10 @@ else {
         echo (($i % 2) ? '<div class="list2">' : '<div class="list1">') . $var . '</div>';
         ++$i;
     }
-    echo '<div class="phdr">Всего файлов: ' . $total . '</div>';
+    echo '<div class="phdr">文件总数： ' . $total . '</div>';
 }
 echo '<p>' . (($do
-    || isset ($_GET['new'])) ? '<a href="index.php?act=files' . $lnk . '">К списку разделов</a><br />' : '' ) . '<a href="index.php' . ($id ? '?id=' . $id : '') . '">Форум</a></p>';
+    || isset ($_GET['new'])) ? '<a href="index.php?act=files' . $lnk . '">返回版块列表</a><br />' : '' ) . '<a href="index.php' . ($id ? '?id=' . $id : '') . '">论坛</a></p>';
 
 require_once ('../incfiles/end.php');
 

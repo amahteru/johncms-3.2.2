@@ -3,13 +3,13 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'anketa';
-$textl = 'Редактирование Анкеты';
+$textl = '编辑资料';
 require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 require_once ('../incfiles/class_upload.php');
 
 if (!$user_id) {
-    display_error('Только для зарегистрированных посетителей');
+    display_error('仅限注册用户');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -19,13 +19,13 @@ if ($id && $id != $user_id && $rights >= 7) {
     if ($req->rowCount()) {
         $user = $req->fetch();
         if ($user['rights'] > $datauser['rights']) {
-            echo display_error('Вы не можете редактировать анкету старшего Вас по должности');
+            echo display_error('您不能编辑职位比您高的用户资料');
             require_once ('../incfiles/end.php');
             exit;
         }
     }
     else {
-        echo display_error('Такого пользователя не существует');
+        echo display_error('该用户不存在');
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -37,7 +37,7 @@ else {
 
 switch ($act) {
     case 'up_avatar' :
-        echo '<div class="phdr"><b>Выгружаем аватар</b></div>';
+        echo '<div class="phdr"><b>上传头像</b></div>';
         if (isset ($_POST['submit'])) {
             $handle = new upload($_FILES['imagefile']);
             if ($handle->uploaded) {
@@ -52,8 +52,8 @@ switch ($act) {
                 $handle->image_convert = 'png';
                 $handle->process('../files/avatar/');
                 if ($handle->processed) {
-                    echo '<div class="gmenu"><p>Аватар загружен<br /><a href="my_data.php?id=' . $user['id'] . '">Продолжить</a></p></div>';
-                    echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">В анкету</a></div>';
+                    echo '<div class="gmenu"><p>头像已上传<br /><a href="my_data.php?id=' . $user['id'] . '">继续</a></p></div>';
+                    echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">返回资料</a></div>';
                 }
                 else {
                     echo display_error($handle->error);
@@ -63,19 +63,19 @@ switch ($act) {
         }
         else {
             echo '<form enctype="multipart/form-data" method="post" action="my_images.php?act=up_avatar&amp;id=' . $user['id'] . '"><div class="menu"><p>';
-            echo 'Выберите изображение:<br /><input type="file" name="imagefile" value="" />';
+            echo '选择图片：<br /><input type="file" name="imagefile" value="" />';
             echo '<input type="hidden" name="MAX_FILE_SIZE" value="' . (1024 * $flsz) . '" />';
-            echo '</p><p><input type="submit" name="submit" value="Выгрузить" />';
+            echo '</p><p><input type="submit" name="submit" value="上传" />';
             echo '</p></div></form>';
-            echo '<div class="phdr"><small>Для выгрузки разрешены файлы JPG, JPEG, PNG, GIF<br />Размер файла не должен превышать ' . $flsz . ' кб.<br />';
-            echo 'Вне зависимости от разрешения исходного файла, он будет преобразован в размер 32х32<br />';
-            echo 'Новое изображение заменит старое (если оно было)';
-            echo 'Для лучшего результата, исходное изображение должно иметь равное соотношение сторон</small></div>';
+            echo '<div class="phdr"><small>允许上传的文件类型 JPG, JPEG, PNG, GIF<br />文件大小不得超过 ' . $flsz . ' KB。<br />';
+            echo '无论原图分辨率是多少，都会被转换为 32x32<br />';
+            echo '新图片将替换旧图片（如果有）';
+            echo '为获得最佳效果，原图应为正方形</small></div>';
         }
         break;
 
     case 'up_photo' :
-        echo '<div class="phdr"><b>Выгружаем фото</b></div>';
+        echo '<div class="phdr"><b>上传照片</b></div>';
         if (isset ($_POST['submit'])) {
             $handle = new upload($_FILES['imagefile']);
             if ($handle->uploaded) {
@@ -98,8 +98,8 @@ switch ($act) {
                     $handle->image_convert = 'jpg';
                     $handle->process('../files/photo/');
                     if ($handle->processed) {
-                        echo '<div class="gmenu"><p>Фотография загружена<br /><a href="my_data.php?id=' . $user['id'] . '">Продолжить</a></p></div>';
-                        echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">В анкету</a></div>';
+                        echo '<div class="gmenu"><p>照片已上传<br /><a href="my_data.php?id=' . $user['id'] . '">继续</a></p></div>';
+                        echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '">返回资料</a></div>';
                     }
                     else {
                         echo display_error($handle->error);
@@ -113,13 +113,13 @@ switch ($act) {
         }
         else {
             echo '<form enctype="multipart/form-data" method="post" action="my_images.php?act=up_photo&amp;id=' . $user['id'] . '"><div class="menu"><p>';
-            echo 'Выберите изображение:<br /><input type="file" name="imagefile" value="" />';
+            echo '选择图片：<br /><input type="file" name="imagefile" value="" />';
             echo '<input type="hidden" name="MAX_FILE_SIZE" value="' . (1024 * $flsz) . '" />';
-            echo '</p><p><input type="submit" name="submit" value="Выгрузить" />';
+            echo '</p><p><input type="submit" name="submit" value="上传" />';
             echo '</p></div></form>';
-            echo '<div class="phdr"><small>Для выгрузки разрешены файлы JPG, JPEG, PNG, GIF<br />Размер файла не должен превышать ' . $flsz . 'кб.<br />';
-            echo 'Вне зависимости от разрешения исходного файла, он будет преобразован в размеры не превышающие 640х480<br />';
-            echo 'Новое изображение заменит старое (если оно было)</small></div>';
+            echo '<div class="phdr"><small>允许上传的文件类型 JPG, JPEG, PNG, GIF<br />文件大小不得超过 ' . $flsz . 'KB。<br />';
+            echo '无论原图分辨率是多少，都会被缩放到不超过 640x480<br />';
+            echo '新图片将替换旧图片（如果有）</small></div>';
         }
         break;
 }

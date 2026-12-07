@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights >= 6) {
     if ($_GET['id'] == "") {
-        echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -12,7 +12,7 @@ if ($rights >= 6) {
     $typ = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $typ->fetch();
     if (($ms['type'] ?? null) != "km") {
-        echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -20,7 +20,7 @@ if ($rights >= 6) {
     header("location: index.php?act=komm&id=$ms[refid]");
 }
 else {
-    echo "Нет доступа!<br/><a href='index.php'>В галерею</a><br/>";
+    echo "无权访问！<br/><a href='index.php'>返回相册</a><br/>";
 }
 
 ?>

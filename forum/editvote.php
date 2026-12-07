@@ -5,7 +5,7 @@ if ($rights == 3 || $rights >= 6) {
     $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='1' AND `topic`=?", array ($id))->fetchColumn();
     require_once ("../incfiles/head.php");
     if ($topic_vote == 0) {
-        echo 'Ошибка!!!<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">назад</a>';
+        echo '错误！！！<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a>';
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -26,9 +26,9 @@ if ($rights == 3 || $rights >= 6) {
                 header('location: ?act=editvote&id=' . $id . '');
             }
             else {
-                echo '<p>Вы действительно хотите удалить вариант ответа?</p>';
-                echo '<p><a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote . '&amp;delvote&amp;yes">Удалить</a><br />';
-                echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Отмена</a></p>';
+                echo '<p>确定要删除这个选项吗？</p>';
+                echo '<p><a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote . '&amp;delvote&amp;yes">删除</a><br />';
+                echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">取消</a></p>';
             }
         }
         else {
@@ -54,26 +54,26 @@ if ($rights == 3 || $rights >= 6) {
                     db_query("INSERT INTO `forum_vote` SET `name`=?,  `type` = '2', `topic`=?", array ($text, $id));
                 }
             }
-            echo 'Опрос изменен<br /><a href="?id=' . $id . '">Продолжить</a>';
+            echo '投票已修改<br /><a href="?id=' . $id . '">继续</a>';
         }
         else {
             $countvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id))->fetchColumn();
             $topic_vote = db_query("SELECT `name` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
             echo '<form action="index.php?act=editvote&amp;id=' . $id . '" method="post">';
-            echo '<br />Опрос(max. 150):<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
+            echo '<br />投票(max. 150):<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
             $vote_result = db_query("SELECT `id`, `name` FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id));
             while ($vote = $vote_result->fetch()) {
-                echo 'Ответ ' . ($i + 1) . '(max. 50): <br/><input type="text" name="' . $vote['id'] . 'vote" value="' . htmlentities($vote['name'], ENT_QUOTES, 'UTF-8') . '"/>';
+                echo '选项 ' . ($i + 1) . '(max. 50): <br/><input type="text" name="' . $vote['id'] . 'vote" value="' . htmlentities($vote['name'], ENT_QUOTES, 'UTF-8') . '"/>';
                 if ($countvote > 2)
                     echo '[<a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote['id'] . '&amp;delvote">del</a>]';
                 echo '<br/>';
                 ++$i;
             }
             for ($vote = $i; $vote < 8; $vote++) {
-                echo 'Ответ ' . ($vote + 1) . '(max. 50): <br/><input type="text" name="' . $vote . '"/><br/>';
+                echo '选项 ' . ($vote + 1) . '(max. 50): <br/><input type="text" name="' . $vote . '"/><br/>';
             }
-            echo '<p><input type="submit" name="submit" value="Отправить"/></p></form>';
-            echo '<a href="?id=' . $id . '">в тему</a>';
+            echo '<p><input type="submit" name="submit" value="发送"/></p></form>';
+            echo '<a href="?id=' . $id . '">返回主题</a>';
     }
 }
 else {

@@ -7,11 +7,11 @@ if (isset ($_POST['submit'])) {
         $razmer = intval($_POST['razmer']);
     }
     $_SESSION['frazm'] = $razmer;
-    echo "На время текущей сессии <br/>принят максимальный размер изображений <br/>при просмотре $razmer*$razmer px<br/>";
+    echo "本次会话期间 <br/>图片最大尺寸为 <br/>浏览时 $razmer*$razmer px<br/>";
 }
 else {
     echo "<form action='index.php?act=preview' method='post'>
-	Выберите размеры просмотра картинок:<br/><select name='razmer'>";
+	选择图片的浏览尺寸：<br/><select name='razmer'>";
     if (!empty ($_SESSION['frazm'])) {
         $realr = $_SESSION['frazm'];
         echo "<option value='" . $realr . "'>" . $realr . "*" . $realr . "</option>";
@@ -28,6 +28,6 @@ else {
 	</select><br/>
 <input type='submit' name='submit' value='ok'/></form>";
 }
-echo "<a href='index.php?'>В галерею</a><br/>";
+echo "<a href='index.php?'>返回相册</a><br/>";
 
 ?>

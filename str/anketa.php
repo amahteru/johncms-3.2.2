@@ -5,7 +5,7 @@ $headmod = 'anketa';
 require_once('../incfiles/core.php');
 if (!$user_id) {
     require_once('../incfiles/head.php');
-    echo display_error('Только для зарегистрированных посетителей');
+    echo display_error('仅限注册用户');
     require_once('../incfiles/end.php');
     exit;
 }
@@ -13,24 +13,24 @@ if ($id && $id != $user_id) {
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
-        $textl = 'Анкета: ' . $user['name'];
+        $textl = '资料： ' . $user['name'];
     } else {
         require_once('../incfiles/head.php');
-        echo display_error('Такого пользователя не существует');
+        echo display_error('该用户不存在');
         require_once("../incfiles/end.php");
         exit;
     }
 } else {
     $id = false;
-    $textl = 'Личная анкета';
+    $textl = '个人资料';
     $user = $datauser;
 }
 
 require_once('../incfiles/head.php');
 
-echo '<div class="phdr"><b>' . ($id ? 'Анкета пользователя' : 'Моя анкета') . '</b></div>';
+echo '<div class="phdr"><b>' . ($id ? '用户资料' : '我的资料') . '</b></div>';
 if ($user['dayb'] == $day && $user['monthb'] == $mon) {
-    echo '<div class="gmenu">ИМЕНИНЫ!!!</div>';
+    echo '<div class="gmenu">今天过生日！！！</div>';
 }
 echo '<div class="gmenu"><p><h3><img src="../theme/' . $set_user['skin'] . '/images/' . ($user['sex'] == 'm' ? 'm' : 'w') . ($user['datereg'] > $realtime - 86400 ? '_new' : '') . '.png" width="16" height="16" class="left" />&nbsp;';
 echo '<b>' . $user['name'] . '</b> (id: ' . $user['id'] . ')';
@@ -42,35 +42,35 @@ if ($realtime > $user['lastdate'] + 300) {
 }
 echo '</h3><ul>';
 if (file_exists(('../files/avatar/' . $user['id'] . '.png'))) {
-    echo '<li>Аватар:<br /><img src="../files/avatar/' . $user['id'] . '.png" width="32" height="32" alt="' . $user['name'] . '" /></li>';
+    echo '<li>头像：<br /><img src="../files/avatar/' . $user['id'] . '.png" width="32" height="32" alt="' . $user['name'] . '" /></li>';
 }
 if (file_exists(('../files/photo/' . $user['id'] . '_small.jpg')))
-    echo '<li>Фотография:<br /><a href="../files/photo/' . $user['id'] . '.jpg"><img src="../files/photo/' . $user['id'] . '_small.jpg" alt="' . $user['name'] . '" border="0" /></a></li>';
+    echo '<li>照片：<br /><a href="../files/photo/' . $user['id'] . '.jpg"><img src="../files/photo/' . $user['id'] . '_small.jpg" alt="' . $user['name'] . '" border="0" /></a></li>';
 if (!empty($user['status']))
-    echo '<li><span class="gray">Статус: </span>' . $user['status'] . '</li>';
-echo '<li><span class="gray">Логин:</span> <b>' . $user['name_lat'] . '</b></li>';
+    echo '<li><span class="gray">状态： </span>' . $user['status'] . '</li>';
+echo '<li><span class="gray">用户名：</span> <b>' . $user['name_lat'] . '</b></li>';
 if ($user['rights']) {
-    echo '<li><span class="gray">Должность:</span> ';
+    echo '<li><span class="gray">职位：</span> ';
     $rank = array (
-        1 => 'Киллер',
-        2 => 'Модер Чата',
-        3 => 'Модер Форума',
-        4 => 'Модер Загрузок',
-        5 => 'Модер Библиотеки',
-        6 => 'Супермодератор',
-        7 => 'Администратор',
-        9 => 'Супервизор'
+        1 => '执法员',
+        2 => '聊天室版主',
+        3 => '论坛版主',
+        4 => '下载区版主',
+        5 => '文库版主',
+        6 => '高级版主',
+        7 => '管理员',
+        9 => '超级管理员'
     );
     echo '<span class="red"><b>' . $rank[$user['rights']] . '</b></span>';
     echo '</li>';
 }
 if (isset($lastvisit))
-    echo '<li><span class="gray">Последний визит:</span> ' . $lastvisit . '</li>';
+    echo '<li><span class="gray">上次访问：</span> ' . $lastvisit . '</li>';
 if ($rights >= 1 && $rights >= $user['rights']) {
     echo '<li><span class="gray">UserAgent:</span> ' . $user['browser'] . '</li>';
-    echo '<li><span class="gray">Адрес IP:</span> <a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . $user['ip'] . '">' . long2ip($user['ip']) . '</a></li>';
+    echo '<li><span class="gray">地址 IP:</span> <a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . $user['ip'] . '">' . long2ip($user['ip']) . '</a></li>';
     if ($user['immunity'])
-        echo '<li><span class="green"><b>ИММУНИТЕТ</b></span></li>';
+        echo '<li><span class="green"><b>豁免权</b></span></li>';
 }
 echo '</ul></p></div>';
 
@@ -87,20 +87,20 @@ if ($set_karma['on']) {
         $images = 0;
     }
     echo '<table  width="100%"><tr><td width="22" valign="top"><img src="../images/k_' . $images . '.gif"/></td><td>';
-    echo '<b>Карма (' . $user['karma'] . ')</b><div class="sub">
-   <span class="green"><a href="karma.php?id=' . $id . '&amp;type=1">За (' . $exp[0] . ')</a></span> | <span class="red"><a href="karma.php?id=' . $id . '&amp;type=2">Против (' . $exp[1] . ')</a></span>';
+    echo '<b>声望 (' . $user['karma'] . ')</b><div class="sub">
+   <span class="green"><a href="karma.php?id=' . $id . '&amp;type=1">赞成 (' . $exp[0] . ')</a></span> | <span class="red"><a href="karma.php?id=' . $id . '&amp;type=2">反对 (' . $exp[1] . ')</a></span>';
     if ($id) {
         if (!$datauser['karma_off'] && (!$user['rights'] || ($user['rights'] && !$set_karma['adm'])) && $user['ip'] != $datauser['ip']) {
             $sum = db_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = ? AND `time` >= ?", array ($user_id, $datauser['karma_time']))->fetchColumn();
             $count = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `user_id` = ? AND `karma_user` = ? AND `time` > ?", array ($user_id, $id, $realtime - 86400))->fetchColumn();
             if ($datauser['postforum'] >= $set_karma['forum'] && $datauser['total_on_site'] >= $set_karma['karma_time'] && ($set_karma['karma_points'] - $sum) > 0 && !$count) {
-                echo '<br /><a href="karma.php?act=user&amp;id=' . $id . '">Отдать голос</a>';
+                echo '<br /><a href="karma.php?act=user&amp;id=' . $id . '">投票</a>';
             }
         }
     } else {
         $total_karma = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = ? AND `time` > " . ($realtime - 86400), array ($user_id))->fetchColumn();
         if ($total_karma > 0)
-            echo '<br /><a href="karma.php?act=new">Новые отзывы</a> (' . $total_karma . ')';
+            echo '<br /><a href="karma.php?act=new">最新评价</a> (' . $total_karma . ')';
     }
     echo '</div></td></tr></table></div>';
 }
@@ -110,27 +110,27 @@ $out = '';
 $req = db_query("select * from `gallery` where `type`='al' and `user`=1 and `avtor`=? LIMIT 1", array ($user['name']));
 if ($req->rowCount()) {
     $res = $req->fetch();
-    $out .= '<li><a href="../gallery/index.php?id=' . $res['id'] . '">Личный альбом</a></li>';
+    $out .= '<li><a href="../gallery/index.php?id=' . $res['id'] . '">个人相册</a></li>';
 }
 if (!empty($user['imname']))
-    $out .= '<li><span class="gray">Имя:</span> ' . $user['imname'] . '</li>';
+    $out .= '<li><span class="gray">名字：</span> ' . $user['imname'] . '</li>';
 if (!empty($user['dayb']))
-    $out .= '<li><span class="gray">Дата рождения:</span> ' . $user['dayb'] . '&nbsp;' . $mesyac[$user['monthb']] . '&nbsp;' . $user['yearofbirth'] . '</li>';
+    $out .= '<li><span class="gray">出生日期：</span> ' . $user['dayb'] . '&nbsp;' . $mesyac[$user['monthb']] . '&nbsp;' . $user['yearofbirth'] . '</li>';
 if (!empty($user['live']))
-    $out .= '<li><span class="gray">Город:</span> ' . $user['live'] . '</li>';
+    $out .= '<li><span class="gray">城市：</span> ' . $user['live'] . '</li>';
 if (!empty($user['about']))
-    $out .= '<li><span class="gray">О себе:<br /></span> ' . smileys(tags($user['about'])) . '</li>';
+    $out .= '<li><span class="gray">个人简介：<br /></span> ' . smileys(tags($user['about'])) . '</li>';
 if (!empty($out)) {
-    echo '<p><h3><img src="../images/contacts.png" width="16" height="16" class="left" />&nbsp;Личные данные</h3><ul>';
+    echo '<p><h3><img src="../images/contacts.png" width="16" height="16" class="left" />&nbsp;个人信息</h3><ul>';
     echo $out;
     echo '</ul></p>';
 }
 $out = '';
 if (!empty($user['mibile']))
-    $out .= '<li><span class="gray">Тел. номер:</span> ' . $user['mibile'] . '</li>';
+    $out .= '<li><span class="gray">电话号码：</span> ' . $user['mibile'] . '</li>';
 if (!empty($user['mail']) && (($id && $user['mailvis']) || !$id || $rights >= 7)) {
     $out .= '<li><span class="gray">E-mail:</span> ' . $user['mail'];
-    $out .= ($user['mailvis'] ? '' : '<span class="gray"> [скрыт]</span>') . '</li>';
+    $out .= ($user['mailvis'] ? '' : '<span class="gray"> [已隐藏]</span>') . '</li>';
 }
 if (!empty($user['icq']))
     $out .= '<li><span class="gray">ICQ:</span>&nbsp;' . $user['icq'] . '</li>';
@@ -139,38 +139,38 @@ if (!empty($user['skype']))
 if (!empty($user['jabber']))
     $out .= '<li><span class="gray">Jabber:</span>&nbsp;' . $user['jabber'] . '</li>';
 if (!empty($user['www']))
-    $out .= '<li><span class="gray">Сайт:</span> ' . tags($user['www']) . '</li>';
+    $out .= '<li><span class="gray">网站：</span> ' . tags($user['www']) . '</li>';
 if (!empty($out)) {
-    echo '<p><h3><img src="../images/mail.png" width="16" height="16" class="left" />&nbsp;Связь</h3><ul>';
+    echo '<p><h3><img src="../images/mail.png" width="16" height="16" class="left" />&nbsp;联系方式</h3><ul>';
     echo $out;
     echo '</ul></p>';
 }
-echo '<p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;Статистика</h3><ul>';
+echo '<p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;统计</h3><ul>';
 if ($rights >= 7) {
     if (!$user['preg'] && empty($user['regadm']))
-        echo '<li>Ожидает подтверждения регистрации</li>';
+        echo '<li>等待注册审核</li>';
     elseif (!$user['preg'] && !empty($user['regadm']))
-        echo '<li>Регистрацию отклонил ' . $user['regadm'] . '</li>';
+        echo '<li>注册审核拒绝者 ' . $user['regadm'] . '</li>';
     elseif ($user['preg'] && !empty($user['regadm']))
-        echo '<li>Регистрацию подтвердил ' . $user['regadm'] . '</li>';
+        echo '<li>注册审核通过者 ' . $user['regadm'] . '</li>';
     else
-        echo '<li>Свободная регистрация</li>';
+        echo '<li>免审核注册</li>';
 }
-echo '<li><span class="gray">' . ($user['sex'] == 'm' ? 'Зарегистрирован' : 'Зарегистрирована') . ':</span> ' . date("d.m.Y", $user['datereg']) . '</li>';
-echo '<li><span class="gray">' . ($user['sex'] == 'm' ? 'Пробыл' : 'Пробыла') . ' на сайте:</span> ' . timecount($user['total_on_site']) . '</li>';
-echo '<li><a href="my_stat.php?id=' . $user['id'] . '">Статистика активности</a></li>';
-echo '<li><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">Последние записи</a></li>';
+echo '<li><span class="gray">' . ($user['sex'] == 'm' ? '注册于' : '注册于') . ':</span> ' . date("d.m.Y", $user['datereg']) . '</li>';
+echo '<li><span class="gray">' . ($user['sex'] == 'm' ? '在站时长' : '在站时长') . ' ：</span> ' . timecount($user['total_on_site']) . '</li>';
+echo '<li><a href="my_stat.php?id=' . $user['id'] . '">活跃统计</a></li>';
+echo '<li><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">最近发言</a></li>';
 $ban = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
 if ($ban)
-    echo '<li><a href="users_ban.php' . ($id && $id != $user_id ? '?id=' . $user['id'] : '') . '">Нарушения</a>&nbsp;<span class="red">(' . $ban . ')</span></li>';
+    echo '<li><a href="users_ban.php' . ($id && $id != $user_id ? '?id=' . $user['id'] : '') . '">违规</a>&nbsp;<span class="red">(' . $ban . ')</span></li>';
 echo '</ul></p></div>';
-echo '<div class="phdr">' . (!$id || $id == $user_id || $rights >= 7 ? '<a href="my_data.php' . ($id ? '?id=' . $id : '') . '">Редактировать</a>' : '&nbsp;');
+echo '<div class="phdr">' . (!$id || $id == $user_id || $rights >= 7 ? '<a href="my_data.php' . ($id ? '?id=' . $id : '') . '">编辑</a>' : '&nbsp;');
 if ($id && !$user['immunity'] && $id != $user_id && $rights > $user['rights']) {
     if ($rights >= 7)
         echo ' | ';
-    echo '<a href="users_ban.php?act=ban&amp;id=' . $user['id'] . '">Банить</a>';
+    echo '<a href="users_ban.php?act=ban&amp;id=' . $user['id'] . '">封禁</a>';
     if ($rights >= 7)
-        echo ' | <a href="../' . $admp . '/index.php?act=usr_del&amp;id=' . $user['id'] . '">Удалить</a><br/>';
+        echo ' | <a href="../' . $admp . '/index.php?act=usr_del&amp;id=' . $user['id'] . '">删除</a><br/>';
 }
 echo '</div>';
 if ($id && $id != $user_id) {
@@ -178,19 +178,19 @@ if ($id && $id != $user_id) {
     $contacts = db_query("select * from `privat` where me=? and cont=?", array ($login, $user['name']));
     $conts = $contacts->rowCount();
     if ($conts != 1)
-        echo "<a href='cont.php?act=edit&amp;id=" . $id . "&amp;add=1'>Добавить в контакты</a><br/>";
+        echo "<a href='cont.php?act=edit&amp;id=" . $id . "&amp;add=1'>加为联系人</a><br/>";
     else
-        echo "<a href='cont.php?act=edit&amp;id=" . $id . "'>Удалить из контактов</a><br/>";
+        echo "<a href='cont.php?act=edit&amp;id=" . $id . "'>从联系人中删除</a><br/>";
     $igns = db_query("select * from `privat` where me=? and ignor=?", array ($login, $user['name']));
     $ignss = $igns->rowCount();
     if ($igns != 1) {
         if ($user['rights'] == 0) {
-            echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;add=1'>Добавить в игнор</a><br/>";
+            echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;add=1'>加入黑名单</a><br/>";
         }
     } else {
-        echo "<a href='ignor.php?act=edit&amp;id=" . $id . "'>Удалить из игнора</a><br/>";
+        echo "<a href='ignor.php?act=edit&amp;id=" . $id . "'>移出黑名单</a><br/>";
     }
-    echo '<a href="pradd.php?act=write&amp;adr=' . $user['id'] . '">Написать в приват</a></p>';
+    echo '<a href="pradd.php?act=write&amp;adr=' . $user['id'] . '">发私信</a></p>';
 }
 
 require_once('../incfiles/end.php');

@@ -14,7 +14,7 @@ if (!empty ($mas['name'])) {
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "Ошибка!<br/>&#187;<a href='?'>К категориям</a><br/>";
+    echo "错误！<br/>&#187;<a href='?'>返回分类</a><br/>";
 }
 
 ?>

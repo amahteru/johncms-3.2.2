@@ -2,7 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-echo "<p><b>50 самых читаемых статей</b></p><hr/>";
+echo "<p><b>50 篇最多阅读的文章</b></p><hr/>";
 $req = db_query("select * from `lib` where `type` = 'bk' and `moder`='1' and `count`>'0' ORDER BY `count` DESC LIMIT 50");
 $totalnew = $req->rowCount();
 if (empty ($_GET['page'])) {
@@ -37,7 +37,7 @@ if ($totalnew != 0) {
             echo $div;
             echo '<b><a href="?id=' . $res['id'] . '">' . htmlentities($res['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';
             echo htmlentities($res['announce'], ENT_QUOTES, 'UTF-8') . '<br />';
-            echo 'Прочтений: ' . $res['count'] . '<br/>';
+            echo '阅读次数： ' . $res['count'] . '<br/>';
             $nadir = $res['refid'];
             $dirlink = $nadir;
             $pat = "";
@@ -58,7 +58,7 @@ if ($totalnew != 0) {
 
         {
         $ba = ceil($totalnew / 10);
-        echo "Страницы:<br/>";
+        echo "页码：<br/>";
         if ($start != 0) {
             echo '<a href="index.php?act=topread&amp;page=' . ($page - 1) . '">&lt;&lt;</a> ';
         }
@@ -106,12 +106,12 @@ if ($totalnew != 0) {
             echo ' <a href="index.php?act=topread&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
         }
         echo
-        "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='act' value='new'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+        "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='new'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
     }
 }
 else {
-    echo "<p>Еще никто не читал в библиотеке<br/>";
+    echo "<p>文库里还没有人阅读过<br/>";
 }
-echo "<a href='index.php?'>В библиотеку</a></p>";
+echo "<a href='index.php?'>返回文库</a></p>";
 
 ?>

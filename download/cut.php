@@ -39,33 +39,33 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     $result = $id3->read("$muz1[adres]/$muz1[name]");
     $result = $id3->study();
     if (!empty ($mp3)) {
-        echo "Нарезка файла $muz1[name]<br/><input type='hidden' name='url' value='" . $mp3 . "'/>";
+        echo "剪辑文件 $muz1[name]<br/><input type='hidden' name='url' value='" . $mp3 . "'/>";
     }
     else {
-        echo "Ссылка на MP3:<br/><input type='text' title='Введите URL' name='url' value='http://'/><br/>";
-        echo "<input type='submit' name='a' value='Инфо'/><br/>";
+        echo "链接： MP3:<br/><input type='text' title='请输入 URL' name='url' value='http://'/><br/>";
+        echo "<input type='submit' name='a' value='信息'/><br/>";
     }
     if (!empty ($mp3) && $id3->getTag('bitrate') == "0") {
-        echo "Не удалось распознать кодек<br/>Нарезка только по размеру<br/>";
+        echo "无法识别编码格式<br/>只能按大小剪辑<br/>";
     }
-    echo "<input type='hidden' name='fid' value='" . $id . "'/>Способ нарезки:<br/>
-<select title='Выберите способ' name='way'>
-<option value='size'>по размеру</option>";
+    echo "<input type='hidden' name='fid' value='" . $id . "'/>剪辑方式：<br/>
+<select title='选择方式' name='way'>
+<option value='size'>按大小</option>";
     if ($id3->getTag('bitrate') != 0) {
-        echo "<option value='time'>по времени</option>";
+        echo "<option value='time'>按时间</option>";
     }
     echo "</select><br/>
-Начать с (кб или сек.):<br/>
-<input type='text' title='Начало фрагмента' name='s'/><br/>
+开始位置（KB 或秒）：<br/>
+<input type='text' title='片段开头' name='s'/><br/>
 <input type='hidden' name='rnd' value='" . $rand .
     "'/>
-Закончить по (кб или сек.):<br/>
-<input type='text' title='Окончание фрагмента' name='p'/><br/>
-<input type='submit' name='a' value='Резать'/>
+结束位置（KB 或秒）：<br/>
+<input type='text' title='片段结尾' name='p'/><br/>
+<input type='submit' name='a' value='剪辑'/>
 </form>";
 
     if (!empty ($id)) {
-        echo "<a href='?act=view&amp;file=" . $id . "'>К файлу</a><br/>";
+        echo "<a href='?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
     }
 }
 else {
@@ -76,20 +76,20 @@ else {
     $way = check(trim($_POST['way']));
     $error = 0;
     if (!preg_match('/^(http:\/\/)([a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z;]{2,3}))|(([0-9]{1,3}\.){3}([0-9]{1,3}))((\/|\?)[a-z0-9~#%&\'_\+=:;\?\.-])(.mp3)$/i', $url)) {
-        print "Это не MP3!<br/>";
+        print "这不是 MP3!<br/>";
         $error = 1;
     }
-    if ($a != "Инфо") {
+    if ($a != "信息") {
         if (!isset ($s) || empty ($s)) {
-            print "Вы не ввели число начала!<br/> ";
+            print "您没有输入开始位置！<br/> ";
             $error = 2;
         }
         if (!isset ($p) || empty ($p)) {
-            print "Вы не ввели число конца!<br/> ";
+            print "您没有输入结束位置！<br/> ";
             $error = 2;
         }
         if ($error == 2) {
-            echo "<a href='?act=cut&amp;id=" . $fid . "'>Исправить!</a><br/>";
+            echo "<a href='?act=cut&amp;id=" . $fid . "'>请改正！</a><br/>";
         }
     }
     if ($error == 0) {
@@ -97,7 +97,7 @@ else {
         $randintval = "$randint.mp3";
         $randintval = "$filesroot/mp3temp/$randintval";
         if (copy($url, $randintval)) {
-            if ($a == "Инфо") {
+            if ($a == "信息") {
                 if (!empty ($_POST['fid'])) {
                     $fid = intval($_POST['fid']);
                 }
@@ -105,12 +105,12 @@ else {
                 $result = $id3->read($randintval);
                 $result = $id3->study();
                 print $id3->getTag('mode') . "<br/>
-<u>Размер:</u> " . round($id3->getTag('filesize') / 1024) . " Кб<br/>
-<u>Битрейт:</u> " . $id3->getTag('bitrate') . " кбит/сек<br/>
-<u>Длительность:</u> "
+<u>大小：</u> " . round($id3->getTag('filesize') / 1024) . " KB<br/>
+<u>比特率：</u> " . $id3->getTag('bitrate') . " kbps<br/>
+<u>时长：</u> "
                 . $id3->getTag('length') . "<br/>
-<u>Частота дискретизации:</u> " . $id3->getTag('frequency') . " Гц<br/>
-<a href='?act=cut&amp;id=" . $fid . "'>Назад</a><br/>";
+<u>采样率：</u> " . $id3->getTag('frequency') . " Hz<br/>
+<a href='?act=cut&amp;id=" . $fid . "'>返回</a><br/>";
             }
             else {
                 $fp = fopen($randintval, "rb");
@@ -148,24 +148,24 @@ else {
                 if (!empty ($_SESSION['rand'])) {
                     $fp = fopen($randintval, "xb");
                     if (!fwrite($fp, $filefp) === false) {
-                        print "Файл успешно нарезан!<br/>Ссылка активна 5 минут<br/>
-<a href='?act=mp3&amp;r=" . $randint . "'>Скачать</a><br/>";
+                        print "文件剪辑成功！<br/>链接 5 分钟内有效<br/>
+<a href='?act=mp3&amp;r=" . $randint . "'>下载</a><br/>";
 
-                        echo "<a href='?act=cut'>Еще!</a><br/>";
+                        echo "<a href='?act=cut'>再剪一次！</a><br/>";
                         unset ($_SESSION['rand']);
                     }
                 }
                 else {
-                    print "Ошибка!<br/> <a href='?act=cut'>Назад</a><br/>";
+                    print "错误！<br/> <a href='?act=cut'>返回</a><br/>";
                 }
                 fclose($fp);
             }
         }
         else {
-            print "Не удалось считать файл! <a href='?act=cut'>Назад</a><br/>";
+            print "无法读取文件！ <a href='?act=cut'>返回</a><br/>";
         }
     }
 }
-echo "<a href='?'>В загрузки</a><br/>";
+echo "<a href='?'>返回下载区</a><br/>";
 
 ?>

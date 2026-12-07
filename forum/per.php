@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($rights == 3 || $rights >= 6) {
     if (empty ($_GET['id'])) {
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+        echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -14,14 +14,14 @@ if ($rights == 3 || $rights >= 6) {
     $ms = $typ->fetch();
     if (($ms['type'] ?? null) != "t") {
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+        echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
     if (isset ($_POST['submit'])) {
         if (empty ($_POST['razd'])) {
             require_once ("../incfiles/head.php");
-            echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+            echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -30,7 +30,7 @@ if ($rights == 3 || $rights >= 6) {
         $ms1 = $typ1->fetch();
         if (($ms1['type'] ?? null) != "r") {
             require_once ("../incfiles/head.php");
-            echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+            echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -49,16 +49,16 @@ if ($rights == 3 || $rights >= 6) {
         }
         $fr = db_query("select * from `forum` where id=?", array ($other));
         $fr1 = $fr->fetch();
-        echo '<div class="phdr"><b>Перенос темы</b></div>';
-        echo '<div class="bmenu">Категория: ' . $fr1['text'] . '</div>';
-        echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>Выберите раздел:<br/>';
+        echo '<div class="phdr"><b>移动主题</b></div>';
+        echo '<div class="bmenu">分类： ' . $fr1['text'] . '</div>';
+        echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>选择版块：<br/>';
         echo "<select name='razd'>";
         $raz = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'r' AND `id` != ? ORDER BY `realid` ASC", array ($other, $ms['refid']));
         while ($raz1 = $raz->fetch()) {
             echo '<option value="' . $raz1['id'] . '">' . $raz1['text'] . '</option>';
         }
-        echo '</select><br/><input type="submit" name="submit" value="Перенести"/></p></div></form>';
-        echo '<div class="phdr">Другие категории</div>';
+        echo '</select><br/><input type="submit" name="submit" value="移动"/></p></div></form>';
+        echo '<div class="phdr">其他分类</div>';
         $frm = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `id` != ? ORDER BY `realid` ASC", array ($other));
         $i = 0;
         while ($frm1 = $frm->fetch()) {
@@ -66,7 +66,7 @@ if ($rights == 3 || $rights >= 6) {
             echo '<a href="index.php?act=per&amp;id=' . $id . '&amp;other=' . $frm1['id'] . '">' . $frm1['text'] . '</a></div>';
             ++$i;
         }
-        echo '<div class="phdr"><a href="index.php">В форум</a></div>';
+        echo '<div class="phdr"><a href="index.php">返回论坛</a></div>';
     }
 }
 

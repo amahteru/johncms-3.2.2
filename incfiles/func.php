@@ -43,7 +43,7 @@ function usersonline() {
     global $realtime, $user_id, $home;
     $users = db_query("SELECT COUNT(*) FROM `users` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
     $guests = db_query("SELECT COUNT(*) FROM `cms_guests` WHERE `lastdate` > ?", array ($realtime - 300))->fetchColumn();
-    return ($user_id ? '<a href="' . $home . '/str/online.php">Онлайн: ' . $users . ' / ' . $guests . '</a>' : 'Онлайн: ' . $users . ' / ' . $guests);
+    return ($user_id ? '<a href="' . $home . '/str/online.php">在线： ' . $users . ' / ' . $guests . '</a>' : '在线： ' . $users . ' / ' . $guests);
 }
 
 function zipcount() {
@@ -53,16 +53,16 @@ function zipcount() {
         $gzib_file = strlen($Contents);
         $gzib_file_out = strlen(gzcompress($Contents, 9));
         $gzib_pro = round(100 - (100 / ($gzib_file / $gzib_file_out)), 1);
-        echo '<div>Cжатие вкл. (' . $gzib_pro . '%)</div>';
+        echo '<div>压缩已开启（' . $gzib_pro . '%）</div>';
     } else {
-        echo '<div>Cжатие выкл.</div>';
+        echo '<div>压缩已关闭</div>';
     }
 }
 
 function timeonline() {
     global $realtime, $datauser, $user_id;
     if ($user_id)
-        echo '<div>В онлайне: ' . gmdate('H:i:s', ($realtime - $datauser['sestime'])) . '</div>';
+        echo '<div>在线： ' . gmdate('H:i:s', ($realtime - $datauser['sestime'])) . '</div>';
 }
 
 function forum_new($mod = 0) {
@@ -75,12 +75,12 @@ function forum_new($mod = 0) {
         OR `forum`.`time` > `cms_forum_rdm`.`time`)", array ($user_id));
         $total = $req->fetchColumn();
         if ($mod)
-            echo '<p><a href="index.php?act=new">Непрочитанное</a>&nbsp;' . ($total ? '<span class="red">(<b>' . $total . '</b>)</span>' : '') . '</p>';
+            echo '<p><a href="index.php?act=new">未读</a>&nbsp;' . ($total ? '<span class="red">(<b>' . $total . '</b>)</span>' : '') . '</p>';
         else
             return $total;
     } else {
         if ($mod)
-            echo '<p><a href="index.php?act=new">Последние 10 тем</a></p>';
+            echo '<p><a href="index.php?act=new">最新 10 个主题</a></p>';
         else
             return false;
     }
@@ -144,7 +144,7 @@ function stlib() {
     $countm = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'")->fetchColumn();
 
     if (($rights == 5 || $rights >= 6) && $countm > 0)
-        $out = $out . "/<a href='" . $home . "/library/index.php?act=moder'><font color='#FF0000'> Мод:$countm</font></a>";
+        $out = $out . "/<a href='" . $home . "/library/index.php?act=moder'><font color='#FF0000'> 待审：$countm</font></a>";
     return $out;
 }
 
@@ -363,11 +363,11 @@ function timecount($var) {
         $var = 0;
     $day = ceil($var / 86400);
     if ($var > 345600) {
-        $str = $day . ' дней';
+        $str = $day . ' 天';
     }  elseif ($var >= 172800) {
-        $str = $day . ' дня';
+        $str = $day . ' 天';
     }  elseif ($var >= 86400) {
-        $str = '1 день';
+        $str = '1 天';
     } else {
         $str = gmdate('G:i:s', $var);
     }
@@ -533,7 +533,7 @@ function smileys($str, $adm = 0) {
 
 function display_error($error = false, $link = '') {
     if ($error) {
-        $out = '<div class="rmenu"><p><b>ОШИБКА!</b>';
+        $out = '<div class="rmenu"><p><b>错误！</b>';
         if (is_array($error)) {
             foreach ($error as $val)$out .= '<div>' . $val . '</div>';
         } else {
@@ -589,7 +589,7 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
     global $set_user, $realtime, $user_id, $admp, $home;
     $out = false;
     if (empty($user['id'])) {
-        $out = '<b>Гость</b>';
+        $out = '<b>游客</b>';
         if (!empty($user['name']))
             $out .= ': ' . $user['name'];
         if (!empty($str))
@@ -720,7 +720,7 @@ function provcat($catalog) {
     $cat2 = $cat1->rowCount();
     $adrdir = $cat1->fetch();
     if (($cat2 == 0) || (!is_dir("$adrdir[adres]/$adrdir[name]"))) {
-        echo 'Ошибка при выборе категории<br/><a href="?">К категориям</a><br/>';
+        echo '选择分类时出错<br/><a href="?">返回分类</a><br/>';
         require_once('../incfiles/end.php');
         exit;
     }

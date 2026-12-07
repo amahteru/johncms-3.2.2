@@ -7,12 +7,12 @@ if (!empty ($_POST['srh'])) {
     $srh = trim($_POST['srh']);
 }
 else {
-    echo "Вы не ввели условие поиска!<br/><a href='?'>К категориям</a><br/>";
+    echo "您没有输入搜索条件！<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 if (mb_strlen($_POST['srh']) < 2) {
-    echo "В запросе на поиск должно быть не менее 2-х символов.<br/><a href='?'>К категориям</a><br/>";
+    echo "搜索词至少需要 2 个字符。<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -70,17 +70,17 @@ while ($array = $psk->fetch()) {
 }
 $g = count($res);
 if ($g == 0) {
-    echo "<br/>По вашему запросу ничего не найдено<br/>";
+    echo "<br/>没有找到符合条件的结果<br/>";
 }
 else {
     $srh = htmlentities($srh, ENT_QUOTES, 'UTF-8');
-    echo "<b>Результаты поиска</b><br/><br/>Условие поиска: <b>$srh</b><br/>Метод поиска: ";
+    echo "<b>搜索结果</b><br/><br/>搜索条件： <b>$srh</b><br/>搜索方式： ";
 
     if ($mod == 1) {
-        echo "по названию<hr/>";
+        echo "按标题<hr/>";
     }
     else {
-        echo "по тексту<hr/>";
+        echo "按正文<hr/>";
     }
 }
 if (empty ($_GET['page'])) {
@@ -112,7 +112,7 @@ for ($i = $start; $i < $end; $i++) {
 echo "<hr/>";
 if ($g > 10) {
     $ba = ceil($g / 10);
-    echo "Страницы:<br/>";
+    echo "页码：<br/>";
     $asd = $start - 10;
     $asd2 = $start + 20;
     if ($start != 0) {
@@ -163,12 +163,12 @@ if ($g > 10) {
     if ($g > $start + 10) {
         echo ' <a href="index.php?act=search&amp;mod=' . $mod . '&amp;srh=' . $srh . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
-    echo "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh . "'/><input type='hidden' name='mod' value='" . $mod .
-    "'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh . "'/><input type='hidden' name='mod' value='" . $mod .
+    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
 }
 if ($g != 0) {
-    echo "<br/>Найдено совпадений: $g";
+    echo "<br/>找到匹配项： $g";
 }
-echo '<br/><a href="?">К категориям</a><br/>';
+echo '<br/><a href="?">返回分类</a><br/>';
 
 ?>

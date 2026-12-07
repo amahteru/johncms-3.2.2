@@ -34,43 +34,43 @@ if ($rights == 4 || $rights >= 6) {
         if ($scrname != "") {
             $formfot = format($ffot);
             if (!in_array($formfot, $dopras)) {
-                echo "Ошибка при загрузке скриншота.<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+                echo "上传截图时出错。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
         }
         if ($scwidth > 320 || $scheight > 320) {
-            echo "Размер картинки не должен превышать разрешения 320*320 px<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+            echo "图片尺寸不得超过 320*320 px<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $scrname)) {
-            echo "В названии изображения $scrname присутствуют недопустимые символы<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+            echo "图片名称 $scrname 含有非法字符<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if ($fsize >= 1024 * $flsz) {
-            echo "Вес файла превышает $flsz кб<br/>
-<a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+            echo "文件大小超过 $flsz KB<br/>
+<a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
             echo
-            "В названии файла <b>$fname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
-            . $cat . "'>Повторить</a><br/>";
+            "文件名 <b>$fname</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=select&amp;cat="
+            . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
             echo
-            "В новом названии файла <b>$newname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
-            . $cat . "'>Повторить</a><br/>";
+            "新文件名 <b>$newname</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=select&amp;cat="
+            . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess") or (preg_match("/php/i", $newname)) or (preg_match("/.pl/i", $newname)) or ($newname == ".htaccess")) {
-            echo "Попытка отправить файл запрещенного типа.<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+            echo "试图上传禁止的文件类型。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -78,18 +78,18 @@ if ($rights == 4 || $rights >= 6) {
             $ch1 = "$newname.$ftip.$formfot";
             @ chmod("$ch1", 0777);
             @ chmod("$screenroot/$ch1", 0777);
-            echo "Скриншот загружен!<br/>";
+            echo "截图已上传！<br/>";
         }
         $newname = "$newname.$ftip";
         if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "$loaddir/$newname")) == true) {
             $ch = $newname;
             @ chmod("$ch", 0777);
             @ chmod("$loaddir/$ch", 0777);
-            echo "Файл загружен!<br/>";
+            echo "文件已上传！<br/>";
             db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
         }
         else {
-            echo "Ошибка при загрузке файла<br/>";
+            echo "上传文件时出错<br/>";
         }
     }
     if (!empty ($_POST['fail1'])) {
@@ -116,8 +116,8 @@ if ($rights == 4 || $rights >= 6) {
             }
             if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name1)) {
                 echo
-                "В названии файла <b>$tmp_name1</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
-                . $cat . "'>Повторить</a></div>";
+                "文件名 <b>$tmp_name1</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=select&amp;cat="
+                . $cat . "'>重试</a></div>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -126,7 +126,7 @@ if ($rights == 4 || $rights >= 6) {
 
             $formfot = format($ffot);
             if (!in_array($formfot, $dopras)) {
-                echo "Ошибка при загрузке скриншота.<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+                echo "上传截图时出错。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -146,38 +146,38 @@ if ($rights == 4 || $rights >= 6) {
                     $widthf = $sizsf[0];
                     $heightf = $sizsf[1];
                     if ($widthf > 320 || $heightf > 320) {
-                        echo "Размер картинки не должен превышать разрешения 320*320 px<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+                        echo "图片尺寸不得超过 320*320 px<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
                         unlink("$FileName1");
                         require_once ('../incfiles/end.php');
                         exit;
                     }
-                    echo 'Скриншот загружен!<br/>';
+                    echo '截图已上传！<br/>';
 
                     $ch1 = "$newname.$ftip.$formfot";
 
                 }
                 else {
-                    echo 'Ошибка при загрузке скриншота<br/>';
+                    echo '上传截图时出错<br/>';
                 }
             }
         }
         $uploaddir = "$loaddir";
         if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
             echo
-            "В названии файла <b>$tmp_name</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
-            . $cat . "'>Повторить</a><br/>";
+            "文件名 <b>$tmp_name</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=select&amp;cat="
+            . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
             echo
-            "В новом названии файла <b>$newname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=select&amp;cat="
-            . $cat . "'>Повторить</a><br/>";
+            "新文件名 <b>$newname</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=select&amp;cat="
+            . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
         if ((preg_match("/php/i", $tmp_name)) or (preg_match("/.pl/i", $tmp_name)) or ($fname == ".htaccess") or (preg_match("/php/i", $newname)) or (preg_match("/.pl/i", $newname)) or ($newname == ".htaccess")) {
-            echo "Попытка отправить файл запрещенного типа.<br/><a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+            echo "试图上传禁止的文件类型。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -196,26 +196,26 @@ if ($rights == 4 || $rights >= 6) {
                 $siz = filesize("$FileName");
                 $siz = round($siz / 1024, 2);
                 if ($siz >= 1024 * $flsz) {
-                    echo "Вес файла превышает $flsz кб<br/>
-<a href='?act=select&amp;cat=" . $cat . "'>Повторить</a><br/>";
+                    echo "文件大小超过 $flsz KB<br/>
+<a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
                     unlink("$FileName");
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                echo 'Файл загружен!<br/>';
+                echo '文件已上传！<br/>';
 
                 $ch = "$newname.$ftip";
                 db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
             }
             else {
-                echo 'Ошибка при загрузке файла<br/>';
+                echo '上传文件时出错<br/>';
             }
         }
     }
 }
 else {
-    echo "Нет доступа!";
+    echo "无权访问！";
 }
-echo "&#187;<a href='?cat=" . $cat . "'>В папку</a><br/>";
+echo "&#187;<a href='?cat=" . $cat . "'>返回文件夹</a><br/>";
 
 ?>

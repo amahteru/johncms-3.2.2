@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights >= 6) {
     if ($_GET['id'] == "") {
-        echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -44,7 +44,7 @@ if ($rights >= 6) {
                 header("location: index.php");
                 break;
             default :
-                echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+                echo "错误<br/><a href='index.php'>返回相册</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
                 break;
@@ -53,18 +53,18 @@ if ($rights >= 6) {
     else {
         switch ($ms['type']) {
             case "al" :
-                echo "Вы уверены в удалении альбома $ms[text]?<br/>";
+                echo "确定要删除相册吗 $ms[text]?<br/>";
                 break;
             case "rz" :
-                echo "Вы уверены в удалении раздела $ms[text]?<br/>";
+                echo "确定要删除版块吗 $ms[text]?<br/>";
                 break;
             default :
-                echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+                echo "错误<br/><a href='index.php'>返回相册</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
                 break;
         }
-        echo "<a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>Да</a> | <a href='index.php?id=" . $id . "'>Нет</a><br/>";
+        echo "<a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id . "'>否</a><br/>";
     }
 }
 else {

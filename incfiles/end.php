@@ -7,20 +7,19 @@ if (!empty ($cms_ads[2]))
 
 echo '</div><div class="fmenu">';
 if ($headmod != "mainpage" || ($headmod == 'mainpage' && $act))
-    echo '<a href=\'' . $home . '\'>На главную</a><br/>';
+    echo '<a href=\'' . $home . '\'>首页</a><br/>';
 
 if (!empty($set_user['quick_go'])) {
     echo '<form action="' . $home . '/go.php" method="post">';
     echo '<div><select name="adres" style="font-size:x-small">
-	<option selected="selected">Быстрый переход</option>
-	<option value="guest">Гостевая</option>
-	<option value="forum">Форум</option>
-    <option value="news">Новости</option>
-    <option value="gallery">Галерея</option>
-    <option value="down">Загрузки</option>
-    <option value="lib">Библиотека</option>
-    <option value="chat">Чат</option>
-    <option value="gazen">Газенвагенъ</option>
+	<option selected="selected">快速跳转</option>
+	<option value="guest">留言板</option>
+	<option value="forum">论坛</option>
+    <option value="news">新闻</option>
+    <option value="gallery">相册</option>
+    <option value="down">下载区</option>
+    <option value="lib">文库</option>
+    <option value="chat">聊天室</option>
     </select><input type="submit" value="Go!" style="font-size:x-small"/>';
     echo '</div></form>';
 }
@@ -33,7 +32,7 @@ if (!$user_id || ($user_id && !empty($set_user['gzip'])))
 if (!$user_id || ($user_id && !empty($set_user['online'])))
     timeonline();
 if (!$user_id || ($user_id && !empty($set_user['movings'])))
-    echo 'Переходов: ' . ($movings ?? '');
+    echo '跳转次数： ' . ($movings ?? '');
 counters();
 
 if (!empty ($cms_ads[3]))

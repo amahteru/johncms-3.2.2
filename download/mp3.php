@@ -8,7 +8,7 @@ if (is_file("$filesroot/mp3temp/$r.mp3")) {
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "Ошибка!<br/>&#187;<a href='?'>В загрузки</a><br/>";
+    echo "错误！<br/>&#187;<a href='?'>返回下载区</a><br/>";
 }
 
 ?>

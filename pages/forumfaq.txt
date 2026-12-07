@@ -1,20 +1,20 @@
-<div class="phdr"><b>BBcode тэги</b></div>
-<div class="menu"><a href="http://gazenwagen.com">Ссылка</a>&nbsp;&nbsp;[url=http://адрес_ссылки]название ссылки[/url]</div>
-<div class="menu"><b>жирный</b>&nbsp;&nbsp;[b]...[/b]</div>
-<div class="menu"><i>наклонный</i>&nbsp;&nbsp;[i]...[/i]</div>
-<div class="menu"><u>подчеркнутый</u>&nbsp;&nbsp;[u]...[/u]</div>
-<div class="menu"><strike>перечеркнутый</strike>&nbsp;&nbsp;[s]...[/s]</div>
-<div class="menu">исходный код PHP&nbsp;&nbsp;[php]...[/php]</div>
-<div class="menu"><span style="color:red">Красный</span>&nbsp;&nbsp;[red]...[/red]</div>
-<div class="menu"><span style="color:green">Зеленый</span>&nbsp;&nbsp;[green]...[/green]</div>
-<div class="menu"><span style="color:blue">Синий</span>&nbsp;&nbsp;[blue]...[/blue]</div>
-<div class="menu"><span class="quote">текст в блоке</span>&nbsp;&nbsp;[c]...[/c]</div>
-<div class="bmenu"><small>Для написания простой ссылки достаточно ввести http://адрес ссылки</small></div>
+<div class="phdr"><b>BBcode 标签</b></div>
+<div class="menu"><a href="http://gazenwagen.com">链接</a>&nbsp;&nbsp;[url=http://链接地址]链接名称[/url]</div>
+<div class="menu"><b>粗体</b>&nbsp;&nbsp;[b]...[/b]</div>
+<div class="menu"><i>斜体</i>&nbsp;&nbsp;[i]...[/i]</div>
+<div class="menu"><u>下划线</u>&nbsp;&nbsp;[u]...[/u]</div>
+<div class="menu"><strike>删除线</strike>&nbsp;&nbsp;[s]...[/s]</div>
+<div class="menu">PHP 源代码&nbsp;&nbsp;[php]...[/php]</div>
+<div class="menu"><span style="color:red">红色</span>&nbsp;&nbsp;[red]...[/red]</div>
+<div class="menu"><span style="color:green">绿色</span>&nbsp;&nbsp;[green]...[/green]</div>
+<div class="menu"><span style="color:blue">蓝色</span>&nbsp;&nbsp;[blue]...[/blue]</div>
+<div class="menu"><span class="quote">引用块文本</span>&nbsp;&nbsp;[c]...[/c]</div>
+<div class="bmenu"><small>要插入普通链接，直接输入 http://链接地址 即可</small></div>
 &nbsp;
-<div class="phdr"><b>МЕТКИ</b></div>
+<div class="phdr"><b>图标说明</b></div>
 <div class="menu">
-<img src='../images/pt.gif' alt=''/> Прикреплённая тема<br/>
-<img src='../images/tz.gif' alt=''/> Закрытая тема<br/>
-<img src='../images/np.gif' alt=''/> В этой теме есть новые непрочитанные посты(для авторизованных)<br/>
-<img src='../images/op.gif' alt=''/> В этой теме нет новых непрочитанных постов(для авторизованных)</div>
+<img src='../images/pt.gif' alt=''/> 置顶主题<br/>
+<img src='../images/tz.gif' alt=''/> 已关闭主题<br/>
+<img src='../images/np.gif' alt=''/> 该主题有未读新帖（登录用户可见）<br/>
+<img src='../images/op.gif' alt=''/> 该主题暂无未读新帖（登录用户可见）</div>
 <div class="bmenu">&nbsp;</div>

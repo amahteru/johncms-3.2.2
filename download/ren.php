@@ -5,7 +5,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 require_once ("../incfiles/head.php");
 if ($rights == 4 || $rights >= 6) {
     if (empty ($_GET['cat'])) {
-        echo "Ошибка!<br /><a href='?'>В загрузки</a><br/>";
+        echo "错误！<br /><a href='?'>返回下载区</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -23,18 +23,18 @@ if ($rights == 4 || $rights >= 6) {
         }
 
         if (db_query("update `download` set text=? where id=?", array ($newrus, $cat))) {
-            echo "Название для отображения изменено<br/>";
+            echo "显示名称已修改<br/>";
         }
     }
     else {
         echo "<form action='?act=ren&amp;cat=" . $cat . "' method='post'>";
-        echo "Отображать каталог как: <br/><input type='text' name='newrus' value='" . $adrdir['text'] . "'/><br/>";
-        echo "<input type='submit' name='submit' value='Изменить'/></form><br/>";
+        echo "目录显示名称： <br/><input type='text' name='newrus' value='" . $adrdir['text'] . "'/><br/>";
+        echo "<input type='submit' name='submit' value='修改'/></form><br/>";
     }
 }
 else {
-    echo "Нет доступа!";
+    echo "无权访问！";
 }
-echo "&#187;<a href='?cat=" . $cat . "'>В папку</a><br/>";
+echo "&#187;<a href='?cat=" . $cat . "'>返回文件夹</a><br/>";
 
 ?>

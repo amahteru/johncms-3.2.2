@@ -7,7 +7,7 @@ if ($rights < 9)
 
     switch ($mod) {
     case 'new':
-        echo '<div class="phdr"><b>Баним IP</b></div>';
+        echo '<div class="phdr"><b>封禁 IP</b></div>';
         if (isset($_POST['submit'])) {
             $error = '';
             $ip = isset($_POST['ip']) ? trim($_POST['ip']) : '';
@@ -15,7 +15,7 @@ if ($rights < 9)
             $ban_url = isset($_POST['url']) ? htmlentities(trim($_POST['url']), ENT_QUOTES, 'UTF-8') : '';
             $reason = isset($_POST['reason']) ? htmlentities(trim($_POST['reason']), ENT_QUOTES, 'UTF-8') : '';
             if (empty($ip)) {
-                echo '<p>ОШИБКА!<br />Не введен адрес IP<br /><a href="index.php?act=sys_ipban&amp;mod=new">Назад</a></p>';
+                echo '<p>错误！<br />未输入地址 IP<br /><a href="index.php?act=sys_ipban&amp;mod=new">返回</a></p>';
                 require_once("../incfiles/end.php");
                 exit;
             }
@@ -25,12 +25,12 @@ if ($rights < 9)
                 $array = explode('-', $ip);
                 $ip = trim($array[0]);
                 if (!ip_valid($ip))
-                    $error[] = 'Первый адрес введен неверно';
+                    $error[] = '第一个地址输入有误';
                 else
                     $ip1 = ip2long($ip);
                 $ip = trim($array[1]);
                 if (!ip_valid($ip))
-                    $error[] = 'Второй адрес введен неверно';
+                    $error[] = '第二个地址输入有误';
                 else
                     $ip2 = ip2long($ip);
             } elseif (strstr($ip, '*')) {
@@ -44,7 +44,7 @@ if ($rights < 9)
                         $ipt1[$i] = $array[$i];
                         $ipt2[$i] = $array[$i];
                     } else {
-                        $error = 'Адрес введен неверно';
+                        $error = '地址输入有误';
                     }
                     $ip1 = ip2long($ipt1[0] . '.' . $ipt1[1] . '.' . $ipt1[2] . '.' . $ipt1[3]);
                     $ip2 = ip2long($ipt2[0] . '.' . $ipt2[1] . '.' . $ipt2[2] . '.' . $ipt2[3]);
@@ -52,7 +52,7 @@ if ($rights < 9)
             } else {
                 $mode = 3;
                 if (!ip_valid($ip)) {
-                    $error = 'Адрес введен неверно';
+                    $error = '地址输入有误';
                 } else {
                     $ip1 = ip2long($ip);
                     $ip2 = $ip1;
@@ -63,96 +63,96 @@ if ($rights < 9)
                 $req = db_query("SELECT * FROM `cms_ban_ip` WHERE (? BETWEEN `ip1` AND `ip2`) OR (? BETWEEN `ip1` AND `ip2`) OR (`ip1` >= ? AND `ip2` <= ?)", array ($ip1, $ip2, $ip1, $ip2));
                 $total = $req->rowCount();
                 if ($total > 0) {
-                    echo '<div class="rmenu"><p>Данные записи конфликтуют с введенными Вами адресами IP</p></div>';
+                    echo '<div class="rmenu"><p>以下记录与您输入的地址冲突 IP</p></div>';
                     while ($res = $req->fetch()) {
                         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                         $ip = $res['ip1'] == $res['ip2'] ? long2ip($res['ip1']) : long2ip($res['ip1']) . ' - ' . long2ip($res['ip2']);
                         echo '<a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $res['id'] . '">' . $ip . '</a>';
                         switch ($res['ban_type']) {
                             case 2:
-                                echo ' Редирект';
+                                echo ' 跳转';
                                 break;
 
                             case 3:
-                                echo ' Регистрация';
+                                echo ' 注册';
                                 break;
 
                             default:
-                                echo ' <b>Блокировка</b>';
+                                echo ' <b>封禁</b>';
                         }
                         echo '</div>';
                         ++$i;
                     }
-                    echo '<div class="phdr">Всего: ' . $total . '</div>';
-                    echo '<p><a href="index.php?act=sys_ipban">Назад</a><br /><a href="index.php">Админ панель</a></p>';
+                    echo '<div class="phdr">共计： ' . $total . '</div>';
+                    echo '<p><a href="index.php?act=sys_ipban">返回</a><br /><a href="index.php">管理面板</a></p>';
                     require_once("../incfiles/end.php");
                     exit;
                 }
             }
             if ($ipl >= $ip1 && $ipl <= $ip2)
-                $error = 'Ваш собственный адрес IP попадает в диапазон';
+                $error = '您自己的地址 IP 在范围内';
             if (!$error) {
                 echo '<form action="index.php?act=sys_ipban&amp;mod=insert" method="post">';
-                echo '<div class="gmenu">Пожалуйста проверьте правильность введенных данных</div>';
+                echo '<div class="gmenu">请检查输入的数据是否正确</div>';
                 switch ($mode) {
                     case 1:
-                        echo '<div class="menu"><p><u>Баним диапазон адресов</u><br />[<b>' . long2ip($ip1) . '</b>] - [<b>' . long2ip($ip2) . '</b>]</p>';
+                        echo '<div class="menu"><p><u>封禁地址段</u><br />[<b>' . long2ip($ip1) . '</b>] - [<b>' . long2ip($ip2) . '</b>]</p>';
                         break;
 
                     case 2:
-                        echo '<div class="menu"><p><u>По введенной маске, будет забанен диапазон адресов</u><br />[<b>' . long2ip($ip1) . '</b>] - [<b>' . long2ip($ip2) . '</b>]</p>';
+                        echo '<div class="menu"><p><u>按您输入的掩码，将封禁以下地址段</u><br />[<b>' . long2ip($ip1) . '</b>] - [<b>' . long2ip($ip2) . '</b>]</p>';
                         break;
 
                     default:
-                        echo '<div class="menu"><p><u>Баним адрес</u><br /><b>' . long2ip($ip1) . '</b></p>';
+                        echo '<div class="menu"><p><u>封禁地址</u><br /><b>' . long2ip($ip1) . '</b></p>';
                 }
-                echo '<p><u>Тип бана</u><br />';
+                echo '<p><u>封禁类型</u><br />';
                 switch ($ban_term) {
                     case 2:
-                        echo 'Редирект</p><p><u>Адрес редиректа</u><br />' . (empty($ban_url) ? 'По умолчанию' : $ban_url);
+                        echo '跳转</p><p><u>跳转地址</u><br />' . (empty($ban_url) ? '默认' : $ban_url);
                         break;
 
                     case 3:
-                        echo 'Закрыта регистрация';
+                        echo '禁止注册';
                         break;
 
                     default:
-                        echo 'Блокировка';
+                        echo '封禁';
                 }
-                echo '</p><p><u>Причина</u><br />' . (empty($reason) ? 'Не указана' : $reason) . '</p>';
+                echo '</p><p><u>原因</u><br />' . (empty($reason) ? '未注明' : $reason) . '</p>';
                 echo '<input type="hidden" value="' . $ip1 . '" name="ip1" />';
                 echo '<input type="hidden" value="' . $ip2 . '" name="ip2" />';
                 echo '<input type="hidden" value="' . $ban_term . '" name="term" />';
                 echo '<input type="hidden" value="' . $ban_url . '" name="url" />';
                 echo '<input type="hidden" value="' . $reason . '" name="reason" />';
-                echo '</div><div class="bmenu"><input type="submit" name="submit" value="Банить"/></div>';
+                echo '</div><div class="bmenu"><input type="submit" name="submit" value="封禁"/></div>';
                 echo '</form>';
-                echo '<p><a href="index.php?act=sys_ipban">Отмена</a><br /><a href="index.php">Админ панель</a></p>';
+                echo '<p><a href="index.php?act=sys_ipban">取消</a><br /><a href="index.php">管理面板</a></p>';
             } else {
-                echo display_error($error, '<a href="index.php?act=sys_ipban&amp;mod=new">Назад</a></');
+                echo display_error($error, '<a href="index.php?act=sys_ipban&amp;mod=new">返回</a></');
             }
         } else {
             echo '<form action="index.php?act=sys_ipban&amp;mod=new" method="post">';
-            echo '<div class="menu"><u>Введите IP адрес</u><p>';
+            echo '<div class="menu"><u>请输入 IP 地址</u><p>';
             echo '<input type="text" name="ip"/><br />';
-            echo '<small>Банить можно как один адрес, диапазон адресов и по маске. Пример:<br />';
-            echo '<font color="#FF0000">10.5.7.1</font> - Баним один адрес<br />';
-            echo '<font color="#FF0000">10.5.7.1-10.5.7.100</font> - Баним по диапазону адресов.<br />';
-            echo 'ВНИМАНИЕ! В диапазоне адресов нельзя использовать знак маски *<br />';
-            echo '<font color="#FF0000">10.5.*.*</font> - Баним по маске. Будет забанена вся подсеть, начиная с адреса 0 и заканчивая 255';
+            echo '<small>可以封禁单个地址、地址段或按掩码封禁。示例：<br />';
+            echo '<font color="#FF0000">10.5.7.1</font> - 封禁单个地址<br />';
+            echo '<font color="#FF0000">10.5.7.1-10.5.7.100</font> - 按地址段封禁。<br />';
+            echo '注意！地址段中不能使用掩码符号 *<br />';
+            echo '<font color="#FF0000">10.5.*.*</font> - 按掩码封禁。将封禁整个子网，从地址 0 到 255';
             echo '</small></p></div>';
-            echo '<div class="menu"><u>Тип бана</u><p>';
-            echo '<input name="term" type="radio" value="1" checked="checked" />Блокировка<br />';
-            echo '<input name="term" type="radio" value="3" />Закрыть регистрацию<br />';
-            echo '<input name="term" type="radio" value="2" />Редирект<br /></p>';
-            echo '<p><u>URL редиректа</u><br /><small>Необязательное поле</small><br />';
+            echo '<div class="menu"><u>封禁类型</u><p>';
+            echo '<input name="term" type="radio" value="1" checked="checked" />封禁<br />';
+            echo '<input name="term" type="radio" value="3" />禁止注册<br />';
+            echo '<input name="term" type="radio" value="2" />跳转<br /></p>';
+            echo '<p><u>URL 跳转</u><br /><small>选填项</small><br />';
             echo '<input type="text" name="url"/><br />';
-            echo '<small>Адрес вводите в формате http://url.com</small></p></div>';
-            echo '<div class="menu"><u>Причина бана</u><br /><p><small>Необязательное поле</small><br />';
+            echo '<small>地址格式为 http://url.com</small></p></div>';
+            echo '<div class="menu"><u>封禁原因</u><br /><p><small>选填项</small><br />';
             echo '<textarea cols="20" rows="4" name="reason"></textarea></p></div>';
-            echo '<div class="bmenu"><input type="submit" name="submit" value="Банить"/></div>';
+            echo '<div class="bmenu"><input type="submit" name="submit" value="封禁"/></div>';
             echo '</form>';
-            echo '<p><a href="index.php?act=sys_ipban">Отмена</a><br /><a href="index.php">Админ панель</a></p>';
+            echo '<p><a href="index.php?act=sys_ipban">取消</a><br /><a href="index.php">管理面板</a></p>';
         }
         break;
 
@@ -163,7 +163,7 @@ if ($rights < 9)
         $ban_url = isset($_POST['url']) ? trim($_POST['url']) : '';
         $reason = isset($_POST['reason']) ? trim($_POST['reason']) : '';
         if (!$ip1 || !$ip2) {
-            echo '<p>ОШИБКА!<br />Адрес IP не указан<br /><a href="index.php">Админ панель</a></p>';
+            echo '<p>错误！<br />地址 IP 未注明<br /><a href="index.php">管理面板</a></p>';
             require_once("../incfiles/end.php");
             exit;
         }
@@ -175,69 +175,69 @@ if ($rights < 9)
         `who` = ?,
         `reason` = ?,
         `date` = ?", array ($ip1, $ip2, $ban_term, check($ban_url), $login, check($reason), $realtime));
-        echo '<p>Бан добавлен в базу.</p>';
-        echo '<p><a href="index.php?act=sys_ipban">Продолжить</a><br /><a href="index.php">Админ панель</a></p>';
+        echo '<p>封禁已加入数据库。</p>';
+        echo '<p><a href="index.php?act=sys_ipban">继续</a><br /><a href="index.php">管理面板</a></p>';
         break;
 
     case 'clear':
         if (isset($_GET['yes'])) {
             db_query("TRUNCATE TABLE `cms_ban_ip`");
-            echo '<p>Таблица IP банов успешно очищена.<br />Разбанены все адреса.</p>';
-            echo '<p><a href="index.php?act=sys_ipban">Продолжить</a><br /><a href="index.php">Админ панель</a></p>';
+            echo '<p>列表 IP 封禁记录已清空。<br />已解封所有地址。</p>';
+            echo '<p><a href="index.php?act=sys_ipban">继续</a><br /><a href="index.php">管理面板</a></p>';
         } else {
-            echo '<p><b>ВНИМАНИЕ!</b><br />Таблица IP банов будет очищена.<br />Вы действительно хотите разбанить ВСЕ адреса IP?</p>';
-            echo '<p><a href="index.php?act=sys_ipban">Отмена</a><br /><a href="index.php?act=sys_ipban&amp;mod=clear&amp;yes=yes">Да, разбанить</a></p><p><a href="index.php">Админ панель</a></p>';
+            echo '<p><b>注意！</b><br />列表 IP 封禁记录将被清空。<br />确定要解封所有地址吗 IP?</p>';
+            echo '<p><a href="index.php?act=sys_ipban">取消</a><br /><a href="index.php?act=sys_ipban&amp;mod=clear&amp;yes=yes">是，全部解封</a></p><p><a href="index.php">管理面板</a></p>';
         }
         break;
 
     case 'detail':
-        echo '<div class="phdr">Блокированный IP</div>';
+        echo '<div class="phdr">已封禁的 IP</div>';
         if ($id) {
             $req = db_query("SELECT * FROM `cms_ban_ip` WHERE `id` = ? LIMIT 1", array ($id));
             $ip = '';
         } elseif (isset($_POST['ip'])) {
             $ip = ip2long($_POST['ip']);
             if (!$ip) {
-                echo '<p>ОШИБКА!<br />Адрес IP введен неверно<br /><a href="index.php">В Админку</a></p>';
+                echo '<p>错误！<br />地址 IP 输入有误<br /><a href="index.php">返回管理后台</a></p>';
                 require_once("../incfiles/end.php");
                 exit;
             }
             $req = db_query("SELECT * FROM `cms_ban_ip` WHERE ? BETWEEN `ip1` AND `ip2` LIMIT 1", array ($ip));
         } else {
-            echo '<p>ОШИБКА!<br /><a href="index.php">В Админку</a></p>';
+            echo '<p>错误！<br /><a href="index.php">返回管理后台</a></p>';
             require_once("../incfiles/end.php");
             exit;
         }
         if ($req->rowCount() != 1) {
-            echo '<p>Такого адреса нет в базе.</p>';
-            echo '<p><a href="index.php?act=sys_ipban">Назад</a><br /><a href="index.php">В Админку</a></p>';
+            echo '<p>数据库中没有该地址。</p>';
+            echo '<p><a href="index.php?act=sys_ipban">返回</a><br /><a href="index.php">返回管理后台</a></p>';
             require_once("../incfiles/end.php");
             exit;
         } else {
             $res = $req->fetch();
             $ip = $res['ip1'] == $res['ip2'] ? '<b>' . long2ip($res['ip1']) . '</b>' : '[<b>' . long2ip($res['ip1']) . '</b>] - [<b>' . long2ip($res['ip2']) . '</b>]';
             echo '<div class="rmenu"><p>' . $ip . '</p></div>';
-            echo '<div class="menu"><p><u>Тип бана</u><br />';
+            echo '<div class="menu"><p><u>封禁类型</u><br />';
             switch ($res['ban_type']) {
                 case 2:
-                    echo ' Редирект по ссылке.';
+                    echo ' 按链接跳转。';
                     break;
 
                 case 3:
-                    echo ' Запрет регистрации.';
+                    echo ' 禁止注册。';
                     break;
 
                 default:
-                    echo ' Блокировка доступа к сайту.';
+                    echo ' 禁止访问网站。';
             }
             if ($res['ban_type'] == 2)
-                echo '<br />Редирект: ' . $res['link'];
-            echo '</p><p><u>Причина</u><br />' . (empty($res['reason']) ? 'Не указана' : $res['reason']) . '</p></div>';
-            echo '<div class="menu">Банил: <b>' . $res['who'] . '</b><br />';
-            echo 'Дата: <b>' . date('d.m.Y', $res['date']) . '</b><br />';
-            echo 'Время: <b>' . date('H:i:s', $res['date']) . '</b></div>';
-            echo '<div class="phdr"><a href="index.php?act=sys_ipban&amp;mod=del&amp;id=' . $res['id'] . '">Разбанить</a></div>';
-            echo '<p><a href="index.php?act=sys_ipban">В список</a><br /><a href="index.php">Админ панель</a></p>';
+                echo '<br />跳转： ' . $res['link'];
+            echo '</p><p><u>原因</u><br />' . (empty($res['reason']) ? '未注明' : $res['reason']) . '</p></div>';
+            echo '<div class="menu">封禁者： <b>' . $res['who'] . '</b><br />';
+            echo '日期： <b>' . date('d.m.Y', $res['date']) . '</b><br />';
+            echo '时间： <b>' . date('H:i:s', $res['date']) . '</b></div>';
+            echo '<div class="phdr"><a href="index.php?act=sys_ipban&amp;mod=del&amp;id=' . $res['id'] . '">解除封禁</a></div>';
+            echo '<p><a href="index.php?act=sys_ipban">返回列表</a><br /><a href="index.php">管理面板</a></p>';
         }
         break;
 
@@ -246,35 +246,35 @@ if ($rights < 9)
             if (isset($_GET['yes'])) {
                 db_query("DELETE FROM `cms_ban_ip` WHERE `id`=? LIMIT 1", array ($id));
                 db_query("OPTIMIZE TABLE `cms_ban_ip`");
-                echo '<p>Бан успешно удален из базы</p>';
-                echo '<p><a href="index.php?act=sys_ipban">Продолжить</a><br /><a href="index.php">Админ панель</a></p>';
+                echo '<p>封禁已从数据库删除</p>';
+                echo '<p><a href="index.php?act=sys_ipban">继续</a><br /><a href="index.php">管理面板</a></p>';
             } else {
                 $req = db_query("SELECT * FROM `cms_ban_ip` WHERE `id`=? LIMIT 1", array ($id));
                 if ($req->rowCount() != 1) {
-                    echo '<p>Такого адреса нет в базе.</p>';
-                    echo '<p><a href="index.php?act=sys_ipban">Назад</a><br /><a href="index.php">Админ панель</a></p>';
+                    echo '<p>数据库中没有该地址。</p>';
+                    echo '<p><a href="index.php?act=sys_ipban">返回</a><br /><a href="index.php">管理面板</a></p>';
                     require_once("../incfiles/end.php");
                     exit;
                 } else {
-                    echo '<p>Вы действительно хотите разбанить адрес?</p>';
-                    echo '<p><a href="index.php?act=sys_ipban&amp;mod=del&amp;id=' . $id . '&amp;yes=yes">Разбанить</a><br /><a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $id . '">Отмена</a></p>';
+                    echo '<p>确定要解封这个地址吗？</p>';
+                    echo '<p><a href="index.php?act=sys_ipban&amp;mod=del&amp;id=' . $id . '&amp;yes=yes">解除封禁</a><br /><a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $id . '">取消</a></p>';
                 }
             }
         }
         break;
 
     case 'search':
-        echo '<div class="phdr"><b>Поиск блокированного адреса IP</b></div>';
+        echo '<div class="phdr"><b>查找已封禁地址 IP</b></div>';
         echo '<form action="index.php?act=sys_ipban&amp;mod=detail" method="post">';
-        echo '<div class="menu"><u>Введите IP адрес</u>';
+        echo '<div class="menu"><u>请输入 IP 地址</u>';
         echo '<p><input type="text" name="ip"/></p></div>';
-        echo '<div class="bmenu"><input type="submit" name="submit" value="Поиск"/></div>';
+        echo '<div class="bmenu"><input type="submit" name="submit" value="搜索"/></div>';
         echo '</form>';
-        echo '<p><a href="index.php?act=sys_ipban">Назад</a><br /><a href="index.php">Админ панель</a></p>';
+        echo '<p><a href="index.php?act=sys_ipban">返回</a><br /><a href="index.php">管理面板</a></p>';
         break;
 
     default:
-        echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Бан по IP</div>';
+        echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 封禁按 IP</div>';
         $req = db_query("SELECT COUNT(*) FROM `cms_ban_ip`");
         $total = $req->fetchColumn();
         if ($total > 0) {
@@ -286,32 +286,32 @@ if ($rights < 9)
                 echo '<a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $res['id'] . '">' . $ip . '</a>';
                 switch ($res['ban_type']) {
                     case 2:
-                        echo ' Редирект';
+                        echo ' 跳转';
                         break;
 
                     case 3:
-                        echo ' Регистрация';
+                        echo ' 注册';
                         break;
 
                     default:
-                        echo ' <b>Блокировка</b>';
+                        echo ' <b>封禁</b>';
                 }
                 echo '</div>';
                 ++$i;
             }
         } else {
-            echo '<div class="menu">Список пуст</div>';
+            echo '<div class="menu">列表为空</div>';
         }
-        echo '<div class="rmenu"><form action="index.php?act=sys_ipban&amp;mod=new" method="post"><input type="submit" name="" value="Банить IP" /></form></div>';
-        echo '<div class="phdr">Всего: ' . $total . '</div>';
+        echo '<div class="rmenu"><form action="index.php?act=sys_ipban&amp;mod=new" method="post"><input type="submit" name="" value="封禁 IP" /></form></div>';
+        echo '<div class="phdr">共计： ' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('index.php?act=sys_ipban&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php?act=sys_ipban" method="post"><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+            echo '<p><form action="index.php?act=sys_ipban" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
         }
         echo '<p>';
         if ($total > 0)
-            echo '<a href="index.php?act=sys_ipban&amp;mod=search">Поиск в базе</a><br /><a href="index.php?act=sys_ipban&amp;mod=clear">Разбанить все IP</a><br />';
-        echo '<a href="index.php">Админ панель</a></p>';
+            echo '<a href="index.php?act=sys_ipban&amp;mod=search">在数据库中查找</a><br /><a href="index.php?act=sys_ipban&amp;mod=clear">全部解封 IP</a><br />';
+        echo '<a href="index.php">管理面板</a></p>';
 }
 
 ?>

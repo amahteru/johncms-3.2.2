@@ -2,11 +2,11 @@
 
 define('_IN_JOHNCMS', 1);
 $headmod = 'online';
-$textl = 'Онлайн';
+$textl = '在线';
 require_once('../incfiles/core.php');
 require_once('../incfiles/head.php');
-echo '<div class="phdr"><b>Кто на сайте</b></div>';
-echo '<div class="bmenu">Список ' . ($act == 'guest' ? 'гостей' : 'авторизованных') . '</div>';
+echo '<div class="phdr"><b>谁在网站上</b></div>';
+echo '<div class="bmenu">列表 ' . ($act == 'guest' ? '游客' : '已登录用户') . '</div>';
 $onltime = $realtime - 300;
 $total = db_query("SELECT COUNT(*) FROM `" . ($act == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > ?", array ($onltime))->fetchColumn();
 if ($total) {
@@ -18,70 +18,70 @@ if ($total) {
             $where = explode(",", $res['place']);
             switch ($where[0]) {
                 case 'forumfiles':
-                    $place = '<a href="../forum/index.php?act=files">Файлы форума</a>';
+                    $place = '<a href="../forum/index.php?act=files">论坛文件</a>';
                     break;
 
                 case 'forumwho':
-                    $place = '<a href="../forum/index.php?act=who">Смотрит кто в форуме?</a>';
+                    $place = '<a href="../forum/index.php?act=who">在看谁在论坛？</a>';
                     break;
 
                 case 'anketa':
-                    $place = '<a href="anketa.php">Анкета</a>';
+                    $place = '<a href="anketa.php">资料</a>';
                     break;
 
                 case 'settings':
-                    $place = '<a href="usset.php">Настройки</a>';
+                    $place = '<a href="usset.php">设置</a>';
                     break;
 
                 case 'users':
-                    $place = '<a href="users.php">Список юзеров</a>';
+                    $place = '<a href="users.php">用户列表</a>';
                     break;
 
                 case 'online':
-                    $place = 'Тут, в списке';
+                    $place = '在本列表中';
                     break;
 
                 case 'privat':
                 case 'pradd':
-                    $place = '<a href="../index.php?act=cab">Приват</a>';
+                    $place = '<a href="../index.php?act=cab">私信</a>';
                     break;
 
                 case 'birth':
-                    $place = '<a href="brd.php">Список именинников</a>';
+                    $place = '<a href="brd.php">寿星名单</a>';
                     break;
 
                 case 'read':
-                    $place = '<a href="../read.php">Читает FAQ</a>';
+                    $place = '<a href="../read.php">在读 FAQ</a>';
                     break;
 
                 case 'load':
-                    $place = '<a href="../download/index.php">Загрузки</a>';
+                    $place = '<a href="../download/index.php">下载区</a>';
                     break;
 
                 case 'gallery':
-                    $place = '<a href="../gallery/index.php">Галерея</a>';
+                    $place = '<a href="../gallery/index.php">相册</a>';
                     break;
 
                 case 'forum':
                 case 'forums':
-                    $place = '<a href="../forum/index.php">Форум</a>&nbsp;/&nbsp;<a href="../forum/index.php?act=who">&gt;&gt;</a>';
+                    $place = '<a href="../forum/index.php">论坛</a>&nbsp;/&nbsp;<a href="../forum/index.php?act=who">&gt;&gt;</a>';
                     break;
 
                 case 'chat':
-                    $place = '<a href="../chat/index.php">Чат</a>';
+                    $place = '<a href="../chat/index.php">聊天室</a>';
                     break;
 
                 case 'guest':
-                    $place = '<a href="guest.php">Гостевая</a>';
+                    $place = '<a href="guest.php">留言板</a>';
                     break;
 
                 case 'lib':
-                    $place = '<a href="../library/index.php">Библиотека</a>';
+                    $place = '<a href="../library/index.php">文库</a>';
                     break;
 
                 case 'mainpage':
                 default:
-                    $place = '<a href="../index.php">Главная</a>';
+                    $place = '<a href="../index.php">首页</a>';
                     break;
             }
         }
@@ -90,16 +90,16 @@ if ($total) {
         ++$i;
     }
 } else {
-    echo '<div class="menu"><p>Никого нет</p></div>';
+    echo '<div class="menu"><p>没有人</p></div>';
 }
-echo '<div class="phdr">Всего: ' . $total . '</div>';
+echo '<div class="phdr">共计： ' . $total . '</div>';
 if ($total > 10) {
     echo '<p>' . pagenav('online.php?' . ($act == 'guest' ? 'act=guest&amp;' : ''), $start, $total, $kmess) . '</p>';
     echo '<p><form action="online.php" method="get"><input type="text" name="page" size="2"/>' . ($act == 'guest' ? '<input type="hidden" value="guest" name="act" />' : '') .
-        '<input type="submit" value="К странице &gt;&gt;"/></form></p>';
+        '<input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
 }
 if ($user_id)
-    echo '<p><a href="online.php' . ($act == 'guest' ? '">Показать авторизованных' : '?act=guest">Показать гостей') . '</a></p>';
+    echo '<p><a href="online.php' . ($act == 'guest' ? '">显示已登录用户' : '?act=guest">显示游客') . '</a></p>';
 require_once('../incfiles/end.php');
 
 ?>

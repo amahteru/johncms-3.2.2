@@ -23,31 +23,31 @@ if ($rights == 4 || $rights >= 6) {
         $mk = mkdir("$droot/$drn", 0777);
         if ($mk == true) {
             chmod("$droot/$drn", 0777);
-            echo "Папка создана<br/>";
+            echo "文件夹已创建<br/>";
             db_query("insert into `download` values(0,?,?,?,?,'cat','','','',?,'')", array ($cat, $droot, $realtime, $drn, $rusn));
             $categ = db_query("select * from `download` where type = 'cat' and name=? and refid = ?", array ($drn, $cat));
             $newcat = $categ->fetch();
-            echo "&#187;<a href='?cat=" . $newcat['id'] . "'>В папку</a><br/>";
+            echo "&#187;<a href='?cat=" . $newcat['id'] . "'>返回文件夹</a><br/>";
         }
         else {
-            echo "Ошибка<br/>";
+            echo "错误<br/>";
         }
     }
     else {
         echo "<form action='?act=makdir&amp;cat=" . $_GET['cat'] .
         "' method='post'>
-         Название папки:<br/>
+         文件夹名称：<br/>
          <input type='text' name='drn'/><br/>
-         Название для отображения:<br/>
+         显示名称：<br/>
          <input type='text' name='rusn'/><br/>
 
-         <input type='submit' name='submit' value='Создать'/><br/>
+         <input type='submit' name='submit' value='创建'/><br/>
          </form>";
     }
 }
 else {
-    echo "Нет доступа!<br/>";
+    echo "无权访问！<br/>";
 }
-echo "&#187;<a href='?'>К категориям</a><br/>";
+echo "&#187;<a href='?'>返回分类</a><br/>";
 
 ?>

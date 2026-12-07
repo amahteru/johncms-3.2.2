@@ -2,17 +2,17 @@
 
 define('_IN_JOHNCMS', 1);
 
-$textl = 'Чат';
+$textl = '聊天室';
 $headmod = 'chat';
 require_once ("../incfiles/core.php");
 
 $error = '';
 if (!$set['mod_chat'] && !$rights < 7)
-    $error = 'Чат закрыт';
+    $error = '聊天室已关闭';
 elseif (!empty($ban['1']) || !empty($ban['12']))
-    $error = 'Для Вас доступ в Чат закрыт';
+    $error = '您已被禁止进入聊天室';
 elseif (!$user_id)
-    $error = 'Доступ в Чат открыт только <a href="../login.php">авторизованным</a> посетителям';
+    $error = '聊天室仅对<a href="../login.php">已登录</a>用户开放';
 if ($error) {
     require_once ("../incfiles/head.php");
     echo '<div class="rmenu"><p>' . $error . '</p></div>';
@@ -27,7 +27,7 @@ if (empty ($set_chat)) {
     $set_chat['carea'] = 0;
     $set_chat['carea_w'] = 20;
     $set_chat['carea_h'] = 2;
-    $set_chat['mood'] = 'нейтральное';
+    $set_chat['mood'] = '平静';
 }
 
 $where = !empty ($id) ? 'chat,' . $id : 'chat';
@@ -42,7 +42,7 @@ switch ($act) {
             $ms = $typ->fetch();
             if (($ms['type'] ?? null) != "r") {
                 require_once ("../incfiles/head.php");
-                echo "Ошибка!<br/><a href='index.php?'>В чат</a><br/>";
+                echo "错误！<br/><a href='index.php?'>返回聊天室</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -52,7 +52,7 @@ switch ($act) {
             }
             else {
                 require_once ("../incfiles/head.php");
-                echo '<p>Вы действительно хотите очистить комнату?<br/><a href="index.php?act=room&amp;id=' . $id . '&amp;yes">Да</a> | <a href="index.php?id=' . $id . '">Нет</a></p>';
+                echo '<p>确定要清空房间吗？<br/><a href="index.php?act=room&amp;id=' . $id . '&amp;yes">是</a> | <a href="index.php?id=' . $id . '">否</a></p>';
             }
         }
         require_once ("../incfiles/end.php");
@@ -60,7 +60,7 @@ switch ($act) {
 
     case "moders" :
         require_once ("../incfiles/head.php");
-        echo "<b>Модераторы чата</b><br/>";
+        echo "<b>聊天室版主</b><br/>";
         $mod = db_query("select * from `users` where rights='2'");
         $mod2 = $mod->rowCount();
         if ($mod2 != 0) {
@@ -82,23 +82,23 @@ switch ($act) {
             }
         }
         else {
-            echo "Не назначены<br/>";
+            echo "未指定<br/>";
         }
-        echo "<a href='index.php?id=" . $id . "'>Назад</a><br/>";
+        echo "<a href='index.php?id=" . $id . "'>返回</a><br/>";
         require_once ("../incfiles/end.php");
         break;
 
     case "trans" :
         require_once ("../incfiles/head.php");
         include ("../pages/trans.$ras_pages");
-        echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a><br/>';
+        echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
         require_once ("../incfiles/end.php");
         break;
 
     case "say" :
         if (empty ($id)) {
             require_once ("../incfiles/head.php");
-            echo "Ошибка!<br/><a href='?'>В чат</a><br/>";
+            echo "错误！<br/><a href='?'>返回聊天室</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -106,7 +106,7 @@ switch ($act) {
         $old = ($rights) ? 5 : 10;
         if ($datauser['lastpost'] > ($realtime - $old)) {
             require_once ("../incfiles/head.php");
-            echo '<p><b>Антифлуд!</b><br />Вы не можете так часто писать<br/>Порог ' . $old . ' секунд<br/><br/><a href="index.php?id=' . $id . '">Назад</a></p>';
+            echo '<p><b>防刷屏！</b><br />您发言过于频繁<br/>间隔 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -118,7 +118,7 @@ switch ($act) {
                 if (isset ($_POST['submit'])) {
                     if (empty ($_POST['msg'])) {
                         require_once ("../incfiles/head.php");
-                        echo "Вы не ввели сообщение!<br/><a href='index.php?act=say&amp;id=" . $id . "'>Повторить</a><br/>";
+                        echo "您没有输入消息！<br/><a href='index.php?act=say&amp;id=" . $id . "'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
@@ -156,15 +156,15 @@ switch ($act) {
                                 $itg = $datauser['otvetov'] + 1;
                                 switch ($protv1['otv']) {
                                     case "2" :
-                                        $pods = ", не используя подсказок";
+                                        $pods = ", 没有使用提示";
                                         $bls = 5;
                                         break;
                                     case "3" :
-                                        $pods = ", используя одну подсказку";
+                                        $pods = ", 使用了一次提示";
                                         $bls = 3;
                                         break;
                                     case "4" :
-                                        $pods = ", используя две подсказки";
+                                        $pods = ", 使用了两次提示";
                                         $bls = 2;
                                         break;
                                 }
@@ -172,15 +172,15 @@ switch ($act) {
                                 $otvtime = $realtime - $protv1['time'];
                                 if ($datauser['sex'] == "m") {
                                     $tx =
-                                    "молодец! Ты угадал правильный ответ:  $answer за $otvtime секунд $pods ,и заработал $bls баллов. Всего правильных ответов:<b>$itg</b>, твой игровой баланс $balans баллов.";
+                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
                                 }
                                 else {
                                     $tx =
-                                    "молодец! Ты угадала правильный ответ:  $answer за $otvtime секунд $pods ,и заработала $bls баллов. Всего правильных ответов:<b>$itg</b>, твой игровой баланс $balans баллов.";
+                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
                                 }
                                 $mtim = $realtime + 1;
                                 db_query("INSERT INTO `chat` VALUES(
-'0',?,'','m',?,'Умник',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($id, $mtim, $login, $tx));
+'0',?,'','m',?,'智多星',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($id, $mtim, $login, $tx));
                                 db_query("update `chat` set otv='1' where id=?", array ($protv1['id']));
                                 db_query("update `users` set otvetov=?,balans=? where id=?", array ($itg, $balans, intval($_SESSION['uid'])));
                             }
@@ -190,15 +190,15 @@ switch ($act) {
                 }
                 else {
                     require_once ("chat_header.php");
-                    echo 'Добавление сообщения<br />(max. 500)';
+                    echo '发送消息<br />(max. 500)';
                     echo '<div class="title1">' . $type1['text'] . '</div>';
                     echo "<form action='index.php?act=say&amp;id=" . $id . "' method='post'><textarea cols='" . $set_chat['carea_w'] . "' rows='" . $set_chat['carea_h'] .
-                    "' title='Введите текст сообщения' name='msg'></textarea><br/>";
+                    "' title='请输入消息内容' name='msg'></textarea><br/>";
                     if ($set_user['translit'])
-                        echo "<input type='checkbox' name='msgtrans' value='1' /> Транслит сообщения<br/>";
-                    echo "<input type='submit' title='Нажмите для отправки' name='submit' value='Отправить'/></form>";
-                    echo "<div class='title2'><a href='index.php?act=trans'>Транслит</a> | <a href='../str/smile.php'>Смайлы</a><br/>";
-                    echo "</div><br />[0] <a href='index.php?id=" . $id . "' accesskey='0'>Назад</a>";
+                        echo "<input type='checkbox' name='msgtrans' value='1' /> 转写消息<br/>";
+                    echo "<input type='submit' title='点击发送' name='submit' value='发送'/></form>";
+                    echo "<div class='title2'><a href='index.php?act=trans'>转写</a> | <a href='../str/smile.php'>表情</a><br/>";
+                    echo "</div><br />[0] <a href='index.php?id=" . $id . "' accesskey='0'>返回</a>";
                 }
                 break;
 
@@ -212,13 +212,13 @@ switch ($act) {
                     $af1 = $af->rowCount();
                     if ($af1 != 0) {
                         require_once ("../incfiles/head.php");
-                        echo "Антифлуд!Вы не можете так часто добавлять сообщения<br/>Порог 10 секунд<br/><a href='index.php?id=" . $th . "'>Назад</a><br/>";
+                        echo "防刷屏！您发言过于频繁<br/>间隔 10 秒<br/><a href='index.php?id=" . $th . "'>返回</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
                     if (empty ($_POST['msg'])) {
                         require_once ("../incfiles/head.php");
-                        echo "Вы не ввели сообщение!<br/><a href='index.php?act=say&amp;id=" . $id . "'>Повторить</a><br/>";
+                        echo "您没有输入消息！<br/><a href='index.php?act=say&amp;id=" . $id . "'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
@@ -255,15 +255,15 @@ switch ($act) {
                                 $itg = $datauser['otvetov'] + 1;
                                 switch ($protv1['otv']) {
                                     case "2" :
-                                        $pods = ", не используя подсказок";
+                                        $pods = ", 没有使用提示";
                                         $bls = 5;
                                         break;
                                     case "3" :
-                                        $pods = ", используя одну подсказку";
+                                        $pods = ", 使用了一次提示";
                                         $bls = 3;
                                         break;
                                     case "4" :
-                                        $pods = ", используя две подсказки";
+                                        $pods = ", 使用了两次提示";
                                         $bls = 2;
                                         break;
                                 }
@@ -271,15 +271,15 @@ switch ($act) {
                                 $otvtime = $realtime - $protv1['time'];
                                 if ($datauser['sex'] == "m") {
                                     $tx =
-                                    "молодец! Ты угадал правильный ответ:  $answer за $otvtime секунд $pods ,и заработал $bls баллов. Всего правильных ответов:<b>$itg</b>, твой игровой баланс $balans баллов.";
+                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
                                 }
                                 else {
                                     $tx =
-                                    "молодец! Ты угадала правильный ответ:  $answer за $otvtime секунд $pods ,и заработала $bls баллов. Всего правильных ответов:<b>$itg</b>, твой игровой баланс $balans баллов.";
+                                    "真棒！你猜中了正确答案：  $answer 用时 $otvtime 秒 $pods ,获得了 $bls 分。正确答案总数：<b>$itg</b>, 你的游戏余额 $balans 分。";
                                 }
                                 $mtim = $realtime + 1;
                                 db_query("INSERT INTO `chat` VALUES(
-'0',?,'','m',?,'Умник',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($th, $mtim, $login, $tx));
+'0',?,'','m',?,'智多星',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($th, $mtim, $login, $tx));
                                 db_query("update `chat` set otv='1' where id=?", array ($protv1['id']));
                                 db_query("update `users` set otvetov=?,balans=? where id=?", array ($itg, $balans, intval($_SESSION['uid'])));
                             }
@@ -304,32 +304,32 @@ switch ($act) {
                             echo "<font color='" . $cons . "'> [ON]</font><br/>";
                         }
                         if ($udat['dayb'] == $day && $udat['monthb'] == $mon) {
-                            echo "<font color='" . $cdinf . "'>ИМЕНИННИК!!!</font><br/>";
+                            echo "<font color='" . $cdinf . "'>今天过生日！！！</font><br/>";
                         }
                         switch ($udat['rights']) {
                             case 7 :
-                                echo ' Админ ';
+                                echo ' 管理员 ';
                                 break;
                             case 6 :
-                                echo ' Супермодер ';
+                                echo ' 高级版主 ';
                                 break;
                             case 5 :
-                                echo ' Зам. админа по библиотеке ';
+                                echo ' 文库副管理员 ';
                                 break;
                             case 4 :
-                                echo ' Зам. админа по загрузкам ';
+                                echo ' 下载区副管理员 ';
                                 break;
                             case 3 :
-                                echo ' Модер форума ';
+                                echo ' 论坛版主 ';
                                 break;
                             case 2 :
-                                echo ' Модер чата ';
+                                echo ' 聊天室版主 ';
                                 break;
                             case 1 :
-                                echo ' Киллер ';
+                                echo ' 执法员 ';
                                 break;
                             default :
-                                echo ' юзер ';
+                                echo ' 用户 ';
                                 break;
                         }
                         echo '<br/>';
@@ -337,75 +337,75 @@ switch ($act) {
                             echo $udat['status'] . '<br/>';
                         }
                         if ($udat['sex'] == "m") {
-                            echo "Парень<br/>";
+                            echo "男生<br/>";
                         }
                         if ($udat['sex'] == "zh") {
-                            echo "Девушка<br/>";
+                            echo "女生<br/>";
                         }
                         if (!empty ($udat['balans'])) {
-                            echo "Игровой баланс: $udat[balans] баллов<br/>";
+                            echo "游戏余额： $udat[balans] 分<br/>";
                         }
                         if ($udat['ban'] == "1" && $udat['bantime'] > $realtime || $udat['ban'] == "2") {
-                            echo "<font color='" . $cdinf . "'>Бан!</font><br/>";
+                            echo "<font color='" . $cdinf . "'>封禁！</font><br/>";
                         }
                         if (empty ($udat['nastroy'])) {
-                            $nstr = "без настроения";
+                            $nstr = "没有心情";
                         }
                         else {
                             $nstr = $udat['nastroy'];
                         }
-                        echo "Настроение: $udat[nastroy]<br/>";
+                        echo "心情： $udat[nastroy]<br/>";
                     }
-                    echo "Добавление сообщения в комнату <b>$th1[text]</b><br />для <b>$type1[from]</b>(max. 500):<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
-                    echo "<textarea cols='40' rows='3' title='Введите ответ' name='msg'></textarea><br/>";
+                    echo "在房间中发言 <b>$th1[text]</b><br />给 <b>$type1[from]</b>(max. 500):<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
+                    echo "<textarea cols='40' rows='3' title='输入答案' name='msg'></textarea><br/>";
                     if ($set_user['translit'])
-                        echo '<input type="checkbox" name="msgtrans" value="1" /> Транслит сообщения<br/>';
+                        echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
                     echo '<select name="priv">';
-                    echo '<option value="0">Всем</option>';
-                    echo '<option value="1">Приватно</option>';
+                    echo '<option value="0">所有人</option>';
+                    echo '<option value="1">悄悄话</option>';
                     echo '</select><br/>';
                     echo
-                    "Эмоции:<br/><select name='nas'>
-<option value=''>Бeз эмoций</option>
-<option value='[Paдocтнo] '>Paдocтнo</option>
-<option value='[Пeчaльнo] '>Пeчaльнo</option>
-<option value='[Удивлённo] '>Удивлённo</option>
-<option value='[Лacкoвo] '>Лacкoвo</option>
-<option value='[Смyщённo] '>Cмyщённo</option>
-<option value='[Koкeтливo] '>Koкeтливo</option>
-<option value='[Oбижeннo] '>Oбижeннo</option>
-<option value='[Нacтoйчивo] '>Нacтойчивo</option>
-<option value='[Шёпoтoм] '>Шёпoтoм</option>
-<option value='[Агрессивно] '>Агрессивно</option>
-<option value='[Шокированно] '>Шокированно</option>
-<option value='[Огорченно] '>Огорченно</option>
-<option value='[Издевательски] '>Издевательски</option>
-<option value='[Испацтула] '>Испацтула</option>
-<option value='[Нагло] '>Нагло</option>
-<option value='[Испуганно] '>Испуганно</option>
-<option value='[Злобно] '>Злобно</option>
-<option value='[Улыбаясь] '>Улыбаясь</option>
-<option value='[Подмигивая] '>Подмигивая</option>
-<option value='[Удрученно] '>Удрученно</option>
-<option value='[Устало] '>Устало</option>
-<option value='[Задумчиво] '>Задумчиво</option>
-<option value='[Откровенно] '>Откровенно</option>
+                    "语气：<br/><select name='nas'>
+<option value=''>无</option>
+<option value='[开心地] '>开心地</option>
+<option value='[难过地] '>难过地</option>
+<option value='[惊讶地] '>惊讶地</option>
+<option value='[温柔地] '>温柔地</option>
+<option value='[害羞地] '>害羞地</option>
+<option value='[撒娇地] '>撒娇地</option>
+<option value='[委屈地] '>委屈地</option>
+<option value='[坚持地] '>坚持地</option>
+<option value='[小声地] '>小声地</option>
+<option value='[凶狠地] '>凶狠地</option>
+<option value='[震惊地] '>震惊地</option>
+<option value='[沮丧地] '>沮丧地</option>
+<option value='[嘲讽地] '>嘲讽地</option>
+<option value='[躲在椅子底下] '>躲在椅子底下</option>
+<option value='[厚着脸皮] '>厚着脸皮</option>
+<option value='[害怕地] '>害怕地</option>
+<option value='[恶狠狠地] '>恶狠狠地</option>
+<option value='[微笑着] '>微笑着</option>
+<option value='[眨着眼] '>眨着眼</option>
+<option value='[郁闷地] '>郁闷地</option>
+<option value='[疲惫地] '>疲惫地</option>
+<option value='[若有所思地] '>若有所思地</option>
+<option value='[坦白地] '>坦白地</option>
 </select><br/>";
-                    echo "<input type='submit' title='Нажмите для отправки' name='submit' value='Отправить'/><br/></form>";
-                    echo "<a href='index.php?act=trans'>Транслит</a><br/><a href='../str/smile.php'>Смайлы</a><br/>";
+                    echo "<input type='submit' title='点击发送' name='submit' value='发送'/><br/></form>";
+                    echo "<a href='index.php?act=trans'>转写</a><br/><a href='../str/smile.php'>表情</a><br/>";
                     if ($ruz != 0) {
-                        echo "<br/><a href='../str/pradd.php?act=write&amp;adr=" . $udat['id'] . "'>Написать в приват</a><br/>";
+                        echo "<br/><a href='../str/pradd.php?act=write&amp;adr=" . $udat['id'] . "'>发私信</a><br/>";
                         if (($rights == 2 || $rights >= 6)) {
-                            echo "<a href='../" . $admp . "/zaban.php?do=ban&amp;id=" . $udat['id'] . "&amp;chat'>Пнуть</a><br/>";
+                            echo "<a href='../" . $admp . "/zaban.php?do=ban&amp;id=" . $udat['id'] . "&amp;chat'>踢</a><br/>";
                         }
                     }
-                    echo "<a href='index.php?id=" . $type1['refid'] . "'>Назад</a><br/>";
+                    echo "<a href='index.php?id=" . $type1['refid'] . "'>返回</a><br/>";
                 }
                 break;
 
             default :
                 require_once ("../incfiles/head.php");
-                echo "Ошибка!<br/>&#187;<a href='?'>В чат</a><br/>";
+                echo "错误！<br/>&#187;<a href='?'>返回聊天室</a><br/>";
                 break;
         }
         require_once ('chat_footer.php');

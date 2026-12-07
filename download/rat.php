@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
 if ($_GET['id'] == "") {
-    echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
+    echo "错误<br/><a href='index.php?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -12,12 +12,12 @@ $id = intval(trim($_GET['id']));
 $typ = db_query("select * from `download` where id=?", array ($id));
 $ms = $typ->fetch();
 if (($ms['type'] ?? null) != "file") {
-    echo "Ошибка<br/><a href='index.php?'>К категориям</a><br/>";
+    echo "错误<br/><a href='index.php?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 if ($_SESSION['rat'] == $id) {
-    echo "Вы уже оценивали этот файл!<br/><a href='index.php?act=view&amp;file=" . $id . "'>К файлу</a><br/>";
+    echo "您已经评过分了！<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -33,6 +33,6 @@ else {
 }
 $_SESSION['rat'] = $id;
 db_query("update `download` set soft = ? where id = ?", array ($rat1, $id));
-echo "Спасибо, Ваша оценка принята!<br/><a href='index.php?act=view&amp;file=" . $id . "'>К файлу</a><br/>";
+echo "谢谢，您的评分已提交！<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
 
 ?>

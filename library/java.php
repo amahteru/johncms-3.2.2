@@ -6,7 +6,7 @@ $id = intval(trim($_GET['id']));
 if ($user_id && $user_ps) {
     $req = db_query("select `name`, `text` from `lib` where `id` = ? and `type` = 'bk' and `moder`='1' LIMIT 1", array ($id));
     if ($req->rowCount() == 0) {
-        echo '<p>Статья не найдена</p>';
+        echo '<p>文章不存在</p>';
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -26,8 +26,8 @@ if ($user_id && $user_ps) {
         fclose($files);
 
         $manifest_text = 'Manifest-Version: 1.0
-MIDlet-1: Книга ' . $id . ', , br.BookReader
-MIDlet-Name: Книга ' . $id .
+MIDlet-1: 书 ' . $id . ', , br.BookReader
+MIDlet-Name: 书 ' . $id .
         '
 MIDlet-Vendor: JohnCMS
 MIDlet-Version: 1.5.3
@@ -55,7 +55,7 @@ TCBR-Platform: Generic version (all phones)';
             $archive->close();
         }
         if (!file_exists('files/' . $id . '.jar')) {
-            echo '<p>Ошибка создания JAR файла</p>';
+            echo '<p>创建失败： JAR 文件</p>';
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -64,8 +64,8 @@ TCBR-Platform: Generic version (all phones)';
     if (!file_exists('files/' . $id . '.jad')) {
         $filesize = filesize('files/' . $id . '.jar');
         $jad_text = 'Manifest-Version: 1.0
-MIDlet-1: Книга ' . $id . ', , br.BookReader
-MIDlet-Name: Книга ' . $id .
+MIDlet-1: 书 ' . $id . ', , br.BookReader
+MIDlet-Name: 书 ' . $id .
         '
 MIDlet-Vendor: JohnCMS
 MIDlet-Version: 1.5.3
@@ -84,14 +84,14 @@ MIDlet-Jar-URL: ' . $home . '/library/files/' . $id . '.jar';
         fclose($files);
     }
 
-    echo 'На этой странице Вы можете скачать Java (MIDP-2) книгу с нужной вам статьей.<br /><br />';
-    echo 'Название: ' . $res['name'] . '<br />';
-    echo 'Скачать: <a href="files/' . $id . '.jar">JAR</a> | <a href="files/' . $id . '.jad">JAD</a>';
-    echo '<p><a href="index.php?id=' . $id . '">К статье</a></p>';
+    echo '在本页您可以下载包含该文章的 Java (MIDP-2) 电子书。<br /><br />';
+    echo '名称： ' . $res['name'] . '<br />';
+    echo '下载： <a href="files/' . $id . '.jar">JAR</a> | <a href="files/' . $id . '.jad">JAD</a>';
+    echo '<p><a href="index.php?id=' . $id . '">返回文章</a></p>';
 }
 else {
-    echo '<p>Внимание!<br />Скачать книгу в Java формате могут только зарегистрированные пользователи.</p>';
-    echo '<p><a href="index.php?id=' . $id . '">К статье</a></p>';
+    echo '<p>注意！<br />下载以下格式的电子书： Java 仅限注册用户。</p>';
+    echo '<p><a href="index.php?id=' . $id . '">返回文章</a></p>';
 }
 
 ?>

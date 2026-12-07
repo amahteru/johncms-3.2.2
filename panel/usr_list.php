@@ -2,23 +2,23 @@
 
 defined('_IN_JOHNADM') or die('Error: restricted access');
 
-echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Список пользователей</div>';
+echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 用户列表</div>';
 $sort = isset ($_GET['sort']) ? trim($_GET['sort']) : '';
-echo '<div class="gmenu"><p><span class="gray">Сортировка:</span> ';
+echo '<div class="gmenu"><p><span class="gray">排序：</span> ';
 switch ($sort) {
     case 'nick' :
         $sort = 'nick';
-        echo '<a href="index.php?act=usr_list&amp;sort=id">ID</a> | Ник | <a href="index.php?act=usr_list&amp;sort=ip">IP</a></p></div>';
+        echo '<a href="index.php?act=usr_list&amp;sort=id">ID</a> | 昵称 | <a href="index.php?act=usr_list&amp;sort=ip">IP</a></p></div>';
         $order = '`name` ASC';
         break;
     case 'ip' :
         $sort = 'ip';
-        echo '<a href="index.php?act=usr_list&amp;sort=id">ID</a> | <a href="index.php?act=usr_list&amp;sort=nick">Ник</a> | IP</p></div>';
+        echo '<a href="index.php?act=usr_list&amp;sort=id">ID</a> | <a href="index.php?act=usr_list&amp;sort=nick">昵称</a> | IP</p></div>';
         $order = '`ip` ASC';
         break;
     default :
         $sort = 'id';
-        echo 'ID | <a href="index.php?act=usr_list&amp;sort=nick">Ник</a> | <a href="index.php?act=usr_list&amp;sort=ip">IP</a></p></div>';
+        echo 'ID | <a href="index.php?act=usr_list&amp;sort=nick">昵称</a> | <a href="index.php?act=usr_list&amp;sort=ip">IP</a></p></div>';
         $order = '`id` ASC';
 }
 $req = db_query("SELECT COUNT(*) FROM `users`");
@@ -28,18 +28,18 @@ $i = 0;
 while ($res = $req->fetch()) {
     $link = '';
     if($rights >= 7)
-        $link .= '<a href="../str/my_data.php?id=' . $res['id'] . '">Изменть</a> | <a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">Удалить</a> | ';
-    $link .= '<a href="../str/users_ban.php?act=ban&amp;id=' . $res['id'] . '">Банить</a>';
+        $link .= '<a href="../str/my_data.php?id=' . $res['id'] . '">修改</a> | <a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">删除</a> | ';
+    $link .= '<a href="../str/users_ban.php?act=ban&amp;id=' . $res['id'] . '">封禁</a>';
     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
     echo show_user($res, 0, 2, ' ID:' . $res['id'], '', $link);
     echo '</div>';
     ++$i;
 }
-echo '<div class="phdr">Всего: ' . $total . '</div>';
+echo '<div class="phdr">共计： ' . $total . '</div>';
 if ($total > $kmess) {
     echo '<p>' . pagenav('index.php?act=usr_list&amp;sort=' . $sort . '&amp;', $start, $total, $kmess) . '</p>';
-    echo '<p><form action="index.php?act=usr_list&amp;sort=' . $sort . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+    echo '<p><form action="index.php?act=usr_list&amp;sort=' . $sort . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
 }
-echo '<p><a href="index.php?act=usr_search">Поиск пользователя</a><br /><a href="index.php">Админ панель</a></p>';
+echo '<p><a href="index.php?act=usr_search">查找用户</a><br /><a href="index.php">管理面板</a></p>';
 
 ?>

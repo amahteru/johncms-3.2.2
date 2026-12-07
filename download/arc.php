@@ -4,13 +4,13 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($_GET['file'] == "") {
     require_once ("../incfiles/head.php");
-    echo "Не выбран файл<br/><a href='?'>К категориям</a><br/>";
+    echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 if ($_GET['f'] == "") {
     require_once ("../incfiles/head.php");
-    echo "Не выбран файл из архива<br/><a href='?act=zip&amp;file=" . $file . "'>В архив</a><br/>";
+    echo "未从压缩包中选择文件<br/><a href='?act=zip&amp;file=" . $file . "'>返回压缩包</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -20,13 +20,13 @@ $file2 = $file1->rowCount();
 $adrfile = $file1->fetch();
 if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
     require_once ("../incfiles/head.php");
-    echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
+    echo "选择文件时出错<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 $zip = new ZipArchive();
 if ($zip->open("$adrfile[adres]/$adrfile[name]") !== true) {
-    die("Ошибка: не удалось открыть архив");
+    die("错误：无法打开压缩包");
 }
 $sizelist = '';
 $sizelist2 = 0;

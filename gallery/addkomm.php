@@ -4,20 +4,20 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_gal_comm'] || $rights >= 7)) {
     if ($_GET['id'] == "") {
-        echo "Не выбрано фото<br/><a href='index.php'>В галерею</a><br/>";
+        echo "未选择照片<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
     $flood = antiflood();
     if ($flood){
         require_once ('../incfiles/head.php');
-        echo display_error('Вы не можете так часто добавлять сообщения<br />Пожалуйста, подождите ' . $flood . ' сек.', '<a href="?act=komm&amp;id=' . $id . '">Назад</a>');
+        echo display_error('您发言过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="?act=komm&amp;id=' . $id . '">返回</a>');
         require_once ('../incfiles/end.php');
         exit;
     }
     if (isset ($_POST['submit'])) {
         if ($_POST['msg'] == "") {
-            echo "Вы не ввели сообщение!<br/><a href='index.php?act=komm&amp;id=" . $id . "'>К комментариям</a><br/>";
+            echo "您没有输入消息！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -41,20 +41,20 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_gal_comm'] |
         header("Location: index.php?act=komm&id=$id");
     }
     else {
-        echo "Напишите комментарий(max.500)<br/><br/><form action='index.php?act=addkomm&amp;id=" . $id .
+        echo "发表评论(max.500)<br/><br/><form action='index.php?act=addkomm&amp;id=" . $id .
         "' method='post'>
-Cообщение<br/>
+内容<br/>
 <textarea rows='3' name='msg'></textarea><br/><br/>
-<input type='checkbox' name='msgtrans' value='1' /> Транслит<br/>
-<input type='submit' name='submit' value='добавить' />
+<input type='checkbox' name='msgtrans' value='1' /> 转写<br/>
+<input type='submit' name='submit' value='添加' />
   </form><br/>";
-        echo "<a href='index.php?act=trans'>Транслит</a><br /><a href='../str/smile.php'>Смайлы</a><br/>";
+        echo "<a href='index.php?act=trans'>转写</a><br /><a href='../str/smile.php'>表情</a><br/>";
     }
 }
 else {
-    echo 'Нет доступа<br />';
+    echo '无权访问<br />';
 }
-echo '<br/><br/><a href="?act=komm&amp;id=' . $id . '">К комментариям</a><br/><a href="index.php?id=' . $id . '">К фото</a><br/>';
-echo "<a href='index.php'>В галерею</a><br/>";
+echo '<br/><br/><a href="?act=komm&amp;id=' . $id . '">返回评论</a><br/><a href="index.php?id=' . $id . '">返回照片</a><br/>';
+echo "<a href='index.php'>返回相册</a><br/>";
 
 ?>

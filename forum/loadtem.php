@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (empty ($_GET['n'])) {
     require_once ("../incfiles/head.php");
-    echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+    echo "错误！<br/><a href='?'>返回论坛</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -23,7 +23,7 @@ while ($f = readdir($o)) {
 $tt = count($a);
 if (!in_array($n, $b)) {
     require_once ("../incfiles/head.php");
-    echo "Ошибка!<br/><a href='?'>В форум</a><br/>";
+    echo "错误！<br/><a href='?'>返回论坛</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }

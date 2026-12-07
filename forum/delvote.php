@@ -6,7 +6,7 @@ if ($rights == 3 || $rights >= 6) {
     $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='1' AND `topic`=?", array ($id))->fetchColumn();
     require_once ("../incfiles/head.php");
     if ($topic_vote == 0) {
-        echo 'Ошибка удаления опроса <br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">назад</a>';
+        echo '删除投票时出错 <br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a>';
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -14,12 +14,12 @@ if ($rights == 3 || $rights >= 6) {
         db_query("DELETE FROM `forum_vote` WHERE `topic` = ?", array ($id));
         db_query("DELETE FROM `forum_vote_us` WHERE `topic` = ?", array ($id));
         db_query("UPDATE `forum` SET  `realid` = '0'  WHERE `id` = ?", array ($id));
-        echo 'Опрос удален<br /><a href="' . $_SESSION['prd'] . '">Продолжить</a>';
+        echo '投票已删除<br /><a href="' . $_SESSION['prd'] . '">继续</a>';
     }
     else {
-        echo '<p>Вы действительно хотите удалить опрос?</p>';
-        echo '<p><a href="?act=delvote&amp;id=' . $id . '&amp;yes">Удалить</a><br />';
-        echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Отмена</a></p>';
+        echo '<p>确定要删除投票吗？</p>';
+        echo '<p><a href="?act=delvote&amp;id=' . $id . '&amp;yes">删除</a><br />';
+        echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">取消</a></p>';
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
     }
 }

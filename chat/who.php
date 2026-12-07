@@ -2,7 +2,7 @@
 
 define('_IN_JOHNCMS', 1);
 
-$textl = 'Кто в чате';
+$textl = '谁在聊天室';
 $headmod = "chat";
 require_once ("../incfiles/core.php");
 if ($user_id && strpos($datauser['place'], 'chat,') === 0)
@@ -15,11 +15,11 @@ if (!empty ($_SESSION['uid'])) {
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
         if (($ms['type'] ?? null) != "r") {
-            echo "Ошибка!<br/><a href='index.php?'>В чат</a><br/>";
+            echo "错误！<br/><a href='index.php?'>返回聊天室</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
-        echo "Кто в комнате <font color=''>$ms[text]</font><hr/>";
+        echo "谁在房间里 <font color=''>$ms[text]</font><hr/>";
         $onltime = $realtime - 300;
         $i = 0;
         $q = db_query("SELECT * FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'chat,' . $id));
@@ -44,11 +44,11 @@ if (!empty ($_SESSION['uid'])) {
             }
             $i++;
         }
-        echo "<hr/>В комнате $i человек<br/>";
-        echo "<a href='index.php?id=" . $id . "'>Назад</a><br/>";
+        echo "<hr/>房间里有 $i 人<br/>";
+        echo "<a href='index.php?id=" . $id . "'>返回</a><br/>";
     }
     else {
-        echo "В прихожей:<br/>";
+        echo "大厅里：<br/>";
         $onltime = $realtime - 300;
         $uz = array();
         $q1 = db_query("SELECT `name` FROM `users` WHERE `lastdate` >= ? AND `place` = 'chat'", array (intval($onltime)));
@@ -61,7 +61,7 @@ if (!empty ($_SESSION['uid'])) {
             echo "$uz1<br/>";
         }
         else {
-            echo "Никого...<br/>";
+            echo "没有人...<br/>";
         }
         $uz = array();
         $kom = db_query("select * from `chat` where type='r' order by realid ");
@@ -79,19 +79,19 @@ if (!empty ($_SESSION['uid'])) {
                     echo "$uz1<br/>";
                 }
                 else {
-                    echo "Всего: $c<br/>";
+                    echo "共计： $c<br/>";
                 }
             }
             else {
-                echo "Никого...<br/>";
+                echo "没有人...<br/>";
             }
             $uz = array();
         }
     }
-    echo "<hr/><a href='index.php'>В чат</a><br/>";
+    echo "<hr/><a href='index.php'>返回聊天室</a><br/>";
 }
 else {
-    echo "Вы не авторизованы!<br/>";
+    echo "您还没有登录！<br/>";
 }
 require_once ("../incfiles/end.php");
 

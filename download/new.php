@@ -3,7 +3,7 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
-echo '<div class="phdr">Новые файлы</div>';
+echo '<div class="phdr">最新文件</div>';
 
 $old = $realtime - (3 * 24 * 3600);
 $req = db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old));
@@ -52,7 +52,7 @@ if ($total > 0) {
         else {
             $tx = "";
         }
-        echo '<img src="' . $filesroot . '/img/' . $imt . '" alt=""/><a href="?act=view&amp;file=' . $newf['id'] . '">' . htmlentities($newf['name'], ENT_QUOTES, 'UTF-8') . '</a> (' . $fsz . ' кб)' . $tx . '<br/>';
+        echo '<img src="' . $filesroot . '/img/' . $imt . '" alt=""/><a href="?act=view&amp;file=' . $newf['id'] . '">' . htmlentities($newf['name'], ENT_QUOTES, 'UTF-8') . '</a> (' . $fsz . ' KB)' . $tx . '<br/>';
         $nadir = $newf['refid'];
         $pat = "";
         while ($nadir != "") {
@@ -66,15 +66,15 @@ if ($total > 0) {
         echo "[$pat1]</div>";
         ++$i;
     }
-    echo '<div class="phdr">Всего: ' . $total . '</div>';
+    echo '<div class="phdr">共计： ' . $total . '</div>';
     if ($total > 10) {
         echo '<p>' . pagenav('index.php?act=new&amp;', $start, $total, $kmess) . '</p>';
-        echo '<p><form action="index.php" method="get"><input type="hidden" value="new" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+        echo '<p><form action="index.php" method="get"><input type="hidden" value="new" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
     }
 }
 else {
-    echo "За три дня новых файлов не было<br/>";
+    echo "最近三天没有新文件<br/>";
 }
-echo "<p><a href='index.php?'>К категориям</a></p>";
+echo "<p><a href='index.php?'>返回分类</a></p>";
 
 ?>

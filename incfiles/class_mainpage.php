@@ -22,14 +22,14 @@ class mainpage {
             $reqtime = $this->settings['days'] ? $realtime - ($this->settings['days'] * 86400) : 0;
             $req = db_query("SELECT * FROM `news` WHERE `time` > ? ORDER BY `time` DESC LIMIT " . $this->settings['quantity'], array ($reqtime));
             if ($req->rowCount() > 0) {
-                $news = '<div class="phdr"><b>Новости</b></div>';
+                $news = '<div class="phdr"><b>新闻</b></div>';
                 $i = 0;
                 while ($res = $req->fetch()) {
                     $text = $res['text'];
                     if (mb_strlen($text) > $this->settings['size']) {
                         $text = mb_substr($text, 0, $this->settings['size']);
                         $text = htmlentities($text, ENT_QUOTES, 'UTF-8');
-                        $text .= ' <a href="str/news.php">Дальше...</a>';
+                        $text .= ' <a href="str/news.php">阅读全文...</a>';
                     }
                     else {
                         $text = htmlentities($text, ENT_QUOTES, 'UTF-8');
@@ -60,7 +60,7 @@ class mainpage {
                         $mes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['kom']));
                         $komm = $mes->fetchColumn() - 1;
                         if ($komm >= 0)
-                            $news .= '<br /><a href="../forum/?id=' . $res['kom'] . '">Обсудить</a> (' . $komm . ')';
+                            $news .= '<br /><a href="../forum/?id=' . $res['kom'] . '">讨论</a> (' . $komm . ')';
                     }
                     $news .= '</div>';
                     ++$i;

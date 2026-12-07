@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ('../incfiles/head.php');
 if (!$id) {
-    echo '<div class="rmenu">ОШИБКА!<br /><a href="index.php">В форум</a></div>';
+    echo '<div class="rmenu">错误！<br /><a href="index.php">返回论坛</a></div>';
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -22,7 +22,7 @@ switch ($do
         case 'set' :
         $users = isset ($_POST['users']) ? $_POST['users'] : '';
         if (empty ($_POST['users'])) {
-            echo '<div class="rmenu"><p>Вы не выбрали ни одного автора<br /><a href="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '">Назад</a></p></div>';
+            echo '<div class="rmenu"><p>您没有选择任何作者<br /><a href="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '">返回</a></p></div>';
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -40,7 +40,7 @@ switch ($do
         $total = $req->rowCount();
         if ($total > 0) {
             echo '<form action="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '&amp;do=set" method="post">';
-            echo '<div class="phdr">Фильтрация постов</div>';
+            echo '<div class="phdr">帖子筛选</div>';
             $i = 0;
             while ($res = $req->fetch()) {
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
@@ -49,15 +49,15 @@ switch ($do
                 ++$i;
             }
             echo
-            '<div class="phdr"><small>Отметьте нужных авторов и нажмите кнопку &quot;Фильтровать&quot;<br />Фильтрация позволит отображать посты только от выбранных авторов.</small></div>';
-            echo '<input type="submit" value="Фильтровать" name="submit" /></form>';
+            '<div class="phdr"><small>勾选需要的作者后点击按钮 &quot;筛选&quot;<br />筛选后只显示所选作者的帖子。</small></div>';
+            echo '<input type="submit" value="筛选" name="submit" /></form>';
         }
         else {
-            echo 'Ошибка';
+            echo '错误';
         }
 }
 
-echo '<p><a href="index.php?id=' . $id . '&amp;start=' . $start . '">Вернуться в тему</a></p>';
+echo '<p><a href="index.php?id=' . $id . '&amp;start=' . $start . '">返回主题</a></p>';
 require_once ('../incfiles/end.php');
 
 ?>

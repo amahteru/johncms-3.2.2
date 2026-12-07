@@ -7,7 +7,7 @@ if ($rights == 3 || $rights >= 6) {
     $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='1' AND `topic`=?", array ($id))->fetchColumn();
     require_once ("../incfiles/head.php");
     if ($topic_vote != 0 || $topic == 0) {
-        echo 'Ошибка!!!<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">назад</a>';
+        echo '错误！！！<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a>';
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -31,14 +31,14 @@ if ($rights == 3 || $rights >= 6) {
 
                     db_query("INSERT INTO `forum_vote` SET `name`=?,  `type` = '2', `topic`=?", array ($text, $id));
             }
-            echo 'Опрос добавлен<br /><a href="?id=' . $id . '">Продолжить</a>';
+            echo '投票已添加<br /><a href="?id=' . $id . '">继续</a>';
         }
         else
-            echo 'Ошибка добавления опроса<br /><a href="?act=addvote&amp;id=' . $id . '">повторить</a>';
+            echo '添加投票时出错<br /><a href="?act=addvote&amp;id=' . $id . '">重试</a>';
     }
     else {
         echo '<form action="index.php?act=addvote&amp;id=' . $id . '" method="post">';
-        echo '<br />Опрос(max. 150):<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($_POST['name_vote'] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
+        echo '<br />投票(max. 150):<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($_POST['name_vote'] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
         $_POST['count_vote'] = isset ($_POST['count_vote']) ? intval($_POST['count_vote']) : 0;
         if (isset ($_POST['plus']))
             ++$_POST['count_vote'];
@@ -49,13 +49,13 @@ if ($rights == 3 || $rights >= 6) {
         elseif ($_POST['count_vote'] > 8)
             $_POST['n'] = 8;
         for ($vote = 0; $vote < $_POST['count_vote']; $vote++) {
-            echo 'Ответ ' . ($vote + 1) . '(max. 50): <br/><input type="text" name="' . $vote . '" value="' . htmlentities($_POST[$vote] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
+            echo '选项 ' . ($vote + 1) . '(max. 50): <br/><input type="text" name="' . $vote . '" value="' . htmlentities($_POST[$vote] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
         }
         echo '<input type="hidden" name="count_vote" value="' . abs(intval($_POST['count_vote'])) . '"/>';
-        echo ($_POST['count_vote'] < 8) ? '<br/><input type="submit" name="plus" value="Доб. отв."/>' : '';
-        echo $_POST['count_vote'] > 2 ? '<input type="submit" name="minus" value="Уд. посл."/><br/>' : '<br/>';
-        echo '<p><input type="submit" name="submit" value="Отправить"/></p></form>';
-        echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">назад</a>';
+        echo ($_POST['count_vote'] < 8) ? '<br/><input type="submit" name="plus" value="加选项"/>' : '';
+        echo $_POST['count_vote'] > 2 ? '<input type="submit" name="minus" value="删末项"/><br/>' : '<br/>';
+        echo '<p><input type="submit" name="submit" value="发送"/></p></form>';
+        echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a>';
     }
 }
 else {

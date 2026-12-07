@@ -3,12 +3,12 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'userset';
-$textl = 'Мои настройки';
+$textl = '我的设置';
 require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    echo display_error('Только для авторизованных');
+    echo display_error('仅限已登录用户');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -17,8 +17,8 @@ switch ($act) {
     case 'forum' :
         $set_forum = array();
         $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
-        echo '<div class="phdr"><b>Настройки Форума</b></div>';
-        echo '<div class="bmenu"><small>Данные настройки влияют на отображение информации Форума</small></div>';
+        echo '<div class="phdr"><b>论坛设置</b></div>';
+        echo '<div class="bmenu"><small>这些设置影响论坛内容的显示方式</small></div>';
         if (isset ($_POST['submit'])) {
             $set_forum['farea'] = isset ($_POST['farea']) ? 1 : 0;
             $set_forum['upfp'] = isset ($_POST['upfp']) ? 1 : 0;
@@ -39,7 +39,7 @@ switch ($act) {
             elseif ($set_forum['farea_h'] > 9)
                 $set_forum['farea_h'] = 9;
             db_query("UPDATE `users` SET `set_forum` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_forum), $user_id));
-            echo '<div class="rmenu">Настройки сохранены</div>';
+            echo '<div class="rmenu">设置已保存</div>';
         }
         if (isset ($_GET['reset']) || empty ($set_forum)) {
             $set_forum = array();
@@ -50,44 +50,44 @@ switch ($act) {
             $set_forum['postclip'] = 1;
             $set_forum['postcut'] = 2;
             db_query("UPDATE `users` SET `set_forum` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_forum), $user_id));
-            echo '<div class="rmenu">Установлены настройки по умолчанию</div>';
+            echo '<div class="rmenu">已恢复默认设置</div>';
         }
-        echo '<form action="my_set.php?act=forum" method="post"><div class="menu"><p><h3>Основные настройки</h3>';
-        echo '<input name="upfp" type="checkbox" value="1" ' . ($set_forum['upfp'] ? 'checked="checked"' : '') . ' />&nbsp;Обратная сортировка<br/>';
-        echo '</p><p><h3>Ввод сообщения</h3>';
-        echo '<input type="text" name="farea_w" size="2" maxlength="2" value="' . $set_forum['farea_w'] . '"/> Ширина формы (10-80)<br />';
-        echo '<input type="text" name="farea_h" size="2" maxlength="1" value="' . $set_forum['farea_h'] . '"/> Высота формы (1-9)<br />';
-        echo '<input name="farea" type="checkbox" value="1" ' . ($set_forum['farea'] ? 'checked="checked"' : '') . ' />&nbsp;Включить поле ввода<br/>';
-        echo '</p><p><h3>Закреплять 1-й пост</h3>';
-        echo '<input type="radio" value="2" name="postclip" ' . ($set_forum['postclip'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;всегда<br />';
-        echo '<input type="radio" value="1" name="postclip" ' . ($set_forum['postclip'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;в непрочитанных<br />';
-        echo '<input type="radio" value="0" name="postclip" ' . (!$set_forum['postclip'] ? 'checked="checked"' : '') . '/>&nbsp;никогда';
-        echo '</p><p><h3>Обрезка постов</h3>';
-        echo '<input type="radio" value="1" name="postcut" ' . ($set_forum['postcut'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;500 символов<br />';
-        echo '<input type="radio" value="2" name="postcut" ' . ($set_forum['postcut'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;1000 символов<br />';
-        echo '<input type="radio" value="3" name="postcut" ' . ($set_forum['postcut'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;3000 символов<br />';
-        echo '<input type="radio" value="0" name="postcut" ' . (!$set_forum['postcut'] ? 'checked="checked"' : '') . '/>&nbsp;не обрезать<br />';
-        echo '</p><p><input type="submit" name="submit" value="Сохранить"/></p></div></form>';
-        echo '<div class="phdr"><a href="my_set.php?act=forum&amp;reset">Сброс настроек</a></div>';
-        echo '<p><a href="../forum">В форум</a><br /><a href="../index.php?act=cab">В кабинет</a></p>';
+        echo '<form action="my_set.php?act=forum" method="post"><div class="menu"><p><h3>基本设置</h3>';
+        echo '<input name="upfp" type="checkbox" value="1" ' . ($set_forum['upfp'] ? 'checked="checked"' : '') . ' />&nbsp;倒序排列<br/>';
+        echo '</p><p><h3>消息输入</h3>';
+        echo '<input type="text" name="farea_w" size="2" maxlength="2" value="' . $set_forum['farea_w'] . '"/> 输入框宽度（10-80）<br />';
+        echo '<input type="text" name="farea_h" size="2" maxlength="1" value="' . $set_forum['farea_h'] . '"/> 输入框高度（1-9）<br />';
+        echo '<input name="farea" type="checkbox" value="1" ' . ($set_forum['farea'] ? 'checked="checked"' : '') . ' />&nbsp;显示输入框<br/>';
+        echo '</p><p><h3>固定显示第一帖</h3>';
+        echo '<input type="radio" value="2" name="postclip" ' . ($set_forum['postclip'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;总是<br />';
+        echo '<input type="radio" value="1" name="postclip" ' . ($set_forum['postclip'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;仅在未读时<br />';
+        echo '<input type="radio" value="0" name="postclip" ' . (!$set_forum['postclip'] ? 'checked="checked"' : '') . '/>&nbsp;从不';
+        echo '</p><p><h3>帖子截断</h3>';
+        echo '<input type="radio" value="1" name="postcut" ' . ($set_forum['postcut'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;500 字符<br />';
+        echo '<input type="radio" value="2" name="postcut" ' . ($set_forum['postcut'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;1000 字符<br />';
+        echo '<input type="radio" value="3" name="postcut" ' . ($set_forum['postcut'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;3000 字符<br />';
+        echo '<input type="radio" value="0" name="postcut" ' . (!$set_forum['postcut'] ? 'checked="checked"' : '') . '/>&nbsp;不截断<br />';
+        echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
+        echo '<div class="phdr"><a href="my_set.php?act=forum&amp;reset">重置设置</a></div>';
+        echo '<p><a href="../forum">返回论坛</a><br /><a href="../index.php?act=cab">返回个人中心</a></p>';
         break;
 
     case 'chat' :
-        $mood = array("нейтральное", "бодрое", "прекрасное", "весёлое", "унылое", "ангельское", "агрессивное", "удивленное", "злое", "сердитое",
-        "сонное", "озлобленное", "скучающее", "оживлённое", "угрюмое", "размышляющее", "занятое", "нахальное", "холодное", "смущённое", "крутое",
-        "дьявольское", "сварливое", "счастливое", "горячее", "влюблённое", "невинное", "вдохновлённое", "одинокое", "скрытое", "задумчивое",
-        "психоделическое", "расслабленое", "грустное", "испуганное", "шокированное", "потрясенное", "хитрое", "усталое", "утомленное");
+        $mood = array("平静", "精神", "美好", "开心", "低落", "天使般", "好斗", "惊讶", "恼火", "生气",
+        "困倦", "愤恨", "无聊", "兴奋", "阴沉", "沉思", "忙碌", "嚣张", "冷淡", "害羞", "酷",
+        "邪恶", "暴躁", "幸福", "火热", "恋爱中", "无辜", "充满灵感", "孤独", "神秘", "若有所思",
+        "迷幻", "放松", "伤心", "害怕", "震惊", "惊呆", "狡猾", "疲惫", "劳累");
         $set_chat = array();
         $set_chat = $datauser['set_chat'] ? unserialize($datauser['set_chat']) : false;
-        echo '<div class="phdr"><b>Настройки Чата</b></div>';
-        echo '<div class="bmenu"><small>Индивидуальная настройка Чата</small></div>';
+        echo '<div class="phdr"><b>聊天室设置</b></div>';
+        echo '<div class="bmenu"><small>个人聊天室设置</small></div>';
         if (isset ($_POST['submit'])) {
             $set_chat['refresh'] = isset ($_POST['refresh']) ? intval($_POST['refresh']) : 20;
             $set_chat['chmes'] = isset ($_POST['chmes']) ? intval($_POST['chmes']) : 10;
             $set_chat['carea'] = isset ($_POST['carea']) ? 1 : 0;
             $set_chat['carea_w'] = isset ($_POST['carea_w']) ? intval($_POST['carea_w']) : 20;
             $set_chat['carea_h'] = isset ($_POST['carea_h']) ? intval($_POST['carea_h']) : 2;
-            $set_chat['mood'] = (isset ($_POST['mood']) && in_array(trim($_POST['mood']), $mood)) ? trim($_POST['mood']) : 'нейтральное';
+            $set_chat['mood'] = (isset ($_POST['mood']) && in_array(trim($_POST['mood']), $mood)) ? trim($_POST['mood']) : '平静';
             $mood_adm = isset ($_POST['mood_adm']) ? check(mb_substr(trim($_POST['mood_adm']), 0, 30)) : '';
             if ($set_chat['refresh'] < 10)
                 $set_chat['refresh'] = 10;
@@ -108,7 +108,7 @@ switch ($act) {
             if ($rights >= 7 && !empty ($mood_adm))
                 $set_chat['mood'] = $mood_adm;
             db_query("UPDATE `users` SET `set_chat` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_chat), $user_id));
-            echo '<div class="rmenu">Настройки сохранены</div>';
+            echo '<div class="rmenu">设置已保存</div>';
         }
         if (isset ($_GET['reset']) || empty ($set_chat)) {
             $set_chat = array();
@@ -117,36 +117,36 @@ switch ($act) {
             $set_chat['carea'] = 0;
             $set_chat['carea_w'] = 20;
             $set_chat['carea_h'] = 2;
-            $set_chat['mood'] = 'нейтральное';
+            $set_chat['mood'] = '平静';
             db_query("UPDATE `users` SET `set_chat` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_chat), $user_id));
-            echo '<div class="rmenu">Установлены настройки по умолчанию</div>';
+            echo '<div class="rmenu">已恢复默认设置</div>';
         }
-        echo '<form action="my_set.php?act=chat" method="post"><div class="menu"><p><h3>Основные настройки</h3>';
-        echo '<input type="text" name="refresh" size="2" maxlength="2" value="' . $set_chat['refresh'] . '"/> Обновление (10-99 сек.)<br />';
-        echo '<input type="text" name="chmess" size="2" maxlength="2" value="' . $set_chat['chmes'] . '"/> Постов на странице (5-40)<br />';
-        echo '</p><p><h3>Ввод сообщения</h3>';
-        echo '<input type="text" name="carea_w" size="2" maxlength="2" value="' . $set_chat['carea_w'] . '"/> Ширина формы (10-80)<br />';
-        echo '<input type="text" name="carea_h" size="2" maxlength="1" value="' . $set_chat['carea_h'] . '"/> Высота формы (1-9)<br />';
-        echo '<input name="carea" type="checkbox" value="1" ' . ($set_chat['carea'] ? 'checked="checked"' : '') . ' />&nbsp;Включить поле ввода<br />';
-        echo '</p><p><h3>Ваше настроение</h3>';
+        echo '<form action="my_set.php?act=chat" method="post"><div class="menu"><p><h3>基本设置</h3>';
+        echo '<input type="text" name="refresh" size="2" maxlength="2" value="' . $set_chat['refresh'] . '"/> 刷新间隔（10-99 秒）<br />';
+        echo '<input type="text" name="chmess" size="2" maxlength="2" value="' . $set_chat['chmes'] . '"/> 每页消息数（5-40）<br />';
+        echo '</p><p><h3>消息输入</h3>';
+        echo '<input type="text" name="carea_w" size="2" maxlength="2" value="' . $set_chat['carea_w'] . '"/> 输入框宽度（10-80）<br />';
+        echo '<input type="text" name="carea_h" size="2" maxlength="1" value="' . $set_chat['carea_h'] . '"/> 输入框高度（1-9）<br />';
+        echo '<input name="carea" type="checkbox" value="1" ' . ($set_chat['carea'] ? 'checked="checked"' : '') . ' />&nbsp;显示输入框<br />';
+        echo '</p><p><h3>您的心情</h3>';
         echo '';
-        echo 'Выберите настроение:<br/><select name="mood">';
+        echo '选择心情：<br/><select name="mood">';
         foreach ($mood as $val) {
             echo '<option' . ($set_chat['mood'] == $val ? ' selected="selected">' : '>') . $val . '</option>';
         }
         echo '</select><br/>';
         if ($rights >= 7)
-            echo 'Или укажите свое:<br/><input type="text" name="mood_adm" value="' . (in_array($set_chat['mood'], $mood) ? '' : $set_chat['mood']) . '"/><br/>';
-        echo '</p><p><input type="submit" name="submit" value="Сохранить"/></p></div></form>';
-        echo '<div class="phdr"><a href="my_set.php?act=chat&amp;reset">Сброс настроек</a></div>';
-        echo '<p><a href="../chat">В чат</a><br /><a href="../index.php?act=cab">В кабинет</a></p>';
+            echo '或者自己填写：<br/><input type="text" name="mood_adm" value="' . (in_array($set_chat['mood'], $mood) ? '' : $set_chat['mood']) . '"/><br/>';
+        echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
+        echo '<div class="phdr"><a href="my_set.php?act=chat&amp;reset">重置设置</a></div>';
+        echo '<p><a href="../chat">返回聊天室</a><br /><a href="../index.php?act=cab">返回个人中心</a></p>';
         break;
 
     default :
         $set_user = array();
         $set_user = $datauser['set_user'] ? unserialize($datauser['set_user']) : false;
-        echo '<div class="phdr"><b>Общие настройки</b></div>';
-        echo '<div class="bmenu"><small>Данные настройки влияют на весь сайт и все его модули</small></div>';
+        echo '<div class="phdr"><b>常规设置</b></div>';
+        echo '<div class="bmenu"><small>这些设置影响整个网站及其所有模块</small></div>';
         if (isset ($_POST['submit'])) {
             $set_user['sdvig'] = isset ($_POST['sdvig']) ? intval($_POST['sdvig']) : 0;
             $set_user['avatar'] = isset ($_POST['avatar']) ? 1 : 0;
@@ -177,7 +177,7 @@ switch ($act) {
             if (!in_array($set_user['skin'], $arr))
                 $set_user['skin'] = 'default';
             db_query("UPDATE `users` SET `set_user` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_user), $user_id));
-            echo '<div class="rmenu">Настройки сохранены</div>';
+            echo '<div class="rmenu">设置已保存</div>';
         }
         if (isset ($_GET['reset']) || empty ($set_user)) {
             $set_user = array();
@@ -193,23 +193,23 @@ switch ($act) {
             $set_user['kmess'] = 10;
             $set_user['skin'] = 'default';
             db_query("UPDATE `users` SET `set_user` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_user), $user_id));
-            echo '<div class="rmenu">Установлены настройки по умолчанию</div>';
+            echo '<div class="rmenu">已恢复默认设置</div>';
         }
-        echo '<form action="my_set.php" method="post" ><div class="menu"><p><h3>Настройка часов</h3>';
-        echo '<input type="text" name="sdvig" size="2" maxlength="2" value="' . $set_user['sdvig'] . '"/> Сдвиг времени (+-12)<br />';
-        echo '<span style="font-weight:bold; background-color:#CCC">' . date("H:i", $realtime + $set_user['sdvig'] * 3600) . '</span> Системное время';
-        echo '</p><p><h3>Функции системы</h3>';
-        echo '<input name="avatar" type="checkbox" value="1" ' . ($set_user['avatar'] ? 'checked="checked"' : '') . ' />&nbsp;Аватары<br/>';
-        echo '<input name="smileys" type="checkbox" value="1" ' . ($set_user['smileys'] ? 'checked="checked"' : '') . ' />&nbsp;Смайлы<br/>';
-        echo '<input name="translit" type="checkbox" value="1" ' . ($set_user['translit'] ? 'checked="checked"' : '') . ' />&nbsp;Транслит<br/>';
-        echo '<input name="digest" type="checkbox" value="1" ' . ($set_user['digest'] ? 'checked="checked"' : '') . ' />&nbsp;Дайджест';
-        echo '</p><p><h3>Внешний вид</h3>';
-        echo '<input type="text" name="kmess" size="2" maxlength="2" value="' . $set_user['kmess'] . '"/> Строк на страницу (5-99)<br />';
-        echo '<input name="quick_go" type="checkbox" value="1" ' . ($set_user['quick_go'] ? 'checked="checked"' : '') . ' />&nbsp;Меню быстрого перехода<br />';
-        echo '<input name="gzip" type="checkbox" value="1" ' . ($set_user['gzip'] ? 'checked="checked"' : '') . ' />&nbsp;Коэффициент сжатия<br />';
-        echo '<input name="online" type="checkbox" value="1" ' . ($set_user['online'] ? 'checked="checked"' : '') . ' />&nbsp;Время в Online<br />';
-        echo '<input name="movings" type="checkbox" value="1" ' . ($set_user['movings'] ? 'checked="checked"' : '') . ' />&nbsp;Счетчик переходов';
-        echo '</p><p><h3>Тема оформления</h3><select name="skin">';
+        echo '<form action="my_set.php" method="post" ><div class="menu"><p><h3>时钟设置</h3>';
+        echo '<input type="text" name="sdvig" size="2" maxlength="2" value="' . $set_user['sdvig'] . '"/> 时差（±12）<br />';
+        echo '<span style="font-weight:bold; background-color:#CCC">' . date("H:i", $realtime + $set_user['sdvig'] * 3600) . '</span> 系统时间';
+        echo '</p><p><h3>系统功能</h3>';
+        echo '<input name="avatar" type="checkbox" value="1" ' . ($set_user['avatar'] ? 'checked="checked"' : '') . ' />&nbsp;头像<br/>';
+        echo '<input name="smileys" type="checkbox" value="1" ' . ($set_user['smileys'] ? 'checked="checked"' : '') . ' />&nbsp;表情<br/>';
+        echo '<input name="translit" type="checkbox" value="1" ' . ($set_user['translit'] ? 'checked="checked"' : '') . ' />&nbsp;转写<br/>';
+        echo '<input name="digest" type="checkbox" value="1" ' . ($set_user['digest'] ? 'checked="checked"' : '') . ' />&nbsp;动态摘要';
+        echo '</p><p><h3>外观</h3>';
+        echo '<input type="text" name="kmess" size="2" maxlength="2" value="' . $set_user['kmess'] . '"/> 每页行数（5-99）<br />';
+        echo '<input name="quick_go" type="checkbox" value="1" ' . ($set_user['quick_go'] ? 'checked="checked"' : '') . ' />&nbsp;快速跳转菜单<br />';
+        echo '<input name="gzip" type="checkbox" value="1" ' . ($set_user['gzip'] ? 'checked="checked"' : '') . ' />&nbsp;压缩率<br />';
+        echo '<input name="online" type="checkbox" value="1" ' . ($set_user['online'] ? 'checked="checked"' : '') . ' />&nbsp;时间 Online<br />';
+        echo '<input name="movings" type="checkbox" value="1" ' . ($set_user['movings'] ? 'checked="checked"' : '') . ' />&nbsp;访问计数';
+        echo '</p><p><h3>界面主题</h3><select name="skin">';
         $dir = opendir('../theme');
         while ($skindef = readdir($dir)) {
             if (($skindef != '.') && ($skindef != '..') && ($skindef != '.svn')) {
@@ -219,9 +219,9 @@ switch ($act) {
         }
         closedir($dir);
         echo '</select>';
-        echo '</p><p><input type="submit" name="submit" value="Сохранить"/></p></div></form>';
-        echo '<div class="phdr"><a href="my_set.php?reset">Сброс настроек</a></div>';
-        echo '<p><a href="../index.php?act=cab">В кабинет</a></p>';
+        echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
+        echo '<div class="phdr"><a href="my_set.php?reset">重置设置</a></div>';
+        echo '<p><a href="../index.php?act=cab">返回个人中心</a></p>';
 }
 
 require_once ('../incfiles/end.php');

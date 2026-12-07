@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights == 5 || $rights >= 6) {
     if ($_GET['id'] == "") {
-        echo "Ошибка<br/><a href='index.php?'>В библиотеку</a><br/>";
+        echo "错误<br/><a href='index.php?'>返回文库</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -12,14 +12,14 @@ if ($rights == 5 || $rights >= 6) {
     $typ = db_query("select * from `lib` where id=?", array ($id));
     $ms = $typ->fetch();
     if ($id != 0 && $ms['type'] != "cat") {
-        echo "Ошибка<br/><a href='index.php?'>В библиотеку</a><br/>";
+        echo "错误<br/><a href='index.php?'>返回文库</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
     if ($ms['ip'] == 0) {
         if (isset ($_POST['submit'])) {
             if (empty ($_POST['name'])) {
-                echo "Вы не ввели название!<br/><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                echo "您没有输入标题！<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -30,18 +30,18 @@ if ($rights == 5 || $rights >= 6) {
             if ($fname != "") {
                 if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
                     echo
-                    "В названии файла <b>$fname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='index.php?act=load&amp;id="
-                    . $id . "'>Повторить</a><br/>";
+                    "文件名 <b>$fname</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='index.php?act=load&amp;id="
+                    . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
-                    echo "Попытка отправить файл запрещенного типа.<br/><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                    echo "试图上传禁止的文件类型。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ($ftip != "txt") {
-                    echo "Это не текст .txt .<br/><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                    echo "这不是文本文件。txt .<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -59,7 +59,7 @@ if ($rights == 5 || $rights >= 6) {
                         $txt = iconv("KOI8-R", "UTF-8", $txt);
                     }
                     else {
-                        echo "Файл в неизвестной кодировке!<br /><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                        echo "文件编码无法识别！<br /><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                         require_once ('../incfiles/end.php');
                         exit;
                     }
@@ -82,10 +82,10 @@ if ($rights == 5 || $rights >= 6) {
 							`moder`='1'", array ($id, $realtime, $name, $anons, $login, $txt, $ipl, $agn));
                     unlink("temp/$ch");
                     $cid = $db->lastInsertId();
-                    echo "Статья добавлена<br/><a href='index.php?id=" . $cid . "'>К статье</a><br/>";
+                    echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>返回文章</a><br/>";
                 }
                 else {
-                    echo "Ошибка при загрузке<br/><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                    echo "上传时出错<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -100,18 +100,18 @@ if ($rights == 5 || $rights >= 6) {
                 $ftip = strtolower(format($tmp_name));
                 if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
                     echo
-                    "В названии файла <b>$fname</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='index.php?act=load&amp;id="
-                    . $id . "'>Повторить</a><br/>";
+                    "文件名 <b>$fname</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='index.php?act=load&amp;id="
+                    . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $tmp_name)) or ($fname == ".htaccess")) {
-                    echo "Попытка отправить файл запрещенного типа.<br/><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                    echo "试图上传禁止的文件类型。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if ($ftip != "txt") {
-                    echo "Это не текст .txt .<br/><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                    echo "这不是文本文件。txt .<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -127,7 +127,7 @@ if ($rights == 5 || $rights >= 6) {
                         fclose($fid);
                     }
                     if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                        echo 'Файл загружен!<br/>';
+                        echo '文件已上传！<br/>';
                         $txt = file_get_contents("temp/$tmp_name");
                         if (mb_check_encoding($txt, 'windows-1251')) {
                             $txt = iconv("windows-1251", "UTF-8", $txt);
@@ -140,7 +140,7 @@ if ($rights == 5 || $rights >= 6) {
                             $txt = $txt;
                         }
                         else {
-                            echo "Файл в неизвестной кодировке!<br /><a href='index.php?act=load&amp;id=" . $id . "'>Повторить</a><br/>";
+                            echo "文件编码无法识别！<br /><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                             require_once ('../incfiles/end.php');
                             exit;
                         }
@@ -175,24 +175,24 @@ if ($rights == 5 || $rights >= 6) {
 								)", array ($id, $realtime, $name, $anons, $txt, $login, $ipl, $agn));
                         unlink("temp/$tmp_name");
                         $cid = $db->lastInsertId();
-                        echo "Статья добавлена<br/><a href='index.php?id=" . $cid . "'>К статье</a><br/>";
+                        echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>返回文章</a><br/>";
                     }
                     else {
-                        echo 'Ошибка при загрузке файла<br/>';
+                        echo '上传文件时出错<br/>';
                     }
                 }
             }
         }
         else {
-            echo "Выгрузка статьи<br/>(Поддерживаются кодировки Win-1251, KOI8-R, UTF-8)<br/><form action='index.php?act=load&amp;id=" . $id .
-            "' method='post' enctype='multipart/form-data'>Название статьи (max 50)<br/><input type='text' name='name'/><br/>Анонс (max 100)<br/><input type='text' name='anons'/><br/>Выберите текстовый файл( .txt):<br/><input type='file' name='fail'/><hr/>Для Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
-<a href='op:fileselect'>Выбрать файл</a>
+            echo "上传文章<br/>(支持的编码 Win-1251, KOI8-R, UTF-8)<br/><form action='index.php?act=load&amp;id=" . $id .
+            "' method='post' enctype='multipart/form-data'>文章标题 (max 50)<br/><input type='text' name='name'/><br/>摘要 (max 100)<br/><input type='text' name='anons'/><br/>选择文本文件（.txt）：<br/><input type='file' name='fail'/><hr/>对于 Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
+<a href='op:fileselect'>选择文件</a>
 <hr/><input type='submit' name='submit' value='Ok!'/><br/></form><a href ='index.php?id="
-            . $id . "'>Назад</a><br/>";
+            . $id . "'>返回</a><br/>";
         }
     }
     else {
-        echo "Ваще то эта категория не для статей,а для других категорий<br/>";
+        echo "这个分类不是用来放文章的，而是用来放子分类的<br/>";
     }
 }
 else {

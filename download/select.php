@@ -9,30 +9,30 @@ if (!empty ($_GET['cat'])) {
     if ($rights == 4 || $rights >= 6) {
         echo
         "<form action='?act=upl' method='post' enctype='multipart/form-data'>
-         Выберите файл(max $flsz кб.):<br/>
+         选择文件（最大 $flsz KB）：<br/>
          <input type='file' name='fail'/><br/>
-         Скриншот:<br/>
+         截图：<br/>
          <input type='file' name='screens'/><hr/>
-Для Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
-<a href='op:fileselect'>Выбрать файл</a>
+对于 Opera Mini:<br/><input name='fail1' value =''/>&nbsp;<br/>
+<a href='op:fileselect'>选择文件</a>
 <br/><input name='screens1' value =''/>&nbsp;<br/>
-<a href='op:fileselect'>Выбрать рисунок</a><hr/>
-Описание:<br/>
+<a href='op:fileselect'>选择图片</a><hr/>
+描述：<br/>
        <textarea name='opis'></textarea><br/>
-         Сохранить как(без расширения):<br/>
+         另存为（不含扩展名）：<br/>
          <input type='text' name='newname'/><br/>
 <input type='hidden' name='cat' value='"
         . $cat . "'/>
-         <input type='submit' value='Загрузить'/><br/>
+         <input type='submit' value='上传'/><br/>
          </form>";
     }
     else {
-        echo "Нет доступа!<br/>";
+        echo "无权访问！<br/>";
     }
-    echo "&#187;<a href='?cat=" . $cat . "'>Вернуться</a><br/>";
+    echo "&#187;<a href='?cat=" . $cat . "'>返回</a><br/>";
 }
 else {
-    echo "Ошибка:не выбрана категория<br/>";
+    echo "错误：未选择分类<br/>";
 }
 
 ?>

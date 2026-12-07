@@ -4,12 +4,12 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
 if ($_GET['id'] == "") {
-    echo "Не выбран файл<br/><a href='?'>К категориям</a><br/>";
+    echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 if (!$set['mod_down_comm'] || $rights < 7) {
-    echo '<p>Комментарии закрыты<br/><a href="index.php">К загрузкам</a></p>';
+    echo '<p>评论已关闭<br/><a href="index.php">返回下载区</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -17,9 +17,9 @@ $mess = db_query("select * from `download` where type='komm' and refid=? order b
 $countm = $mess->rowCount();
 $fayl = db_query("select * from `download` where type='file' and id=?", array ($id));
 $fayl1 = $fayl->fetch();
-echo "Комментируем файл <font color=''>$fayl1[name]</font><br/>";
+echo "评论文件 <font color=''>$fayl1[name]</font><br/>";
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
-    echo "<a href='?act=addkomm&amp;id=" . $id . "'>Написать</a><br/>";
+    echo "<a href='?act=addkomm&amp;id=" . $id . "'>发表</a><br/>";
 }
 if (empty ($_GET['page'])) {
     $page = 1;
@@ -102,7 +102,7 @@ while ($mass = $mess->fetch()) {
         }
         echo "$tekst<br/>";
         if ($rights == 4 || $rights >= 6) {
-            echo "$mass[ip] - $mass[soft]<br/><a href='index.php?act=delmes&amp;id=" . $mass['id'] . "'>(Удалить)</a><br/>";
+            echo "$mass[ip] - $mass[soft]<br/><a href='index.php?act=delmes&amp;id=" . $mass['id'] . "'>（删除）</a><br/>";
         }
         echo "</div>";
     }
@@ -111,7 +111,7 @@ while ($mass = $mess->fetch()) {
 if ($countm > $kmess) {
     echo "<hr/>";
     $ba = ceil($countm / $kmess);
-    echo "Страницы:<br/>";
+    echo "页码：<br/>";
     $asd = $start - ($kmess);
     $asd2 = $start + ($kmess * 2);
 
@@ -160,10 +160,10 @@ if ($countm > $kmess) {
     if ($countm > $start + $kmess) {
         echo ' <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
-    echo "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='id' value='" . $id .
-    "'/><input type='hidden' name='act' value='komm'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='id' value='" . $id .
+    "'/><input type='hidden' name='act' value='komm'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
 }
-echo "<br/>Всего комментариев: $countm";
-echo '<br/><a href="?act=view&amp;file=' . $id . '">К файлу</a><br/>';
+echo "<br/>评论总数： $countm";
+echo '<br/><a href="?act=view&amp;file=' . $id . '">返回文件</a><br/>';
 
 ?>

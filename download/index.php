@@ -3,7 +3,7 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'load';
-$textl = 'Загрузки';
+$textl = '下载区';
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/mp3.php");
 $filesroot = "../download";
@@ -12,9 +12,9 @@ $loadroot = "$filesroot/files";
 
 $error = '';
 if (!$set['mod_down'] && $rights < 7)
-    $error = 'Загрузки закрыты';
+    $error = '下载区已关闭';
 elseif ($set['mod_down'] == 1 && !$user_id)
-    $error = 'Доступ к загрузкам открыт только <a href="../login.php">авторизованным</a> посетителям';
+    $error = '下载区仅对<a href="../login.php">已登录</a>用户开放';
 if ($error) {
     require_once ("../incfiles/head.php");
     echo '<div class="rmenu"><p>' . $error . '</p></div>';
@@ -31,18 +31,18 @@ if (in_array($act, $do
 else {
     require_once ("../incfiles/head.php");
     if (!$set['mod_down'])
-        echo '<p><font color="#FF0000"><b>Загруз-зона закрыта!</b></font></p>';
+        echo '<p><font color="#FF0000"><b>下载区已关闭！</b></font></p>';
     $old = $realtime - (3 * 24 * 3600);
-    echo '<p><a href="?act=new">Новые файлы</a> (' . db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old))->fetchColumn() . ')</p>';
+    echo '<p><a href="?act=new">最新文件</a> (' . db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old))->fetchColumn() . ')</p>';
     if (empty ($_GET['cat'])) {
-        echo '<div class="phdr">Загрузки</div>';
+        echo '<div class="phdr">下载区</div>';
     }
     else {
         $cat = intval($_GET['cat']);
         $req = db_query("SELECT * FROM `download` WHERE `type` = 'cat' AND `id` = ? LIMIT 1", array ($cat));
         $res = $req->fetch();
         if ($req->rowCount() == 0 || !is_dir($res['adres'] . '/' . $res['name'])) {
-            echo '<p>ОШИБКА!<br />Каталог не существует<br /><a href="index.php">Назад</a></p>';
+            echo '<p>错误！<br />目录不存在<br /><a href="index.php">返回</a></p>';
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -56,7 +56,7 @@ else {
         }
         krsort($tree);
         $cdir = array_pop($tree);
-        echo '<div class="phdr"><a href="index.php">Загрузки</a> | ';
+        echo '<div class="phdr"><a href="index.php">下载区</a> | ';
         foreach ($tree as $value) {
             echo $value . ' | ';
         }
@@ -128,43 +128,43 @@ else {
         }
     }
     else {
-        echo '<div class="menu"><p>В данной категории нет файлов</p></div>';
+        echo '<div class="menu"><p>该分类下没有文件</p></div>';
     }
     echo '<div class="phdr">';
     if ($totalcat > 0)
-        echo 'Папок: ' . $totalcat;
+        echo '文件夹： ' . $totalcat;
     echo '&nbsp;&nbsp;&nbsp;';
     if ($totalfile > 0)
-        echo 'Файлов: ' . $totalfile;
+        echo '文件： ' . $totalfile;
     echo '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('index.php?cat=' . $cat . '&amp;', $start, $total, $kmess) . '</p>';
-        echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+        echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
     }
     if ($rights == 4 || $rights >= 6) {
         echo '<p><div class="func">';
-        echo '<a href="?act=makdir&amp;cat=' . $cat . '">Создать папку</a><br/>';
+        echo '<a href="?act=makdir&amp;cat=' . $cat . '">新建文件夹</a><br/>';
         if (!empty ($_GET['cat'])) {
             $delcat = db_query("select * from `download` where type = 'cat' and refid = ?", array ($cat));
             $delcat1 = $delcat->rowCount();
             if ($delcat1 == 0) {
-                echo "<a href='?act=delcat&amp;cat=" . $cat . "'>Удалить каталог</a><br/>";
+                echo "<a href='?act=delcat&amp;cat=" . $cat . "'>删除目录</a><br/>";
             }
-            echo "<a href='?act=ren&amp;cat=" . $cat . "'>Переименовать каталог</a><br/>";
-            echo "<a href='?act=select&amp;cat=" . $cat . "'>Выгрузить файл</a><br/>";
-            echo "<a href='?act=import&amp;cat=" . $cat . "'>Импорт файла</a><br/>";
+            echo "<a href='?act=ren&amp;cat=" . $cat . "'>重命名目录</a><br/>";
+            echo "<a href='?act=select&amp;cat=" . $cat . "'>上传文件</a><br/>";
+            echo "<a href='?act=import&amp;cat=" . $cat . "'>导入文件</a><br/>";
         }
-        echo '<a href="?act=refresh">Обновить</a>';
+        echo '<a href="?act=refresh">刷新</a>';
         echo '</div></p>';
     }
     if (!empty ($cat))
-        echo '<p><a href="index.php">В загрузки</a></p>';
-    echo "<a href='?act=preview'>Размеры изображений</a><br/>";
+        echo '<p><a href="index.php">返回下载区</a></p>';
+    echo "<a href='?act=preview'>图片尺寸</a><br/>";
     if (empty ($cat)) {
         echo "<form action='?act=search' method='post'>";
-        echo "Поиск файла: <br/><input type='text' name='srh' size='20' maxlength='20' title='Введите запрос' value=''/><br/>";
+        echo "搜索文件： <br/><input type='text' name='srh' size='20' maxlength='20' title='输入关键词' value=''/><br/>";
 
-        echo "<input type='submit' title='Нажмите для поиска' value='Найти!'/></form><br/>";
+        echo "<input type='submit' title='点击搜索' value='查找！'/></form><br/>";
     }
 }
 

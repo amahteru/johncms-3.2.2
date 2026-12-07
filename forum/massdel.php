@@ -10,11 +10,11 @@ if ($rights == 3 || $rights >= 6) {
         foreach ($dc as $delid) {
             db_query("UPDATE `forum` SET  `close` = '1', `close_who` = ? WHERE `id`=?", array ($login, intval($delid)));
         }
-        echo "Отмеченные посты удалены<br/><a href='" . $prd . "'>Назад</a><br/>";
+        echo "所选帖子已删除<br/><a href='" . $prd . "'>返回</a><br/>";
     }
     else {
         if (empty ($_POST['delch'])) {
-            echo '<p>Вы ничего не выбрали для удаления<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a></p>';
+            echo '<p>您没有选择要删除的内容<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -23,7 +23,7 @@ if ($rights == 3 || $rights >= 6) {
         }
         $_SESSION['dc'] = $dc;
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
-        echo '<p>Вы уверены в удалении постов?<br/><a href="index.php?act=massdel&amp;yes">Да</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Нет</a></p>';
+        echo '<p>确定要删除这些帖子吗？<br/><a href="index.php?act=massdel&amp;yes">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
     }
 }
 

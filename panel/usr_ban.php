@@ -6,47 +6,47 @@ require_once ('../incfiles/ban.php');
 switch ($mod) {
     case 'amnesty' :
         if ($rights < 9) {
-            echo display_error('Амнистия доступна только для Супервизоров');
+            echo display_error('只有超级管理员才能执行特赦');
         }
         else {
-            echo '<div class="phdr"><b>Амнистия</b></div>';
+            echo '<div class="phdr"><b>特赦</b></div>';
             if (isset ($_POST['submit'])) {
                 $term = isset ($_POST['term']) && $_POST['term'] == 1 ? 1 : 0;
                 if ($term) {
                     db_query("TRUNCATE TABLE `cms_ban_users`");
-                    echo '<div class="gmenu"><p>Таблица Банов очищена.<br />Удалена вся история нарушений</p></div>';
+                    echo '<div class="gmenu"><p>封禁记录已清空。<br />已删除全部违规记录</p></div>';
                 }
                 else {
                     $req = db_query("SELECT * FROM `cms_ban_users` WHERE `ban_time` > ?", array ($realtime));
                     while ($res = $req->fetch()) {
                         $ban_left = $res['ban_time'] - $realtime;
                         if ($ban_left < 2592000) {
-                            db_query("UPDATE `cms_ban_users` SET `ban_time`=?, `ban_raz`='--Амнистия--' WHERE `id` = ?", array ($realtime, $res['id']));
+                            db_query("UPDATE `cms_ban_users` SET `ban_time`=?, `ban_raz`='--特赦--' WHERE `id` = ?", array ($realtime, $res['id']));
                         }
                     }
-                    echo '<div class="gmenu"><p>Разбанены все пользователи, которые имели активные Баны (кроме банов &quot;До отмены&quot;)</p></div>';
+                    echo '<div class="gmenu"><p>已解封所有处于封禁中的用户（&quot;直至解除&quot;类型除外）</p></div>';
                 }
             }
             else {
                 echo '<form action="index.php?act=usr_ban&amp;mod=amnesty" method="post"><div class="menu"><p>';
-                echo '<input type="radio" name="term" value="0" checked="checked" />&nbsp;Разбанить всех<br />';
-                echo '<input type="radio" name="term" value="1" />&nbsp;Очистить базу';
-                echo '</p><p><input type="submit" name="submit" value="Амнистия" />';
+                echo '<input type="radio" name="term" value="0" checked="checked" />&nbsp;全部解封<br />';
+                echo '<input type="radio" name="term" value="1" />&nbsp;清空记录';
+                echo '</p><p><input type="submit" name="submit" value="特赦" />';
                 echo '</p></div></form>';
-                echo '<div class="phdr"><small>&quot;Разбанить всех&quot; - прекращает действие всех активных Банов<br />';
-                echo '&quot;Очистить базу&quot; - прекращает действие всех банов и очищает всю историю нарушений</small></div>';
+                echo '<div class="phdr"><small>&quot;全部解封&quot; - 解除所有生效中的封禁<br />';
+                echo '&quot;清空记录&quot; - 解除所有封禁并清空全部违规记录</small></div>';
             }
-            echo '<p><a href="index.php?act=usr_ban">Бан панель</a><br /><a href="index.php">Админ панель</a></p>';
+            echo '<p><a href="index.php?act=usr_ban">封禁管理</a><br /><a href="index.php">管理面板</a></p>';
         }
         break;
 
     default :
-        echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | список нарушителей</div>';
-        echo '<div class="gmenu"><p><span class="gray">Сортировка:</span> ';
+        echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 违规者列表</div>';
+        echo '<div class="gmenu"><p><span class="gray">排序：</span> ';
         if (isset ($_GET['count']))
-            echo '<a href="index.php?act=usr_ban">Срок</a> | Нарушения</p></div>';
+            echo '<a href="index.php?act=usr_ban">期限</a> | 违规</p></div>';
         else
-            echo 'Срок | <a href="index.php?act=usr_ban&amp;count">Нарушения</a></p></div>';
+            echo '期限 | <a href="index.php?act=usr_ban&amp;count">违规</a></p></div>';
         $sort = isset ($_GET['count']) ? 'bancount' : 'bantime';
         $req = db_query("SELECT `user_id` FROM `cms_ban_users` GROUP BY `user_id`");
         $total = $req->rowCount();
@@ -63,14 +63,14 @@ switch ($mod) {
             }
         }
         else {
-            echo '<div class="menu"><p>Список пуст</p></div>';
+            echo '<div class="menu"><p>列表为空</p></div>';
         }
-        echo '<div class="phdr">Всего: ' . $total . '</div>';
+        echo '<div class="phdr">共计： ' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('index.php?act=usr_ban&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php?act=usr_ban" method="post"><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+            echo '<p><form action="index.php?act=usr_ban" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
         }
-        echo '<p>' . ($rights == 9 && $total ? '<a href="index.php?act=usr_ban&amp;mod=amnesty">Амнистия</a><br />' : '') . '<a href="index.php">Админ панель</a></p>';
+        echo '<p>' . ($rights == 9 && $total ? '<a href="index.php?act=usr_ban&amp;mod=amnesty">特赦</a><br />' : '') . '<a href="index.php">管理面板</a></p>';
 }
 
 require_once ("../incfiles/end.php");

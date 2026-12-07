@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights >= 6) {
     if ($_GET['id'] == "") {
-        echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -12,7 +12,7 @@ if ($rights >= 6) {
     $typ = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $typ->fetch();
     if (($ms['type'] ?? null) != "ft") {
-        echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -22,8 +22,8 @@ if ($rights >= 6) {
         header("location: index.php?id=$ms[refid]");
     }
     else {
-        echo "Редактирование подписи<br/><form action='index.php?act=edf&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] .
-        "'/><br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>Назад</a><br/>";
+        echo "编辑说明<br/><form action='index.php?act=edf&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] .
+        "'/><br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
     }
 }
 else {

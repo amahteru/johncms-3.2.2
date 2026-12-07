@@ -3,17 +3,17 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'guest';
-$textl = 'Гостевая';
+$textl = '留言板';
 require_once("../incfiles/core.php");
 require_once('../incfiles/head.php');
 
 if (isset($_SESSION['ga']) && $rights < 1)
     unset($_SESSION['ga']);
 
-$textl = isset($_SESSION['ga']) ? 'Админ-Клуб' : 'Гостевая';
+$textl = isset($_SESSION['ga']) ? '管理俱乐部' : '留言板';
 
 if (!$set['mod_guest'] && $rights < 7) {
-    echo '<div class="rmenu"><p>Гостевая закрыта</p></div>';
+    echo '<div class="rmenu"><p>留言板已关闭</p></div>';
     require_once('../incfiles/end.php');
     exit;
 }
@@ -24,15 +24,15 @@ switch ($act) {
                 db_query("DELETE FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
                 header("Location: guest.php");
             } else {
-                echo '<p>Вы действительно хотите удалить пост?<br/>';
-                echo '<a href="guest.php?act=delpost&amp;id=' . $id . '&amp;yes">Удалить</a> | <a href="guest.php">Отмена</a></p>';
+                echo '<p>确定要删除这条留言吗？<br/>';
+                echo '<a href="guest.php?act=delpost&amp;id=' . $id . '&amp;yes">删除</a> | <a href="guest.php">取消</a></p>';
             }
         }
         break;
 
     case "trans":
         include("../pages/trans.$ras_pages");
-        echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a><br/>';
+        echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
         break;
 
     case 'say':
@@ -47,13 +47,13 @@ switch ($act) {
         $error = array ();
         $flood = false;
         if (!$user_id && empty($_POST['name']))
-            $error[] = 'Вы не ввели имя';
+            $error[] = '您没有输入用户名';
         if (empty($_POST['msg']))
-            $error[] = 'Вы не ввели сообщение';
+            $error[] = '您没有输入消息';
         if (!empty($ban['1']) || !empty($ban['13']))
-            $error[] = 'Вы не можете писать в Гостевой';
+            $error[] = '您不能在留言板发言';
         if (!$user_id && (empty($code) || mb_strlen($code) < 4 || $code != $_SESSION['code']))
-            $error[] = 'Проверочный код введен неверно';
+            $error[] = '验证码错误';
         unset($_SESSION['code']);
         if ($user_id) {
             $flood = antiflood();
@@ -65,7 +65,7 @@ switch ($act) {
             }
         }
         if ($flood)
-            $error = 'Вы не можете так часто добавлять сообщения<br />Пожалуйста, подождите ' . $flood . ' сек.';
+            $error = '您发言过于频繁<br />请稍候 ' . $flood . ' 秒。';
         if (!$error) {
             $req = db_query("SELECT * FROM `guest` WHERE `user_id` = ? ORDER BY `time` DESC", array ($user_id));
             $res = $req->fetch();
@@ -89,7 +89,7 @@ switch ($act) {
             }
             header("location: guest.php");
         } else {
-            echo display_error($error, '<a href="guest.php">Назад</a>');
+            echo display_error($error, '<a href="guest.php">返回</a>');
         }
         break;
 
@@ -107,12 +107,12 @@ switch ($act) {
                 $ps = db_query("select * from `guest` where id=?", array ($id));
                 $ps1 = $ps->fetch();
                 if (!empty($ps1['otvet'])) {
-                    echo "<br /><b>Внимание!<br />На этот пост уже ответили.</b><br/><br/>";
+                    echo "<br /><b>注意！<br />这条留言已经回复过了。</b><br/><br/>";
                 }
                 $text = htmlentities($ps1['text'] ?? '', ENT_QUOTES, 'UTF-8');
                 $otv = htmlentities($ps1['otvet'] ?? '', ENT_QUOTES, 'UTF-8');
-                echo "Пост в гостевой:<br /><b>" . ($ps1['name'] ?? '') . ":</b> $text&quot;<br/><br/><form action='guest.php?act=otvet&amp;id=" . $id .
-                    "' method='post'>Ответ:<br/><textarea rows='3' name='otv'>$otv</textarea><br/><input type='submit' name='submit' value='Ok!'/><br/></form><a href='guest.php?'>В гостевую</a><br/>";
+                echo "留言：<br /><b>" . ($ps1['name'] ?? '') . ":</b> $text&quot;<br/><br/><form action='guest.php?act=otvet&amp;id=" . $id .
+                    "' method='post'>回复：<br/><textarea rows='3' name='otv'>$otv</textarea><br/><input type='submit' name='submit' value='Ok!'/><br/></form><a href='guest.php?'>返回留言板</a><br/>";
             }
         }
         break;
@@ -135,13 +135,13 @@ switch ($act) {
                 $req = db_query("SELECT * FROM `guest` WHERE `id` = ? LIMIT 1", array ($id));
                 $res = $req->fetch();
                 $text = htmlentities($res['text'] ?? '', ENT_QUOTES, 'UTF-8');
-                echo '<div class="phdr"><b>Гостевая</b>: редактируем пост</div>';
+                echo '<div class="phdr"><b>留言板</b>: 编辑留言</div>';
                 echo '<div class="rmenu"><form action="guest.php?act=edit&amp;id=' . $id . '" method="post">
                 <textarea rows="3" name="msg">' . $text .
                     '</textarea><br/>
-                <input type="submit" name="submit" value="Отправить"/></form></div>';
-                echo '<div class="phdr"><a href="index.php?act=trans">Транслит</a> | <a href="../str/smile.php">Смайлы</a></div>';
-                echo '<p><a href="guest.php">Назад</a></p>';
+                <input type="submit" name="submit" value="发送"/></form></div>';
+                echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+                echo '<p><a href="guest.php">返回</a></p>';
             }
         }
         break;
@@ -154,28 +154,28 @@ switch ($act) {
                 switch ($cl) {
                     case '1':
                         db_query("DELETE FROM `guest` WHERE `adm`=? AND `time` < ?", array ($adm, $realtime - 86400));
-                        echo '<p>Удалены все сообщения, старше 1 дня.</p><p><a href="guest.php">Вернуться</a></p>';
+                        echo '<p>已删除 1 天以前的所有留言。</p><p><a href="guest.php">返回</a></p>';
                         break;
 
                     case '2':
                         db_query("DELETE FROM `guest` WHERE `adm`=?", array ($adm));
-                        echo '<p>Удалены все сообщения.</p><p><a href="guest.php">Вернуться</a></p>';
+                        echo '<p>已删除所有留言。</p><p><a href="guest.php">返回</a></p>';
                         break;
                         default :
                         db_query("DELETE FROM `guest` WHERE `adm`=? AND `time`<=?", array ($adm, $realtime - 604800));
-                        echo '<p>Все сообщения, старше 1 недели удалены из Гостевой.</p><p><a href="guest.php">В Гостевую</a></p>';
+                        echo '<p>已从留言板删除 1 周以前的所有留言。</p><p><a href="guest.php">返回留言板</a></p>';
                 }
                 db_query("OPTIMIZE TABLE `guest`");
             } else {
-                echo '<p><b>Очистка сообщений</b></p>';
-                echo '<u>Что чистим?</u>';
+                echo '<p><b>清理留言</b></p>';
+                echo '<u>清理哪些？</u>';
                 echo '<form id="clean" method="post" action="guest.php?act=clean">';
-                echo '<input type="radio" name="cl" value="0" checked="checked" />Старше 1 недели<br />';
-                echo '<input type="radio" name="cl" value="1" />Старше 1 дня<br />';
-                echo '<input type="radio" name="cl" value="2" />Очищаем все<br />';
-                echo '<input type="submit" name="submit" value="Очистить" />';
+                echo '<input type="radio" name="cl" value="0" checked="checked" />一周以前<br />';
+                echo '<input type="radio" name="cl" value="1" />1 天以前<br />';
+                echo '<input type="radio" name="cl" value="2" />全部清理<br />';
+                echo '<input type="submit" name="submit" value="清空" />';
                 echo '</form>';
-                echo '<p><a href="guest.php">Отмена</a></p>';
+                echo '<p><a href="guest.php">取消</a></p>';
             }
         }
         break;
@@ -184,31 +184,31 @@ switch ($act) {
         if ($rights >= 1) {
             if (($_GET['do'] ?? null) == 'set') {
                 $_SESSION['ga'] = 1;
-                $textl = 'Админ-Клуб';
+                $textl = '管理俱乐部';
             } else {
                 unset($_SESSION['ga']);
-                $textl = 'Гостевая';
+                $textl = '留言板';
             }
         }
 
     default:
         if (!$set['mod_guest'])
-            echo '<p><span class="red"><b>Гостевая закрыта!</b></span></p>';
-        echo '<div class="phdr"><b>Гостевая</b></div>';
+            echo '<p><span class="red"><b>留言板已关闭！</b></span></p>';
+        echo '<div class="phdr"><b>留言板</b></div>';
         if (($user_id || $set['mod_guest'] == 2) && empty($ban['1']) && empty($ban['13'])) {
             echo '<div class="gmenu"><form action="guest.php?act=say" method="post">';
             if (!$user_id)
-                echo "Имя(max. 25):<br/><input type='text' name='name' maxlength='25'/><br/>";
-            echo 'Сообщение(max. 500):<br/><textarea cols="20" rows="2" name="msg"></textarea><br/>';
+                echo "名字(max. 25):<br/><input type='text' name='name' maxlength='25'/><br/>";
+            echo '内容(max. 500):<br/><textarea cols="20" rows="2" name="msg"></textarea><br/>';
             if (!empty($set_user['translit']))
-                echo '<input type="checkbox" name="msgtrans" value="1" /> Транслит сообщения<br/>';
+                echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
             if (!$user_id) {
-                echo '<img src="../captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />';
-                echo '<input type="text" size="5" maxlength="5"  name="code"/>&nbsp;введите код<br />';
+                echo '<img src="../captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />';
+                echo '<input type="text" size="5" maxlength="5"  name="code"/>&nbsp;输入验证码<br />';
             }
-            echo "<input type='submit' title='Нажмите для отправки' name='submit' value='Отправить'/></form></div>";
+            echo "<input type='submit' title='点击发送' name='submit' value='发送'/></form></div>";
         } else {
-            echo '<div class="rmenu">Писать могут только <a href="../login.php">авторизованные</a> посетители</div>';
+            echo '<div class="rmenu">只有以下用户可以发言： <a href="../login.php">已登录</a> 用户</div>';
         }
         if (isset($_SESSION['ga']) && (empty($login) || $rights >= "1")) {
             $req = db_query("SELECT COUNT(*) FROM `guest` WHERE `adm`='1'");
@@ -218,7 +218,7 @@ switch ($act) {
         $colmes = $req->fetchColumn();
         if ($colmes > 0) {
             if (isset($_SESSION['ga']) && (empty($login) || $rights >= "1")) {
-                echo '<div class="rmenu"><b>АДМИН-КЛУБ</b></div>';
+                echo '<div class="rmenu"><b>管理俱乐部</b></div>';
                 $req = db_query("SELECT `guest`.*, `guest`.`id` AS `gid`, `users`.`rights`, `users`.`lastdate`, `users`.`sex`, `users`.`status`, `users`.`datereg`, `users`.`id`
                 FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`adm`='1' ORDER BY `time` DESC LIMIT " . $start . "," . $kmess);
             } else {
@@ -245,7 +245,7 @@ switch ($act) {
                 }
                 if ($res['edit_count']) {
                     $dizm = date("d.m /H:i", $res['edit_time'] + $set_user['sdvig'] * 3600);
-                    $post .= '<br /><span class="gray"><small>Изм. <b>' . $res['edit_who'] . '</b> (' . $dizm . ') <b>[' . $res['edit_count'] . ']</b></small></span>';
+                    $post .= '<br /><span class="gray"><small>改 <b>' . $res['edit_who'] . '</b> (' . $dizm . ') <b>[' . $res['edit_count'] . ']</b></small></span>';
                 }
                 if (!empty($res['otvet'])) {
                     $otvet = checkout($res['otvet'], 1, 1);
@@ -255,26 +255,26 @@ switch ($act) {
                         $otvet = smileys($otvet, 1);
                     $post .= '<div class="reply"><b>' . $res['admin'] . '</b>: (' . $vr1 . ')<br/>' . $otvet . '</div>';
                 }
-                $subtext = '<a href="guest.php?act=otvet&amp;id=' . $res['gid'] . '">Ответить</a>' . ($rights >= 6 && $rights >= $res['rights'] ? ' | <a href="guest.php?act=edit&amp;id=' . $res['gid'] .
-                    '">Изменить</a> | <a href="guest.php?act=delpost&amp;id=' . $res['gid'] . '">Удалить</a>' : '');
+                $subtext = '<a href="guest.php?act=otvet&amp;id=' . $res['gid'] . '">回复</a>' . ($rights >= 6 && $rights >= $res['rights'] ? ' | <a href="guest.php?act=edit&amp;id=' . $res['gid'] .
+                    '">修改</a> | <a href="guest.php?act=delpost&amp;id=' . $res['gid'] . '">删除</a>' : '');
                 echo show_user($res, 1, ($rights >= 6 && $rights >= $res['rights'] ? 1 : 0), $text, $post, ($rights >= 6 ? $subtext : ''));
                 echo '</div>';
                 ++$i;
             }
-            echo '<div class="phdr">Всего сообщений: ' . $colmes . '</div>';
+            echo '<div class="phdr">消息总数： ' . $colmes . '</div>';
             if ($colmes > $kmess) {
                 echo '<p>' . pagenav('guest.php?', $start, $colmes, $kmess) . '</p>';
-                echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+                echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
             }
             echo '<p><div class="func">';
             if ($rights >= 7)
-                echo '<a href="guest.php?act=clean">Чистка истории</a><br />';
+                echo '<a href="guest.php?act=clean">清理历史</a><br />';
             echo '</div></p>';
         } else {
-            echo '<p>В Гостевой сообщений нет.</p>';
+            echo '<p>留言板还没有留言。</p>';
         }
         if ($rights >= 1)
-            echo (isset($_SESSION['ga']) ? '<p><a href="guest.php?act=ga"><b>Гостевая &gt;&gt;</b></a></p>' : '<p><a href="guest.php?act=ga&amp;do=set"><b>Админ-Клуб &gt;&gt;</b></a></p>');
+            echo (isset($_SESSION['ga']) ? '<p><a href="guest.php?act=ga"><b>留言板 &gt;&gt;</b></a></p>' : '<p><a href="guest.php?act=ga&amp;do=set"><b>管理俱乐部 &gt;&gt;</b></a></p>');
         break;
 }
 

@@ -2,7 +2,7 @@
 
 define('_IN_JOHNCMS', 1);
 $headmod = 'karma';
-$textl = 'Карма юзера';
+$textl = '用户声望';
 require_once('../incfiles/core.php');
 require_once('../incfiles/head.php');
 if ($set_karma['on'] && $user_id) {
@@ -12,26 +12,26 @@ if ($set_karma['on'] && $user_id) {
                 $error = array ();
                 $req = db_query("SELECT `ip`, `name`, `karma`, `plus_minus`, `rights` FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
                 if (!$req->rowCount() || $id == $user_id)
-                    $error[] = 'Пользователь не найден';
+                    $error[] = '用户不存在';
                 if (!$error) {
                     $res = $req->fetch();
                     if ($res['rights'] && $set_karma['adm'])
-                        $error[] = 'За администрацию голосовать запрещено';
+                        $error[] = '禁止给管理人员投票';
                     if ($res['ip'] == $datauser['ip'])
-                        $error[] = 'Накрутка кармы запрещена';
+                        $error[] = '禁止刷声望';
                     if ($datauser['total_on_site'] < $set_karma['karma_time'] || $datauser['postforum'] < $set_karma['forum'])
-                        $error[] = 'В голосовании могут принимать участие только пользователи, пробывшие на сайте не менее '
-                            . ($set_karma['time'] ? ($set_karma['karma_time'] / 3600) . ' час.' : ($set_karma['karma_time'] / 86400) . ' дн.') . ' и набравших на форуме ' . $set_karma['forum'] . ' пост.';
+                        $error[] = '只有满足以下条件的用户才能投票：在站时间不少于 '
+                            . ($set_karma['time'] ? ($set_karma['karma_time'] / 3600) . ' 小时' : ($set_karma['karma_time'] / 86400) . ' 天') . ' 且论坛发帖数达到 ' . $set_karma['forum'] . ' 帖。';
                     $count = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `user_id` = ? AND `karma_user` = ? AND `time` > ?", array ($user_id, $id, $realtime - 86400))->fetchColumn();
                     if ($count)
-                        $error[] = 'За пользователя можно отдавать голос раз в 24 часа';
+                        $error[] = '每 24 小时只能给同一用户投一次票';
                     $sum = db_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = ? AND `time` >= ?", array ($user_id, $datauser['karma_time']))->fetchColumn();
                     if (($set_karma['karma_points'] - $sum) <= 0)
-                        $error[] = 'Лимит голосов на сегодня исчерпан. Голоса будут начислены '
-                            . date('d.m.y в H:i:s', ($datauser['karma_time'] + 86400));
+                        $error[] = '今天的票数已用完。票数将在以下时间恢复： '
+                            . date('d.m.y 在 H:i:s', ($datauser['karma_time'] + 86400));
                 }
                 if ($error) {
-                    $error[] = '<a href="anketa.php?id=' . $id . '">Вернуться</a>';
+                    $error[] = '<a href="anketa.php?id=' . $id . '">返回</a>';
                     echo display_error($error);
                 } else {
                     if (isset($_POST['submit'])) {
@@ -52,21 +52,21 @@ if ($set_karma['on'] && $user_id) {
                         }
                         $plus_minus = $plm[0] . '|' . $plm[1];
                         db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
-                        echo '<div class="gmenu">Выполнено!<br /><a href="anketa.php?id=' . $id . '">Продолжить</a></div>';
+                        echo '<div class="gmenu">完成！<br /><a href="anketa.php?id=' . $id . '">继续</a></div>';
                     } else {
-                        echo '<div class="phdr"><b>Отдаем голос за ' . $res['name'] . '</b></div><form action="karma.php?act=user&amp;id=' . $id
-                            . '" method="post"><div class="gmenu"><b>Тип голоса:</b><br />
-                            <input name="type" type="radio" value="1" checked="checked"/> Положительный<br /><input name="type" type="radio" value="0"/> Отрицательный<br /><b>Количество голосов:</b><br /><select size="1" name="points">';
+                        echo '<div class="phdr"><b>投票给 ' . $res['name'] . '</b></div><form action="karma.php?act=user&amp;id=' . $id
+                            . '" method="post"><div class="gmenu"><b>投票类型：</b><br />
+                            <input name="type" type="radio" value="1" checked="checked"/> 好评<br /><input name="type" type="radio" value="0"/> 差评<br /><b>票数：</b><br /><select size="1" name="points">';
                         for ($i = 1; $i < ($set_karma['karma_points'] - $sum + 1); $i++) {
                             echo '<option value="' . $i . '">' . $i . '</option>';
                         }
                         echo
-                            '</select><b><br />Комментарий:</b><br /><input name="text" type="text" value=""/><br /><small>максимум 500 символов</small><p><input type="submit" name="submit" value="Голосовать"/></p></div></form><div class="list2"><a href="anketa.php?id='
-                            . $id . '">Анкета пользователя</a></div>';
+                            '</select><b><br />评语：</b><br /><input name="text" type="text" value=""/><br /><small>最多 500 个字符</small><p><input type="submit" name="submit" value="投票"/></p></div></form><div class="list2"><a href="anketa.php?id='
+                            . $id . '">用户资料</a></div>';
                     }
                 }
             } else {
-                echo display_error('Вам запрещено отдавать голоса за пользователей<br /><a href="anketa.php?id=' . $id . '">Вернуться</a>');
+                echo display_error('您被禁止给用户投票<br /><a href="anketa.php?id=' . $id . '">返回</a>');
             }
             break;
 
@@ -91,8 +91,8 @@ if ($set_karma['on'] && $user_id) {
                         db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
                         header('Location: karma.php?id=' . $id . '&type=' . $type);
                     } else {
-                        echo '<p>Вы действительно хотите удалить отзыв?<br/>';
-                        echo '<a href="karma.php?act=delete&amp;id=' . $id . '&amp;del='.$del.'&amp;type=' . $type . '&amp;yes">Удалить</a> | <a href="karma.php?id=' . $id . '&amp;type=' . $type . '">Отмена</a></p>';
+                        echo '<p>确定要删除这条评价吗？<br/>';
+                        echo '<a href="karma.php?act=delete&amp;id=' . $id . '&amp;del='.$del.'&amp;type=' . $type . '&amp;yes">删除</a> | <a href="karma.php?id=' . $id . '&amp;type=' . $type . '">取消</a></p>';
                     }
                 }
             }
@@ -105,15 +105,15 @@ if ($set_karma['on'] && $user_id) {
                     db_query("UPDATE `users` SET `karma`='0', `plus_minus`='0|0' WHERE `id` = ? LIMIT 1", array ($id));
                     header('Location: karma.php?id=' . $id);
                 } else {
-                    echo '<p>Вы действительно хотите удалить все отзывы о пользователи?<br/>';
-                    echo '<a href="karma.php?act=clean&amp;id=' . $id . '&amp;yes">Удалить</a> | <a href="karma.php?id='
-                        . $id . '">Отмена</a></p>';
+                    echo '<p>确定要删除该用户的所有评价吗？<br/>';
+                    echo '<a href="karma.php?act=clean&amp;id=' . $id . '&amp;yes">删除</a> | <a href="karma.php?id='
+                        . $id . '">取消</a></p>';
                 }
             }
             break;
 
         case 'new':
-            echo '<div class="phdr"><b>Новые отзывы</b></div>';
+            echo '<div class="phdr"><b>最新评价</b></div>';
             $total = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user` = ? AND `time` > " . ($realtime - 86400), array ($user_id))->fetchColumn();
             if ($total) {
                 $req = db_query("SELECT * FROM `karma_users` WHERE `karma_user`=? AND `time` > " . ($realtime - 86400) . " ORDER BY `time` DESC LIMIT " . $start . ", " . $kmess, array ($user_id));
@@ -128,21 +128,21 @@ if ($set_karma['on'] && $user_id) {
                     ++$i;
                 }
             } else {
-                echo '<div class="menu">Список пуст</div>';
+                echo '<div class="menu">列表为空</div>';
             }
-            echo '<div class="phdr">Новых отзывов: ' . $total . '</div>';
+            echo '<div class="phdr">新评价： ' . $total . '</div>';
             if ($total > $kmess) {
                 echo '<p>' . pagenav('karma.php?act=new&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="karma.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+                echo '<p><form action="karma.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
             }
-            echo '<div class="list2"><a href="anketa.php?">Моя анкета</a></div>';
+            echo '<div class="list2"><a href="anketa.php?">我的资料</a></div>';
             break;
 
         default:
             if ($id && $id != $user_id) {
                 $req = db_query("SELECT `name`, `karma`, `plus_minus` FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
                 if (!$req->rowCount()) {
-                    echo display_error('Пользователь не найден');
+                    echo display_error('用户不存在');
                     require_once('../incfiles/end.php');
                     exit;
                 }
@@ -157,20 +157,20 @@ if ($set_karma['on'] && $user_id) {
             $sql = '';
             switch ($type) {
                 case 2:
-                    echo '<a href="karma.php?id=' . $id . '&amp;type=0">Все</a> | <a href="karma.php?id=' . $id . '&amp;type=1">Положительные</a> | Отрицательные';
+                    echo '<a href="karma.php?id=' . $id . '&amp;type=0">全部</a> | <a href="karma.php?id=' . $id . '&amp;type=1">好评</a> | 差评';
                     $sql = ' AND `type` = 0';
                     break;
 
                 case 1:
-                    echo '<a href="karma.php?id=' . $id . '&amp;type=0">Все</a> | Положительные | <a href="karma.php?id=' . $id . '&amp;type=2">Отрицательные</a>';
+                    echo '<a href="karma.php?id=' . $id . '&amp;type=0">全部</a> | 好评 | <a href="karma.php?id=' . $id . '&amp;type=2">差评</a>';
                     $sql = ' AND `type` = 1';
                     break;
 
                 default:
-                    echo 'Все | <a href="karma.php?id=' . $id . '&amp;type=1">Положительные</a> | <a href="karma.php?id=' . $id . '&amp;type=2">Отрицательные</a>';
+                    echo '全部 | <a href="karma.php?id=' . $id . '&amp;type=1">好评</a> | <a href="karma.php?id=' . $id . '&amp;type=2">差评</a>';
                     $type = 0;
             }
-            echo '</p><div class="phdr"><b>Карма ' . $user['name'] . '</b> ' . $user['karma'] . ' (<span class="green">'
+            echo '</p><div class="phdr"><b>声望 ' . $user['name'] . '</b> ' . $user['karma'] . ' (<span class="green">'
                 . $exp[0] . '</span>/<span class="red">' . $exp[1] . '</span>)</div>';
             $total = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `karma_user`=? " . $sql, array ($id))->fetchColumn();
             if ($total) {
@@ -188,17 +188,17 @@ if ($set_karma['on'] && $user_id) {
                     ++$i;
                 }
             } else {
-                echo '<div class="menu">Список пуст</div>';
+                echo '<div class="menu">列表为空</div>';
             }
-            echo '<div class="phdr">Всего отзывов: ' . $total . '</div>';
+            echo '<div class="phdr">评价总数： ' . $total . '</div>';
             if ($total > $kmess) {
                 echo '<p>' . pagenav('karma.php?id=' . $id . '&amp;type=' . $type . '&amp;', $start, $total, $kmess) . '</p>';
                 echo '<p><form action="karma.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="hidden" name="type" value="' . $type
-                    . '"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+                    . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
             }
             if ($rights == 9)
-                echo '<div class="func"><a href="karma.php?id=' . $id . '&amp;act=clean">Сбросить карму</a></div>';
-            echo '<p><a href="anketa.php?id=' . $id . '">Анкета пользователя</a></p>';
+                echo '<div class="func"><a href="karma.php?id=' . $id . '&amp;act=clean">重置声望</a></div>';
+            echo '<p><a href="anketa.php?id=' . $id . '">用户资料</a></p>';
     }
 }
 

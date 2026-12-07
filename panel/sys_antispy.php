@@ -311,74 +311,74 @@ class scaner {
     }
 }
 
-echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Антишпион</div>';
+echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 反间谍</div>';
 $scaner = new scaner();
 
 switch ($mod) {
     case 'scan':
         $scaner->scan();
-        echo '<div class="bmenu">Сканирование по дистрибутиву</div>';
+        echo '<div class="bmenu">按安装包扫描</div>';
         if (count($scaner->bad_files)) {
-            echo '<div class="rmenu">Несоответствие дистрибутиву<br /><small>Внимание! Все файлы, перечисленные в списке необходимо удалить, так, как они представляют угрозу для безопасности Вашего сайта.</small></div>';
+            echo '<div class="rmenu">与安装包不符<br /><small>注意！列表中的所有文件都需要删除，它们会威胁您网站的安全。</small></div>';
             echo '<div class="menu">';
             foreach ($scaner->bad_files as $idx => $data) {
                 echo $data['file_path'] . '<br />';
             }
-            echo '</div><div class="rmenu">Всего файлов: ' . count($scaner->bad_files) .
-                '<br /><small>Если обнаруженные файлы относятся к дополнительным модулям, которые были устанавлены и Вы уверены в их надежности, можете игнорировать предупреждение.</small></div>';
+            echo '</div><div class="rmenu">文件总数： ' . count($scaner->bad_files) .
+                '<br /><small>如果这些文件属于您安装的附加模块，并且您确定它们可靠，可以忽略此警告。</small></div>';
         } else {
-            echo '<div class="gmenu"><h3>Отлично!</h3>Список файлов соот ветствует дистрибутиву</div>';
+            echo '<div class="gmenu"><h3>很好！</h3>文件列表与安装包一致</div>';
         }
-        echo '<div class="phdr"><a href="index.php?act=sys_antispy&amp;mod=scan">Пересканировать</a></div>';
+        echo '<div class="phdr"><a href="index.php?act=sys_antispy&amp;mod=scan">重新扫描</a></div>';
         break;
 
     case 'snapscan':
         $scaner->snapscan();
-        echo '<div class="bmenu">Сканирование по образу</div>';
+        echo '<div class="bmenu">按快照扫描</div>';
         if (count($scaner->track_files) == 0) {
-            echo '<p>Образ файлов еще не был создан.</p><p><a href="index.php?act=sys_antispy&amp;mod=snap">Создание образа</a></p>';
+            echo '<p>尚未创建文件快照。</p><p><a href="index.php?act=sys_antispy&amp;mod=snap">创建快照</a></p>';
         } else {
             if (count($scaner->bad_files)) {
-                echo '<div class="rmenu">Несоответствие образу<br /><small>Внимание!!! Вам необходимо обратить внимание на все файлы из данного списка. Они были добавлены, или модифицированы с момента создания образа.</small></div>';
+                echo '<div class="rmenu">与快照不符<br /><small>注意！！！请重点检查此列表中的所有文件。它们是在创建快照后新增或修改的。</small></div>';
                 echo '<div class="menu">';
                 foreach ($scaner->bad_files as $idx => $data) {
                     echo $data['file_path'] . '<br />';
                 }
-                echo '</div><div class="rmenu">Всего файлов: ' . count($scaner->bad_files) . '</div>';
+                echo '</div><div class="rmenu">文件总数： ' . count($scaner->bad_files) . '</div>';
             } else {
-                echo '<div class="gmenu">Отлично!<br />Все файлы соответствуют ранее сделанному образу.</div>';
+                echo '<div class="gmenu">很好！<br />所有文件都与之前的快照一致。</div>';
             }
-            echo '<div class="phdr"><a href="index.php?act=sys_antispy&amp;mod=snapscan">Пересканировать</a></div>';
+            echo '<div class="phdr"><a href="index.php?act=sys_antispy&amp;mod=snapscan">重新扫描</a></div>';
         }
         break;
 
     case 'snap':
         if (isset($_POST['submit'])) {
             $scaner->snap();
-            echo '<div class="gmenu"><p>Образ файлов успешно создан</p></div>';
-            echo '<div class="phdr"><a href="index.php?act=sys_antispy">Продолжить</a></div>';
+            echo '<div class="gmenu"><p>文件快照创建成功</p></div>';
+            echo '<div class="phdr"><a href="index.php?act=sys_antispy">继续</a></div>';
         } else {
-            echo '<div class="bmenu">Создание образа</div>';
+            echo '<div class="bmenu">创建快照</div>';
             echo
-                '<div class="rmenu"><b>ВНИМАНИЕ!!!</b><br />Перед продолжением, убедитесь, что все файлы, которые были выявлены в режиме сканирования "<a href="main.php?do=antispy&amp;act=scan">Дистрибутив</a>" и "<a href="main.php?do=antispy&amp;act=check">По образу</a>" надежны и не содержат несанкционированных модификаций.</div>';
-            echo '<div class="menu"><p>Данная процедура создает список всех скриптовых файлов Вашего сайта, вычисляет их контрольные суммы и заносит в базу, для последующего сравнения.</p>';
-            echo '<p><form action="index.php?act=sys_antispy&amp;mod=snap" method="post"><input type="submit" name="submit" value="Создать образ" /></form></p></div>';
-            echo '<div class="phdr"><a href="index.php?act=sys_antispy">Назад</a> (отмена)</div>';
+                '<div class="rmenu"><b>注意！！！</b><br />继续之前，请确认扫描模式下发现的所有文件 "<a href="main.php?do=antispy&amp;act=scan">安装包</a>" 和 "<a href="main.php?do=antispy&amp;act=check">按快照</a>" 可靠且没有被擅自修改。</div>';
+            echo '<div class="menu"><p>此操作会列出网站的所有脚本文件，计算校验和并存入数据库，供以后比对。</p>';
+            echo '<p><form action="index.php?act=sys_antispy&amp;mod=snap" method="post"><input type="submit" name="submit" value="创建快照" /></form></p></div>';
+            echo '<div class="phdr"><a href="index.php?act=sys_antispy">返回</a> （取消）</div>';
         }
         break;
 
     default:
-        echo '<div class="menu"><p><h3>Режим сканирования</h3><ul>';
-        echo '<li><a href="index.php?act=sys_antispy&amp;mod=scan">Дистрибутив</a><br />';
-        echo '<small>Выявление "лишних" файлов, тех, что не входят в оригинальный дистрибутив</small></li>';
-        echo '<li><a href="index.php?act=sys_antispy&amp;mod=snapscan">По образу</a><br />';
-        echo '<small>Сравнение списка и контрольных сумм файлов с заранее сделанным образом.<br />';
-        echo 'Позволяет выявить неизвестные файлы, и несанкционированные изменения.</small></li>';
-        echo '<li><a href="index.php?act=sys_antispy&amp;mod=snap">Создание образа</a><br />';
-        echo '<small>Делается "снимок" всех скриптовых файлов сайта, вычисляется их контрольные суммы и запоминается в базе</small></li>';
+        echo '<div class="menu"><p><h3>扫描模式</h3><ul>';
+        echo '<li><a href="index.php?act=sys_antispy&amp;mod=scan">安装包</a><br />';
+        echo '<small>找出 "多余的" 文件，即不属于原始安装包的文件</small></li>';
+        echo '<li><a href="index.php?act=sys_antispy&amp;mod=snapscan">按快照</a><br />';
+        echo '<small>将文件列表和校验和与之前的快照比对。<br />';
+        echo '可发现未知文件和未授权的修改。</small></li>';
+        echo '<li><a href="index.php?act=sys_antispy&amp;mod=snap">创建快照</a><br />';
+        echo '<small>为网站所有脚本文件创建 "快照" 计算校验和并存入数据库</small></li>';
         echo '</ul></p></div><div class="phdr">&nbsp;</div>';
 }
 
-echo '<p>' . ($mod ? '<a href="index.php?act=sys_antispy">Меню сканера</a><br />' : '') . '<a href="index.php">Админ панель</a></p>';
+echo '<p>' . ($mod ? '<a href="index.php?act=sys_antispy">扫描器菜单</a><br />' : '') . '<a href="index.php">管理面板</a></p>';
 
 ?>

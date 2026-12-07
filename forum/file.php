@@ -13,15 +13,15 @@ if ($id) {
             header('location: ./files/' . $res['filename']);
         }
         else {
-            $error = 'Файла не существует';
+            $error = '文件不存在';
         }
     }
     else {
-        $error = 'Файла не существует';
+        $error = '文件不存在';
     }
     if ($error) {
         require_once ("../incfiles/head.php");
-        echo '<p><b>ОШИБКА!</b><br/>' . $error . '<a href="index.php">В форум</a></p>';
+        echo '<p><b>错误！</b><br/>' . $error . '<a href="index.php">返回论坛</a></p>';
         require_once ("../incfiles/end.php");
         exit;
     }

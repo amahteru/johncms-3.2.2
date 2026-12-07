@@ -2,32 +2,32 @@
 
 define('_IN_JOHNCMS', 1);
 
-$textl = 'Регистрация';
+$textl = '注册';
 $rootpath = '';
 require_once('incfiles/core.php');
 require_once('incfiles/head.php');
 
 if (!empty($regban) || !$set['mod_reg']) {
-    echo '<p>Регистрация закрыта.</p>';
+    echo '<p>注册已关闭。</p>';
     require_once("incfiles/end.php");
     exit;
 }
-echo '<div class="phdr">Регистрация на сайте</div>';
+echo '<div class="phdr">注册新账号</div>';
 
 function regform() {
     echo '<form action="registration.php" method="post"><div class="gmenu"><p>';
-    echo '<b>Логин:</b><br/><input type="text" name="nick" maxlength="15" value="' . check($_POST['nick'] ?? '') . '" /><br />';
-    echo '<small>Мин. 2, макс. 15 символов.<br />Разрешены буквы Русского и Латинского алфавита,<br />цифры и знаки - = @ ! ? ~ _ ( ) [ ] . * (кроме нуля)</small></p>';
-    echo '<p><b>Пароль:</b><br/><input type="text" name="password" maxlength="20" /><br/>';
-    echo '<small>Мин. 3, макс. 10 символов.<br />Разрешены буквы Латинского алфавита и цифры.</small></p>';
-    echo '<p><b>Пол:</b><br/><select name="sex"><option value="?">-?-</option><option value="m">Муж.</option><option value="zh">Жен.</option></select></p></div>';
-    echo '<div class="menu"><p>Имя:<br/><input type="text" name="imname" maxlength="30" value="' . check($_POST['imname'] ?? '') . '" /><br />';
-    echo '<small>Макс. 30 символов.</small></p>';
-    echo '<p>О себе: <small>(макс. 500 символов)</small><br/><textarea rows="3" name="about">' . check($_POST['about'] ?? '') . '</textarea></p></div>';
-    echo '<div class="gmenu"><p>Если Вы не видите рисунок с кодом, включите поддержку графики в настройках браузера и обновите страницу.<br />';
-    echo '<img src="captcha.php?r=' . rand(1000, 9999) . '" alt="Проверочный код"/><br />';
-    echo 'Код с картинки:<br/><input type="text" size="5" maxlength="5"  name="kod"/></p></div>';
-    echo '<div class="bmenu"><input type="submit" name="submit" value="Регистрация"/></div></form>';
+    echo '<b>用户名：</b><br/><input type="text" name="nick" maxlength="15" value="' . check($_POST['nick'] ?? '') . '" /><br />';
+    echo '<small>最少 2 个，最多 15 个字符。<br />允许使用俄文和拉丁字母,<br />数字和符号 - = @ ! ? ~ _ ( ) [ ] . * （不含 0）</small></p>';
+    echo '<p><b>密码：</b><br/><input type="text" name="password" maxlength="20" /><br/>';
+    echo '<small>最少 3 个，最多 10 个字符。<br />允许使用拉丁字母和数字。</small></p>';
+    echo '<p><b>性别：</b><br/><select name="sex"><option value="?">-?-</option><option value="m">男</option><option value="zh">女</option></select></p></div>';
+    echo '<div class="menu"><p>名字：<br/><input type="text" name="imname" maxlength="30" value="' . check($_POST['imname'] ?? '') . '" /><br />';
+    echo '<small>最多 30 个字符。</small></p>';
+    echo '<p>个人简介： <small>（最多 500 个字符）</small><br/><textarea rows="3" name="about">' . check($_POST['about'] ?? '') . '</textarea></p></div>';
+    echo '<div class="gmenu"><p>如果看不到验证码图片，请在浏览器设置中开启图片显示并刷新页面。<br />';
+    echo '<img src="captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />';
+    echo '图片中的验证码：<br/><input type="text" size="5" maxlength="5"  name="kod"/></p></div>';
+    echo '<div class="bmenu"><input type="submit" name="submit" value="注册"/></div></form>';
 }
 
 if (isset($_POST['submit'])) {
@@ -40,24 +40,24 @@ if (isset($_POST['submit'])) {
     $reg_sex = isset($_POST['sex']) ? trim($_POST['sex']) : '';
     $error = false;
     if (empty($reg_nick))
-        $error = $error . 'Не введён логин!<br/>';
+        $error = $error . '没有输入用户名！<br/>';
     elseif (mb_strlen($reg_nick) < 2 || mb_strlen($reg_nick) > 15)
-        $error = $error . 'Недопустимая длина Логина<br />';
+        $error = $error . '用户名长度不符合要求<br />';
     if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", $lat_nick))
-        $error = $error . 'Недопустимые символы в Логине!<br/>';
+        $error = $error . '用户名含有非法字符！<br/>';
     if (empty($reg_pass))
-        $error = $error . 'Не введён пароль!<br/>';
+        $error = $error . '没有输入密码！<br/>';
     elseif (mb_strlen($reg_pass) < 3 || mb_strlen($reg_pass) > 10)
-        $error = $error . 'Недопустимая длина пароля<br />';
+        $error = $error . '密码长度不符合要求<br />';
     if (preg_match("/[^\da-zA-Z_]+/", $reg_pass))
-        $error = $error . 'Недопустимые символы в пароле!<br/>';
+        $error = $error . '密码含有非法字符！<br/>';
     if ($reg_sex == 'm' || $reg_sex == 'zh') { }
     else
-        $error = $error . 'Не указан пол!<br/>';
+        $error = $error . '没有选择性别！<br/>';
     if (empty($reg_kod) || mb_strlen($reg_kod) < 4)
-        $error = $error . 'Не введён проверочный код!<br/>';
+        $error = $error . '没有输入验证码！<br/>';
     elseif ($reg_kod != $_SESSION['code'])
-        $error = $error . 'Проверочный код неверен!<br/>';
+        $error = $error . '验证码错误！<br/>';
     unset($_SESSION['code']);
     if (empty($error)) {
         $pass = password_hash($reg_pass, PASSWORD_DEFAULT);
@@ -66,7 +66,7 @@ if (isset($_POST['submit'])) {
         $reg_sex = check(mb_substr($reg_sex, 0, 2));
         $req = db_query("select * from `users` where `name_lat`=?", array ($lat_nick));
         if ($req->rowCount() != 0) {
-            $error = 'Этот ник уже зарегистрирован!<br/>Выберите другой.<br/>';
+            $error = '该昵称已被注册！<br/>请换一个。<br/>';
         }
     }
     if (empty($error)) {
@@ -85,24 +85,24 @@ if (isset($_POST['submit'])) {
         `lastdate` = ?,
         `preg` = ?", array ($reg_nick, $lat_nick, $pass, $reg_name, $reg_about, $reg_sex, $ipl, $agn, $realtime, $realtime, $preg));
         $usid = $db->lastInsertId();
-        echo "Вы зарегистрированы!<br/>";
-        echo "Ваш id: " . $usid . "<br/>";
-        echo "Ваш логин: " . $reg_nick . "<br/>";
-        echo "Ваш Пароль: " . $reg_pass . "<br/>";
+        echo "注册成功！<br/>";
+        echo "您的 id: " . $usid . "<br/>";
+        echo "您的用户名： " . $reg_nick . "<br/>";
+        echo "您的密码： " . $reg_pass . "<br/>";
         if ($set['mod_reg'] == 1) {
-            echo 'Пожалуйста,ожидайте подтверждения Вашей регистрации администратором<br/>';
+            echo '请等待管理员审核您的注册<br/>';
         } else {
-            echo "<br /><a href='login.php'>ВХОД</a><br/><br/>";
+            echo "<br /><a href='login.php'>登录</a><br/><br/>";
         }
     } else {
-        echo '<div class="rmenu"><p><b>ОШИБКА!</b><br />' . $error . '</p></div>';
+        echo '<div class="rmenu"><p><b>错误！</b><br />' . $error . '</p></div>';
         regform();
     }
 }
 else {
     if ($set['mod_reg'] == 1) {
-        echo '<div class="rmenu"><p>Вы сможете получить авторизованный доступ к разделам сайта после подтверждения Вашей регистрации.<br />Подтверждение проводится 1-2 раза в сутки.</p>';
-        echo '<p>Просьба не регистрировать ники типа 111, ггг, uuuu и им подобные, они будут сразу же удалены.<br />Также будут удалены ВСЕ профили, которые регистрировались через Прокси серверы.</p></div>';
+        echo '<div class="rmenu"><p>注册审核通过后，您就可以访问网站的会员版块。<br />每天审核 1 到 2 次。</p>';
+        echo '<p>请不要注册 111、aaa、uuuu 之类的昵称，这类账号会被直接删除。<br />通过代理服务器注册的账号也会全部被删除。</p></div>';
     }
     regform();
 }

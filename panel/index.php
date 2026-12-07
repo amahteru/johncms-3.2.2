@@ -4,7 +4,7 @@
 define('_IN_JOHNCMS', 1);
 define('_IN_JOHNADM', 1);
 
-$textl = 'Админ панель';
+$textl = '管理面板';
 require_once ('../incfiles/core.php');
 
 if ($rights < 1) {
@@ -18,44 +18,44 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
     require_once ($act . '.php');
 }
 else {
-    echo '<div class="phdr"><b>Админ панель</b></div>';
-    echo '<div class="gmenu"><p><h3><img src="../images/users.png" width="16" height="16" class="left" />&nbsp;Пользователи</h3><ul>';
+    echo '<div class="phdr"><b>管理面板</b></div>';
+    echo '<div class="gmenu"><p><h3><img src="../images/users.png" width="16" height="16" class="left" />&nbsp;用户</h3><ul>';
     $regtotal = db_query("SELECT COUNT(*) FROM `users` WHERE `preg`='0'")->fetchColumn();
     if ($regtotal)
-        echo '<li><span class="red"><b><a href="index.php?act=usr_reg">На регистрации</a>&nbsp;(' . $regtotal . ')</b></span></li>';
-    echo '<li><a href="index.php?act=usr_adm">Администрация</a>&nbsp;(' . db_query("SELECT COUNT(*) FROM `users` WHERE `rights` >= '1'")->fetchColumn() . ')</li>';
-    echo '<li><a href="index.php?act=usr_list">Пользователи</a>&nbsp;(' . db_query("SELECT COUNT(*) FROM `users`")->fetchColumn() . ')</li>';
+        echo '<li><span class="red"><b><a href="index.php?act=usr_reg">待审核注册</a>&nbsp;(' . $regtotal . ')</b></span></li>';
+    echo '<li><a href="index.php?act=usr_adm">管理团队</a>&nbsp;(' . db_query("SELECT COUNT(*) FROM `users` WHERE `rights` >= '1'")->fetchColumn() . ')</li>';
+    echo '<li><a href="index.php?act=usr_list">用户</a>&nbsp;(' . db_query("SELECT COUNT(*) FROM `users`")->fetchColumn() . ')</li>';
     $bantotal = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `ban_time` > ?", array ($realtime))->fetchColumn();
-    echo '<li><a href="index.php?act=usr_ban">Бан-панель</a>&nbsp;(' . $bantotal . ')</li>';
-    echo '</ul></p><p><h3><img src="../images/search.png" width="16" height="16" class="left" />&nbsp;Поиск</h3><ul>';
-    echo '<li><a href="index.php?act=usr_search_nick">Поиск по Нику</a></li>';
-    echo '<li><a href="index.php?act=usr_search_ip">Поиск по IP</a></li>';
+    echo '<li><a href="index.php?act=usr_ban">封禁管理</a>&nbsp;(' . $bantotal . ')</li>';
+    echo '</ul></p><p><h3><img src="../images/search.png" width="16" height="16" class="left" />&nbsp;搜索</h3><ul>';
+    echo '<li><a href="index.php?act=usr_search_nick">按昵称搜索</a></li>';
+    echo '<li><a href="index.php?act=usr_search_ip">按 IP</a></li>';
     echo '</ul></p></div>';
     echo '<div class="menu">';
     if ($rights >= 7) {
-        echo '<p><h3><img src="../images/modules.png" width="16" height="16" class="left" />&nbsp;Модули</h3><ul>';
-        echo '<li><a href="index.php?act=mod_ads">Реклама</a></li>';
+        echo '<p><h3><img src="../images/modules.png" width="16" height="16" class="left" />&nbsp;模块</h3><ul>';
+        echo '<li><a href="index.php?act=mod_ads">广告</a></li>';
         if ($rights == 9)
-            echo '<li><a href="index.php?act=mod_counters">Счетчики</a></li>';
-        echo '<li><a href="index.php?act=mod_news">Новости</a></li>';
-        echo '<li><a href="index.php?act=mod_forum">Форум</a></li>';
-        echo '<li><a href="index.php?act=mod_chat">Чат</a></li>';
-        echo '<li><a href="index.php?act=mod_karma">Карма</a></li>';
+            echo '<li><a href="index.php?act=mod_counters">计数器</a></li>';
+        echo '<li><a href="index.php?act=mod_news">新闻</a></li>';
+        echo '<li><a href="index.php?act=mod_forum">论坛</a></li>';
+        echo '<li><a href="index.php?act=mod_chat">聊天室</a></li>';
+        echo '<li><a href="index.php?act=mod_karma">声望</a></li>';
         echo '</ul></p>';
     }
     echo '</div>';
     if ($rights >= 7) {
-        echo '<div class="bmenu"><p><h3><img src="../images/settings.png" width="16" height="16" class="left" />&nbsp;Система</h3><ul>';
+        echo '<div class="bmenu"><p><h3><img src="../images/settings.png" width="16" height="16" class="left" />&nbsp;系统</h3><ul>';
         if ($rights == 9)
-            echo '<li><a href="index.php?act=sys_set">Настройки сайта</a></li>';
-        echo '<li><a href="index.php?act=sys_smileys">Обновить смайлы</a></li>';
+            echo '<li><a href="index.php?act=sys_set">网站设置</a></li>';
+        echo '<li><a href="index.php?act=sys_smileys">更新表情</a></li>';
         echo '</ul></p>';
-        echo '<p><h3><img src="../images/admin.png" width="16" height="16" class="left" />&nbsp;Безопасность</h3><ul>';
-        echo '<li><a href="index.php?act=sys_flood">Антифлуд</a></li>';
-        echo '<li><a href="index.php?act=sys_access">Права доступа</a></li>';
-        echo '<li><a href="index.php?act=sys_antispy">Сканер антишпион</a></li>';
+        echo '<p><h3><img src="../images/admin.png" width="16" height="16" class="left" />&nbsp;安全</h3><ul>';
+        echo '<li><a href="index.php?act=sys_flood">防刷屏</a></li>';
+        echo '<li><a href="index.php?act=sys_access">访问权限</a></li>';
+        echo '<li><a href="index.php?act=sys_antispy">反间谍扫描</a></li>';
         if ($rights == 9)
-            echo '<li><a href="index.php?act=sys_ipban">Бан по IP</a></li>';
+            echo '<li><a href="index.php?act=sys_ipban">封禁按 IP</a></li>';
         echo '</ul></p></div>';
     }
 }

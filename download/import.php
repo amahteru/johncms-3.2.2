@@ -21,8 +21,8 @@ if ($rights == 4 || $rights >= 6) {
         $tipf = format($url);
         if (preg_match('/[^a-z0-9.()+_-]/i', $newn)) {
             echo
-            "В новом названии файла <b>$newn</b> присутствуют недопустимые символы<br/>Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br /><a href='?act=import&amp;cat="
-            . $cat . "'>Повторить</a><br/>";
+            "新文件名 <b>$newn</b> 含有非法字符<br/>只允许使用拉丁字母、数字和部分符号（.()+_-）<br /><a href='?act=import&amp;cat="
+            . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -31,28 +31,28 @@ if ($rights == 4 || $rights >= 6) {
         if (!$files) {
             if (copy($url, $import)) {
                 $ch = "$newn.$tipf";
-                echo "Файл успешно загружен<br/>";
+                echo "文件上传成功<br/>";
                 db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,'')", array ($cat, $loaddir, $realtime, $ch, $opis));
             }
             else {
-                echo "Загрузка файла не удалась!<br/>";
+                echo "文件上传失败！<br/>";
             }
         }
         else {
-            echo "Ошибка, файл с таким именем уже существует в данной директории<br/>";
+            echo "错误：该目录下已存在同名文件<br/>";
         }
     }
     else {
-        echo "Загрузка по http<br/>";
+        echo "通过以下地址导入： http<br/>";
         echo "<form action='?act=import&amp;cat=" . $cat . "' method='post'>";
         echo
-        "Введите URL:<br/><input type='text' name='url' value='http://'/> <br/>Описание: <br/><textarea name='opis'></textarea><br/>Сохранить как(без расширения): <br/><input type='text' name='newn'/><br/>";
-        echo "<input type='submit' name='submit' value='Загрузить'/></form><br/>";
+        "请输入 URL:<br/><input type='text' name='url' value='http://'/> <br/>描述： <br/><textarea name='opis'></textarea><br/>另存为（不含扩展名）： <br/><input type='text' name='newn'/><br/>";
+        echo "<input type='submit' name='submit' value='上传'/></form><br/>";
     }
 }
 else {
-    echo "Нет доступа!";
+    echo "无权访问！";
 }
-echo "&#187;<a href='?cat=" . $cat . "'>В папку</a><br/>";
+echo "&#187;<a href='?cat=" . $cat . "'>返回文件夹</a><br/>";
 
 ?>

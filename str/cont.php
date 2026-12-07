@@ -3,7 +3,7 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'contacts';
-$textl = 'Контакты';
+$textl = '联系人';
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
 if (!empty ($_SESSION['uid'])) {
@@ -13,15 +13,15 @@ if (!empty ($_SESSION['uid'])) {
     switch ($act) {
         case "trans" :
             include ("../pages/trans.$ras_pages");
-            echo '<p><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">Назад</a><br/>';
+            echo '<p><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
             break;
 
         case "add" :
-            echo "<form action='cont.php?act=edit&amp;add=1' method='post'>Введите ник<br/>";
+            echo "<form action='cont.php?act=edit&amp;add=1' method='post'>输入昵称<br/>";
             echo "<input type='text' name='nik' value='' /><br/>
- <input type='submit' value='Добавить' />
+ <input type='submit' value='添加' />
   </form>";
-            echo "<p><a href='?'>В список</a><br/>";
+            echo "<p><a href='?'>返回列表</a><br/>";
             break;
 
         case "edit" :
@@ -33,7 +33,7 @@ if (!empty ($_SESSION['uid'])) {
             }
             else {
                 if (empty ($_GET['id'])) {
-                    echo "Ошибка!<br/><a href='cont.php'>В контакты</a><br/>";
+                    echo "错误！<br/><a href='cont.php'>返回联系人</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
@@ -52,31 +52,31 @@ if (!empty ($_SESSION['uid'])) {
                 if ($adc1 == 0) {
                     if ($addc1 == 1) {
                         db_query("insert into `privat` values(0,'','',?,'','','','','0',?,?,'','')", array ($realtime, $login, $nik));
-                        echo "Контакт добавлен<br/>";
+                        echo "联系人已添加<br/>";
                     }
                     else {
-                        echo "Данный логин отсутствует в базе данных<br/>";
+                        echo "数据库中没有该用户名<br/>";
                     }
                 }
                 else {
-                    echo "Данный логин уже есть в Ваших контактах<br/>";
+                    echo "该用户名已在您的联系人中<br/>";
                 }
             }
             else {
                 if ($adc1 == 1) {
                     if ($addc1 == 1) {
                         db_query("delete from `privat` where me=? and cont=?", array ($login, $nik));
-                        echo "Контакт удалён<br/>";
+                        echo "联系人已删除<br/>";
                     }
                     else {
-                        echo "Данный логин отсутствует в базе данных<br/>";
+                        echo "数据库中没有该用户名<br/>";
                     }
                 }
                 else {
-                    echo "Этого логина нет в Ваших контактах<br/>";
+                    echo "该用户名不在您的联系人中<br/>";
                 }
             }
-            echo "<p><a href='?'>В контакты</a><br />";
+            echo "<p><a href='?'>返回联系人</a><br />";
             break;
 
         case "write" :
@@ -88,15 +88,15 @@ if (!empty ($_SESSION['uid'])) {
                 $ctim = $contime->fetch();
                 $dtime = date("d.m.Y / H:i", $ctim['time']);
                 echo "<form action='pradd.php?act=send' method='post' enctype='multipart/form-data'>
-	 Для: $adresat<br/>";
-                echo "Имя: $userr[imname]<br/>";
+	 收件人： $adresat<br/>";
+                echo "名字： $userr[imname]<br/>";
                 if ($userr['sex'] == "m") {
-                    echo "Парень<br/>";
+                    echo "男生<br/>";
                 }
                 if ($userr['sex'] == "zh") {
-                    echo "Девушка<br/>";
+                    echo "女生<br/>";
                 }
-                echo "Дата добавления: $dtime<br/>";
+                echo "添加日期： $dtime<br/>";
                 if (($userr['mailact'] ?? null) == 1) {
                     if (!empty ($userr['icq'])) {
                         echo 'ICQ:' . $userr['icq'] . ' <br/> ';
@@ -107,37 +107,37 @@ if (!empty ($_SESSION['uid'])) {
                             echo "$userr[mail]<br/>";
                         }
                         else {
-                            echo "скрыт<br/>";
+                            echo "已隐藏<br/>";
                         }
                     }
                 }
                 if (!empty ($userr['www']) && $userr['www'] !== "http://" && stristr($userr['www'], "http://")) {
-                    echo "Сайт: <a href='" . $userr['www'] . "'>" . $userr['www'] . "</a><br/>";
+                    echo "网站： <a href='" . $userr['www'] . "'>" . $userr['www'] . "</a><br/>";
                 }
 
                 echo "<input type='hidden' name='foruser' value='" . $adresat . "' />";
                 echo
-                " <br />Тема:<br />
+                " <br />主题：<br />
 <input type='text' name='tem' value='' />
 
-<br /> Cообщение:<br />
-        <textarea rows='5' name='msg'></textarea><br/>Прикрепить файл:<br />
+<br /> 内容：<br />
+        <textarea rows='5' name='msg'></textarea><br/>添加附件：<br />
          <input type='file' name='fail'/><hr/>
-Прикрепить файл(Opera Mini):<br/><input name='fail1' value =''/>&nbsp;<br/>
-<a href='op:fileselect'>Выбрать файл</a><hr/>
-        <input type='checkbox' name='msgtrans' value='1' /> Транслит сообщения
+添加附件（Opera Mini）：<br/><input name='fail1' value =''/>&nbsp;<br/>
+<a href='op:fileselect'>选择文件</a><hr/>
+        <input type='checkbox' name='msgtrans' value='1' /> 转写消息
       <br/>
-      <input type='submit' value='Отправить' />
+      <input type='submit' value='发送' />
   </form>";
-                echo "<p><a href='cont.php?act=trans'>Транслит</a><br /><a href='smile.php'>Смайлы</a><br /><a href='?'>В список</a><br />";
+                echo "<p><a href='cont.php?act=trans'>转写</a><br /><a href='smile.php'>表情</a><br /><a href='?'>返回列表</a><br />";
             }
             else {
-                echo '<p>Ошибка-не указан адресат<br/>';
+                echo '<p>错误：未指定收件人<br/>';
             }
             break;
 
         default :
-            echo '<div class="phdr">Контакты</div>';
+            echo '<div class="phdr">联系人</div>';
             $contacts = db_query("select * from `privat` where me=? and cont!=''", array ($login));
             $colcon = $contacts->rowCount();
             while ($mass = $contacts->fetch()) {
@@ -155,12 +155,12 @@ if (!empty ($_SESSION['uid'])) {
                 echo ' <a href="cont.php?act=edit&amp;id=' . $mass1['id'] . '">[X]</a></div>';
             }
 
-            echo '<p><a href="?act=add">Добавить контакт</a><br />';
+            echo '<p><a href="?act=add">添加联系人</a><br />';
             break;
     }
 }
 
-echo "<a href='../index.php?act=cab'>В кабинет</a></p>";
+echo "<a href='../index.php?act=cab'>返回个人中心</a></p>";
 require_once ("../incfiles/end.php");
 
 ?>

@@ -2,7 +2,7 @@
 
 define('_IN_JOHNCMS', 1);
 
-$textl = 'Новости ресурса';
+$textl = '站点新闻';
 $headmod = "news";
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
@@ -13,21 +13,21 @@ switch ($do
         ) {
         case 'add' :
             if ($rights >= 6) {
-                echo '<div class="phdr">Добавить новость</div>';
+                echo '<div class="phdr">添加新闻</div>';
                 $old = 20;
                 if ($datauser['lastpost'] > ($realtime - $old)) {
-                    echo '<p><b>Антифлуд!</b><br />Вы не можете так часто писать<br/>Порог ' . $old . ' секунд<br/><br/><a href="news.php">Назад</a></p>';
+                    echo '<p><b>防刷屏！</b><br />您发言过于频繁<br/>间隔 ' . $old . ' 秒<br/><br/><a href="news.php">返回</a></p>';
                     require_once ("../incfiles/end.php");
                     exit;
                 }
                 if (isset ($_POST['submit'])) {
                     if (empty ($_POST['name'])) {
-                        echo "Вы не ввели заголовок<br/><a href='news.php?act=new'>Повторить</a><br/>";
+                        echo "您没有输入标题<br/><a href='news.php?act=new'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
                     if (empty ($_POST['text'])) {
-                        echo "Вы не ввели текст<br/><a href='news.php?act=new'>Повторить</a><br/>";
+                        echo "您没有输入正文<br/><a href='news.php?act=new'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
@@ -66,15 +66,15 @@ switch ($do
                     }
                     db_query("insert into `news` values(0,?,?,?,?,?)", array ($realtime, $login, $name, $text, $rid));
                     db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
-                    echo "Новость добавлена.<p><a href='news.php'>Продолжить</a></p>";
+                    echo "新闻已添加。<p><a href='news.php'>继续</a></p>";
                 }
                 else {
                     echo '<form action="news.php?do=add" method="post">';
-                    echo '<div class="menu"><u>Заголовок</u><br/><input type="text" name="name"/></div>';
-                    echo '<div class="menu"><u>Текст</u><br/><textarea rows="4" name="text"></textarea></div>';
-                    echo '<div class="menu"><u>Раздел форума для обсуждения новости</u><br/>';
+                    echo '<div class="menu"><u>标题</u><br/><input type="text" name="name"/></div>';
+                    echo '<div class="menu"><u>正文</u><br/><textarea rows="4" name="text"></textarea></div>';
+                    echo '<div class="menu"><u>用于讨论新闻的论坛版块</u><br/>';
                     $fr = db_query("SELECT * FROM `forum` WHERE `type` = 'f'");
-                    echo '<input type="radio" name="pf" value="0" checked="checked" />Не обсуждать<br />';
+                    echo '<input type="radio" name="pf" value="0" checked="checked" />不讨论<br />';
                     while ($fr1 = $fr->fetch()) {
                         echo "<input type='radio' name='pf' value='" . $fr1['id'] . "'/>$fr1[text]<select name='rz[]'>";
                         $pr = db_query("select * from `forum` where type='r' and refid= ?", array ($fr1['id']));
@@ -83,7 +83,7 @@ switch ($do
                         }
                         echo '</select><br/>';
                     }
-                    echo '</div><div class="bmenu"><input type="submit" name="submit" value="Ok!"/></div></form><p><a href="news.php">К новостям</a></p>';
+                    echo '</div><div class="bmenu"><input type="submit" name="submit" value="Ok!"/></div></form><p><a href="news.php">返回新闻</a></p>';
                 }
             }
             else {
@@ -93,20 +93,20 @@ switch ($do
 
         case 'edit' :
         if ($rights >= 6) {
-            echo '<div class="phdr">Редактирование новости</div>';
+            echo '<div class="phdr">编辑新闻</div>';
             if (empty ($_GET['id'])) {
-                echo "Ошибка!<br/><a href='news.php'>К новостям</a><br>";
+                echo "错误！<br/><a href='news.php'>返回新闻</a><br>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
             if (isset ($_POST['submit'])) {
                 if (empty ($_POST['name'])) {
-                    echo "Вы не ввели заголовок<br/><a href='news.php?act=edit&amp;id=" . $id . "'>Повторить</a><br/>";
+                    echo "您没有输入标题<br/><a href='news.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
                 if (empty ($_POST['text'])) {
-                    echo "Вы не ввели текст<br/><a href='news.php?act=edit&amp;id=" . $id . "'>Повторить</a><br/>";
+                    echo "您没有输入正文<br/><a href='news.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
@@ -116,13 +116,13 @@ switch ($do
 			`name` = ?,
 			`text` = ?
 			WHERE `id` = ?", array ($name, $text, $id));
-                echo '<p>Новость изменена.<br /><a href="news.php">Продолжить</a></p>';
+                echo '<p>新闻已修改。<br /><a href="news.php">继续</a></p>';
             }
             else {
                 $req = db_query("SELECT * FROM `news` WHERE `id` = ?", array ($id));
                 $res = $req->fetch();
-                echo '<form action="news.php?do=edit&amp;id=' . $id . '" method="post">Заголовок:<br/><input type="text" name="name" value="' . $res['name'] . '"/><br/>Текст:<br/><textarea cols="30" rows="5" name="text">' .
-                htmlentities($res['text'], ENT_QUOTES, 'UTF-8') . '</textarea><br/><input type="submit" name="submit" value="Ok!"/></form><p><a href="news.php">К новостям</a></p>';
+                echo '<form action="news.php?do=edit&amp;id=' . $id . '" method="post">标题：<br/><input type="text" name="name" value="' . $res['name'] . '"/><br/>内容：<br/><textarea cols="30" rows="5" name="text">' .
+                htmlentities($res['text'], ENT_QUOTES, 'UTF-8') . '</textarea><br/><input type="submit" name="submit" value="Ok!"/></form><p><a href="news.php">返回新闻</a></p>';
             }
         }
         else {
@@ -132,36 +132,36 @@ switch ($do
 
     case 'clean' :
         if ($rights >= 7) {
-            echo '<div class="phdr">Чистка новостей</div>';
+            echo '<div class="phdr">清理新闻</div>';
             if (isset ($_POST['submit'])) {
                 $cl = isset ($_POST['cl']) ? intval($_POST['cl']) : '';
                 switch ($cl) {
                     case '1' :
                         db_query("DELETE FROM `news` WHERE `time`<=?", array ($realtime - 604800));
                         db_query("OPTIMIZE TABLE `news`");
-                        echo '<p>Удалены все новости, старше 1 дня.</p><p><a href="news.php">К новостям</a></p>';
+                        echo '<p>已删除 1 天以前的所有新闻。</p><p><a href="news.php">返回新闻</a></p>';
                         break;
 
                     case '2' :
                         db_query("TRUNCATE TABLE `news`");
-                        echo '<p>Удалены все новости.</p><p><a href="news.php">К новостям</a></p>';
+                        echo '<p>已删除所有新闻。</p><p><a href="news.php">返回新闻</a></p>';
                         break;
 
                     default :
                         db_query("DELETE FROM `news` WHERE `time`<=?", array ($realtime - 2592000));
                         db_query("OPTIMIZE TABLE `news`");
-                        echo '<p>Удалены все новости, старше 1 недели.</p><p><a href="news.php">К новостям</a></p>';
+                        echo '<p>已删除 1 周以前的所有新闻。</p><p><a href="news.php">返回新闻</a></p>';
                 }
             }
             else {
-                echo '<p><u>Что чистим?</u>';
+                echo '<p><u>清理哪些？</u>';
                 echo '<form id="clean" method="post" action="news.php?do=clean">';
-                echo '<input type="radio" name="cl" value="0" checked="checked" />Старше 1 месяца<br />';
-                echo '<input type="radio" name="cl" value="1" />Старше 1 недели<br />';
-                echo '<input type="radio" name="cl" value="2" />Очищаем все<br />';
-                echo '<input type="submit" name="submit" value="Очистить" />';
+                echo '<input type="radio" name="cl" value="0" checked="checked" />1 个月以前<br />';
+                echo '<input type="radio" name="cl" value="1" />一周以前<br />';
+                echo '<input type="radio" name="cl" value="2" />全部清理<br />';
+                echo '<input type="submit" name="submit" value="清空" />';
                 echo '</form></p>';
-                echo '<p><a href="news.php">Отмена</a></p>';
+                echo '<p><a href="news.php">取消</a></p>';
             }
         }
         else {
@@ -171,13 +171,13 @@ switch ($do
 
     case 'del' :
         if ($rights >= 6) {
-            echo '<div class="phdr">Удалить новость</div>';
+            echo '<div class="phdr">删除新闻</div>';
             if (isset ($_GET['yes'])) {
                 db_query("DELETE FROM `news` WHERE `id` = ? LIMIT 1", array ($id));
-                echo '<p>Новость удалена!<br/><a href="news.php">К новостям</a></p>';
+                echo '<p>新闻已删除！<br/><a href="news.php">返回新闻</a></p>';
             }
             else {
-                echo '<p>Вы уверены,что хотите удалить новость?<br/><a href="news.php?do=del&amp;id=' . $id . '&amp;yes">Да</a> | <a href="news.php">Нет</a></p>';
+                echo '<p>确定要删除这条新闻吗？<br/><a href="news.php?do=del&amp;id=' . $id . '&amp;yes">是</a> | <a href="news.php">否</a></p>';
             }
         }
         else {
@@ -186,7 +186,7 @@ switch ($do
         break;
 
     default :
-        echo '<div class="phdr">Новости ресурса</div>';
+        echo '<div class="phdr">站点新闻</div>';
         $req = db_query("SELECT COUNT(*) FROM `news`");
         $total = $req->fetchColumn();
         $req = db_query("SELECT * FROM `news` ORDER BY `time` DESC LIMIT " . $start . "," . $kmess . "");
@@ -201,30 +201,30 @@ switch ($do
                 $text = smileys($text, 1);
             $vr = $nw1['time'] + $set_user['sdvig'] * 3600;
             $vr1 = date("d.m.y / H:i", $vr);
-            echo '<b>' . $nw1['name'] . '</b><br/>' . $text . '<div class="func"><font color="#999999">Добавил: ' . $nw1['avt'] . ' (' . $vr1 . ')</font><br/>';
+            echo '<b>' . $nw1['name'] . '</b><br/>' . $text . '<div class="func"><font color="#999999">作者： ' . $nw1['avt'] . ' (' . $vr1 . ')</font><br/>';
             if ($nw1['kom'] != 0 && $nw1['kom'] != "") {
                 $mes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($nw1['kom']));
                 $komm = $mes->fetchColumn() - 1;
                 if ($komm >= 0)
-                    echo '<a href="../forum/?id=' . $nw1['kom'] . '">Обсудить на форуме (' . $komm . ')</a><br/>';
+                    echo '<a href="../forum/?id=' . $nw1['kom'] . '">到论坛讨论 (' . $komm . ')</a><br/>';
             }
             if ($rights >= 6) {
-                echo '<a href="news.php?do=edit&amp;id=' . $nw1['id'] . '">Изменить</a> | <a href="news.php?do=del&amp;id=' . $nw1['id'] . '">Удалить</a>';
+                echo '<a href="news.php?do=edit&amp;id=' . $nw1['id'] . '">修改</a> | <a href="news.php?do=del&amp;id=' . $nw1['id'] . '">删除</a>';
             }
             echo '</div></div>';
             ++$i;
         }
-        echo '<div class="phdr">Всего:&nbsp;' . $total . '</div>';
+        echo '<div class="phdr">共计：&nbsp;' . $total . '</div>';
         echo '<p>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('news.php?', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+            echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
         }
         echo '</p>';
         if ($rights >= 6) {
-            echo '<p><a href="news.php?do=add">Добавить новость</a>';
+            echo '<p><a href="news.php?do=add">添加新闻</a>';
             if ($rights >= 7)
-                echo '<br /><a href="news.php?do=clean">Чистка новостей</a>';
+                echo '<br /><a href="news.php?do=clean">清理新闻</a>';
             echo '</p>';
         }
 }

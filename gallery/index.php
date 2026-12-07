@@ -3,15 +3,15 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'gallery';
-$textl = 'Галерея сайта';
+$textl = '网站相册';
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
 
 $error = '';
 if (!$set['mod_gal'] && $rights < 7)
-    $error = 'Галерея закрыта';
+    $error = '相册已关闭';
 elseif ($set['mod_gal'] == 1 && !$user_id)
-    $error = 'Доступ в Галерею открыт только <a href="../login.php">авторизованным</a> посетителям';
+    $error = '相册仅对<a href="../login.php">已登录</a>用户开放';
 if ($error) {
     require_once ("../incfiles/head.php");
     echo '<div class="rmenu"><p>' . $error . '</p></div>';
@@ -27,7 +27,7 @@ if (in_array($act, $do
 }
 else {
     if (!$set['mod_gal'])
-        echo '<p><font color="#FF0000"><b>Галерея закрыта!</b></font></p>';
+        echo '<p><font color="#FF0000"><b>相册已关闭！</b></font></p>';
     if (!empty ($_GET['id'])) {
         $id = intval($_GET['id']);
         $type = db_query("select * from `gallery` where id=?", array ($id));
@@ -64,7 +64,7 @@ else {
 
                     {
                     $ba = ceil($count / 10);
-                    echo "Страницы:<br/>";
+                    echo "页码：<br/>";
                     if ($start != 0) {
                         echo '<a href="index.php?id=' . $id . '&amp;page=' . ($page - 1) . '">&lt;&lt;</a> ';
                     }
@@ -112,27 +112,27 @@ else {
                     if ($count > $start + 10) {
                         echo ' <a href="index.php?id=' . $id . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
                     }
-                    echo "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='id' value='" . $id .
-                    "'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+                    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='id' value='" . $id .
+                    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
                 }
-                echo "Всего альбомов: $count<br/>";
+                echo "相册总数： $count<br/>";
                 if (!empty ($_SESSION['uid']) && $ms['user'] == 1) {
                     $alb = db_query("select * from `gallery` where type='al' and  refid=? and avtor=?", array ($id, $login));
                     $cnt = $alb->rowCount();
                     if ($cnt == 1) {
                         $alb1 = $alb->fetch();
-                        echo "<a href='index.php?id=" . $alb1['id'] . "'>В свой альбом</a><br/>";
+                        echo "<a href='index.php?id=" . $alb1['id'] . "'>进入我的相册</a><br/>";
                     }
                     else {
-                        echo "<a href='index.php?act=album&amp;id=" . $id . "'>Создать свой альбом</a><br/>";
+                        echo "<a href='index.php?act=album&amp;id=" . $id . "'>创建我的相册</a><br/>";
                     }
                 }
                 if ($rights >= 6) {
-                    echo "<a href='index.php?act=cral&amp;id=" . $id . "'>Создать новый альбом</a><br/>";
-                    echo "<a href='index.php?act=del&amp;id=" . $id . "'>Удалить раздел</a><br/>";
-                    echo "<a href='index.php?act=edit&amp;id=" . $id . "'>Изменить раздел</a><br/>";
+                    echo "<a href='index.php?act=cral&amp;id=" . $id . "'>创建新相册</a><br/>";
+                    echo "<a href='index.php?act=del&amp;id=" . $id . "'>删除版块</a><br/>";
+                    echo "<a href='index.php?act=edit&amp;id=" . $id . "'>修改版块</a><br/>";
                 }
-                echo "<a href='index.php'>В галерею</a></p>";
+                echo "<a href='index.php'>返回相册</a></p>";
                 break;
 
             case "al" :
@@ -152,7 +152,7 @@ else {
                         unlink("temp/$im[$imi]");
                     }
                 }
-                echo "<p>Альбом <b>$ms[text]</b></p><hr/>";
+                echo "<p>相册 <b>$ms[text]</b></p><hr/>";
                 $fot = db_query("select * from `gallery` where type='ft' and  refid=? order by time desc", array ($id));
                 $count = $fot->rowCount();
                 if (empty ($_GET['page'])) {
@@ -259,10 +259,10 @@ else {
                         if ($set['mod_gal_comm'] || $rights >= 7) {
                             $comm = db_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'km' AND `refid` = ?", array ($fot1['id']))->fetchColumn();
                             if ($comm > 0)
-                                echo '<a href="index.php?act=komm&amp;id=' . $fot1['id'] . '">Комментарии</a> (' . $comm . ')<br/>';
+                                echo '<a href="index.php?act=komm&amp;id=' . $fot1['id'] . '">评论</a> (' . $comm . ')<br/>';
                         }
                         if ($rights >= 6) {
-                            echo "<a href='index.php?act=edf&amp;id=" . $fot1['id'] . "'>Изменить</a> | <a href='index.php?act=delf&amp;id=" . $fot1['id'] . "'>Удалить</a><br/>";
+                            echo "<a href='index.php?act=edf&amp;id=" . $fot1['id'] . "'>修改</a> | <a href='index.php?act=delf&amp;id=" . $fot1['id'] . "'>删除</a><br/>";
                         }
                         echo "</div>";
                     }
@@ -273,7 +273,7 @@ else {
 
                     {
                     $ba = ceil($count / 10);
-                    echo "Страницы:<br/>";
+                    echo "页码：<br/>";
                     if ($start != 0) {
                         echo '<a href="index.php?id=' . $id . '&amp;page=' . ($page - 1) . '">&lt;&lt;</a> ';
                     }
@@ -322,26 +322,26 @@ else {
                     if ($count > $start + 10) {
                         echo ' <a href="index.php?id=' . $id . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
                     }
-                    echo "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='id' value='" . $id .
-                    "'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+                    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='id' value='" . $id .
+                    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
                 }
                 if ($count != 0) {
-                    echo "Всего фотографий: $count<br/>";
+                    echo "照片总数： $count<br/>";
                 }
                 else {
-                    echo "В этом альбоме нет фотографий<br/>";
+                    echo "这个相册里没有照片<br/>";
                 }
                 $rz = db_query("select * from `gallery` where type='rz' and  id=?", array ($ms['refid']));
                 $rz1 = $rz->fetch();
                 if (($user_id && $rz1['user'] == 1 && $ms['text'] == $login && empty($ban['1']) && empty($ban['14'])) || $rights >= 6) {
-                    echo "<a href='index.php?act=upl&amp;id=" . $id . "'>Выгрузить фото</a><br/>";
+                    echo "<a href='index.php?act=upl&amp;id=" . $id . "'>上传照片</a><br/>";
                 }
                 if ($rights >= 6) {
-                    echo "<a href='index.php?act=del&amp;id=" . $id . "'>Удалить альбом</a><br/>";
-                    echo "<a href='index.php?act=edit&amp;id=" . $id . "'>Изменить альбом</a><br/>";
+                    echo "<a href='index.php?act=del&amp;id=" . $id . "'>删除相册</a><br/>";
+                    echo "<a href='index.php?act=edit&amp;id=" . $id . "'>修改相册</a><br/>";
                 }
                 echo "<a href='index.php?id=" . $ms['refid'] . "'>$rz1[text]</a><br/>";
-                echo "<a href='index.php'>В галерею</a></p>";
+                echo "<a href='index.php'>返回相册</a></p>";
                 break;
 
             case "ft" :
@@ -407,18 +407,18 @@ else {
                 $fheight = $sizs[1];
                 $vrf = $ms['time'] + $set_user['sdvig'] * 3600;
                 $vrf1 = date("d.m.y / H:i", $vrf);
-                echo "<p>Подпись: $ms[text]<br/>";
+                echo "<p>说明： $ms[text]<br/>";
                 if ($set['mod_gal_comm'] || $rights >= 7) {
                     $comm = db_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'km' AND `refid` = ?", array ($id))->fetchColumn();
-                    echo '<a href="index.php?act=komm&amp;id=' . $id . '">Комментарии</a> (' . $comm . ')<br/>';
+                    echo '<a href="index.php?act=komm&amp;id=' . $id . '">评论</a> (' . $comm . ')<br/>';
                 }
-                echo "Размеры: $fwidth*$fheight пкс.<br/>";
-                echo "Вес: $fotsz кб.<br/>";
-                echo "Добавлено: $vrf1<br/>";
-                echo "Разместил: $ms[avtor]<br/>";
-                echo "<a href='foto/$ms[name]'>Скачать</a><br /><br />";
-                echo "<a href='index.php?id=" . $ms['refid'] . "'>Назад</a><br/>";
-                echo "<a href='index.php'>В галерею</a></p>";
+                echo "尺寸： $fwidth*$fheight 像素<br/>";
+                echo "大小： $fotsz KB。<br/>";
+                echo "添加于： $vrf1<br/>";
+                echo "上传者： $ms[avtor]<br/>";
+                echo "<a href='foto/$ms[name]'>下载</a><br /><br />";
+                echo "<a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
+                echo "<a href='index.php'>返回相册</a></p>";
                 break;
 
             default :
@@ -427,7 +427,7 @@ else {
         }
     }
     else {
-        echo '<p><a href="index.php?act=new">Новые фото</a> (' . fgal(1) . ')</p><hr/>';
+        echo '<p><a href="index.php?act=new">最新照片</a> (' . fgal(1) . ')</p><hr/>';
         $rz = db_query("select * from `gallery` where type='rz'");
         $count = $rz->rowCount();
         while ($rz1 = $rz->fetch()) {
@@ -437,15 +437,15 @@ else {
         }
         echo '<hr /><p>';
         if ($count != 0) {
-            echo "Всего разделов: $count<br/>";
+            echo "版块总数： $count<br/>";
         }
         else {
-            echo "Разделы не созданы!<br/>";
+            echo "还没有创建版块！<br/>";
         }
         if ($rights >= 6) {
-            echo "<a href='index.php?act=razd'>Создать раздел</a><br/>";
+            echo "<a href='index.php?act=razd'>创建版块</a><br/>";
         }
-        echo "<a href='index.php?act=preview'>Размеры изображений</a></p>";
+        echo "<a href='index.php?act=preview'>图片尺寸</a></p>";
     }
 }
 

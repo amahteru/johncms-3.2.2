@@ -8,7 +8,7 @@ header((stristr($agn, "msie") && stristr($agn, "windows")) ? 'Content-type: text
 echo '<?xml version="1.0" encoding="utf-8"?>';
 echo "\n" . '<!DOCTYPE html PUBLIC "-//WAPFORUM//DTD XHTML Mobile 1.0//EN" ';
 echo "\n" . '"http://www.wapforum.org/DTD/xhtml-mobile10.dtd">';
-echo "\n" . '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru">';
+echo "\n" . '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="zh-CN">';
 echo "\n" . '<head>';
 echo "\n" . '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />';
 if (!empty($arefresh))
@@ -21,7 +21,7 @@ echo '</head><body><div>';
 $newl = db_query("select * from `privat` where user = ? and type = 'in' and chit = 'no'", array ($login));
 $countnew = $newl->rowCount();
 if ($countnew > 0) {
-    echo "<div><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>Вам письмо: $countnew</font></b></a></div>";
+    echo "<div><a href='$home/str/pradd.php?act=in&amp;new'><b><font color='red'>您有新私信： $countnew</font></b></a></div>";
 }
 
 ?>

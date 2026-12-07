@@ -2,7 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-echo '<div class="phdr">Новые фотографии</div>';
+echo '<div class="phdr">最新照片</div>';
 $old = $realtime - (3 * 24 * 3600);
 
 $newfile = db_query("select * from `gallery` where time > ? and type='ft' order by time desc", array ($old));
@@ -107,7 +107,7 @@ if ($totalnew != 0) {
             $vrf1 = date("d.m.y / H:i", $vrf);
             $kom = db_query("select * from `gallery` where type='km' and refid=?", array ($newf['id']));
             $kom1 = $kom->rowCount();
-            echo "</a><br/>Добавлено: $vrf1<br/>Подпись: $newf[text]<br/><a href='index.php?act=komm&amp;id=" . $newf['id'] . "'>Комментарии</a> ($kom1)<br/>";
+            echo "</a><br/>添加于： $vrf1<br/>说明： $newf[text]<br/><a href='index.php?act=komm&amp;id=" . $newf['id'] . "'>评论</a> ($kom1)<br/>";
             $al = db_query("select * from `gallery` where type = 'al' and id = ?", array ($newf['refid']));
             $al1 = $al->fetch();
             $rz = db_query("select * from `gallery` where type = 'rz' and id = ?", array ($al1['refid']));
@@ -121,7 +121,7 @@ if ($totalnew != 0) {
         {
         echo "<hr/>";
         $ba = ceil($totalnew / 10);
-        echo "Страницы:<br/>";
+        echo "页码：<br/>";
         if ($start != 0) {
             echo '<a href="index.php?act=new&amp;page=' . ($page - 1) . '">&lt;&lt;</a> ';
         }
@@ -170,13 +170,13 @@ if ($totalnew != 0) {
             echo ' <a href="index.php?act=new&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
         }
         echo
-        "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='act' value='new'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+        "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='new'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
     }
-    echo "<br/>Всего новых фотографий за 3 дня: $totalnew";
+    echo "<br/>最近 3 天的新照片总数： $totalnew";
 }
 else {
-    echo "<br/>Нет новых фотографий за 3 дня";
+    echo "<br/>最近 3 天没有新照片";
 }
-echo "<br/><a href='index.php?'>В галерею</a><br/>";
+echo "<br/><a href='index.php?'>返回相册</a><br/>";
 
 ?>

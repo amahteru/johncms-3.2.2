@@ -3,19 +3,19 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights == 5 || $rights >= 6) {
-    echo '<div class="phdr">Модерация статей</div>';
+    echo '<div class="phdr">文章审核</div>';
     if ($id && (isset ($_GET['yes']))) {
         db_query("UPDATE `lib` SET `moder` = '1' , `time` = ? WHERE `id` = ?", array ($realtime, $id));
         $req = db_query("SELECT `name` FROM `lib` WHERE `id` = ?", array ($id));
         $res = $req->fetch();
-        echo '<div class="rmenu">Статья <b>' . $res['name'] . '</b> добавлена в базу</div>';
+        echo '<div class="rmenu">文章 <b>' . $res['name'] . '</b> 已加入数据库</div>';
     }
     if (isset ($_GET['all'])) {
         $req = db_query("SELECT `id` FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
         while ($res = $req->fetch()) {
             db_query("UPDATE `lib` SET `moder` = '1', `time` = ? WHERE `id` = ?", array ($realtime, $res['id']));
         }
-        echo '<p>Все файлы добавлены в базу</p>';
+        echo '<p>所有文件已加入数据库</p>';
     }
     $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
     $total = $req->fetchColumn();
@@ -27,7 +27,7 @@ if ($rights == 5 || $rights >= 6) {
             $vr = $res['time'] + $set_user['sdvig'] * 3600;
             $vr = date("d.m.y / H:i", $vr);
             $tx = $res['soft'];
-            echo "<a href='index.php?id=" . $res['id'] . "'>$res[name]</a><br/>Добавил: $res[avtor] ($vr)<br/>$tx <br/>";
+            echo "<a href='index.php?id=" . $res['id'] . "'>$res[name]</a><br/>作者： $res[avtor] ($vr)<br/>$tx <br/>";
             $nadir = $res['refid'];
             $pat = "";
             while ($nadir != "0") {
@@ -38,23 +38,23 @@ if ($rights == 5 || $rights >= 6) {
             }
             $l = mb_strlen($pat);
             $pat1 = mb_substr($pat, 0, $l - 1);
-            echo "[$pat1]<br/><a href='index.php?act=moder&amp;id=" . $res['id'] . "&amp;yes'> Принять</a></div>";
+            echo "[$pat1]<br/><a href='index.php?act=moder&amp;id=" . $res['id'] . "&amp;yes'> 通过</a></div>";
             ++$i;
         }
-        echo '<div class="phdr">Всего: ' . $total . '</div>';
+        echo '<div class="phdr">共计： ' . $total . '</div>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('index.php?act=moder&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php" method="get"><input type="hidden" value="moder" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+            echo '<p><form action="index.php" method="get"><input type="hidden" value="moder" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
         }
-        echo '<p><a href="index.php?act=moder&amp;all">Принять все!</a><br />';
+        echo '<p><a href="index.php?act=moder&amp;all">全部通过！</a><br />';
     }
     else {
         echo '<p>';
     }
 }
 else {
-    echo "Нет доступа!<br/>";
+    echo "无权访问！<br/>";
 }
-echo '<a href="?">В библиотеку</a></p>';
+echo '<a href="?">返回文库</a></p>';
 
 ?>

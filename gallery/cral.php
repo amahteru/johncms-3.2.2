@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights >= 6) {
     if (empty ($_GET['id'])) {
-        echo "Ошибка!<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误！<br/><a href='index.php'>返回相册</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -12,7 +12,7 @@ if ($rights >= 6) {
     $type = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $type->fetch();
     if (($ms['type'] ?? null) != "rz") {
-        echo "Ошибка!<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误！<br/><a href='index.php'>返回相册</a><br/>";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -23,8 +23,8 @@ if ($rights >= 6) {
         header("location: index.php?id=$id");
     }
     else {
-        echo "Добавление альбома в раздел $ms[text].<br/><form action='index.php?act=cral&amp;id=" . $id .
-        "' method='post'>Введите название:<br/><input type='text' name='text'/><br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $id . "'>В раздел</a><br/>";
+        echo "在版块中添加相册 $ms[text].<br/><form action='index.php?act=cral&amp;id=" . $id .
+        "' method='post'>输入名称：<br/><input type='text' name='text'/><br/><input type='submit' name='submit' value='Ok!'/></form><br/><a href='index.php?id=" . $id . "'>返回版块</a><br/>";
     }
 }
 else {

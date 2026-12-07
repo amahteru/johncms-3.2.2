@@ -4,26 +4,26 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] || $rights >= 7)) {
     if (!$id) {
-        echo "Не выбрана статья<br/><a href='?'>К категориям</a><br/>";
+        echo "未选择文章<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
     $req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount() != 1) {
-        echo '<p>Не выбрана статья<br/><a href="index.php">К категориям</a></p>';
+        echo '<p>未选择文章<br/><a href="index.php">返回分类</a></p>';
         require_once ('../incfiles/end.php');
         exit;
     }
     $flood = antiflood();
     if ($flood){
         require_once ('../incfiles/head.php');
-        echo display_error('Вы не можете так часто добавлять сообщения<br />Пожалуйста, подождите ' . $flood . ' сек.', '<a href="?act=komm&amp;id=' . $id . '">Назад</a>');
+        echo display_error('您发言过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="?act=komm&amp;id=' . $id . '">返回</a>');
         require_once ('../incfiles/end.php');
         exit;
     }
     if (isset ($_POST['submit'])) {
         if ($_POST['msg'] == "") {
-            echo "Вы не ввели сообщение!<br/><a href='index.php?act=komm&amp;id=" . $id . "'>К комментариям</a><br/>";
+            echo "您没有输入消息！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -47,22 +47,22 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
 		`komm`=?,
 		`lastpost` = ?
 		WHERE `id`=?", array ($fpst, $realtime, $user_id));
-        echo '<p>Комментарий успешно добавлен<br />';
+        echo '<p>评论添加成功<br />';
     }
     else {
-        echo "<p>Напишите комментарий<br/><br/><form action='?act=addkomm&amp;id=" . $id .
+        echo "<p>发表评论<br/><br/><form action='?act=addkomm&amp;id=" . $id .
         "' method='post'>
-Cообщение(max. 500)<br/>
+内容（最多 500）<br/>
 <textarea rows='3' name='msg'></textarea><br/><br/>
-<input type='checkbox' name='msgtrans' value='1' /> Транслит<br/>
-<input type='submit' name='submit' value='добавить' />
+<input type='checkbox' name='msgtrans' value='1' /> 转写<br/>
+<input type='submit' name='submit' value='添加' />
   </form><br/>";
-        echo "<a href='index.php?act=trans'>Транслит</a><br /><a href='../str/smile.php'>Смайлы</a><br/>";
+        echo "<a href='index.php?act=trans'>转写</a><br /><a href='../str/smile.php'>表情</a><br/>";
     }
-    echo '<a href="?act=komm&amp;id=' . $id . '">К комментариям</a></p>';
+    echo '<a href="?act=komm&amp;id=' . $id . '">返回评论</a></p>';
 }
 else {
-    echo "<p>Ошибка</p>";
+    echo "<p>错误</p>";
 }
 
 ?>

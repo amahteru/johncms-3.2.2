@@ -19,7 +19,7 @@ for ($imp = 0; $imp < $totalmp; $imp++) {
     }
 }
 if ($_GET['file'] == "") {
-    echo "Не выбран файл<br/><a href='?'>К категориям</a><br/>";
+    echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -28,13 +28,13 @@ $file1 = db_query("select * from `download` where type = 'file' and id = ?", arr
 $file2 = $file1->rowCount();
 $adrfile = $file1->fetch();
 if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
-    echo "Ошибка при выборе файла<br/><a href='?'>К категориям</a><br/>";
+    echo "选择文件时出错<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 $zip = new ZipArchive();
 if ($zip->open("$adrfile[adres]/$adrfile[name]") !== true) {
-    die("Ошибка: не удалось открыть архив");
+    die("错误：无法打开压缩包");
 }
 $sizelist = '';
 $sizelist2 = 0;
@@ -51,7 +51,7 @@ $preview = "$savelist";
 $preview = explode("|", $preview);
 
 $count = count($preview) - 1;
-echo '<b>' . htmlentities($adrfile['name'], ENT_QUOTES, 'UTF-8') . '</b>' . "<br/>Всего файлов: $count<br/>Вес распакованного архива: $obkb кб<br/>Вы можете скачать отдельные файлы из этого архива<hr/>";
+echo '<b>' . htmlentities($adrfile['name'], ENT_QUOTES, 'UTF-8') . '</b>' . "<br/>文件总数： $count<br/>解压后大小： $obkb KB<br/>您可以单独下载压缩包中的文件<hr/>";
 
 if (empty ($_GET['page'])) {
     $page = 1;
@@ -82,7 +82,7 @@ for ($i = $start; $i < $end; $i++) {
     }
     if ($sizefiles[$i] != "0") {
         $sizekb = round($sizefiles[$i] / 1024, 2);
-        echo " ($sizekb кб)";
+        echo " ($sizekb KB)";
     }
 
     echo '<br/>';
@@ -90,7 +90,7 @@ for ($i = $start; $i < $end; $i++) {
 if ($count > 10) {
     echo "<hr/>";
     $ba = ceil($count / 10);
-    echo "Страницы:<br/>";
+    echo "页码：<br/>";
     if ($start != 0) {
         echo '<a href="index.php?act=zip&amp;file=' . $file . '&amp;page=' . ($page - 1) . '">&lt;&lt;</a> ';
     }
@@ -138,10 +138,10 @@ if ($count > 10) {
     if ($count > $start + 10) {
         echo ' <a href="index.php?act=zip&amp;file=' . $file . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
-    echo "<form action='index.php'>Перейти к странице:<br/><input type='hidden' name='act' value='zip'/><input type='hidden' name='file' value='" . $file .
-    "'/><input type='text' name='page' title='Введите номер страницы'/><br/><input type='submit' title='Нажмите для перехода' value='Go!'/></form>";
+    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='zip'/><input type='hidden' name='file' value='" . $file .
+    "'/><input type='text' name='page' title='输入页码'/><br/><input type='submit' title='点击跳转' value='Go!'/></form>";
 }
 
-echo '<br/><br/><a href="?act=view&amp;file=' . $file . '">К файлу</a><br/>';
+echo '<br/><br/><a href="?act=view&amp;file=' . $file . '">返回文件</a><br/>';
 
 ?>

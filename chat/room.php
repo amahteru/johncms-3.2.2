@@ -14,7 +14,7 @@ switch ($tip) {
             if (empty ($_SESSION['intim'])) {
                 require_once ("../incfiles/head.php");
                 echo "<form action='index.php?act=pass&amp;id=" . $id .
-                "' method='post'><br/>Пароль (max. 10):<br/><input type='text' name='parol' size='10' maxlength='10'/><input type='submit' name='submit' value='Ok!'/></form><p><a href='index.php'>Прихожая</a></p>";
+                "' method='post'><br/>密码 (max. 10):<br/><input type='text' name='parol' size='10' maxlength='10'/><input type='submit' name='submit' value='Ok!'/></form><p><a href='index.php'>大厅</a></p>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -24,7 +24,7 @@ switch ($tip) {
             $prvik1 = $prvik->rowCount();
             if ($prvik1 == "0") {
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm', ?,'Умник','','vop','Начинаем Викторину', '127.0.0.1', 'Nokia3310','','5')", array ($id, $realtime));
+'0', ?,'', 'm', ?,'智多星','','vop','问答开始', '127.0.0.1', 'Nokia3310','','5')", array ($id, $realtime));
             }
             $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
             while ($protv1 = $protv->fetch()) {
@@ -53,7 +53,7 @@ switch ($tip) {
                     $c = "$c*";
                 }
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'Подсказка ' . $c));
+'0', ?,'', 'm',?,'智多星','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, '提示 ' . $c));
                 db_query("update `chat` set otv=? where id=?", array ($e, $prov['id']));
             }
 
@@ -72,7 +72,7 @@ switch ($tip) {
                     $c = "$c*";
                 }
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm',?,'Умник','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, 'Вторая подсказка ' . $c));
+'0', ?,'', 'm',?,'智多星','','', ?, '127.0.0.1', 'Nokia3310', '', '')", array ($id, $realtime, '第二次提示 ' . $c));
                 db_query("update `chat` set otv='4' where id=?", array ($prov['id']));
             }
 
@@ -87,7 +87,7 @@ switch ($tip) {
                 $vopros = $vik1['vopros'];
                 $len = mb_strlen($vik1['otvet']);
                 db_query("INSERT INTO `chat` VALUES(
-'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<b>Вопрос: ' . $vopros . ' (' . $len . ' букв)</b>'));
+'0', ?,?, 'm',?,'智多星','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<b>问题：' . $vopros . '（' . $len . ' 个字）</b>'));
             }
 
             if (!empty ($prov['time']) && $prov['time'] < ($realtime - 150))
@@ -102,11 +102,11 @@ switch ($tip) {
                     $vopros = $vik1['vopros'];
                     $len = mb_strlen($vik1['otvet']);
                     db_query("INSERT INTO `chat` VALUES(
-'0', ?,?, 'm',?,'Умник','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<b>Вопрос: ' . $vopros . ' (' . $len . ' букв)</b>'));
+'0', ?,?, 'm',?,'智多星','','vop', ?, '127.0.0.1', 'Nokia3310', '', '2')", array ($id, $num, $realtime, '<b>问题：' . $vopros . '（' . $len . ' 个字）</b>'));
                 }
                 if ($prov['otv'] == "4") {
                     db_query("INSERT INTO `chat` VALUES(
-'0', ?,'', 'm',?,'Умник','','', 'Время истекло! Вопрос не был угадан!','127.0.0.1', 'Nokia3310', '', '1')", array ($id, $realtime));
+'0', ?,'', 'm',?,'智多星','','', '时间到！没有人猜中！','127.0.0.1', 'Nokia3310', '', '1')", array ($id, $realtime));
                     db_query("update `chat` set otv='1' where id=?", array ($prov['id']));
                 }
             }
@@ -116,15 +116,15 @@ switch ($tip) {
         require_once ('chat_header.php');
         if ($set_chat['carea']) {
             echo "<form action='index.php?act=say&amp;id=" . $id . "' method='post'><textarea cols='" . $set_chat['carea_w'] . "' rows='" . $set_chat['carea_h'] .
-            "' title='Введите текст сообщения' name='msg'></textarea><br/>";
+            "' title='请输入消息内容' name='msg'></textarea><br/>";
             if ($set_user['translit'])
-                echo "<input type='checkbox' name='msgtrans' value='1' /> Транслит сообщения<br/>";
-            echo "<input type='submit' title='Нажмите для отправки' name='submit' value='Сказать'/><br/></form>";
+                echo "<input type='checkbox' name='msgtrans' value='1' /> 转写消息<br/>";
+            echo "<input type='submit' title='点击发送' name='submit' value='发言'/><br/></form>";
         }
         else {
-            echo '[1] <a href="index.php?act=say&amp;id=' . $id . '" accesskey="1">Сказать</a><br />';
+            echo '[1] <a href="index.php?act=say&amp;id=' . $id . '" accesskey="1">发言</a><br />';
         }
-        echo '[2] <a href="index.php?id=' . $id . '&amp;refr=' . $refr . '" accesskey="2">Обновить</a><br/>';
+        echo '[2] <a href="index.php?id=' . $id . '&amp;refr=' . $refr . '" accesskey="2">刷新</a><br/>';
         echo '<div class="title1">' . $type1['text'] . '</div>';
         $req = db_query("SELECT COUNT(*) FROM `chat` WHERE `refid` = ? AND `type` = 'm'", array ($id));
         $colmes = $req->fetchColumn();
@@ -139,12 +139,12 @@ switch ($tip) {
             $psw = $als1['alls'] ?? null;
             if (($mass['dpar'] != 1 || $mass['to'] == $login || $mass['from'] == $login || $rights == 9) && ($ign1 == 0 || $rights == 2 || $rights >= 6)) {
                 if ($type1['dpar'] != 'in' || $psw == $datauser['alls']) {
-                    if ($mass['from'] != "Умник") {
+                    if ($mass['from'] != "智多星") {
                         $uz = db_query("select * from `users` where name=?", array ($mass['from']));
                         $mass1 = $uz->fetch();
                     }
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
-                    if ($mass['from'] != "Умник") {
+                    if ($mass['from'] != "智多星") {
                         if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
                             echo "<a href='index.php?act=say&amp;id=" . $mass['id'] . "'><b><font color=''>$mass[from]</font></b></a> ";
                         }
@@ -157,7 +157,7 @@ switch ($tip) {
                     }
                     $vrp = $mass['time'] + $set_user['sdvig'] * 3600;
                     $vr = date("H:i", $vrp);
-                    if ($mass['from'] != "Умник") {
+                    if ($mass['from'] != "智多星") {
                         switch ($mass1['rights']) {
                             case 7 :
                                 echo " [Adm] ";
@@ -178,7 +178,7 @@ switch ($tip) {
                         echo "<font color='" . $cdinf . "'>$mass[nas]</font><br/>";
                     }
                     if ($mass['dpar'] == 1) {
-                        echo "<font color='" . $clink . "'>[П!]</font>";
+                        echo "<font color='" . $clink . "'>[私]</font>";
                     }
                     if (!empty ($mass['to'])) {
                         if ($mass['to'] == $login) {
@@ -191,7 +191,7 @@ switch ($tip) {
                     }
                     $text = tags($mass['text']);
                     if ($set_user['smileys'])
-                        $text = smileys($text, ($mass['from'] != "Умник" && ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
+                        $text = smileys($text, ($mass['from'] != "智多星" && ($mass1['rights'] ?? null) >= 1) ? 1 : 0);
                     if ($mass['to'] == $login) {
                         echo '<b>';
                     }
@@ -209,27 +209,27 @@ switch ($tip) {
                 }
             }
         }
-        echo '<div class="title2"><a href="who.php?id=' . $id . '">Кто в чате(' . wch($id) . '/' . wch(0, 1) . ')</a></div>';
+        echo '<div class="title2"><a href="who.php?id=' . $id . '">谁在聊天室(' . wch($id) . '/' . wch(0, 1) . ')</a></div>';
         if ($colmes > $set_chat['chmes']) {
             echo '<p>' . pagenav('?id=' . $id . '&amp;', $start, $colmes, $set_chat['chmes']) . '</p>';
             echo '<p><form action="index.php" method="get">
 			<input type="hidden" name="id" value="' . $id . '"/>
 			<input type="text" name="page" size="2"/>
-			<input type="submit" value="К странице &gt;&gt;"/></form></p>';
+			<input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
         }
-        echo '[0] <a href="index.php?" accesskey="0">Прихожая</a><br/>';
+        echo '[0] <a href="index.php?" accesskey="0">大厅</a><br/>';
         if ($type1['dpar'] == "in") {
-            echo '[3] <a href="index.php?act=chpas&amp;id=' . $id . '" accesskey="3">Сменить пароль</a><br/>';
+            echo '[3] <a href="index.php?act=chpas&amp;id=' . $id . '" accesskey="3">修改密码</a><br/>';
         }
         if ($rights == 2 || $rights >= 6) {
-            echo '[5] <a href="index.php?act=room&amp;id=' . $id . '" accesskey="5">Очистить комнату</a><br/>';
+            echo '[5] <a href="index.php?act=room&amp;id=' . $id . '" accesskey="5">清空房间</a><br/>';
         }
         require_once ('chat_footer.php');
         break;
 
     default :
         require_once ("../incfiles/head.php");
-        echo "Ошибка!<br/>&#187;<a href='index.php?'>В чат</a><br/>";
+        echo "错误！<br/>&#187;<a href='index.php?'>返回聊天室</a><br/>";
         require_once ('chat_footer.php');
 }
 

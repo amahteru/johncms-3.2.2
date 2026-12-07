@@ -3,7 +3,7 @@
 define('_IN_JOHNCMS', 1);
 
 $headmod = 'mystat';
-$textl = 'Личная статистика';
+$textl = '个人统计';
 require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
@@ -43,10 +43,10 @@ if ($req_u->rowCount()) {
             break;
 
         case 'forum' :
-            echo '<p>Форум | <a href="my_stat.php?act=guest' . ($id ? '&amp;id=' . $id : '') . '">Гостевая</a></p>';
-            echo '<div class="phdr"><b>Последняя активность на Форуме</b></div>';
+            echo '<p>论坛 | <a href="my_stat.php?act=guest' . ($id ? '&amp;id=' . $id : '') . '">留言板</a></p>';
+            echo '<div class="phdr"><b>最近的论坛活动</b></div>';
             if ($id)
-                echo '<div class="gmenu">Пользователь: <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
+                echo '<div class="gmenu">用户： <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
             $req = db_query("SELECT `refid`, MAX(time) FROM `forum` WHERE `user_id` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " GROUP BY `refid` ORDER BY `time` DESC LIMIT 10", array ($user));
             if ($req->rowCount()) {
                 while ($res = $req->fetch()) {
@@ -72,16 +72,16 @@ if ($req_u->rowCount()) {
                 }
             }
             else {
-                echo '<div class="menu"><p>Список пуст</p></div>';
+                echo '<div class="menu"><p>列表为空</p></div>';
             }
-            echo '<div class="phdr"><a href="../forum/index.php">В Форум</a></div>';
+            echo '<div class="phdr"><a href="../forum/index.php">返回论坛</a></div>';
             break;
 
         case 'guest' :
-            echo '<p><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">Форум</a> | Гостевая</p>';
-            echo '<div class="phdr"><b>Последняя активность в Гостевой</b></div>';
+            echo '<p><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">论坛</a> | 留言板</p>';
+            echo '<div class="phdr"><b>最近的留言板活动</b></div>';
             if ($id)
-                echo '<div class="gmenu">Пользователь: <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
+                echo '<div class="gmenu">用户： <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
             $req = db_query("SELECT * FROM `guest` WHERE `user_id` = ? AND `adm` = '0' ORDER BY `id` DESC LIMIT 10", array ($user));
             if ($req->rowCount()) {
                 $i = 0;
@@ -95,32 +95,32 @@ if ($req_u->rowCount()) {
                 }
             }
             else {
-                echo '<div class="menu"><p>Список пуст</p></div>';
+                echo '<div class="menu"><p>列表为空</p></div>';
             }
-            echo '<div class="phdr"><a href="guest.php">В Гостевую</a></div>';
+            echo '<div class="phdr"><a href="guest.php">返回留言板</a></div>';
             break;
 
         default :
-            echo '<div class="phdr"><b>' . ($id ? 'С' : 'Моя с') . 'татистика активности</b></div>';
+            echo '<div class="phdr"><b>' . ($id ? '' : '我的') . '活跃统计</b></div>';
             if ($id)
-                echo '<div class="gmenu">Пользователь: <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
-            echo '<div class="menu"><p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;Активность на сайте</h3><ul>';
-            echo '<li>Сообщений в Форуме: ' . $res_u['postforum'] . '</li>';
-            echo '<li>Сообщений в Гостевой: ' . $res_u['postguest'] . '</li>';
-            echo '<li>Сообщений в Чате: ' . $res_u['postchat'] . '</li>';
-            echo '<li>Ответов в Викторине: ' . $res_u['otvetov'] . '</li>';
-            echo '<li>Игровой баланс: ' . $res_u['balans'] . '</li>';
-            echo '<li>Комментариев: ' . $res_u['komm'] . '</li>';
+                echo '<div class="gmenu">用户： <a href="anketa.php?id=' . $id . '">' . $res_u['name'] . '</a></div>';
+            echo '<div class="menu"><p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;网站活跃度</h3><ul>';
+            echo '<li>论坛帖子： ' . $res_u['postforum'] . '</li>';
+            echo '<li>留言板留言： ' . $res_u['postguest'] . '</li>';
+            echo '<li>聊天消息： ' . $res_u['postchat'] . '</li>';
+            echo '<li>问答答对： ' . $res_u['otvetov'] . '</li>';
+            echo '<li>游戏余额： ' . $res_u['balans'] . '</li>';
+            echo '<li>评论： ' . $res_u['komm'] . '</li>';
             echo '</ul></p></div>';
             if ($total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user))->fetchColumn())
-                echo '<div class="rmenu">Нарушения: <a href="anketa.php?act=ban&amp;id=' . $user . '">' . $total . '</a></div>';
-            echo '<div class="phdr"><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">Последние записи</a></div>';
+                echo '<div class="rmenu">违规： <a href="anketa.php?act=ban&amp;id=' . $user . '">' . $total . '</a></div>';
+            echo '<div class="phdr"><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">最近发言</a></div>';
     }
 }
 else {
-    echo display_error('Такого пользователя нет');
+    echo display_error('该用户不存在');
 }
-echo '<p><a href="users_top.php">Топ 10 активности</a><br /><a href="../index.php?act=cab">В кабинет</a></p>';
+echo '<p><a href="users_top.php">活跃度前 10 名</a><br /><a href="../index.php?act=cab">返回个人中心</a></p>';
 
 require_once ('../incfiles/end.php');
 

@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights >= 6) {
     if ($_GET['id'] == "") {
-        echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -12,7 +12,7 @@ if ($rights >= 6) {
     $typ = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $typ->fetch();
     if (($ms['type'] ?? null) != "ft") {
-        echo "Ошибка<br/><a href='index.php'>В галерею</a><br/>";
+        echo "错误<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
@@ -26,8 +26,8 @@ if ($rights >= 6) {
         header("location: index.php?id=$ms[refid]");
     }
     else {
-        echo "Вы уверены?<br/>";
-        echo "<a href='index.php?act=delf&amp;id=" . $id . "&amp;yes'>Да</a> | <a href='index.php?id=" . $ms['refid'] . "'>Нет</a><br/>";
+        echo "确定吗？<br/>";
+        echo "<a href='index.php?act=delf&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $ms['refid'] . "'>否</a><br/>";
     }
 }
 else {

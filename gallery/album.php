@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (!empty ($_SESSION['uid'])) {
     if (empty ($_GET['id'])) {
-        echo "Ошибка!";
+        echo "错误！";
         require_once ("../incfiles/end.php");
         exit;
     }
@@ -12,7 +12,7 @@ if (!empty ($_SESSION['uid'])) {
     $type = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $type->fetch();
     if (($ms['type'] ?? null) != "rz") {
-        echo "Ошибка!";
+        echo "错误！";
         require_once ("../incfiles/end.php");
         exit;
     }

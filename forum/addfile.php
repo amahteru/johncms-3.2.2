@@ -4,20 +4,20 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
 if (!$id || !$user_id) {
-    echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+    echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
 }
 $req = db_query("SELECT * FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
 $res = $req->fetch();
 if ($res['from'] != $login) {
-    echo '<p>ОШИБКА!</p>';
+    echo '<p>错误！</p>';
     require_once ("../incfiles/end.php");
     exit;
 }
 $req1 = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `post` = ?", array ($id));
 if ($req1->fetchColumn() > 0) {
-    echo '<p>ОШИБКА!<br />Файл уже загружен</p>';
+    echo '<p>错误！<br />文件已经上传过了</p>';
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -42,37 +42,37 @@ switch ($res['type']) {
                 $al_ext = array_merge($ext_win, $ext_java, $ext_sis, $ext_doc, $ext_pic, $ext_zip, $ext_video, $ext_audio, $ext_other);
                 $ext = explode(".", $fname);
                 if ($fsize > 1024 * $flsz) {
-                    echo '<p><b>ОШИБКА!</b></p><p>Вес файла превышает ' . $flsz . ' кб.';
-                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
+                    echo '<p><b>错误！</b></p><p>文件大小超过 ' . $flsz . ' KB。';
+                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if (count($ext) != 2) {
-                    echo '<p><b>ОШИБКА!</b></p><p>Неправильное имя файла!<br />';
-                    echo 'К отправке разрешены только файлы имеющие имя и одно расширение (<b>name.ext</b>).<br />';
-                    echo 'Запрещены файлы не имеющие имени, расширения, или с двойным расширением.';
-                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
+                    echo '<p><b>错误！</b></p><p>文件名不正确！<br />';
+                    echo '只允许上传有文件名且只有一个扩展名的文件 (<b>name.ext</b>).<br />';
+                    echo '禁止上传没有文件名、没有扩展名或带双重扩展名的文件。';
+                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if (!in_array($ext[1], $al_ext)) {
-                    echo '<p><b>ОШИБКА!</b></p><p>Запрещенный тип файла!<br />';
-                    echo 'К отправке разрешены только файлы, имеющие следующее расширение:<br />';
+                    echo '<p><b>错误！</b></p><p>禁止的文件类型！<br />';
+                    echo '只允许上传以下扩展名的文件：<br />';
                     echo implode(', ', $al_ext);
-                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
+                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if (strlen($fname) > 30) {
-                    echo '<p><b>ОШИБКА!</b></p><p>Длина названия файла не должна превышать 30 символов!';
-                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
+                    echo '<p><b>错误！</b></p><p>文件名长度不得超过 30 个字符！';
+                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
                 if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
-                    echo '<p><b>ОШИБКА!</b></p><p>В названии файла присутствуют недопустимые символы.<br />';
-                    echo 'Разрешены только латинские символы, цифры и некоторые знаки ( .()+_- )<br />Запрещены пробелы.';
-                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">Повторить</a></p>';
+                    echo '<p><b>错误！</b></p><p>文件名含有非法字符。<br />';
+                    echo '只允许使用拉丁字母、数字和部分符号（.()+_-）<br />不允许包含空格。';
+                    echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -83,10 +83,10 @@ switch ($res['type']) {
                     if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "files/$fname")) == true) {
                         @ chmod("$fname", 0777);
                         @ chmod("files/$fname", 0777);
-                        echo 'Файл прикреплен!<br/>';
+                        echo '文件已附加！<br/>';
                     }
                     else {
-                        echo 'Ошибка прикрепления файла.<br/>';
+                        echo '附加文件时出错。<br/>';
                     }
                 }
                 elseif ($do_file_mini) {
@@ -102,10 +102,10 @@ switch ($res['type']) {
                             fclose($fid);
                         }
                         if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                            echo 'Файл прикреплён.<br/>';
+                            echo '文件已附加。<br/>';
                         }
                         else {
-                            echo 'Ошибка прикрепления файла.<br/>';
+                            echo '附加文件时出错。<br/>';
                         }
                     }
                 }
@@ -142,29 +142,29 @@ switch ($res['type']) {
 				`filetype` = ?", array ($res3['refid'], $res2['refid'], $res['refid'], $id, $res['time'], $fname, $type));
             }
             else {
-                echo 'Ошибка передачи файла<br />';
+                echo '文件传输出错<br />';
             }
             $pa = db_query("SELECT `id` FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['refid']));
             $pa2 = $pa->rowCount();
             $page = ceil($pa2 / $kmess);
-            echo "<br/><a href='index.php?id=" . $res['refid'] . "&amp;page=" . $page . "'>Продолжить</a><br/>";
+            echo "<br/><a href='index.php?id=" . $res['refid'] . "&amp;page=" . $page . "'>继续</a><br/>";
         }
         else {
-            echo '<div class="phdr"><b>Добавление файла</b></div>';
+            echo '<div class="phdr"><b>添加文件</b></div>';
             echo '<div class="gmenu"><form action="index.php?act=addfile&amp;id=' . $id . '" method="post" enctype="multipart/form-data"><p>';
             if (stripos($agent, 'Opera/8.01') === false) {
                 echo '<input type="file" name="fail"/>';
             }
             else {
-                echo '<input name="fail1" value =""/>&nbsp;<br/><a href="op:fileselect">Выбрать файл</a>';
+                echo '<input name="fail1" value =""/>&nbsp;<br/><a href="op:fileselect">选择文件</a>';
             }
-            echo '</p><p><input type="submit" name="submit" value="Отправить"/></p></form></div>';
-            echo '<div class="phdr">Макс. размер: ' . $flsz . 'kb</div>';
+            echo '</p><p><input type="submit" name="submit" value="发送"/></p></form></div>';
+            echo '<div class="phdr">最大： ' . $flsz . 'kb</div>';
         }
         break;
 
     default :
-        echo "Ошибка!<br/><a href='index.php?'>В форум</a><br/>";
+        echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
         break;
 }
 

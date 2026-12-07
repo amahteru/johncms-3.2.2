@@ -5,20 +5,20 @@ defined('_IN_JOHNADM') or die('Error: restricted access');
 $search = isset ($_POST['search']) ? trim($_POST['search']) : '';
 $search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
 
-echo '<div class="phdr"><a href="index.php"><b>Админ панель</b></a> | Поиск по Нику</div>';
+echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 按昵称搜索</div>';
 echo '<form action="index.php?act=usr_search_nick" method="post"><div class="gmenu"><p>';
 echo '<input type="text" name="search" value="' . checkout($search) . '" />';
-echo '<input type="submit" value="Поиск" name="submit" /><br />';
+echo '<input type="submit" value="搜索" name="submit" /><br />';
 echo '</p></div></form>';
 
 $error = false;
 if (!empty ($search) && (mb_strlen($search) < 2 || mb_strlen($search) > 20))
-    $error = '<div>Недопустимая длина Ника. Разрешено минимум 2 и максимум 20 символов.</div>';
+    $error = '<div>昵称长度不正确。最少 2 个，最多 20 个字符。</div>';
 if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", rus_lat(mb_strtolower($search))))
-    $error .= '<div>Недопустимые символы</div>';
+    $error .= '<div>含有非法字符</div>';
 
 if ($search && !$error) {
-    echo '<div class="phdr">Результаты запроса</div>';
+    echo '<div class="phdr">查询结果</div>';
     $search_db = rus_lat(mb_strtolower($search));
     $search_db = strtr($search_db, array('_' => '\\_', '%' => '\\%', '*' => '%'));
     $search_db = '%' . $search_db . '%';
@@ -34,21 +34,21 @@ if ($search && !$error) {
         }
     }
     else {
-        echo '<div class="menu"><p>По Вашему запросу ничего не найдено</p></div>';
+        echo '<div class="menu"><p>没有找到符合条件的结果</p></div>';
     }
-    echo '<div class="phdr">Всего найдено: ' . $total . '</div>';
+    echo '<div class="phdr">共找到： ' . $total . '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('index.php?act=usr_search_nick&amp;' . ($search_t ? 't=1&amp;' : '') . 'search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
-        echo '<p><form action="index.php?act=usr_search_nick" method="post"><input type="hidden" name="search" value="' . checkout($search) . '" /><input type="text" name="page" size="2"/><input type="submit" value="К странице &gt;&gt;"/></form></p>';
+        echo '<p><form action="index.php?act=usr_search_nick" method="post"><input type="hidden" name="search" value="' . checkout($search) . '" /><input type="text" name="page" size="2"/><input type="submit" value="跳到页 &gt;&gt;"/></form></p>';
     }
-    echo '<p><a href="index.php?act=usr_search_nick">Новый поиск</a></p>';
+    echo '<p><a href="index.php?act=usr_search_nick">重新搜索</a></p>';
 }
 else {
     if ($error)
-        echo '<div class="rmenu"><p>ОШИБКА!<br />' . $error . '</p></div>';
+        echo '<div class="rmenu"><p>错误！<br />' . $error . '</p></div>';
     echo '<div class="phdr"><small>';
-    echo 'Поиск идет по Нику пользователя (NickName) и нечувствителен к регистру букв. То есть, <b>UsEr</b> и <b>user</b> для поиска равноценны.';
-    echo '<br />Запрос на поиск транслитерируется, то есть, чтоб найти, к примеру, ник ДИМА, Вы можете в запросе написать dima, результат будет один и тот же.';
+    echo '按用户昵称搜索 (NickName) 不区分大小写，也就是说, <b>UsEr</b> 和 <b>user</b> 搜索结果相同。';
+    echo '<br />搜索词会被转写，例如要查找昵称 ДИМА，您可以输入 dima, 结果是一样的。';
     echo '</small></div>';
 }
 

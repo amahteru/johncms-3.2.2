@@ -10,7 +10,7 @@ if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
 $flood = antiflood();
 if ($flood){
     require_once ('../incfiles/head.php');
-    echo display_error('Вы не можете так часто добавлять сообщения<br />Пожалуйста, подождите ' . $flood . ' сек.', '<a href="?id=' . $id . '&amp;start=' . $start . '">Назад</a>');
+    echo display_error('您发言过于频繁<br />请稍候 ' . $flood . ' 秒。', '<a href="?id=' . $id . '&amp;start=' . $start . '">返回</a>');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -25,7 +25,7 @@ switch ($tip) {
     case "t" :
         if (($type1['edit'] == 1 || $type1['close'] == 1) && $rights < 7) {
             require_once ('../incfiles/head.php');
-            echo '<div class="rmenu"><p>ОШИБКА!<br />Вы не можете писать в закрытую тему<br /><a href="index.php?id=' . $id . '">Назад</a></p></div>';
+            echo '<div class="rmenu"><p>错误！<br />您不能在已关闭的主题中发言<br /><a href="index.php?id=' . $id . '">返回</a></p></div>';
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -39,7 +39,7 @@ switch ($tip) {
                 $res = $req->fetch();
                 if ($msg == $res['text']) {
                     require_once ('../incfiles/head.php');
-                    echo '<div class="rmenu"><p>АНТИФЛУД!<br />Такое сообщение уже было<br /><a href="?id=' . $id . '&amp;start=' . $start . '">Назад</a></p></div>';
+                    echo '<div class="rmenu"><p>防刷屏！<br />该消息已经发过了<br /><a href="?id=' . $id . '&amp;start=' . $start . '">返回</a></p></div>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -72,24 +72,24 @@ switch ($tip) {
             if ($datauser['postforum'] == 0) {
                 if (!isset ($_GET['yes'])) {
                     include ("../pages/forum.txt");
-                    echo "<a href='index.php?act=say&amp;id=" . $id . "&amp;yes'>Согласен</a>|<a href='index.php?id=" . $id . "'>Не согласен</a><br/>";
+                    echo "<a href='index.php?act=say&amp;id=" . $id . "&amp;yes'>同意</a>|<a href='index.php?id=" . $id . "'>不同意</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
             }
-            echo '<div class="phdr">Тема: <b>' . $type1['text'] . '</b></div>';
+            echo '<div class="phdr">主题： <b>' . $type1['text'] . '</b></div>';
             if (isset ($_SESSION['fsort_id']) && $_SESSION['fsort_id'] == $id)
-                echo '<div class="rmenu">Фильтр по авторам постов будет выключен после написания сообщения</div>';
+                echo '<div class="rmenu">发言后将关闭按作者筛选</div>';
             echo '<form action="index.php?act=say&amp;id=' . $id . '&amp;start=' . $start . '" method="post"><div class="gmenu">';
-            echo '<b>Сообщение:</b><br /><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br />';
-            echo '<input type="checkbox" name="addfiles" value="1" /> Добавить файл<br/>';
+            echo '<b>内容：</b><br /><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br />';
+            echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
             if ($set_user['translit'])
-                echo '<input type="checkbox" name="msgtrans" value="1" /> Транслит<br/>';
-            echo '<input type="submit" name="submit" value="Отправить"/>';
+                echo '<input type="checkbox" name="msgtrans" value="1" /> 转写<br/>';
+            echo '<input type="submit" name="submit" value="发送"/>';
             echo '</div></form>';
         }
-        echo '<div class="phdr"><a href="index.php?act=trans">Транслит</a> | <a href="../str/smile.php">Смайлы</a></div>';
-        echo '<p><a href="?id=' . $id . '&amp;start=' . $start . '">Назад</a></p>';
+        echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+        echo '<p><a href="?id=' . $id . '&amp;start=' . $start . '">返回</a></p>';
         break;
 
     case "m" :
@@ -98,7 +98,7 @@ switch ($tip) {
         $th1 = $th2->fetch();
         if (($th1['edit'] == 1 || $th1['close'] == 1) && $rights < 7) {
             require_once ('../incfiles/head.php');
-            echo '<div class="rmenu"><p>ОШИБКА!<br />Вы не можете писать в закрытую тему<br /><a href="index.php?id=' . $id . '">Назад</a></p></div>';
+            echo '<div class="rmenu"><p>错误！<br />您不能在已关闭的主题中发言<br /><a href="index.php?id=' . $id . '">返回</a></p></div>';
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -107,7 +107,7 @@ switch ($tip) {
         if (isset ($_POST['submit'])) {
             if (empty ($_POST['msg'])) {
                 require_once ("../incfiles/head.php");
-                echo "Вы не ввели сообщение!<br/><a href='index.php?act=say&amp;id=" . $id . "'>Повторить</a><br/>";
+                echo "您没有输入消息！<br/><a href='index.php?act=say&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -127,13 +127,13 @@ switch ($tip) {
                 $txt = intval($_POST['txt']);
                 switch ($txt) {
                     case 2 :
-                        $repl = $type1['from'] . ', с удовольствием тебе отвечу, ';
+                        $repl = $type1['from'] . ', 很乐意回复你, ';
                         break;
                     case 3 :
-                        $repl = $type1['from'] . ', на твой пост ([url=' . $home . '/forum/index.php?act=post&id=' . $type1['id'] . ']' . $vr . '[/url]) отвечу, ';
+                        $repl = $type1['from'] . ', 你的帖子 ([url=' . $home . '/forum/index.php?act=post&id=' . $type1['id'] . ']' . $vr . '[/url]) 回复, ';
                         break;
                     case 4 :
-                        $repl = $type1['from'] . ', канай отсюда редиска! Маргалы выкалю, рога поотшибаю! ';
+                        $repl = $type1['from'] . ', 一边去，别来捣乱！ ';
                         break;
                     default :
                         $repl = $type1['from'] . ', ';
@@ -146,7 +146,7 @@ switch ($tip) {
                 $res = $req->fetch();
                 if ($msg == $res['text']) {
                     require_once ('../incfiles/head.php');
-                    echo '<div class="rmenu"><p>АНТИФЛУД!<br />Такое сообщение уже было<br /><a href="?id=' . $th . '&amp;start=' . $start . '">Назад</a></p></div>';
+                    echo '<div class="rmenu"><p>防刷屏！<br />该消息已经发过了<br /><a href="?id=' . $th . '&amp;start=' . $start . '">返回</a></p></div>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -183,46 +183,46 @@ switch ($tip) {
                 if (!isset ($_GET['yes'])) {
                     include ("../pages/forum.txt");
 
-                    echo "<a href='?act=say&amp;id=" . $id . "&amp;yes&amp;cyt'>Согласен</a>|<a href='?id=" . $type1['refid'] . "'>Не согласен</a><br/>";
+                    echo "<a href='?act=say&amp;id=" . $id . "&amp;yes&amp;cyt'>同意</a>|<a href='?id=" . $type1['refid'] . "'>不同意</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
             }
-            echo '<div class="phdr">Тема: <b>' . $th1['text'] . '</b></div>';
+            echo '<div class="phdr">主题： <b>' . $th1['text'] . '</b></div>';
             if (isset ($_SESSION['fsort_id']) && $_SESSION['fsort_id'] == $th)
-                echo '<div class="rmenu">Фильтр по авторам постов будет выключен после написания сообщения</div>';
+                echo '<div class="rmenu">发言后将关闭按作者筛选</div>';
             $qt = str_replace("<br/>", "\r\n", $qt);
             $qt = trim(preg_replace('#\[c\](.*?)\[/c\]#si', '', $qt));
             $qt = checkout($qt, 0, 2);
             echo '<form action="?act=say&amp;id=' . $id . '&amp;start=' . $start . '&amp;cyt" method="post" enctype="multipart/form-data">';
             if (isset ($_GET['cyt'])) {
-                echo '<div class="menu"><b>Автор:</b> ' . $type1['from'] . '</div>';
-                echo '<div class="menu"><b>Цитата:</b><br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="citata">' . $qt . '</textarea>';
-                echo '<br /><small>Допустимо макс. 200 символов.<br />Весь лишний текст обрезается.</small></div>';
+                echo '<div class="menu"><b>作者：</b> ' . $type1['from'] . '</div>';
+                echo '<div class="menu"><b>引用：</b><br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="citata">' . $qt . '</textarea>';
+                echo '<br /><small>最多 200 个字符。<br />多余部分会被截掉。</small></div>';
             }
             else {
-                echo '<div class="menu"><b>Кому:</b> ' . $type1['from'] . '</div>';
-                echo '<div class="menu">Выберите вариант обращения:<br />';
+                echo '<div class="menu"><b>回复对象：</b> ' . $type1['from'] . '</div>';
+                echo '<div class="menu">选择称呼方式：<br />';
                 echo '<input type="radio" value="1" checked="checked" name="txt" />&nbsp;' . $type1['from'] . ',<br />';
-                echo '<input type="radio" value="2" name="txt" />&nbsp;' . $type1['from'] . ', с удовольствием тебе отвечу,<br />';
-                echo '<input type="radio" value="3" name="txt" />&nbsp;' . $type1['from'] . ', на твой пост (<a href="index.php?act=post&amp;id=' . $type1['id'] . '">' . $vr . '</a>) отвечу,<br />';
-                echo '<input type="radio" value="4" name="txt" />&nbsp;' . $type1['from'] . ', канай отсюда редиска! Маргалы выкалю, рога поотшибаю!<br />';
-                echo '<small>Выбранный текст будет вставлен перед Вашим текстом, который Вы напишите ниже.</small>';
+                echo '<input type="radio" value="2" name="txt" />&nbsp;' . $type1['from'] . ', 很乐意回复你,<br />';
+                echo '<input type="radio" value="3" name="txt" />&nbsp;' . $type1['from'] . ', 你的帖子 (<a href="index.php?act=post&amp;id=' . $type1['id'] . '">' . $vr . '</a>) 回复,<br />';
+                echo '<input type="radio" value="4" name="txt" />&nbsp;' . $type1['from'] . ', 一边去，别来捣乱！<br />';
+                echo '<small>所选文字将插入到您下面输入的内容之前。</small>';
                 echo '</div>';
             }
-            echo '<div class="gmenu"><b>Сообщение:</b><br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
-            echo '<input type="checkbox" name="addfiles" value="1" /> Добавить файл<br/>';
+            echo '<div class="gmenu"><b>内容：</b><br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
+            echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
             if ($set_user['translit'])
-                echo '<input type="checkbox" name="msgtrans" value="1" /> Транслит сообщения<br/>';
-            echo '<input type="submit" name="submit" value="Отправить"/></div></form>';
+                echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
+            echo '<input type="submit" name="submit" value="发送"/></div></form>';
         }
-        echo '<div class="phdr"><a href="index.php?act=trans">Транслит</a> | <a href="../str/smile.php">Смайлы</a></div>';
-        echo '<p><a href="?id=' . $type1['refid'] . '&amp;start=' . $start . '">Назад</a></p>';
+        echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+        echo '<p><a href="?id=' . $type1['refid'] . '&amp;start=' . $start . '">返回</a></p>';
         break;
 
     default :
         require_once ("../incfiles/head.php");
-        echo "Ошибка:тема удалена или не существует!<br/>&#187;<a href='?'>В форум</a><br/>";
+        echo "错误：主题已被删除或不存在！<br/>&#187;<a href='?'>返回论坛</a><br/>";
         break;
 }
 
