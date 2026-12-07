@@ -31,7 +31,6 @@ if ($rights == 4 || $rights >= 6) {
     $fname = $_FILES['fail']['name'];
     $fsize = $_FILES['fail']['size'];
     $scrname = $_FILES['screens']['name'] ?? '';
-    $scrsize = $_FILES['screens']['size'] ?? null;
     $scsize = empty($_FILES['screens']['tmp_name']) ? false : GetImageSize($_FILES['screens']['tmp_name']);
     $scwidth = $scsize[0] ?? null;
     $scheight = $scsize[1] ?? null;
