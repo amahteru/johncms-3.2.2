@@ -360,7 +360,7 @@ switch ($mod) {
         } else {
             echo '<div class="bmenu">创建快照</div>';
             echo
-                '<div class="rmenu"><b>注意！</b><br />继续前请确保在“<a href="main.php?do=antispy&amp;act=scan">发行版校验</a>”和“<a href="main.php?do=antispy&amp;act=check">快照校验</a>”中发现的所有文件都是可信的，且不包含未经授权的修改。</div>';
+                '<div class="rmenu"><b>注意！</b><br />继续前请确保在“<a href="index.php?act=sys_antispy&amp;mod=scan">发行版校验</a>”和“<a href="index.php?act=sys_antispy&amp;mod=snapscan">快照校验</a>”中发现的所有文件都是可信的，且不包含未经授权的修改。</div>';
             echo '<div class="menu"><p>此操作将记录站点中所有脚本文件的列表并计算其校验和，保存至数据库中以供后续比对。</p>';
             echo '<p><form action="index.php?act=sys_antispy&amp;mod=snap" method="post"><input type="submit" name="submit" value="创建快照" /></form></p></div>';
             echo '<div class="phdr"><a href="index.php?act=sys_antispy">返回</a>（取消）</div>';

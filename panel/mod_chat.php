@@ -9,14 +9,14 @@ echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 聊天室�
 switch ($mod) {
     case 'del' :
         if (empty ($_GET['id'])) {
-            echo "错误！<br/><a href='chat.php?'>返回聊天室管理</a><br/>";
+            echo "错误！<br/><a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
         if (($ms['type'] ?? null) != "r") {
-            echo "错误！<br/><a href='chat.php?'>返回聊天室管理</a><br/>";
+            echo "错误！<br/><a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -45,7 +45,7 @@ switch ($mod) {
     case 'add' :
         if (isset ($_POST['submit'])) {
             if ((empty ($_POST['tr'])) && (empty ($_POST['nr']))) {
-                echo "请输入房间名称！<br/><a href='chat.php?act=crroom'>重试</a><br/>";
+                echo "请输入房间名称！<br/><a href='index.php?act=mod_chat&amp;mod=add'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -101,13 +101,13 @@ switch ($mod) {
         $typ = db_query("select * from `chat` where id=?", array ($id));
         $ms = $typ->fetch();
         if (($ms['type'] ?? null) != "r") {
-            echo "错误！<br/><a href='chat.php?'>返回聊天室管理</a><br/>";
+            echo "错误！<br/><a href='index.php?act=mod_chat'>返回聊天室管理</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
         if (isset ($_POST['submit'])) {
             if ((empty ($_POST['tr'])) && ((empty ($_POST['nr'])) || $_POST['nr'] == "问答" || $_POST['nr'] == "私密")) {
-                echo "请输入新的房间名称！<br/><a href='chat.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
+                echo "请输入新的房间名称！<br/><a href='index.php?act=mod_chat&amp;mod=edit&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }

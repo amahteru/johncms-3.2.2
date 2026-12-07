@@ -496,7 +496,7 @@ switch ($mod) {
     case 'moders' :
         if (isset ($_POST['submit'])) {
             if (!$id) {
-                echo "错误！<br/><a href='forum.php?'>返回论坛管理</a><br/>";
+                echo "错误！<br/><a href='index.php?act=mod_forum'>返回论坛管理</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -531,7 +531,7 @@ switch ($mod) {
                 $typ = db_query("select * from `forum` where id=?", array ($id));
                 $ms = $typ->fetch();
                 if (($ms['type'] ?? null) != "f") {
-                    echo "错误！<br/><a href='forum.php?'>返回论坛管理</a><br/>";
+                    echo "错误！<br/><a href='index.php?act=mod_forum'>返回论坛管理</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }

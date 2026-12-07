@@ -8,17 +8,17 @@ if ($_GET['file'] == "") {
     require_once ('../incfiles/end.php');
     exit;
 }
+$file = intval(trim($_GET['file']));
 if ($_GET['f'] == "") {
     require_once ("../incfiles/head.php");
     echo "未选择压缩包内的文件<br/><a href='?act=zip&amp;file=" . $file . "'>返回压缩包</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
-$file = intval(trim($_GET['file']));
 $file1 = db_query("select * from `download` where type = 'file' and id = ?", array ($file));
 $file2 = $file1->rowCount();
 $adrfile = $file1->fetch();
-if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
+if (($file2 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
     require_once ("../incfiles/head.php");
     echo "选择文件时出错<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');

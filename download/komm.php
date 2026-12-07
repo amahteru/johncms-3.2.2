@@ -8,7 +8,7 @@ if ($_GET['id'] == "") {
     require_once ('../incfiles/end.php');
     exit;
 }
-if (!$set['mod_down_comm'] || $rights < 7) {
+if (!$set['mod_down_comm'] && $rights < 7) {
     echo '<p>评论功能已关闭<br/><a href="index.php">返回下载区</a></p>';
     require_once ('../incfiles/end.php');
     exit;
@@ -52,7 +52,7 @@ while ($mass = $mess->fetch()) {
         $mass1 = $uz->fetch();
         echo "$div";
         if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
-            echo "<a href='anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";
+            echo "<a href='../str/anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";
         }
         else {
             echo "$mass[avtor]";

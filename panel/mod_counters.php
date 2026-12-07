@@ -153,7 +153,7 @@ switch ($mod) {
                     $switch = 1;
                 }
                 else {
-                    echo '<p><b>错误！</b><br/><a href="counters.php">返回</a></p>';
+                    echo '<p><b>错误！</b><br/><a href="index.php?act=mod_counters">返回</a></p>';
                     require_once ("../incfiles/end.php");
                     exit;
                 }

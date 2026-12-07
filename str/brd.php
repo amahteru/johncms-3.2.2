@@ -98,7 +98,7 @@ if ($count > 10)
     $paa2 = $page + floor($page2 / 3);
     $paa3 = $page + (floor($page2 / 3) * 2);
     if ($page > 13) {
-        echo ' <a href="pbrd.php?page=' . $paa . '">' . $paa . '</a> <a href="brd.php?page=' . ($paa + 1) . '">' . ($paa + 1) . '</a> .. <a href="brd.php?page=' . ($paa * 2) . '">' . ($paa * 2) . '</a> <a href="brd.php?page=' . ($paa * 2 +
+        echo ' <a href="brd.php?page=' . $paa . '">' . $paa . '</a> <a href="brd.php?page=' . ($paa + 1) . '">' . ($paa + 1) . '</a> .. <a href="brd.php?page=' . ($paa * 2) . '">' . ($paa * 2) . '</a> <a href="brd.php?page=' . ($paa * 2 +
         1) . '">' . ($paa * 2 + 1) . '</a> .. ';
     }
     elseif ($page > 7) {

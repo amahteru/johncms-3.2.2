@@ -29,7 +29,7 @@ $file1 = db_query("select * from `download` where type = 'file' and id = ?", arr
 $file2 = $file1->rowCount();
 $adrfile = $file1->fetch();
 
-if (($file1 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
+if (($file2 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
     echo "选择文件时出错<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;

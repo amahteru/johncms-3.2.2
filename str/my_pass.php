@@ -8,7 +8,7 @@ require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    display_error('仅限注册用户访问');
+    echo display_error('仅限注册用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }

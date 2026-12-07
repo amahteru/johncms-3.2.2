@@ -7,7 +7,7 @@ $headmod = 'chat';
 require_once ("../incfiles/core.php");
 
 $error = '';
-if (!$set['mod_chat'] && !$rights < 7)
+if (!$set['mod_chat'] && $rights < 7)
     $error = '聊天室已关闭';
 elseif (!empty($ban['1']) || !empty($ban['12']))
     $error = '您已被禁止进入聊天室';
@@ -408,7 +408,7 @@ switch ($act) {
                     if ($ruz != 0) {
                         echo "<br/><a href='../str/pradd.php?act=write&amp;adr=" . $udat['id'] . "'>发送私信</a><br/>";
                         if (($rights == 2 || $rights >= 6)) {
-                            echo "<a href='../" . $admp . "/zaban.php?do=ban&amp;id=" . $udat['id'] . "&amp;chat'>踢出</a><br/>";
+                            echo "<a href='../str/users_ban.php?act=ban&amp;id=" . $udat['id'] . "'>踢出</a><br/>";
                         }
                     }
                     echo "<a href='index.php?id=" . $type1['refid'] . "'>返回</a><br/>";

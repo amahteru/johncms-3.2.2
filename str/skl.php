@@ -101,7 +101,7 @@ switch ($act) {
         echo '<p>您的用户名：<br/><input type="text" name="nick" /><br/>';
         echo '您的电子邮箱：<br/><input type="text" name="email" /></p>';
         echo '<p><img src="../captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />';
-        echo '<input type="text" size="4" maxlength="4"  name="code"/>&nbsp;请输入验证码</p>';
+        echo '<input type="text" size="5" maxlength="5"  name="code"/>&nbsp;请输入验证码</p>';
         echo '<p><input type="submit" value="发送"/></p></form></div>';
         echo '<div class="phdr"><small>密码将发送到您在个人资料中填写的邮箱。<br />注意！如果您未在个人资料中填写邮箱，将无法找回密码</small></div>';
         break;

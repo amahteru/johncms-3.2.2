@@ -183,7 +183,7 @@ if ($id && $id != $user_id) {
         echo "<a href='cont.php?act=edit&amp;id=" . $id . "'>从联系人中移除</a><br/>";
     $igns = db_query("select * from `privat` where me=? and ignor=?", array ($login, $user['name']));
     $ignss = $igns->rowCount();
-    if ($igns != 1) {
+    if ($ignss != 1) {
         if ($user['rights'] == 0) {
             echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;add=1'>加入黑名单</a><br/>";
         }

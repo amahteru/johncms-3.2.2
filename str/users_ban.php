@@ -6,7 +6,7 @@ $headmod = 'userban';
 require_once('../incfiles/core.php');
 if (!$user_id) {
     require_once('../incfiles/head.php');
-    display_error('仅限登录用户访问');
+    echo display_error('仅限登录用户访问');
     require_once('../incfiles/end.php');
     exit;
 }

@@ -30,7 +30,7 @@ if ($total) {
                     break;
 
                 case 'settings':
-                    $place = '<a href="usset.php">设置</a>';
+                    $place = '<a href="my_set.php">设置</a>';
                     break;
 
                 case 'users':

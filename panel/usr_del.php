@@ -47,7 +47,7 @@ if (!$error) {
         case 'del' :
             if ($album && isset ($_POST['gallery'])) {
                 if ($images_count) {
-                    $req = db_query("SELECT COUNT(*) FROM `gallery` WHERE `refid` = ? AND `type` = 'ft'", array ($res_a['id']));
+                    $req = db_query("SELECT `name` FROM `gallery` WHERE `refid` = ? AND `type` = 'ft'", array ($res_a['id']));
                     while ($res = $req->fetch()) {
                         if (file_exists('../gallery/foto/' . $res['name']))
                             unlink('../gallery/foto/' . $res['name']);

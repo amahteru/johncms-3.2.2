@@ -141,7 +141,7 @@ else {
     echo '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('index.php?cat=' . $cat . '&amp;', $start, $total, $kmess) . '</p>';
-        echo '<p><form action="guest.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
+        echo '<p><form action="index.php" method="get"><input type="hidden" name="cat" value="' . $cat . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
     }
     if ($rights == 4 || $rights >= 6) {
         echo '<p><div class="func">';

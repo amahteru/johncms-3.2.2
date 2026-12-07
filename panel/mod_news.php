@@ -17,7 +17,7 @@ if (!empty ($set['news'])) {
         $tags = isset ($_POST['tags']) ? intval($_POST['tags']) : 0;
         $kom = isset ($_POST['kom']) ? intval($_POST['kom']) : 0;
         if ($view < 0 || $view > 3 || $size < 50 || $size > 500 || $quantity < 1 || $quantity > 15 || $days < 0 || $days > 15 || $breaks < 0 || $breaks > 1) {
-            echo '<p>错误！<br />输入的数值超出允许范围<br /><a href="news.php">返回</a></p>';
+            echo '<p>错误！<br />输入的数值超出允许范围<br /><a href="index.php?act=mod_news">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
         }
