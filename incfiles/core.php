@@ -28,6 +28,13 @@ session_name("SESID");
 session_set_cookie_params(array ('samesite' => 'Lax', 'httponly' => true));
 session_start();
 
+if (!is_file($rootpath . 'incfiles/db.php')) {
+    if (is_dir($rootpath . 'install'))
+        header('Location: ' . $rootpath . 'install/');
+    else
+        echo '系统尚未安装';
+    exit;
+}
 require_once ($rootpath . 'incfiles/db.php');
 require_once ($rootpath . 'incfiles/func.php');
 $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
