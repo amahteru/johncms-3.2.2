@@ -24,11 +24,12 @@ echo '<h2 class="green">JohnCMS v.3.2.2</h2>系统安装<hr />';
 switch ($act) {
     case 'set' :
         echo '<h2>系统安装</h2><ul>';
-        $log = trim($_POST['wnickadmina'] ?? '');
+        require_once ("../incfiles/func.php");
+        $log = check($_POST['wnickadmina'] ?? '');
         $par = trim($_POST['wpassadmina'] ?? '');
         $set_err = array();
-        if ($log === '') {
-            $set_err[] = '管理员昵称不能为空';
+        if (mb_strlen($log, 'UTF-8') < 2 || mb_strlen($log, 'UTF-8') > 20) {
+            $set_err[] = '管理员昵称长度须在 2 到 20 个字符之间';
         }
         if (mb_strlen($par, 'UTF-8') < 3 || mb_strlen($par, 'UTF-8') > 50) {
             $set_err[] = '管理员密码长度须在 3 到 50 个字符之间';
@@ -41,7 +42,6 @@ switch ($act) {
             break;
         }
         require_once ("../incfiles/db.php");
-        require_once ("../incfiles/func.php");
         $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db</div></body></html>');
         $error = '';
         $query = fread(fopen('data/install.sql', 'r'), filesize('data/install.sql'));
@@ -159,7 +159,7 @@ switch ($act) {
         $_SESSION['install'] = 1;
         echo '<p>创建系统管理员</p>';
         echo '<form method="post" action="index.php?act=set">';
-        echo '<p><b>管理员昵称</b><br/><input name="wnickadmina" maxlength="50" value="Admin" /></p>';
+        echo '<p><b>管理员昵称</b><br/><input name="wnickadmina" maxlength="20" value="Admin" /></p>';
         echo '<p><b>管理员密码</b><br/><input name="wpassadmina" maxlength="50" value="password" /></p>';
         echo '<p><b>管理员邮箱</b><br/><input name="wemailadmina" maxlength="50" /></p>';
         echo '<p><b>站点版权信息</b><br/><input name="wcopyright" maxlength="100" /></p>';

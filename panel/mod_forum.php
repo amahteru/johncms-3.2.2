@@ -59,8 +59,9 @@ switch ($mod) {
                         echo '</select><br /><small>所有版块、主题和文件都将移动至所选分类。<br />原分类将被删除</small></p><p><input type="submit" name="submit" value="移动" /></p></div>';
                         if ($rights == 9) {
                             echo '<div class="rmenu"><p><h3>彻底删除</h3>如需删除全部内容，请先删除<a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $id . '">下属版块</a>。</p>';
-                            echo '</div></form>';
+                            echo '</div>';
                         }
+                        echo '</form>';
                     }
                 }
                 else {
@@ -71,14 +72,14 @@ switch ($mod) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        $check = db_query("SELECT COUNT(*) FROM `forum` WHERE `id` = ? AND `type` = 'r' LIMIT 1", array ($subcat))->fetchColumn();
-                        if (!$check) {
+                        $target = db_query("SELECT `refid` FROM `forum` WHERE `id` = ? AND `type` = 'r' LIMIT 1", array ($subcat))->fetch();
+                        if (!$target) {
                             echo display_error('所选版块无效');
                             require_once ('../incfiles/end.php');
                             exit;
                         }
                         db_query("UPDATE `forum` SET `refid` = ? WHERE `refid` = ?", array ($subcat, $id));
-                        db_query("UPDATE `cms_forum_files` SET `subcat` = ? WHERE `subcat` = ?", array ($subcat, $id));
+                        db_query("UPDATE `cms_forum_files` SET `cat` = ?, `subcat` = ? WHERE `subcat` = ?", array ($target['refid'], $subcat, $id));
                         db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
                         echo '<div class="rmenu"><p><h3>版块已删除</h3>';
                         echo '下属主题已移动至<a href="../forum/index.php?id=' . $subcat . '">所选版块</a>。';
@@ -124,8 +125,9 @@ switch ($mod) {
                         echo '</ul><small>所有主题和文件都将移动至所选版块。<br />原版块将被删除</small></p><p><input type="submit" name="submit" value="移动" /></p></div>';
                         if ($rights == 9) {
                             echo '<div class="rmenu"><p><h3>彻底删除</h3>注意！该版块下的所有数据将被永久删除。';
-                            echo '</p><p><input type="submit" name="delete" value="删除" /></p></div></form>';
+                            echo '</p><p><input type="submit" name="delete" value="删除" /></p></div>';
                         }
+                        echo '</form>';
                     }
                 }
             }
@@ -273,12 +275,16 @@ switch ($mod) {
         break;
 
     case 'up' :
+        $res1 = false;
         if ($id && csrf_check()) {
             $req = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
                 $res1 = $req->fetch();
                 $sort = $res1['realid'];
-                $req = db_query("SELECT * FROM `forum` WHERE `type` = ? AND `realid` < ? ORDER BY `realid` DESC LIMIT 1", array ($res1['type'] == 'f' ? 'f' : 'r', $sort));
+                if ($res1['type'] == 'r')
+                    $req = db_query("SELECT * FROM `forum` WHERE `type` = 'r' AND `refid` = ? AND `realid` < ? ORDER BY `realid` DESC LIMIT 1", array ($res1['refid'], $sort));
+                else
+                    $req = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `realid` < ? ORDER BY `realid` DESC LIMIT 1", array ($sort));
                 if ($req->rowCount()) {
                     $res = $req->fetch();
                     $id2 = $res['id'];
@@ -288,16 +294,20 @@ switch ($mod) {
                 }
             }
         }
-        header('Location: index.php?act=mod_forum&mod=cat' . ($res1['type'] == 'r' ? '&id=' . $res1['refid'] : ''));
+        header('Location: index.php?act=mod_forum&mod=cat' . ($res1 && $res1['type'] == 'r' ? '&id=' . $res1['refid'] : ''));
         break;
 
     case 'down' :
+        $res1 = false;
         if ($id && csrf_check()) {
             $req = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
                 $res1 = $req->fetch();
                 $sort = $res1['realid'];
-                $req = db_query("SELECT * FROM `forum` WHERE `type` = ? AND `realid` > ? ORDER BY `realid` ASC LIMIT 1", array ($res1['type'] == 'f' ? 'f' : 'r', $sort));
+                if ($res1['type'] == 'r')
+                    $req = db_query("SELECT * FROM `forum` WHERE `type` = 'r' AND `refid` = ? AND `realid` > ? ORDER BY `realid` ASC LIMIT 1", array ($res1['refid'], $sort));
+                else
+                    $req = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `realid` > ? ORDER BY `realid` ASC LIMIT 1", array ($sort));
                 if ($req->rowCount()) {
                     $res = $req->fetch();
                     $id2 = $res['id'];
@@ -307,7 +317,7 @@ switch ($mod) {
                 }
             }
         }
-        header('Location: index.php?act=mod_forum&mod=cat' . ($res1['type'] == 'r' ? '&id=' . $res1['refid'] : ''));
+        header('Location: index.php?act=mod_forum&mod=cat' . ($res1 && $res1['type'] == 'r' ? '&id=' . $res1['refid'] : ''));
         break;
 
     case 'cat' :

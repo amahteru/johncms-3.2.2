@@ -110,52 +110,46 @@ elseif (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups'])) {
 
 if ($user_id && $user_ps) {
     $datauser = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($user_id))->fetch();
-    if ($datauser) {
-        if (isset ($cookauth)) {
-            $_SESSION['uid'] = $user_id;
-            $_SESSION['ups'] = $user_ps = hash_equals(md5($datauser['password']), (string) $user_ps) ? $datauser['password'] : false;
+    if ($datauser && isset ($cookauth)) {
+        $_SESSION['uid'] = $user_id;
+        $_SESSION['ups'] = $user_ps = hash_equals(md5($datauser['password']), (string) $user_ps) ? $datauser['password'] : false;
+    }
+    if ($datauser && $user_ps === $datauser['password']) {
+        $set_user = empty($datauser['set_user']) ? array() : (unserialize($datauser['set_user']) ?: array());
+        if (empty ($set_user)) {
+            $set_user['avatar'] = 1;
+            $set_user['smileys'] = 1;
+            $set_user['translit'] = 1;
+            $set_user['quick_go'] = 1;
+            $set_user['gzip'] = 1;
+            $set_user['online'] = 1;
+            $set_user['movings'] = 1;
+            $set_user['digest'] = 1;
+            $set_user['sdvig'] = 0;
+            $set_user['kmess'] = 10;
+            $set_user['skin'] = 'default';
         }
-        if ($user_ps === $datauser['password']) {
-            $set_user = empty($datauser['set_user']) ? array() : (unserialize($datauser['set_user']) ?: array());
-            if (empty ($set_user)) {
-                $set_user['avatar'] = 1;
-                $set_user['smileys'] = 1;
-                $set_user['translit'] = 1;
-                $set_user['quick_go'] = 1;
-                $set_user['gzip'] = 1;
-                $set_user['online'] = 1;
-                $set_user['movings'] = 1;
-                $set_user['digest'] = 1;
-                $set_user['sdvig'] = 0;
-                $set_user['kmess'] = 10;
-                $set_user['skin'] = 'default';
-            }
-            $kmess = (int) $set_user['kmess'];
-            $login = $datauser['name'];
-            $rights = $datauser['rights'];
+        $kmess = (int) $set_user['kmess'];
+        $login = $datauser['name'];
+        $rights = $datauser['rights'];
 
-            $req = db_query("SELECT `ban_type` FROM `cms_ban_users` WHERE `user_id` = ? AND `ban_time` > ?", array ($user_id, $realtime));
-            if ($req->rowCount()) {
-                $rights = 0;
-                $ban = array_fill_keys($req->fetchAll(PDO::FETCH_COLUMN), 1);
-            }
-            if ($datauser['lastdate'] < ($realtime - 3600) && $set_user['digest'] && ($headmod ?? null) == 'mainpage')
-                header('Location: ' . $home . '/index.php?act=digest&last=' . $datauser['lastdate']);
+        $req = db_query("SELECT `ban_type` FROM `cms_ban_users` WHERE `user_id` = ? AND `ban_time` > ?", array ($user_id, $realtime));
+        if ($req->rowCount()) {
+            $rights = 0;
+            $ban = array_fill_keys($req->fetchAll(PDO::FETCH_COLUMN), 1);
         }
-        else {
-            unset ($_SESSION['uid']);
-            unset ($_SESSION['ups']);
-            setcookie('cuid', '');
-            setcookie('cups', '');
-            $user_id = false;
-            $user_ps = false;
-        }
+        if ($datauser['lastdate'] < ($realtime - 3600) && $set_user['digest'] && ($headmod ?? null) == 'mainpage')
+            header('Location: ' . $home . '/index.php?act=digest&last=' . $datauser['lastdate']);
     }
     else {
         unset ($_SESSION['uid']);
         unset ($_SESSION['ups']);
-        setcookie('cuid', '');
-        setcookie('cups', '');
+        $cpath = dirname($_SERVER['SCRIPT_NAME'] ?? '/');
+        for ($n = substr_count($rootpath, '../'); $n > 0; $n--)
+            $cpath = dirname($cpath);
+        $cookie = array ('expires' => time() - 3600, 'path' => str_replace('\\', '/', $cpath), 'samesite' => 'Lax', 'httponly' => true);
+        setcookie('cuid', '', $cookie);
+        setcookie('cups', '', $cookie);
         $user_id = false;
         $user_ps = false;
     }

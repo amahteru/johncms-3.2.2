@@ -128,7 +128,7 @@ switch ($mod) {
             echo '<p><u>方案 2</u><br />' . $link2 . '</p></div>';
             echo '<div class="rmenu">如果统计代码显示正常且无错误，请点击“保存”按钮。<br />否则请点击浏览器的“返回”按钮进行修改。</div>';
             echo '<form action="index.php?act=mod_counters&amp;mod=add" method="post">';
-            echo '<input type="hidden" value="' . $name . '" name="name" />';
+            echo '<input type="hidden" value="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" name="name" />';
             echo '<input type="hidden" value="' . htmlspecialchars($link1) . '" name="link1" />';
             echo '<input type="hidden" value="' . htmlspecialchars($link2) . '" name="link2" />';
             echo '<input type="hidden" value="' . $mode . '" name="mode" />';

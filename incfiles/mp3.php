@@ -390,6 +390,10 @@ class MP3_Id
             $frameoffset = ftell($f);
 
             $r = fread($f, 4);
+            if (strlen($r) < 4) {
+                fclose($f);
+                return new MP3_Id_Error("No mpeg frame found", PEAR_MP3_ID_NOMP3);
+            }
             $bits = sprintf("%'08b%'08b%'08b%'08b", ord($r[0]), ord($r[1]), ord($r[2]), ord($r[3]));
         } while (!$bits[8] and !$bits[9] and !$bits[10]);
         if ($this->debug)
@@ -440,6 +444,8 @@ class MP3_Id
                     print ('Encoding Header: ' . $r . "\n");
 
                 $r = fread($f, 4);
+                if (strlen($r) < 4)
+                    break;
                 $vbrbits = sprintf("%'08b", ord($r[3]));
 
                 if ($this->debug)
@@ -537,6 +543,8 @@ class MP3_Id
 
         $layer = array(array(0, 3), array(2, 1), );
         $this->layer = $layer[$bits[13]][$bits[14]];
+        if (!$this->layer)
+            return new MP3_Id_Error("No mpeg frame found", PEAR_MP3_ID_NOMP3);
         if ($this->debug)
             print ('layer: ' . $this->layer . "\n");
 
@@ -601,13 +609,13 @@ class MP3_Id
         } else
         {
             $this->samples = $this->samples_per_frame * $this->frames;
-            $s = $this->samples / $this->frequency;
+            $s = $this->frequency > 0 ? $this->samples / $this->frequency : 0;
 
             $this->length = sprintf('%02d:%02d', floor($s / 60), floor($s - (floor($s / 60) * 60)));
             $this->lengthh = sprintf('%02d:%02d:%02d', floor($s / 3600), floor($s / 60), floor($s - (floor($s / 60) * 60)));
             $this->lengths = (int)$s;
 
-            $this->bitrate = (int)(($this->musicsize / $s) * 8 / 1000);
+            $this->bitrate = $s > 0 ? (int)(($this->musicsize / $s) * 8 / 1000) : 0;
         }
 
         if ($this->debug)

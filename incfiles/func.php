@@ -835,10 +835,10 @@ function download_name_ok($name, $ext) {
 }
 
 function format($name) {
-    $f1 = strrpos($name, ".");
-    $f2 = substr($name, $f1 + 1, 999);
-    $fname = strtolower($f2);
-    return $fname;
+    $f1 = strrpos((string) $name, ".");
+    if ($f1 === false)
+        return '';
+    return strtolower(substr((string) $name, $f1 + 1));
 }
 
 ?>

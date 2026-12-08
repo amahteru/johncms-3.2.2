@@ -12,71 +12,78 @@ if ($rights < 7) {
 $array = array(2 => 'font-weight: bold;', 3 => 'font-style:italic;', 4 => 'text-decoration:underline;', 5 => 'font-weight: bold;font-style:italic;', 6 => 'font-weight: bold;text-decoration:underline;', 7 =>
 'font-style:italic;text-decoration:underline;', 9 => 'font-weight: bold;font-style:italic;text-decoration:underline;');
 $from = isset ($_GET['from']) ? $_GET['from'] : '';
+$ref = trim((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+$home_prefix = rtrim($home, '/') . '/';
+if ($ref === '' || strpos($ref, $home_prefix) !== 0 || preg_match('/[\r\n]/', $ref))
+    $ref = 'index.php?act=mod_ads';
 switch ($from) {
     case 'recovery' :
         $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = ?", array ($id))->fetchColumn();
         if ($total == 0) {
-            echo '<p>您未选择任何项目<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
+            echo '<p>您未选择任何项目<br/><a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
 
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='0' WHERE `id`=?", array ($id));
-            header('Location: ' . $_SESSION['prd'] . '');
+            header('Location: ' . (!empty($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads'));
+            exit;
         }
         else {
+            $_SESSION['prd'] = $ref;
             echo '<p>确定要恢复该链接吗？</p>';
-            echo '<p><a href="index.php?act=mod_ads&amp;from=recovery&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+            echo '<p><a href="index.php?act=mod_ads&amp;from=recovery&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">否</a></p>';
 
         }
-        $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
         break;
 
     case 'to' :
         $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = ?", array ($id))->fetchColumn();
         if ($total == 0) {
-            echo '<p>您未选择任何项目<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
+            echo '<p>您未选择任何项目<br/><a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
 
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='1' WHERE `id`=?", array ($id));
-            header('Location: ' . $_SESSION['prd'] . '');
+            header('Location: ' . (!empty($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads'));
+            exit;
         }
         else {
+            $_SESSION['prd'] = $ref;
             echo '<p>确定要隐藏该链接吗？</p>';
-            echo '<p><a href="index.php?act=mod_ads&amp;from=to&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+            echo '<p><a href="index.php?act=mod_ads&amp;from=to&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">否</a></p>';
 
         }
-        $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
         break;
 
     case 'del' :
         $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `id` = ?", array ($id))->fetchColumn();
         if ($total == 0) {
-            echo '<p>您未选择要删除的项目<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
+            echo '<p>您未选择要删除的项目<br/><a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
 
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("DELETE FROM `cms_ads` WHERE `id`=?", array ($id));
-            header('Location: ' . $_SESSION['prd'] . '');
+            header('Location: ' . (!empty($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads'));
+            exit;
         }
         else {
+            $_SESSION['prd'] = $ref;
             echo '<p>确定要删除该链接吗？</p>';
-            echo '<p><a href="index.php?act=mod_ads&amp;from=del&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+            echo '<p><a href="index.php?act=mod_ads&amp;from=del&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">否</a></p>';
 
         }
-        $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
         break;
 
     case 'edit' :
         $req = db_query("SELECT * FROM `cms_ads` WHERE `id` = ? LIMIT 1", array ($id));
         if (!$req->rowCount()) {
-            echo '<p>您未选择要编辑的项目<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
+            echo '<p>您未选择要编辑的项目<br/><a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
 
@@ -151,7 +158,7 @@ switch ($from) {
               `time`=? WHERE `id` = ?", array ($type, $view, $font, $mesto, $link, $name, $color, $count, $day, $layout, $realtime, $id));
             db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             $back = !empty ($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads';
-            echo '链接修改成功<br /><a href="' . $back . '">继续</a>';
+            echo '链接修改成功<br /><a href="' . htmlspecialchars($back, ENT_QUOTES, 'UTF-8') . '">继续</a>';
         }
         else {
             echo '<div class="phdr"><b>编辑链接</b></div>
@@ -211,8 +218,8 @@ switch ($from) {
      <input type="submit" name="submit" value="编辑" />
    </div>
   </form>';
-            $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
-            echo '<a href="' . $_SESSION['prd'] . '">返回</a><br /><a href="index.php?act=mod_ads&amp;">广告管理</a>';
+            $_SESSION['prd'] = $ref;
+            echo '<a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a><br /><a href="index.php?act=mod_ads&amp;">广告管理</a>';
         }
         break;
 
@@ -353,7 +360,8 @@ switch ($from) {
                 }
             }
         }
-        header('Location: ' . getenv("HTTP_REFERER") . '');
+        header('Location: ' . $ref);
+        exit;
         break;
 
     case 'up' :
@@ -372,13 +380,14 @@ switch ($from) {
                 }
             }
         }
-        header('Location: ' . getenv("HTTP_REFERER") . '');
+        header('Location: ' . $ref);
+        exit;
         break;
 
     case 'view' :
         $req = db_query("SELECT * FROM `cms_ads` WHERE `id` = ? LIMIT 1", array ($id));
         if (!$req->rowCount()) {
-            echo '<p>您未选择要查看的项目<br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a></p>';
+            echo '<p>您未选择要查看的项目<br/><a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
 
@@ -423,7 +432,7 @@ switch ($from) {
         elseif ($arr['font'] == 4 || $arr['font'] == 7 || $arr['font'] == 6 || $arr['font'] == 9)
             echo '<u>U</u>';
         echo '</div>';
-        echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br /><a href="index.php?act=mod_ads&amp;">广告管理</a>';
+        echo '<a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a><br /><a href="index.php?act=mod_ads&amp;">广告管理</a>';
         break;
 
     case 'active' :
