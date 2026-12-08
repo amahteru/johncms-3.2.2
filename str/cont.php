@@ -101,20 +101,6 @@ if (!empty ($_SESSION['uid'])) {
                     echo "女<br/>";
                 }
                 echo "添加日期：$dtime<br/>";
-                if (($userr['mailact'] ?? null) == 1) {
-                    if (!empty ($userr['icq'])) {
-                        echo 'ICQ:' . $userr['icq'] . ' <br/> ';
-                    }
-                    if (!empty ($userr['mail'])) {
-                        echo "E-mail:";
-                        if ($userr['mailvis'] == 1) {
-                            echo "$userr[mail]<br/>";
-                        }
-                        else {
-                            echo "隐藏<br/>";
-                        }
-                    }
-                }
                 if (!empty ($userr['www']) && $userr['www'] !== "http://" && stristr($userr['www'], "http://")) {
                     echo "网站：<a href='" . $userr['www'] . "'>" . $userr['www'] . "</a><br/>";
                 }
