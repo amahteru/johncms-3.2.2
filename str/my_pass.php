@@ -48,7 +48,7 @@ switch ($act) {
             if (!$oldpass || !$newpass || !$newconf)
                 $error[] = '请填写所有必填项';
         }
-        if (!$error && $rights < 7 && !pass_verify($oldpass, $user['password']))
+        if (!$error && $rights < 7 && !password_verify($oldpass, $user['password']))
             $error[] = '原密码输入错误';
         if ($newpass != $newconf)
             $error[] = '两次输入的新密码不一致';

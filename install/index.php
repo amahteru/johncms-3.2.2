@@ -199,7 +199,7 @@ switch ($act) {
         }
 
         echo '</ul><br /><h2>PHP 扩展检查</h2><ul>';
-        foreach (array('pdo_mysql', 'gd', 'zlib', 'zip', 'iconv') as $ext) {
+        foreach (array('pdo_mysql', 'gd', 'zlib', 'zip', 'iconv', 'mbstring') as $ext) {
             if (extension_loaded($ext)) {
                 echo '<div><span class="green">OK</span> - ' . $ext . '</div>';
             }
@@ -207,17 +207,6 @@ switch ($act) {
                 $err = 1;
                 echo '<div><span class="red">错误！- 未加载扩展 "' . $ext . '"</span></div>';
             }
-        }
-        if (extension_loaded('mbstring')) {
-            echo '<div><span class="green">OK</span> - mb_string</div>';
-        }
-        else {
-            $err = 1;
-            echo '<div><span class="red">错误！- 未加载扩展 "mbstring"</span><br />';
-            echo
-            '<span class="gray">如果您在本地使用 Denwer 环境测试站点，其默认配置未启用此扩展。<br />';
-            echo
-            '请在 Denwer 的 /usr/local/php5（或 php4，视版本而定）目录中打开 php.ini，找到 ;extension=php_mbstring.dll 这一行并去掉行首分号。</span></div>';
         }
 
         function permissions($filez) {
@@ -272,9 +261,9 @@ switch ($act) {
     default :
         echo
         '<h2>欢迎使用 JohnCMS</h2><ul>
-		<li>开始安装前，强烈建议先阅读安装说明文件 <a href="../install.txt">install.txt</a><br />
-        相较上一版本的更新日志位于 <a href="../version.txt">version.txt</a></li>
-        <li>安装和使用 JohnCMS 程序即表示您完全同意 <a href="../license.txt">许可协议</a> 条款</li>';
+		<li>开始安装前，强烈建议先阅读安装说明文件 <a href="../README.md">README.md</a><br />
+        相较上一版本的更新日志位于 <a href="../CHANGELOG.txt">CHANGELOG.txt</a></li>
+        <li>安装和使用 JohnCMS 程序即表示您完全同意 <a href="../LICENSE.txt">许可协议</a> 条款</li>';
         echo '</ul><hr /><a class="button" href="index.php?act=check">开始安装</a>';
         break;
 }

@@ -747,8 +747,4 @@ function format($name) {
     return $fname;
 }
 
-function pass_verify($pass, $hash) {
-    return strlen($hash) == 32 ? md5(md5($pass)) === $hash : password_verify($pass, $hash);
-}
-
 ?>

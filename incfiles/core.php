@@ -112,7 +112,7 @@ if ($user_id && $user_ps) {
     if ($datauser) {
         if (isset ($cookauth)) {
             $_SESSION['uid'] = $user_id;
-            $_SESSION['ups'] = $user_ps = strlen($datauser['password']) == 32 ? md5($user_ps) : (md5($datauser['password']) === $user_ps ? $datauser['password'] : false);
+            $_SESSION['ups'] = $user_ps = hash_equals(md5($datauser['password']), (string) $user_ps) ? $datauser['password'] : false;
         }
         if ($user_ps === $datauser['password']) {
             $set_user = empty($datauser['set_user']) ? array() : (unserialize($datauser['set_user']) ?: array());

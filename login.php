@@ -41,9 +41,9 @@ if (!$error && $user_pass && $user_login) {
             }
         }
         if ($user['failed_login'] < 3 || $captcha) {
-            if (pass_verify($user_pass, $user['password'])) {
+            if (password_verify($user_pass, $user['password'])) {
                 $display_form = 0;
-                $rehash = strlen($user['password']) == 32 || password_needs_rehash($user['password'], PASSWORD_DEFAULT);
+                $rehash = password_needs_rehash($user['password'], PASSWORD_DEFAULT);
                 if ($rehash)
                     $user['password'] = password_hash($user_pass, PASSWORD_DEFAULT);
                 db_query("UPDATE `users` SET `failed_login` = '0'" . ($rehash ? ", `password` = ?" : '') . " WHERE `id` = ? LIMIT 1", $rehash ? array ($user['password'], $user['id']) : array ($user['id']));
