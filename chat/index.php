@@ -30,7 +30,16 @@ if (empty ($set_chat)) {
     $set_chat['mood'] = '平静';
 }
 
-$where = !empty ($id) ? 'chat,' . $id : 'chat';
+$where = 'chat';
+if (!empty ($id)) {
+    $place_row = db_query("SELECT `type`, `refid` FROM `chat` WHERE `id` = ? LIMIT 1", array ($id))->fetch();
+    if ($place_row && $place_row['type'] === 'r') {
+        $where = 'chat,' . $id;
+    }
+    elseif ($place_row && $place_row['type'] === 'm' && intval($place_row['refid']) > 0) {
+        $where = 'chat,' . intval($place_row['refid']);
+    }
+}
 $headmod = $where;
 if ($user_id)
     db_query("UPDATE `users` SET `place` = ?, `lastdate` = ? WHERE `id` = ?", array ($where, $realtime, $user_id));
@@ -91,7 +100,7 @@ switch ($act) {
     case "trans" :
         require_once ("../incfiles/head.php");
         include ("../pages/trans.$ras_pages");
-        echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
+        echo '<br/><br/><a href="' . htmlspecialchars((string)getenv("HTTP_REFERER")) . '">返回</a><br/>';
         require_once ("../incfiles/end.php");
         break;
 
@@ -112,7 +121,7 @@ switch ($act) {
         }
         $type = db_query("SELECT * FROM `chat` WHERE `id` = ? LIMIT 1", array ($id));
         $type1 = $type->fetch();
-        $tip = $type1['type'];
+        $tip = $type1['type'] ?? '';
         switch ($tip) {
             case "r" :
                 if (isset ($_POST['submit'])) {
@@ -229,8 +238,8 @@ switch ($act) {
                         exit;
                     }
                     $to = $type1['from'];
-                    $priv = intval($_POST['priv']);
-                    $nas = check($_POST['nas']);
+                    $priv = intval($_POST['priv'] ?? 0);
+                    $nas = check($_POST['nas'] ?? '');
                     $msg = check(trim($_POST['msg']));
                     $msg = mb_substr($msg, 0, 500);
                     if (($_POST['msgtrans'] ?? null) == 1) {
@@ -244,7 +253,7 @@ switch ($act) {
                         $fpst = $datauser['postchat'] + 1;
                     }
                     db_query("update `users` set  postchat=? where id=?", array ($fpst, intval($_SESSION['uid'])));
-                    if ($th1['dpar'] == "vik") {
+                    if (($th1['dpar'] ?? null) == "vik") {
                         $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
                         $prr = array();
                         while ($protv2 = $protv->fetch()) {
@@ -357,7 +366,7 @@ switch ($act) {
                         if (!empty ($udat['balans'])) {
                             echo "游戏积分：$udat[balans] 分<br/>";
                         }
-                        if ($udat['ban'] == "1" && $udat['bantime'] > $realtime || $udat['ban'] == "2") {
+                        if ((($udat['ban'] ?? null) == "1" && ($udat['bantime'] ?? 0) > $realtime) || ($udat['ban'] ?? null) == "2") {
                             echo "<font color=''>已封禁！</font><br/>";
                         }
                         if (empty ($udat['nastroy'])) {
@@ -366,9 +375,9 @@ switch ($act) {
                         else {
                             $nstr = $udat['nastroy'];
                         }
-                        echo "心情：$udat[nastroy]<br/>";
+                        echo "心情：$nstr<br/>";
                     }
-                    echo "在房间 <b>$th1[text]</b> 中发言<br />回复 <b>$type1[from]</b>（最多 500 字）：<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
+                    echo "在房间 <b>" . ($th1['text'] ?? '') . "</b> 中发言<br />回复 <b>$type1[from]</b>（最多 500 字）：<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
                     echo "<textarea cols='40' rows='3' title='输入回复内容' name='msg'></textarea><br/>";
                     if ($set_user['translit'])
                         echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';

@@ -316,9 +316,9 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         3 => 'Mod',
                         6 => 'Smd',
                         7 => 'Adm',
-                        8 => 'SV'
+                        9 => 'SV'
                     );
-                    echo $user_rights[$postres['rights']];
+                    echo $user_rights[$postres['rights'] ?? 0] ?? '';
                     echo ($realtime > $postres['lastdate'] + 300 ? '<span class="red"> [Off]</span>' : '<span class="green"> [ON]</span>');
                     echo ' <span class="gray">(' . date("d.m.Y / H:i", $postres['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
                     if ($postres['close']) {
@@ -380,7 +380,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         7 => '(Adm)',
                         9 => '(SV!)'
                     );
-                    echo $user_rights[$res['rights']];
+                    echo $user_rights[$res['rights'] ?? 0] ?? '';
                     echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [Off]</span> ' : '<span class="green"> [ON]</span> ');
                     if ($user_id && $user_id != $res['user_id']) {
                         echo '<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '">[回]</a>&nbsp;<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '&amp;cyt">[引]</a> ';

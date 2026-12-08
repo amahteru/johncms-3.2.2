@@ -2,7 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] || $rights < 7)) {
+if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] || $rights >= 7)) {
     if ($_GET['id'] == "") {
         require_once ("../incfiles/head.php");
         echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
