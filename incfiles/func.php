@@ -678,7 +678,7 @@ function antiflood() {
             break;
         default:
             $c_time = date('G', $realtime);
-            $limit = $c_time > $af['day'] && $c_time < $af['night'] ? $af['day'] : $af['night'];
+            $limit = $c_time >= $af['dayfrom'] && $c_time < $af['dayto'] ? $af['day'] : $af['night'];
     }
     if ($datauser['rights'] > 0)
         $limit = 4;
