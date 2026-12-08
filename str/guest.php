@@ -46,13 +46,15 @@ switch ($act) {
             $msg = trans($msg);
         $error = array ();
         $flood = false;
-        if (!$user_id && empty($_POST['name']))
+        if (!$user_id && $set['mod_guest'] != 2)
+            $error[] = '留言板仅允许注册用户发言';
+        elseif (!$user_id && empty($_POST['name']))
             $error[] = '请输入昵称';
         if (empty($_POST['msg']))
             $error[] = '请输入留言内容';
         if (!empty($ban['1']) || !empty($ban['13']))
             $error[] = '您无法在留言板发表留言';
-        if (!$user_id && (empty($code) || mb_strlen($code) < 4 || $code != $_SESSION['code']))
+        if (!$user_id && (empty($code) || mb_strlen($code) < 4 || $code != ($_SESSION['code'] ?? '')))
             $error[] = '验证码错误';
         unset($_SESSION['code']);
         if ($user_id) {
@@ -140,7 +142,7 @@ switch ($act) {
                 <textarea rows="3" name="msg">' . $text .
                     '</textarea><br/>
                 <input type="submit" name="submit" value="发送"/></form></div>';
-                echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+                echo '<div class="phdr"><a href="guest.php?act=trans">转写</a> | <a href="smile.php">表情</a></div>';
                 echo '<p><a href="guest.php">返回</a></p>';
             }
         }

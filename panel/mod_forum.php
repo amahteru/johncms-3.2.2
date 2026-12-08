@@ -46,7 +46,7 @@ switch ($mod) {
                             db_query("UPDATE `forum` SET `refid` = ?, `realid` = ? WHERE `id` = ? LIMIT 1", array ($category, $sortnum, $res_c['id']));
                             ++$sortnum;
                         }
-                        db_query("UPDATE `cms_forum_files` SET `cat` = ? WHERE `cat` = ?", array ($category, $res['refid']));
+                        db_query("UPDATE `cms_forum_files` SET `cat` = ? WHERE `cat` = ?", array ($category, $id));
                         db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
                         echo '<div class="rmenu"><p><h3>分类已删除</h3>';
                         echo '下属版块和文件已移动至<a href="../forum/index.php?id=' . $category . '">所选分类</a>。';
@@ -234,9 +234,9 @@ switch ($mod) {
                         if ($res['type'] == 'r' && $category != $res['refid']) {
                             $req_s = db_query("SELECT `realid` FROM `forum` WHERE `refid` = ? AND `type` = 'r' ORDER BY `realid` DESC LIMIT 1", array ($category));
                             $res_s = $req_s->fetch();
-                            $sort = $res_s['realid'] + 1;
+                            $sort = ($res_s['realid'] ?? 0) + 1;
                             db_query("UPDATE `forum` SET `refid` = ?, `realid` = ? WHERE `id` = ? LIMIT 1", array ($category, $sort, $id));
-                            db_query("UPDATE `cms_forum_files` SET `cat` = ? WHERE `cat` = ?", array ($category, $res['refid']));
+                            db_query("UPDATE `cms_forum_files` SET `cat` = ? WHERE `subcat` = ?", array ($category, $id));
                         }
                         header('Location: index.php?act=mod_forum&mod=cat' . ($res['type'] == 'r' ? '&id=' . $res['refid'] : ''));
                     }

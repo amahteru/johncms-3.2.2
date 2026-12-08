@@ -18,7 +18,7 @@ if ($rights == 4 || $rights >= 6) {
         exit;
     }
     $tf = format($adrfile['name']);
-    $stn = str_replace("$tf", "", $adrfile['name']);
+    $stn = pathinfo($adrfile['name'], PATHINFO_FILENAME);
     if (isset ($_POST['submit'])) {
         if (!empty ($_POST['newf'])) {
             $newf = check(trim($_POST['newf']));

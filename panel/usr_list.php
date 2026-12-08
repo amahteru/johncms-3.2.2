@@ -40,6 +40,6 @@ if ($total > $kmess) {
     echo '<p>' . pagenav('index.php?act=usr_list&amp;sort=' . $sort . '&amp;', $start, $total, $kmess) . '</p>';
     echo '<p><form action="index.php?act=usr_list&amp;sort=' . $sort . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
 }
-echo '<p><a href="index.php?act=usr_search">搜索用户</a><br /><a href="index.php">管理面板</a></p>';
+echo '<p><a href="index.php?act=usr_search_nick">搜索用户</a><br /><a href="index.php">管理面板</a></p>';
 
 ?>

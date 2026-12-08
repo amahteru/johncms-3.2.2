@@ -24,6 +24,8 @@ if (empty ($id)) {
 else {
     $req = db_query("SELECT * FROM `lib` WHERE `id`= ? LIMIT 1", array ($id));
     $zag = $req->fetch();
+    if ($zag && $zag['type'] == 'bk' && !$zag['moder'] && $rights != 5 && $rights < 6 && $zag['avtor'] !== $login)
+        $zag = false;
     $title = ($zag['type'] ?? null) == 'bk' ? $zag['name'] : ($zag['text'] ?? '');
     $hdr = htmlentities(mb_substr($title, 0, 30), ENT_QUOTES, 'UTF-8');
     $textl = mb_strlen($title) > 30 ? $hdr . '...' : $hdr;

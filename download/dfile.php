@@ -21,6 +21,9 @@ if ($rights == 4 || $rights >= 6) {
     $refd = db_query("select * from `download` where type = 'cat' and id = ?", array ($adrfile['refid']));
     $refd1 = $refd->fetch();
     unlink("$adrfile[adres]/$adrfile[name]");
+    if ($adrfile['screen'] !== '' && is_file($screenroot . '/' . basename($adrfile['screen'])))
+        unlink($screenroot . '/' . basename($adrfile['screen']));
+    db_query("DELETE FROM `download` WHERE `type` = 'komm' AND `refid` = ?", array ($adrfile['id']));
     db_query("delete from `download` where id=? LIMIT 1", array ($adrfile['id']));
     echo "文件已删除<br/>";
 }

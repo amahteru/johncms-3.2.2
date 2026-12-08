@@ -114,7 +114,7 @@ if ($req_u->rowCount()) {
             echo '<li>评论数：' . $res_u['komm'] . '</li>';
             echo '</ul></p></div>';
             if ($total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user))->fetchColumn())
-                echo '<div class="rmenu">违规记录：<a href="anketa.php?act=ban&amp;id=' . $user . '">' . $total . '</a></div>';
+                echo '<div class="rmenu">违规记录：<a href="users_ban.php?id=' . $user . '">' . $total . '</a></div>';
             echo '<div class="phdr"><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">最近发言</a></div>';
     }
 }

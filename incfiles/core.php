@@ -79,7 +79,7 @@ $set_user['avatar'] = 1;
 $set_user['skin'] = $set['skindef'];
 $kmess = $set_user['kmess'];
 
-date_default_timezone_set('Europe/Moscow');
+date_default_timezone_set('Asia/Shanghai');
 $realtime = time() + $sdvigclock * 3600;
 $mon = date("m", $realtime);
 if (substr($mon, 0, 1) == 0) {

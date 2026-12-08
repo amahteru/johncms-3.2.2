@@ -108,7 +108,7 @@ if ($totalnew != 0) {
             echo ' <a href="index.php?act=topread&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
         }
         echo
-        "<form action='index.php'>跳转到页面：<br/><input type='hidden' name='act' value='new'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
+        "<form action='index.php'>跳转到页面：<br/><input type='hidden' name='act' value='topread'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
     }
 }
 else {

@@ -31,6 +31,7 @@ $rz1 = $rz->fetch();
 if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) || $rights >= 6) {
     $text = check($_POST['text'] ?? '');
     $dopras = array("gif", "jpg", "png");
+    $img_types = array ('gif' => IMAGETYPE_GIF, 'jpg' => IMAGETYPE_JPEG, 'png' => IMAGETYPE_PNG);
     $tff = implode(" ,", $dopras);
     $ftsz = $flsz / 5;
     $fname = $_FILES['fail']['name'] ?? '';
@@ -56,6 +57,12 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         }
         if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
             echo "图片名称 $fname 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            require_once ('../incfiles/end.php');
+            exit;
+        }
+        $info = @getimagesize($_FILES['fail']['tmp_name']);
+        if (!$info || $info[2] !== $img_types[$formfail]) {
+            echo "文件不是有效的图片<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -107,6 +114,12 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             exit;
         }
         if (strlen($filebase64) > 0) {
+            $info = @getimagesizefromstring(base64_decode($filebase64));
+            if (!$info || $info[2] !== $img_types[$fftip]) {
+                echo "文件不是有效的图片<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+                require_once ('../incfiles/end.php');
+                exit;
+            }
             if ($rz1['user'] == 1 && $ms['text'] == $login) {
                 $tmp_name = ($_SESSION['pid'] ?? '') . ".$tmp_name";                ####7.02.08
             }

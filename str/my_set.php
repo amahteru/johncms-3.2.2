@@ -125,7 +125,7 @@ switch ($act) {
         }
         echo '<form action="my_set.php?act=chat" method="post"><div class="menu"><p><h3>基本设置</h3>';
         echo '<input type="text" name="refresh" size="2" maxlength="2" value="' . $set_chat['refresh'] . '"/> 刷新间隔（10-99 秒）<br />';
-        echo '<input type="text" name="chmess" size="2" maxlength="2" value="' . $set_chat['chmes'] . '"/> 每页消息数（5-40）<br />';
+        echo '<input type="text" name="chmes" size="2" maxlength="2" value="' . $set_chat['chmes'] . '"/> 每页消息数（5-40）<br />';
         echo '</p><p><h3>消息输入框</h3>';
         echo '<input type="text" name="carea_w" size="2" maxlength="2" value="' . $set_chat['carea_w'] . '"/> 输入框宽度（10-80）<br />';
         echo '<input type="text" name="carea_h" size="2" maxlength="1" value="' . $set_chat['carea_h'] . '"/> 输入框高度（1-9）<br />';

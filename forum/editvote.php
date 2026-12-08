@@ -13,8 +13,10 @@ if ($rights == 3 || $rights >= 6) {
         $vote = abs(intval($_GET['vote']));
         $totalvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `id`=? AND `topic` = ?", array ($vote, $id))->fetchColumn();
         $countvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id))->fetchColumn();
-        if ($countvote <= 2)
+        if ($countvote <= 2) {
             header('location: ?act=editvote&id=' . $id . '');
+            exit;
+        }
         if ($totalvote != 0) {
             if (isset ($_GET['yes']) && csrf_check()) {
                 db_query("DELETE FROM `forum_vote` WHERE `id` = ?", array ($vote));

@@ -22,12 +22,12 @@ switch ($do
                 }
                 if (isset ($_POST['submit'])) {
                     if (empty ($_POST['name'])) {
-                        echo "请输入标题<br/><a href='news.php?act=new'>重试</a><br/>";
+                        echo "请输入标题<br/><a href='news.php?do=add'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
                     if (empty ($_POST['text'])) {
-                        echo "请输入正文内容<br/><a href='news.php?act=new'>重试</a><br/>";
+                        echo "请输入正文内容<br/><a href='news.php?do=add'>重试</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
@@ -101,12 +101,12 @@ switch ($do
             }
             if (isset ($_POST['submit'])) {
                 if (empty ($_POST['name'])) {
-                    echo "请输入标题<br/><a href='news.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
+                    echo "请输入标题<br/><a href='news.php?do=edit&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
                 if (empty ($_POST['text'])) {
-                    echo "请输入正文内容<br/><a href='news.php?act=edit&amp;id=" . $id . "'>重试</a><br/>";
+                    echo "请输入正文内容<br/><a href='news.php?do=edit&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
@@ -139,7 +139,7 @@ switch ($do
                     case '1' :
                         db_query("DELETE FROM `news` WHERE `time`<=?", array ($realtime - 604800));
                         db_query("OPTIMIZE TABLE `news`");
-                        echo '<p>已删除 1 天前的所有新闻。</p><p><a href="news.php">返回新闻列表</a></p>';
+                        echo '<p>已删除 1 周前的所有新闻。</p><p><a href="news.php">返回新闻列表</a></p>';
                         break;
 
                     case '2' :
@@ -150,7 +150,7 @@ switch ($do
                     default :
                         db_query("DELETE FROM `news` WHERE `time`<=?", array ($realtime - 2592000));
                         db_query("OPTIMIZE TABLE `news`");
-                        echo '<p>已删除 1 周前的所有新闻。</p><p><a href="news.php">返回新闻列表</a></p>';
+                        echo '<p>已删除 1 个月前的所有新闻。</p><p><a href="news.php">返回新闻列表</a></p>';
                 }
             }
             else {
@@ -218,7 +218,7 @@ switch ($do
         echo '<p>';
         if ($total > $kmess) {
             echo '<p>' . pagenav('news.php?', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
+            echo '<p><form action="news.php" method="get"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
         }
         echo '</p>';
         if ($rights >= 6) {

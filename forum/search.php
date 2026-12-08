@@ -95,7 +95,7 @@ if ($search && !$error) {
     echo '<div class="phdr">共找到匹配项：' . $total . '</div>';
     if ($total > $kmess) {
         echo '<p>' . pagenav('search.php?' . ($search_t ? 't=1&amp;' : '') . 'search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
-        echo '<p><form action="index.php" method="get"><input type="hidden" name="id" value="' . $id . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
+        echo '<p><form action="search.php" method="get">' . ($search_t ? '<input type="hidden" name="t" value="1"/>' : '') . '<input type="hidden" name="search" value="' . htmlspecialchars($search, ENT_QUOTES, 'UTF-8') . '"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
     }
 }
 else {

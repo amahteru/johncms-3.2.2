@@ -274,9 +274,10 @@ if ($prg == "mp3") {
 if ($prg == "zip") {
     echo "<a href='?act=zip&amp;file=" . $file . "'>打开压缩包</a><br/>";
 }
+echo "<a href='?act=down&amp;id=" . $file . "'>下载</a><br/>";
 if ($set['mod_down_comm'] || $rights >= 7) {
     $totalkomm = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'komm' AND `refid` = ?", array ($file))->fetchColumn();
-    echo "<a href='?act=down&amp;id=" . $file . "'>下载</a><br/><a href='?act=komm&amp;id=" . $file . "'>评论 ($totalkomm)</a><br/>";
+    echo "<a href='?act=komm&amp;id=" . $file . "'>评论 ($totalkomm)</a><br/>";
 }
 $dnam = db_query("select * from `download` where type = 'cat' and id = ?", array ($adrfile['refid']));
 $dnam1 = $dnam->fetch();

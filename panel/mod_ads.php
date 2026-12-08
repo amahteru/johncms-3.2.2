@@ -493,8 +493,8 @@ switch ($from) {
 
         echo '<div class="phdr">总计：' . $total . '</div>';
         if ($total > $kmess) {
-            echo '<p>' . pagenav('index.php?from=active&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php" method="get"><input type="hidden" name="from" value="active"/><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
+            echo '<p>' . pagenav('index.php?act=mod_ads&amp;from=active&amp;', $start, $total, $kmess) . '</p>';
+            echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="mod_ads"/><input type="hidden" name="from" value="active"/><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
         }
         echo '<p><a href="index.php?act=mod_ads&amp;">返回</a></p>';
         break;
@@ -570,8 +570,8 @@ switch ($from) {
 
         echo '<div class="phdr">总计：' . $total . '</div>';
         if ($total > $kmess) {
-            echo '<p>' . pagenav('index.php?from=noactive&amp;', $start, $total, $kmess) . '</p>';
-            echo '<p><form action="index.php" method="get"><input type="hidden" name="from" value="noactive"/><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
+            echo '<p>' . pagenav('index.php?act=mod_ads&amp;from=noactive&amp;', $start, $total, $kmess) . '</p>';
+            echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="mod_ads"/><input type="hidden" name="from" value="noactive"/><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
         }
         echo '<p><a href="index.php?act=mod_ads&amp;">返回</a></p>';
         break;
