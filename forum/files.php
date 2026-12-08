@@ -78,7 +78,7 @@ if ($do
             $uz = db_query("SELECT `id`, 'from', `sex`, `rights`, `lastdate`, `dayb`, `status`, `datereg` FROM `users` WHERE `name`=? LIMIT 1", array ($res['from']));
             $mass1 = $uz->fetch();
             if (!empty($mass1['id']))
-                echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($mass1['sex'] == 'm' ? 'm' : 'f') . '.gif" alt=""  width="10" height="10"/>&nbsp;';
+                echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($mass1['sex'] == 'm' ? 'm' : 'w') . '.png" alt="" width="16" height="16" align="middle" />&nbsp;';
             else
                 echo '<img src="../images/del.png" width="10" height="10" />&nbsp;';
             if ($user_id && !empty($mass1['id']) && $user_id != $mass1['id']) {

@@ -29,12 +29,12 @@ if (($ms['type'] ?? null) != "al") {
 $rz = db_query("select * from `gallery` where type='rz' and id=?", array ($ms['refid']));
 $rz1 = $rz->fetch();
 if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) || $rights >= 6) {
-    $text = check($_POST['text']);
+    $text = check($_POST['text'] ?? '');
     $dopras = array("gif", "jpg", "png");
     $tff = implode(" ,", $dopras);
     $ftsz = $flsz / 5;
-    $fname = $_FILES['fail']['name'];
-    $fsize = $_FILES['fail']['size'];
+    $fname = $_FILES['fail']['name'] ?? '';
+    $fsize = $_FILES['fail']['size'] ?? 0;
     if ($fname != "") {
         $ffail = strtolower($fname);
         $formfail = format($ffail);

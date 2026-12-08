@@ -26,7 +26,7 @@ switch ($res['type']) {
         if (isset ($_POST['submit'])) {
             $do_file = false;
             $do_file_mini = false;
-            if ($_FILES['fail']['size'] > 0) {
+            if (($_FILES['fail']['size'] ?? 0) > 0) {
                 $do_file = true;
                 $fname = strtolower($_FILES['fail']['name']);
                 $fsize = $_FILES['fail']['size'];
