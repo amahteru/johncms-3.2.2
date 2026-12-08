@@ -2,6 +2,19 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
+if (!$set['mod_forum'] && $rights < 7) {
+    require_once ('../incfiles/head.php');
+    echo '<div class="rmenu"><p>论坛已关闭</p></div>';
+    require_once ('../incfiles/end.php');
+    exit;
+}
+elseif ($set['mod_forum'] == 1 && !$user_id) {
+    require_once ('../incfiles/head.php');
+    echo '<div class="rmenu"><p>论坛仅对<a href="../login.php">已登录</a>用户开放</p></div>';
+    require_once ('../incfiles/end.php');
+    exit;
+}
+
 require_once ('../incfiles/head.php');
 $delf = opendir("temtemp");
 while ($tt = readdir($delf)) {
@@ -26,9 +39,8 @@ if (empty ($_GET['id'])) {
 }
 $type = db_query("select * from `forum` where id= ?", array ($id));
 $type1 = $type->fetch();
-$tip = $type1['type'];
-if ($tip != "t") {
-    echo "错误！<br/><a href='?'>返回论坛</a><br/>";
+if (!$type1 || $type1['type'] != "t" || ($type1['close'] == 1 && $rights < 7)) {
+    echo '<div class="rmenu"><p>主题不存在或已删除！<br /><a href="?">返回论坛</a></p></div>';
     require_once ("../incfiles/end.php");
     exit;
 }

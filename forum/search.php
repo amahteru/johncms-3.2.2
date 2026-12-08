@@ -5,6 +5,19 @@ define('_IN_JOHNCMS', 1);
 $textl = '论坛 - 搜索';
 $headmod = 'forumsearch';
 require_once ('../incfiles/core.php');
+
+$access_error = '';
+if (!$set['mod_forum'] && $rights < 7)
+    $access_error = '论坛已关闭';
+elseif ($set['mod_forum'] == 1 && !$user_id)
+    $access_error = '论坛仅对<a href="../login.php">已登录</a>用户开放';
+if ($access_error) {
+    require_once ('../incfiles/head.php');
+    echo '<div class="rmenu"><p>' . $access_error . '</p></div>';
+    require_once ('../incfiles/end.php');
+    exit;
+}
+
 require_once ('../incfiles/head.php');
 
 echo '<div class="phdr"><b>搜索论坛</b></div>';
@@ -28,34 +41,50 @@ if ($search && mb_strlen($search) > 64)
 
 if ($search && !$error) {
     echo '<div class="bmenu">搜索结果</div>';
-    $total = db_query("SELECT COUNT(*) FROM `forum`
-    WHERE MATCH (`text`) AGAINST (?)
-    AND `type` = ?" . ($rights >= 7 ? "" :
-    " AND `close` != '1'"), array ($search, $search_t ? 't' : 'm'))->fetchColumn();
+    if ($search_t) {
+        $sql_where = "WHERE MATCH (`text`) AGAINST (?) AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'");
+        $total = db_query("SELECT COUNT(*) FROM `forum` " . $sql_where, array ($search))->fetchColumn();
+    }
+    else {
+        if ($rights >= 7) {
+            $sql_from = "FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = 'm'";
+            $sql_select = "SELECT * ";
+        }
+        else {
+            $sql_from = "FROM `forum` AS `f` INNER JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' WHERE MATCH (`f`.`text`) AGAINST (?) AND `f`.`type` = 'm' AND `f`.`close` != '1' AND `t`.`close` != '1'";
+            $sql_select = "SELECT `f`.* ";
+        }
+        $total = db_query("SELECT COUNT(*) " . $sql_from, array ($search))->fetchColumn();
+    }
     if ($total) {
-        $req = db_query("SELECT * FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = ? LIMIT " . $start . ", " . $kmess, array ($search, $search_t ? 't' : 'm'));
+        if ($search_t) {
+            $req = db_query("SELECT * FROM `forum` " . $sql_where . " LIMIT " . $start . ", " . $kmess, array ($search));
+        }
+        else {
+            $req = db_query($sql_select . $sql_from . " LIMIT " . $start . ", " . $kmess, array ($search));
+        }
         $i = 0;
         while ($res = $req->fetch()) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
             if (!$search_t) {
                 $req_t = db_query("SELECT `id`,`text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']));
                 $res_t = $req_t->fetch();
-                echo '<b>' . $res_t['text'] . '</b><br />';
+                echo '<b>' . ($res_t ? $res_t['text'] : '') . '</b><br />';
             }
             else {
-                $req_p = db_query("SELECT `text` FROM `forum` WHERE `refid` = ? ORDER BY `id` ASC LIMIT 1", array ($res['id']));
+                $req_p = db_query("SELECT `text` FROM `forum` WHERE `refid` = ? AND `type` = 'm'" . ($rights >= 7 ? "" : " AND `close` != '1'") . " ORDER BY `id` ASC LIMIT 1", array ($res['id']));
                 $res_p = $req_p->fetch();
                 echo '<b>' . $res['text'] . '</b><br />';
             }
             echo '<a href="../str/anketa.php?id=' . $res['user_id'] . '">' . $res['from'] . '</a> ';
             echo ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
-            $text = $search_t ? $res_p['text'] : $res['text'];
+            $text = $search_t ? ($res_p ? $res_p['text'] : '') : $res['text'];
             $text = checkout(mb_substr($text, 0, 400), 2, 1);
             $text = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class="quote">\1</div>', $text);
             echo $text;
             if (mb_strlen($res['text']) > 400)
                 echo '...<a href="index.php?act=post&amp;id=' . $res['id'] . '">阅读全文 &gt;&gt;</a>';
-            echo '<br /><a href="index.php?id=' . ($search_t ? $res['id'] : $res_t['id']) . '">查看主题</a>' . ($search_t ? '' : ' | <a href="index.php?act=post&amp;id=' . $res['id'] . '">查看帖子</a>');
+            echo '<br /><a href="index.php?id=' . ($search_t ? $res['id'] : ($res_t ? $res_t['id'] : $res['refid'])) . '">查看主题</a>' . ($search_t ? '' : ' | <a href="index.php?act=post&amp;id=' . $res['id'] . '">查看帖子</a>');
             echo '</div>';
             ++$i;
         }
