@@ -15,7 +15,7 @@ forum_new(1);
 
 $do = isset($_GET['do']) ? $_GET['do'] : '';
 if ($id) {
-    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($id));
+    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $res = $req->fetch();
         echo '<div class="phdr"><b>正在浏览主题</b>“' . $res['text'] . '”的用户</div>';
@@ -87,7 +87,7 @@ if ($id) {
                 default:
                     $where = explode(",", $res['place']);
                     if ($where[0] == 'forum' && intval($where[1])) {
-                        $req_t = db_query("SELECT `type`, `refid`, `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($where[1]));
+                        $req_t = db_query("SELECT `type`, `refid`, `text` FROM `forum` WHERE `id` = ?" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($where[1]));
                         if ($req_t->rowCount()) {
                             $res_t = $req_t->fetch();
                             $link = '<a href="index.php?id=' . $where[1] . '">' . $res_t['text'] . '</a>';
@@ -105,7 +105,7 @@ if ($id) {
                                     break;
 
                                 case 'm':
-                                    $req_m = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($res_t['refid']));
+                                    $req_m = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($res_t['refid']));
                                     if ($req_m->rowCount()) {
                                         $res_m = $req_m->fetch();
                                         $place = (isset($where[2]) ? '正在回复主题' : '在主题') . '“<a href="index.php?id=' . $res_t['refid'] . '">' . $res_m['text'] . '</a>”';

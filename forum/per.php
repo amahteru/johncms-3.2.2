@@ -35,20 +35,27 @@ if ($rights == 3 || $rights >= 6) {
             exit;
         }
         db_query("update `forum` set  refid=? where id=?", array ($razd, $id));
+        db_query("UPDATE `cms_forum_files` SET `cat` = ?, `subcat` = ? WHERE `topic` = ?", array ($ms1['refid'], $razd, $id));
         header("Location: index.php?id=$id");
+        exit;
     }
     else {
         require_once ("../incfiles/head.php");
         if (empty ($_GET['other'])) {
             $rz = db_query("select * from `forum` where id=?", array ($ms['refid']));
             $rz1 = $rz->fetch();
-            $other = $rz1['refid'];
+            $other = $rz1 ? $rz1['refid'] : 0;
         }
         else {
             $other = intval(check($_GET['other']));
         }
-        $fr = db_query("select * from `forum` where id=?", array ($other));
+        $fr = db_query("select * from `forum` where id=? and type='f'", array ($other));
         $fr1 = $fr->fetch();
+        if (!$fr1) {
+            echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
+            require_once ("../incfiles/end.php");
+            exit;
+        }
         echo '<div class="phdr"><b>移动主题</b></div>';
         echo '<div class="bmenu">分类：' . $fr1['text'] . '</div>';
         echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>选择板块：<br/>';

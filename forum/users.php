@@ -2,6 +2,11 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
+if ($rights < 7) {
+    header('Location: index.php');
+    exit;
+}
+
 require_once ('../incfiles/head.php');
 $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type` = '1' AND `topic` = ?", array ($id))->fetchColumn();
 if ($topic_vote == 0) {

@@ -36,8 +36,9 @@ switch ($do
         break;
 
     default :
-        $req = db_query("SELECT *, COUNT(`from`) AS `count` FROM `forum` WHERE `refid` = ? GROUP BY `from` ORDER BY `from`", array ($id));
-        $total = $req->rowCount();
+        $topic = db_query("SELECT `id` FROM `forum` WHERE `id` = ? AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($id))->fetch();
+        $req = $topic ? db_query("SELECT *, COUNT(`from`) AS `count` FROM `forum` WHERE `refid` = ? AND `type` = 'm'" . ($rights >= 7 ? "" : " AND `close` != '1'") . " GROUP BY `from` ORDER BY `from`", array ($id)) : false;
+        $total = $req ? $req->rowCount() : 0;
         if ($total > 0) {
             echo '<form action="index.php?act=filter&amp;id=' . $id . '&amp;start=' . $start . '&amp;do=set" method="post">';
             echo '<div class="phdr">筛选帖子</div>';

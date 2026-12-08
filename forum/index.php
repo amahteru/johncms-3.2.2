@@ -153,7 +153,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 $i = 0;
                 while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-                    $coltem = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ?", array ($res['id']))->fetchColumn();
+                    $coltem = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ?" . ($rights >= 7 ? "" : " AND `close` != '1'"), array ($res['id']))->fetchColumn();
                     echo '<a href="?id=' . $res['id'] . '">' . $res['text'] . '</a>';
                     if ($coltem)
                         echo " [$coltem]";
@@ -267,10 +267,10 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 if ($type1['edit'])
                     echo '<div class="rmenu">主题已关闭</div>';
                 if ($type1['realid']) {
-                    if (isset($_GET['clip']))
-                        $clip_forum = '&amp;clip';
+                    $clip_forum = isset($_GET['clip']) ? '&amp;clip' : '';
                     $vote_user = db_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `user`=? AND `topic`=?", array ($user_id, $id))->fetchColumn();
                     $topic_vote = db_query("SELECT `name`, `time`, `count` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
+                    if ($topic_vote) {
                     echo '<div  class="gmenu"><b>' . checkout($topic_vote['name']) . '</b><br />';
                     $vote_result = db_query("SELECT `id`, `name`, `count` FROM `forum_vote` WHERE `type`='2' AND `topic`=? ORDER BY `id` ASC", array ($id));
                     if (!isset($_GET['vote_result']) && $user_id && $vote_user == 0) {
@@ -296,12 +296,14 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         if ($user_id && $vote_user == 0)
                             echo '<div class="bmenu"><a href="index.php?id=' . $id . '&amp;start=' . $start . $clip_forum . '">投票</a></div>';
                     }
+                    }
                 }
                 if (($set_forum['postclip'] == 2 && ($set_forum['upfp'] ? $start < (ceil($colmes - $kmess)) : $start > 0)) || isset($_GET['clip'])) {
                     $postreq = db_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
                     FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
                     WHERE `forum`.`type` = 'm' AND `forum`.`refid` = ?" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . " ORDER BY `forum`.`id` LIMIT 1", array ($id));
                     $postres = $postreq->fetch();
+                    if ($postres) {
                     echo '<div class="clip">';
                     if ($postres['sex'])
                         echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($postres['sex'] == 'm' ? 'm' : 'w') . ($postres['datereg'] > $realtime - 86400 ? '_new' : '') . '.png" width="16" height="16" align="middle" />&nbsp;';
@@ -330,6 +332,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     if (mb_strlen($postres['text']) > 500)
                         echo '...<a href="index.php?act=post&amp;id=' . $postres['id'] . '">阅读全文</a>';
                     echo '</div>';
+                    }
                 }
                 if ($filter)
                     echo '<div class="rmenu">当前主题已开启按作者筛选帖子</div>';

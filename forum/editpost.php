@@ -48,14 +48,17 @@ if (!$error) {
         $do = $do == 'delete' ? 'del' : '';
     switch ($do) {
             case 'restore' :
-                $req_u = db_query("SELECT `postforum` FROM `users` WHERE `id` = ? LIMIT 1", array ($res['user_id']));
-                if ($req_u->rowCount()) {
-                    $res_u = $req_u->fetch();
-                    db_query("UPDATE `users` SET `postforum` = ? WHERE `id` = ? LIMIT 1", array ($res_u['postforum'] + 1, $res['user_id']));
+                if ($rights >= 7 && $res['close'] == 1) {
+                    $req_u = db_query("SELECT `postforum` FROM `users` WHERE `id` = ? LIMIT 1", array ($res['user_id']));
+                    if ($req_u->rowCount()) {
+                        $res_u = $req_u->fetch();
+                        db_query("UPDATE `users` SET `postforum` = ? WHERE `id` = ? LIMIT 1", array ($res_u['postforum'] + 1, $res['user_id']));
+                    }
+                    db_query("UPDATE `forum` SET `close` = '0', `close_who` = ? WHERE `id` = ? LIMIT 1", array ($login, $id));
+                    db_query("UPDATE `cms_forum_files` SET `del` = '0' WHERE `post` = ? LIMIT 1", array ($id));
                 }
-                db_query("UPDATE `forum` SET `close` = '0', `close_who` = ? WHERE `id` = ? LIMIT 1", array ($login, $id));
-                header('Location: ' . $link);
-                break;
+                header('Location: index.php?id=' . $res['refid'] . '&page=' . $page);
+                exit;
 
             case 'delete' :
             if ($res['close'] != 1) {
