@@ -7,7 +7,7 @@ if (($rights != 3 && $rights < 6) || !$id) {
     exit;
 }
 $req = db_query("SELECT * FROM `forum` WHERE `id` = ? AND (`type` = 't' OR `type` = 'm') LIMIT 1", array ($id));
-if ($req->rowCount()) {
+if ($req->rowCount() && csrf_check()) {
     $res = $req->fetch();
     db_query("UPDATE `forum` SET `close` = '0', `close_who` = ? WHERE `id` = ?", array ($login, $id));
     if ($res['type'] == 't') {

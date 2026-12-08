@@ -2,7 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if (($rights == 4 || $rights >= 6) && (!empty ($_GET['cat']))) {
+if (($rights == 4 || $rights >= 6) && !empty ($_GET['cat']) && csrf_check()) {
     $cat = $_GET['cat'];
     $delcat = db_query("select * from `download` where type = 'cat' and refid = ?", array ($cat));
     $delcat1 = $delcat->rowCount();

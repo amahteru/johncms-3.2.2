@@ -11,7 +11,7 @@ if ($rights >= 6) {
     $id = intval($_GET['id']);
     $typ = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $typ->fetch();
-    if (isset ($_GET['yes'])) {
+    if (isset ($_GET['yes']) && csrf_check()) {
         switch ($ms['type'] ?? null) {
             case "al" :
                 $ft = db_query("select * from `gallery` where `type`='ft' and `refid`=?", array ($id));
@@ -64,7 +64,7 @@ if ($rights >= 6) {
                 exit;
                 break;
         }
-        echo "<a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id . "'>否</a><br/>";
+        echo "<a href='index.php?act=del&amp;id=" . $id . "&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='index.php?id=" . $id . "'>否</a><br/>";
     }
 }
 else {

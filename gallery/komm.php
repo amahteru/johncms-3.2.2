@@ -85,7 +85,7 @@ while ($mass = $mess->fetch()) {
             $text = smileys($text, ($mass1['rights'] ?? null) >= 1 ? 1 : 0);
         echo $text . '<br/>';
         if ($rights >= 6) {
-            echo '<div class="func"><a href="index.php?act=delmes&amp;id=' . $mass['id'] . '">删除</a><br />' . $mass['ip'] . ' - ' . $mass['soft'] . '</div>';
+            echo '<div class="func"><a href="index.php?act=delmes&amp;id=' . $mass['id'] . '&amp;token=' . csrf_token() . '">删除</a><br />' . $mass['ip'] . ' - ' . $mass['soft'] . '</div>';
         }
         echo "</div>";
     }

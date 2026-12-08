@@ -16,7 +16,7 @@ if ($rights >= 6) {
         require_once ('../incfiles/end.php');
         exit;
     }
-    if (isset ($_GET['yes'])) {
+    if (isset ($_GET['yes']) && csrf_check()) {
         $km = db_query("select * from `gallery` where type='km' and refid=?", array ($id));
         while ($km1 = $km->fetch()) {
             db_query("delete from `gallery` where `id`=?", array ($km1['id']));
@@ -27,7 +27,7 @@ if ($rights >= 6) {
     }
     else {
         echo "确定要删除吗？<br/>";
-        echo "<a href='index.php?act=delf&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $ms['refid'] . "'>否</a><br/>";
+        echo "<a href='index.php?act=delf&amp;id=" . $id . "&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='index.php?id=" . $ms['refid'] . "'>否</a><br/>";
     }
 }
 else {

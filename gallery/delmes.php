@@ -16,7 +16,8 @@ if ($rights >= 6) {
         require_once ('../incfiles/end.php');
         exit;
     }
-    db_query("delete from `gallery` where `id`=?", array ($id));
+    if (csrf_check())
+        db_query("delete from `gallery` where `id`=?", array ($id));
     header("location: index.php?act=komm&id=$ms[refid]");
 }
 else {

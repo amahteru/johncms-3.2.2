@@ -55,13 +55,13 @@ switch ($act) {
                 require_once ("../incfiles/end.php");
                 exit;
             }
-            if (isset ($_GET['yes'])) {
+            if (isset ($_GET['yes']) && csrf_check()) {
                 db_query("DELETE FROM `chat` WHERE `refid` = ?", array ($id));
                 header("Location: $home/chat/index.php?id=$id");
             }
             else {
                 require_once ("../incfiles/head.php");
-                echo '<p>确定要清空该房间吗？<br/><a href="index.php?act=room&amp;id=' . $id . '&amp;yes">是</a> | <a href="index.php?id=' . $id . '">否</a></p>';
+                echo '<p>确定要清空该房间吗？<br/><a href="index.php?act=room&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="index.php?id=' . $id . '">否</a></p>';
             }
         }
         require_once ("../incfiles/end.php");

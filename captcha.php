@@ -197,6 +197,7 @@ class KCAPTCHA {
 }
 
 session_name('SESID');
+session_set_cookie_params(array ('samesite' => 'Lax', 'httponly' => true));
 session_start();
 $captcha = new KCAPTCHA();
 $_SESSION['code'] = $captcha->getKeyString();

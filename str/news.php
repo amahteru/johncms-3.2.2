@@ -172,12 +172,12 @@ switch ($do
     case 'del' :
         if ($rights >= 6) {
             echo '<div class="phdr">删除新闻</div>';
-            if (isset ($_GET['yes'])) {
+            if (isset ($_GET['yes']) && csrf_check()) {
                 db_query("DELETE FROM `news` WHERE `id` = ? LIMIT 1", array ($id));
                 echo '<p>新闻已删除！<br/><a href="news.php">返回新闻列表</a></p>';
             }
             else {
-                echo '<p>确定要删除这条新闻吗？<br/><a href="news.php?do=del&amp;id=' . $id . '&amp;yes">是</a> | <a href="news.php">否</a></p>';
+                echo '<p>确定要删除这条新闻吗？<br/><a href="news.php?do=del&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="news.php">否</a></p>';
             }
         }
         else {

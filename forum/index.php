@@ -449,7 +449,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                             echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/>&nbsp;';
                         echo '<a href="index.php?act=editpost&amp;id=' . $res['id'] . '">编辑</a> | ';
                         if ($rights >= 7 && $res['close'] == 1)
-                            echo '<a href="index.php?act=editpost&amp;do=restore&amp;id=' . $res['id'] . '">恢复</a> | ';
+                            echo '<a href="index.php?act=editpost&amp;do=restore&amp;id=' . $res['id'] . '&amp;token=' . csrf_token() . '">恢复</a> | ';
                         echo '<a href="index.php?act=editpost&amp;do=del&amp;id=' . $res['id'] . '">删除</a>';
                         if ($res['close']) {
                             echo '<div class="red">帖子删除者：<b>' . $res['close_who'] . '</b></div>';
@@ -492,16 +492,16 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         : '<a href="index.php?act=addvote&amp;id=' . $id . '">添加投票</a><br/>';
                     echo "<a href='index.php?act=ren&amp;id=" . $id . "'>重命名主题</a><br/>";
                     if ($type1['edit'] == 1)
-                        echo "<a href='index.php?act=close&amp;id=" . $id . "'>开放主题</a><br/>";
+                        echo "<a href='index.php?act=close&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>开放主题</a><br/>";
                     else
-                        echo "<a href='index.php?act=close&amp;id=" . $id . "&amp;closed'>关闭主题</a><br/>";
+                        echo "<a href='index.php?act=close&amp;id=" . $id . "&amp;closed&amp;token=" . csrf_token() . "'>关闭主题</a><br/>";
                     if ($type1['close'] == 1)
-                        echo "<a href='index.php?act=restore&amp;id=" . $id . "'>恢复主题</a><br/>";
+                        echo "<a href='index.php?act=restore&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>恢复主题</a><br/>";
                     echo "<a href='index.php?act=deltema&amp;id=" . $id . "'>删除主题</a><br/>";
                     if ($type1['vip'] == 1)
-                        echo "<a href='index.php?act=vip&amp;id=" . $id . "'>取消置顶</a>";
+                        echo "<a href='index.php?act=vip&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>取消置顶</a>";
                     else
-                        echo "<a href='index.php?act=vip&amp;id=" . $id . "&amp;vip'>置顶主题</a>";
+                        echo "<a href='index.php?act=vip&amp;id=" . $id . "&amp;vip&amp;token=" . csrf_token() . "'>置顶主题</a>";
                     echo "<br/><a href='index.php?act=per&amp;id=" . $id . "'>移动主题</a></div></p>";
                 }
                 if ($user_id) {

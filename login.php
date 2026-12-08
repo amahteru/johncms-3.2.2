@@ -58,8 +58,9 @@ if (!$error && $user_pass && $user_login) {
                     if (($_POST['mem'] ?? null) == 1) {
                         $cuid = base64_encode($user['id']);
                         $cups = md5($user['password']);
-                        setcookie("cuid", $cuid, time() + 3600 * 24 * 365);
-                        setcookie("cups", $cups, time() + 3600 * 24 * 365);
+                        $cookie = array ('expires' => time() + 3600 * 24 * 365, 'path' => str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), 'samesite' => 'Lax', 'httponly' => true);
+                        setcookie("cuid", $cuid, $cookie);
+                        setcookie("cups", $cups, $cookie);
                     }
                     $_SESSION['uid'] = $user['id'];
                     $_SESSION['ups'] = $user['password'];

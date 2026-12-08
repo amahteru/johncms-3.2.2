@@ -5,7 +5,7 @@ defined('_IN_JOHNADM') or die('Error: restricted access');
 if ($rights < 7)
     die('Error: restricted access');
 if ($rights == 9 && $do == 'clean') {
-    if (isset($_GET['yes'])) {
+    if (isset($_GET['yes']) && csrf_check()) {
         db_query("TRUNCATE TABLE `karma_users`");
         db_query("OPTIMIZE TABLE `karma_users`");
         db_query("UPDATE `users` SET `karma`='0', `plus_minus`='0|0'");
@@ -14,7 +14,7 @@ if ($rights == 9 && $do == 'clean') {
     }
     else {
         echo '<div class="rmenu"><p>确定要重置声望吗？<br/>';
-        echo '<a href="index.php?act=mod_karma&amp;do=clean&amp;yes">删除</a> | <a href="index.php?act=mod_karma">取消</a></p></div>';
+        echo '<a href="index.php?act=mod_karma&amp;do=clean&amp;yes&amp;token=' . csrf_token() . '">删除</a> | <a href="index.php?act=mod_karma">取消</a></p></div>';
     }
 }
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 声望</div>';

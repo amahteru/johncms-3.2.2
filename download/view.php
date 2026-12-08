@@ -266,7 +266,7 @@ if (($rights == 4 || $rights >= 6) && (!empty ($_GET['file']))) {
     }
     echo "<a href='?act=opis&amp;file=" . $file . "'>描述</a><br/>";
     echo "<a href='?act=renf&amp;file=" . $file . "'>重命名文件</a><br/>";
-    echo "<a href='?act=dfile&amp;file=" . $file . "'>删除文件</a><hr/>";
+    echo "<a href='?act=dfile&amp;file=" . $file . "&amp;token=" . csrf_token() . "'>删除文件</a><hr/>";
 }
 if ($prg == "mp3") {
     echo "<a href='?act=cut&amp;id=" . $file . "'>剪辑</a><br/>";

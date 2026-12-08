@@ -45,17 +45,10 @@ if (!$error) {
     echo '<div class="rmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
     switch ($mod) {
         case 'del' :
-            if (
-                ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
-                || empty($_POST['csrf_token'])
-                || empty($_SESSION['csrf_token'])
-                || !is_string($_POST['csrf_token'])
-                || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])
-            ) {
+            if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_check()) {
                 echo display_error('无效的请求或安全令牌校验失败', '<a href="index.php?act=usr_del&amp;id=' . $user['id'] . '">返回</a>');
                 break;
             }
-            unset($_SESSION['csrf_token']);
             if ($album && isset ($_POST['gallery'])) {
                 if ($images_count) {
                     $req = db_query("SELECT `name` FROM `gallery` WHERE `refid` = ? AND `type` = 'ft'", array ($res_a['id']));
@@ -103,10 +96,7 @@ if (!$error) {
             break;
 
         default :
-            if (empty($_SESSION['csrf_token'])) {
-                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-            }
-            echo '<form action="index.php?act=usr_del&amp;mod=del&amp;id=' . $user['id'] . '" method="post"><input type="hidden" name="csrf_token" value="' . htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') . '" /><div class="menu"><p><h3>清理活动记录</h3>';
+            echo '<form action="index.php?act=usr_del&amp;mod=del&amp;id=' . $user['id'] . '" method="post"><input type="hidden" name="token" value="' . csrf_token() . '" /><div class="menu"><p><h3>清理活动记录</h3>';
             if ($album)
                 echo '<div><input type="checkbox" value="1" name="gallery" checked="checked" />&nbsp;相册，删除个人相册 <span class="red">(' . $images_count . ')</span></div>';
             if ($comm_count)

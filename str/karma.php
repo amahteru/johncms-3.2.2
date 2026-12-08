@@ -76,7 +76,7 @@ if ($set_karma['on'] && $user_id) {
                 $del = isset($_GET['del']) ? intval($_GET['del']) : NULL;
                 $req = db_query("SELECT * FROM `karma_users` WHERE `id`=? AND `karma_user` = ? LIMIT 1", array ($del, $id));
                 if ($req->rowCount()) {
-                    if (isset($_GET['yes'])) {
+                    if (isset($_GET['yes']) && csrf_check()) {
                         $res = $req->fetch();
                         $user = db_query("SELECT `karma`, `plus_minus` FROM `users` WHERE `id` = ? LIMIT 1", array ($id))->fetch();
                         $plm = explode('|', $user['plus_minus']);
@@ -92,7 +92,7 @@ if ($set_karma['on'] && $user_id) {
                         header('Location: karma.php?id=' . $id . '&type=' . $type);
                     } else {
                         echo '<p>确定要删除这条评价吗？<br/>';
-                        echo '<a href="karma.php?act=delete&amp;id=' . $id . '&amp;del='.$del.'&amp;type=' . $type . '&amp;yes">删除</a> | <a href="karma.php?id=' . $id . '&amp;type=' . $type . '">取消</a></p>';
+                        echo '<a href="karma.php?act=delete&amp;id=' . $id . '&amp;del='.$del.'&amp;type=' . $type . '&amp;yes&amp;token=' . csrf_token() . '">删除</a> | <a href="karma.php?id=' . $id . '&amp;type=' . $type . '">取消</a></p>';
                     }
                 }
             }
@@ -100,13 +100,13 @@ if ($set_karma['on'] && $user_id) {
 
         case 'clean':
             if ($id && $rights == 9) {
-                if (isset($_GET['yes'])) {
+                if (isset($_GET['yes']) && csrf_check()) {
                     db_query("DELETE FROM `karma_users` WHERE `karma_user`=?", array ($id));
                     db_query("UPDATE `users` SET `karma`='0', `plus_minus`='0|0' WHERE `id` = ? LIMIT 1", array ($id));
                     header('Location: karma.php?id=' . $id);
                 } else {
                     echo '<p>确定要删除该用户的所有声望评价吗？<br/>';
-                    echo '<a href="karma.php?act=clean&amp;id=' . $id . '&amp;yes">删除</a> | <a href="karma.php?id='
+                    echo '<a href="karma.php?act=clean&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">删除</a> | <a href="karma.php?id='
                         . $id . '">取消</a></p>';
                 }
             }

@@ -107,7 +107,7 @@ while ($mass = $mess->fetch()) {
         }
         echo "$tekst<br/>";
         if ($rights == 4 || $rights >= 6) {
-            echo "$mass[ip] - $mass[soft]<br/><a href='index.php?act=delmes&amp;id=" . $mass['id'] . "'>（删除）</a><br/>";
+            echo "$mass[ip] - $mass[soft]<br/><a href='index.php?act=delmes&amp;id=" . $mass['id'] . "&amp;token=" . csrf_token() . "'>（删除）</a><br/>";
         }
         echo "</div>";
     }

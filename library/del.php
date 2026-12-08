@@ -12,7 +12,7 @@ if ($rights == 5 || $rights >= 6) {
     $typ = db_query("select * from `lib` where id=?", array ($id));
     $ms = $typ->fetch();
     $rid = $ms['refid'] ?? null;
-    if (isset ($_GET['yes'])) {
+    if (isset ($_GET['yes']) && csrf_check()) {
         switch ($ms['type'] ?? null) {
             case "komm" :
                 db_query("delete from `lib` where `id`=?", array ($id));
@@ -51,10 +51,10 @@ if ($rights == 5 || $rights >= 6) {
     else {
         switch ($ms['type'] ?? null) {
             case "komm" :
-                header("location: index.php?act=del&id=$id&yes");
+                header("location: index.php?act=del&id=$id&yes&token=" . urlencode($_GET['token'] ?? ''));
                 break;
             case "bk" :
-                echo "您确定要删除这篇文章吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
+                echo "您确定要删除这篇文章吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='index.php?id=" . $id .
                 "'>否</a><br/><a href='index.php'>返回文库</a><br/>";
                 break;
             case "cat" :
@@ -65,7 +65,7 @@ if ($rights == 5 || $rights >= 6) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                echo "您确定要删除此分类吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?id=" . $id .
+                echo "您确定要删除此分类吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='index.php?id=" . $id .
                 "'>否</a><br/><a href='index.php'>返回文库</a><br/>";
                 break;
         }

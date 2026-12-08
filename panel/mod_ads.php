@@ -21,13 +21,13 @@ switch ($from) {
             exit;
 
         }
-        if (isset ($_GET['yes'])) {
+        if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='0' WHERE `id`=?", array ($id));
             header('Location: ' . $_SESSION['prd'] . '');
         }
         else {
             echo '<p>确定要恢复该链接吗？</p>';
-            echo '<p><a href="index.php?act=mod_ads&amp;from=recovery&amp;id=' . $id . '&amp;yes">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+            echo '<p><a href="index.php?act=mod_ads&amp;from=recovery&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
 
         }
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
@@ -41,13 +41,13 @@ switch ($from) {
             exit;
 
         }
-        if (isset ($_GET['yes'])) {
+        if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='1' WHERE `id`=?", array ($id));
             header('Location: ' . $_SESSION['prd'] . '');
         }
         else {
             echo '<p>确定要隐藏该链接吗？</p>';
-            echo '<p><a href="index.php?act=mod_ads&amp;from=to&amp;id=' . $id . '&amp;yes">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+            echo '<p><a href="index.php?act=mod_ads&amp;from=to&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
 
         }
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
@@ -61,13 +61,13 @@ switch ($from) {
             exit;
 
         }
-        if (isset ($_GET['yes'])) {
+        if (isset ($_GET['yes']) && csrf_check()) {
             db_query("DELETE FROM `cms_ads` WHERE `id`=?", array ($id));
             header('Location: ' . $_SESSION['prd'] . '');
         }
         else {
             echo '<p>确定要删除该链接吗？</p>';
-            echo '<p><a href="index.php?act=mod_ads&amp;from=del&amp;id=' . $id . '&amp;yes">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+            echo '<p><a href="index.php?act=mod_ads&amp;from=del&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
 
         }
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
@@ -338,7 +338,7 @@ switch ($from) {
         break;
 
     case 'down' :
-        if ($id) {
+        if ($id && csrf_check()) {
             $req = db_query("SELECT `mesto`, `type` FROM `cms_ads` WHERE `id` = ?", array ($id));
             if ($req->rowCount() > 0) {
                 $res = $req->fetch();
@@ -357,7 +357,7 @@ switch ($from) {
         break;
 
     case 'up' :
-        if ($id) {
+        if ($id && csrf_check()) {
             $req = db_query("SELECT `mesto`, `type` FROM `cms_ads` WHERE `id` = ?", array ($id));
             if ($req->rowCount() > 0) {
                 $res = $req->fetch();
@@ -482,7 +482,7 @@ switch ($from) {
                 echo '<a href="index.php?act=mod_ads&amp;from=view&amp;id=' . $arr['id'] . '">' . $name . '</a>';
                 echo ' <br /><small><a href="index.php?act=mod_ads&amp;from=edit&amp;id=' . $arr['id'] . '">编辑</a> | <a href="index.php?act=mod_ads&amp;from=del&amp;id=' . $arr['id'] . '">删除</a> | <a href="index.php?act=mod_ads&amp;from=to&amp;id=' . $arr['id'] .
                 '">隐藏</a>';
-                echo ' | <a href="index.php?act=mod_ads&amp;from=up&amp;id=' . $arr['id'] . '">上移</a> | <a href="index.php?act=mod_ads&amp;from=down&amp;id=' . $arr['id'] . '">下移</a></small>';
+                echo ' | <a href="index.php?act=mod_ads&amp;from=up&amp;id=' . $arr['id'] . '&amp;token=' . csrf_token() . '">上移</a> | <a href="index.php?act=mod_ads&amp;from=down&amp;id=' . $arr['id'] . '&amp;token=' . csrf_token() . '">下移</a></small>';
                 echo '</div>';
                 ++$i;
             }
@@ -559,7 +559,7 @@ switch ($from) {
                 echo '<a href="index.php?act=mod_ads&amp;from=view&amp;id=' . $arr['id'] . '">' . $name . '</a>';
                 echo ' <br /><small><a href="index.php?act=mod_ads&amp;from=edit&amp;id=' . $arr['id'] . '">编辑</a> | <a href="index.php?act=mod_ads&amp;from=del&amp;id=' . $arr['id'] . '">删除</a> | <a href="index.php?act=mod_ads&amp;from=recovery&amp;id=' . $arr['id'] .
                 '">恢复</a>';
-                echo ' | <a href="index.php?act=mod_ads&amp;from=up&amp;id=' . $arr['id'] . '">上移</a> | <a href="index.php?act=mod_ads&amp;from=down&amp;id=' . $arr['id'] . '">下移</a></small>';
+                echo ' | <a href="index.php?act=mod_ads&amp;from=up&amp;id=' . $arr['id'] . '&amp;token=' . csrf_token() . '">上移</a> | <a href="index.php?act=mod_ads&amp;from=down&amp;id=' . $arr['id'] . '&amp;token=' . csrf_token() . '">下移</a></small>';
                 echo '</div>';
                 ++$i;
             }

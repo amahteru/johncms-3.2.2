@@ -150,13 +150,13 @@ else {
             $delcat = db_query("select * from `download` where type = 'cat' and refid = ?", array ($cat));
             $delcat1 = $delcat->rowCount();
             if ($delcat1 == 0) {
-                echo "<a href='?act=delcat&amp;cat=" . $cat . "'>删除目录</a><br/>";
+                echo "<a href='?act=delcat&amp;cat=" . $cat . "&amp;token=" . csrf_token() . "'>删除目录</a><br/>";
             }
             echo "<a href='?act=ren&amp;cat=" . $cat . "'>重命名目录</a><br/>";
             echo "<a href='?act=select&amp;cat=" . $cat . "'>上传文件</a><br/>";
             echo "<a href='?act=import&amp;cat=" . $cat . "'>导入文件</a><br/>";
         }
-        echo '<a href="?act=refresh">刷新</a>';
+        echo '<a href="?act=refresh&amp;token=' . csrf_token() . '">刷新</a>';
         echo '</div></p>';
     }
     if (!empty ($cat))

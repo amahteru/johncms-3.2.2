@@ -20,12 +20,12 @@ if (!$set['mod_guest'] && $rights < 7) {
 switch ($act) {
     case 'delpost':
         if ($rights >= 6 && $id) {
-            if (isset($_GET['yes'])) {
+            if (isset($_GET['yes']) && csrf_check()) {
                 db_query("DELETE FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
                 header("Location: guest.php");
             } else {
                 echo '<p>确定要删除这条留言吗？<br/>';
-                echo '<a href="guest.php?act=delpost&amp;id=' . $id . '&amp;yes">删除</a> | <a href="guest.php">取消</a></p>';
+                echo '<a href="guest.php?act=delpost&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">删除</a> | <a href="guest.php">取消</a></p>';
             }
         }
         break;

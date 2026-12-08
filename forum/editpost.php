@@ -44,6 +44,8 @@ else {
 }
 
 if (!$error) {
+    if (($do == 'restore' || $do == 'delete') && !csrf_check())
+        $do = $do == 'delete' ? 'del' : '';
     switch ($do) {
             case 'restore' :
                 $req_u = db_query("SELECT `postforum` FROM `users` WHERE `id` = ? LIMIT 1", array ($res['user_id']));
@@ -103,9 +105,9 @@ if (!$error) {
             if ($posts == 1)
                 echo '注意！<br />这是该主题的最后一个帖子。如果将其删除，主题本身也将被' . ($rights >= 7 ? '隐藏' : '删除') . '<br />';
             echo '您确定要删除吗？';
-            echo '</p><p><a href="' . $link . '">不删除</a> | <a href="index.php?act=editpost&amp;do=delete&amp;id=' . $id . '">删除</a>';
+            echo '</p><p><a href="' . $link . '">不删除</a> | <a href="index.php?act=editpost&amp;do=delete&amp;id=' . $id . '&amp;token=' . csrf_token() . '">删除</a>';
             if ($rights == 9)
-                echo ' | <a href="index.php?act=editpost&amp;do=delete&amp;hide&amp;id=' . $id . '">隐藏</a>';
+                echo ' | <a href="index.php?act=editpost&amp;do=delete&amp;hide&amp;id=' . $id . '&amp;token=' . csrf_token() . '">隐藏</a>';
             echo '</p></div>';
             echo '<div class="phdr"><small>如果删除，论坛发帖计数将减少 1</small></div>';
             break;

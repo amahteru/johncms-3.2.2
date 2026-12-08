@@ -3,7 +3,7 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
-if ($rights == 4 || $rights >= 6) {
+if (($rights == 4 || $rights >= 6) && csrf_check()) {
     $dropen = opendir("$loadroot");
     while (($file1 = readdir($dropen))) {
         if ($file1 != "." && $file1 != ".." && $file1 != "index.php") {
@@ -71,7 +71,7 @@ if ($rights == 4 || $rights >= 6) {
     echo "数据库已更新<br/>新增 $totald 个文件夹和 $totalf 个文件<br/>
 删除 $idd 个文件夹和 $idf 个文件<br/>";
     if ($totald != 0 || $totalf != 0) {
-        echo "<a href='?act=refresh'>继续刷新</a><br/>";
+        echo "<a href='?act=refresh&amp;token=" . csrf_token() . "'>继续刷新</a><br/>";
     }
 }
 else {

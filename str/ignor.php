@@ -82,7 +82,7 @@ if (!empty ($_SESSION['uid'])) {
         case 'del' :
             $req = db_query("SELECT * FROM `privat` WHERE `id`=? AND `me`=?", array ($id, $login));
             $res = $req->fetch();
-            if ($req->rowCount() == 1) {
+            if ($req->rowCount() == 1 && csrf_check()) {
                 db_query("DELETE FROM `privat` WHERE `id`=?", array ($id));
                 echo '<p>已将用户 <b>' . $res['ignor'] . '</b> 移出黑名单</p>';
             }
@@ -108,7 +108,7 @@ if (!empty ($_SESSION['uid'])) {
                 else {
                     echo '<font color="#00AA00"> [ON]</font>';
                 }
-                echo ' <a href="ignor.php?act=del&amp;id=' . $mass['id'] . '">[X]</a></div>';
+                echo ' <a href="ignor.php?act=del&amp;id=' . $mass['id'] . '&amp;token=' . csrf_token() . '">[X]</a></div>';
             }
             echo '<p><a href="?act=add">添加用户到黑名单</a><br />';
             break;

@@ -10,7 +10,7 @@ if ($rights == 3 || $rights >= 6) {
         require_once ("../incfiles/end.php");
         exit;
     }
-    if (isset ($_GET['yes'])) {
+    if (isset ($_GET['yes']) && csrf_check()) {
         db_query("DELETE FROM `forum_vote` WHERE `topic` = ?", array ($id));
         db_query("DELETE FROM `forum_vote_us` WHERE `topic` = ?", array ($id));
         db_query("UPDATE `forum` SET  `realid` = '0'  WHERE `id` = ?", array ($id));
@@ -18,7 +18,7 @@ if ($rights == 3 || $rights >= 6) {
     }
     else {
         echo '<p>您确定要删除此投票吗？</p>';
-        echo '<p><a href="?act=delvote&amp;id=' . $id . '&amp;yes">删除</a><br />';
+        echo '<p><a href="?act=delvote&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">删除</a><br />';
         echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">取消</a></p>';
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
     }

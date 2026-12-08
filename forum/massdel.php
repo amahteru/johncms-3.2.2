@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights == 3 || $rights >= 6) {
     require_once ("../incfiles/head.php");
-    if (isset ($_GET['yes'])) {
+    if (isset ($_GET['yes']) && csrf_check() && !empty ($_SESSION['dc'])) {
         $dc = $_SESSION['dc'];
         $prd = $_SESSION['prd'];
         foreach ($dc as $delid) {
@@ -23,7 +23,7 @@ if ($rights == 3 || $rights >= 6) {
         }
         $_SESSION['dc'] = $dc;
         $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
-        echo '<p>您确定要删除所选帖子吗？<br/><a href="index.php?act=massdel&amp;yes">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
+        echo '<p>您确定要删除所选帖子吗？<br/><a href="index.php?act=massdel&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">否</a></p>';
     }
 }
 

@@ -22,7 +22,7 @@ switch ($mod) {
         }
         switch ($ms['type']) {
             case 'r' :
-                if (isset ($_GET['yes'])) {
+                if (isset ($_GET['yes']) && csrf_check()) {
                     $mes = db_query("select * from `chat` where refid=?", array ($id));
                     while ($mes1 = $mes->fetch()) {
                         db_query("delete from `chat` where `id`=?", array ($mes1['id']));
@@ -31,7 +31,7 @@ switch ($mod) {
                     header("Location: index.php?act=mod_chat");
                 }
                 else {
-                    echo "确定要删除房间 $ms[text] 吗？<br/><a href='index.php?act=mod_chat&amp;mod=del&amp;id=" . $id . "&amp;yes'>是</a> | <a href='index.php?act=mod_chat'>否</a><br/>";
+                    echo "确定要删除房间 $ms[text] 吗？<br/><a href='index.php?act=mod_chat&amp;mod=del&amp;id=" . $id . "&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='index.php?act=mod_chat'>否</a><br/>";
                 }
                 break;
             default :
@@ -157,7 +157,7 @@ switch ($mod) {
         break;
 
     case 'up' :
-        if ($id) {
+        if ($id && csrf_check()) {
             $req = db_query("SELECT `realid` FROM `chat` WHERE `type` = 'r' AND `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
                 $res = $req->fetch();
@@ -176,7 +176,7 @@ switch ($mod) {
         break;
 
     case 'down' :
-        if ($id) {
+        if ($id && csrf_check()) {
             $req = db_query("SELECT `realid` FROM `chat` WHERE `type` = 'r' AND `id` = ? LIMIT 1", array ($id));
             if ($req->rowCount()) {
                 $res = $req->fetch();
@@ -200,8 +200,8 @@ switch ($mod) {
         while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo '<b>' . $res['text'] . '</b><br />';
-            echo '<div class="sub"><a href="index.php?act=mod_chat&amp;mod=up&amp;id=' . $res['id'] . '">上移</a> | ';
-            echo '<a href="index.php?act=mod_chat&amp;mod=down&amp;id=' . $res['id'] . '">下移</a> | ';
+            echo '<div class="sub"><a href="index.php?act=mod_chat&amp;mod=up&amp;id=' . $res['id'] . '&amp;token=' . csrf_token() . '">上移</a> | ';
+            echo '<a href="index.php?act=mod_chat&amp;mod=down&amp;id=' . $res['id'] . '&amp;token=' . csrf_token() . '">下移</a> | ';
             echo '<a href="index.php?act=mod_chat&amp;mod=edit&amp;id=' . $res['id'] . '">编辑</a> | ';
             echo '<a href="index.php?act=mod_chat&amp;mod=del&amp;id=' . $res['id'] . '">删除</a></div></div>';
             ++$i;

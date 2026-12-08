@@ -4,13 +4,13 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if ($rights == 5 || $rights >= 6) {
     echo '<div class="phdr">文章审核</div>';
-    if ($id && (isset ($_GET['yes']))) {
+    if ($id && isset ($_GET['yes']) && csrf_check()) {
         db_query("UPDATE `lib` SET `moder` = '1' , `time` = ? WHERE `id` = ?", array ($realtime, $id));
         $req = db_query("SELECT `name` FROM `lib` WHERE `id` = ?", array ($id));
         $res = $req->fetch();
         echo '<div class="rmenu">文章 <b>' . $res['name'] . '</b> 已通过审核并收录</div>';
     }
-    if (isset ($_GET['all'])) {
+    if (isset ($_GET['all']) && csrf_check()) {
         $req = db_query("SELECT `id` FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
         while ($res = $req->fetch()) {
             db_query("UPDATE `lib` SET `moder` = '1', `time` = ? WHERE `id` = ?", array ($realtime, $res['id']));
@@ -40,7 +40,7 @@ if ($rights == 5 || $rights >= 6) {
             }
             $l = mb_strlen($pat);
             $pat1 = mb_substr($pat, 0, $l - 1);
-            echo "[$pat1]<br/><a href='index.php?act=moder&amp;id=" . $res['id'] . "&amp;yes'> 通过</a></div>";
+            echo "[$pat1]<br/><a href='index.php?act=moder&amp;id=" . $res['id'] . "&amp;yes&amp;token=" . csrf_token() . "'> 通过</a></div>";
             ++$i;
         }
         echo '<div class="phdr">共计：' . $total . '</div>';
@@ -48,7 +48,7 @@ if ($rights == 5 || $rights >= 6) {
             echo '<p>' . pagenav('index.php?act=moder&amp;', $start, $total, $kmess) . '</p>';
             echo '<p><form action="index.php" method="get"><input type="hidden" value="moder" name="act" /><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
         }
-        echo '<p><a href="index.php?act=moder&amp;all">全部通过！</a><br />';
+        echo '<p><a href="index.php?act=moder&amp;all&amp;token=' . csrf_token() . '">全部通过！</a><br />';
     }
     else {
         echo '<p>';

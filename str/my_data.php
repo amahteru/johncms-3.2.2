@@ -34,17 +34,17 @@ else {
     $user = $datauser;
 }
 
-if ($id && $rights >= 7 && $act == 'reset') {
+if ($id && $rights >= 7 && $act == 'reset' && csrf_check()) {
     db_query("UPDATE `users` SET `set_user` = '', `set_forum` = '', `set_chat` = '' WHERE `id` = ?", array ($user['id']));
     echo '<div class="gmenu"><p>已为用户 <b>' . $user['name'] . '</b> 恢复默认设置<br /><a href="anketa.php?id=' . $user['id'] . '">返回个人资料</a></p></div>';
     require_once ('../incfiles/end.php');
     exit;
 }
 echo '<div class="phdr"><a href="anketa.php?id=' . $user['id'] . '"><b>' . ($id && $id != $user_id ? '个人资料' : '我的资料') . '</b></a> | 编辑</div>';
-if (isset($_GET['delavatar'])) {
+if (isset($_GET['delavatar']) && csrf_check()) {
     @unlink('../files/avatar/' . $user['id'] . '.png');
     echo '<div class="rmenu">头像已删除</div>';
-} elseif (isset($_GET['delphoto'])) {
+} elseif (isset($_GET['delphoto']) && csrf_check()) {
     @unlink('../files/photo/' . $user['id'] . '.jpg');
     @unlink('../files/photo/' . $user['id'] . '_small.jpg');
     echo '<div class="rmenu">照片已删除</div>';
@@ -132,14 +132,14 @@ echo '<li>头像：<br />';
 $link = '';
 if (file_exists(('../files/avatar/' . $user['id'] . '.png'))) {
     echo '<img src="../files/avatar/' . $user['id'] . '.png" width="32" height="32" alt="' . $user['name'] . '" /><br />';
-    $link = ' | <a href="my_data.php?id=' . $user['id'] . '&amp;delavatar">删除</a>';
+    $link = ' | <a href="my_data.php?id=' . $user['id'] . '&amp;delavatar&amp;token=' . csrf_token() . '">删除</a>';
 }
 echo '<small><a href="my_images.php?act=up_avatar&amp;id=' . $user['id'] . '">上传</a> | <a href="avatar.php?id=' . $user['id'] . '">选择</a>' . $link . '</small></li>';
 echo '<li>照片：<br />';
 $link = '';
 if (file_exists(('../files/photo/' . $user['id'] . '_small.jpg'))) {
     echo '<a href="../files/photo/' . $user['id'] . '.jpg"><img src="../files/photo/' . $user['id'] . '_small.jpg" alt="' . $user['name'] . '" border="0" /></a><br />';
-    $link = ' | <a href="my_data.php?id=' . $user['id'] . '&amp;delphoto">删除</a>';
+    $link = ' | <a href="my_data.php?id=' . $user['id'] . '&amp;delphoto&amp;token=' . csrf_token() . '">删除</a>';
 }
 echo '<small><a href="my_images.php?act=up_photo&amp;id=' . $user['id'] . '">上传</a>' . $link . '</small></li>';
 echo '</ul></p></div>';
@@ -169,7 +169,7 @@ if ($rights >= 7) {
         echo '<li><input name="karma_off" type="checkbox" value="1" ' . ($user['karma_off'] ? 'checked="checked"' : '') . ' />&nbsp;<span class="red"><b>禁用声望功能</b></span></li>';
     }
     echo '<li><a href="my_pass.php?id=' . $user['id'] . '">修改密码</a></li>';
-    echo '<li><a href="my_data.php?act=reset&amp;id=' . $user['id'] . '">重置设置</a></li>';
+    echo '<li><a href="my_data.php?act=reset&amp;id=' . $user['id'] . '&amp;token=' . csrf_token() . '">重置设置</a></li>';
     echo '<li>性别：<br />';
     echo '<input type="radio" value="m" name="sex" ' . ($user['sex'] == 'm' ? 'checked="checked"' : '') . '/>&nbsp;男<br />';
     echo '<input type="radio" value="zh" name="sex" ' . ($user['sex'] == 'zh' ? 'checked="checked"' : '') . '/>&nbsp;女</li>';

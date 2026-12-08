@@ -256,7 +256,7 @@ if ($user_id) {
 
         case 'delch' :
             require_once ("../incfiles/head.php");
-            if (isset ($_GET['yes'])) {
+            if (isset ($_GET['yes']) && csrf_check() && !empty ($_SESSION['dc'])) {
                 $dc = $_SESSION['dc'];
                 $prd = $_SESSION['prd'];
                 foreach ($dc as $delid) {
@@ -275,7 +275,7 @@ if ($user_id) {
                 }
                 $_SESSION['dc'] = $dc;
                 $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
-                echo "确定要删除选中的私信吗？<br/><a href='pradd.php?act=delch&amp;yes'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER")) . "'>否</a><br/>";
+                echo "确定要删除选中的私信吗？<br/><a href='pradd.php?act=delch&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER")) . "'>否</a><br/>";
             }
             break;
 
@@ -324,13 +324,17 @@ if ($user_id) {
                 echo '<p><form action="pradd.php?act=in" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
             }
             if ($total > 0) {
-                echo "<a href='pradd.php?act=delread'>删除已读私信</a><br/>";
-                echo "<a href='pradd.php?act=delin'>清空收件箱</a><br/>";
+                echo "<a href='pradd.php?act=delread&amp;token=" . csrf_token() . "'>删除已读私信</a><br/>";
+                echo "<a href='pradd.php?act=delin&amp;token=" . csrf_token() . "'>清空收件箱</a><br/>";
             }
             break;
 
         case 'delread' :
             require_once ("../incfiles/head.php");
+            if (!csrf_check()) {
+                echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
+                break;
+            }
             $mess1 = db_query("select * from `privat` where user=? and type='in' and chit='yes'", array ($login));
             while ($mas1 = $mess1->fetch()) {
                 $delid = $mas1['id'];
@@ -347,6 +351,10 @@ if ($user_id) {
 
         case 'delin' :
             require_once ("../incfiles/head.php");
+            if (!csrf_check()) {
+                echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
+                break;
+            }
             $mess1 = db_query("select * from `privat` where user=? and type='in'", array ($login));
             while ($mas1 = $mess1->fetch()) {
                 $delfile = $mas1['attach'] ?? null;
@@ -388,7 +396,7 @@ if ($user_id) {
             if (!empty ($massiv1['attach'])) {
                 echo "<p>附件：<a href='?act=load&amp;id=" . $id . "'>$massiv1[attach]</a></p>";
             }
-            echo "<hr /><p>" . ($mass ? "<a href='pradd.php?act=write&amp;adr=" . $mass['id'] . "&amp;id=" . $massiv1['id'] . "'>回复</a><br/>" : '') . "<a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "'>删除</a></p>";
+            echo "<hr /><p>" . ($mass ? "<a href='pradd.php?act=write&amp;adr=" . $mass['id'] . "&amp;id=" . $massiv1['id'] . "'>回复</a><br/>" : '') . "<a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "&amp;token=" . csrf_token() . "'>删除</a></p>";
             $mas2 = db_query("select * from `privat` where `time`=? and author=? and type='out'", array ($massiv1['time'], $massiv1['author']))->fetch();
             if ($mas2 && $mas2['chit'] == "no") {
                 db_query("update `privat` set `chit`='yes' where `id`=?", array ($mas2['id']));
@@ -400,6 +408,10 @@ if ($user_id) {
 
         case 'delmess' :
             require_once ('../incfiles/head.php');
+            if (!csrf_check()) {
+                echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
+                break;
+            }
             $mess1 = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `id` = ? LIMIT 1", array ($login, intval($_GET['del'])));
             $mas1 = $mess1->fetch();
             $delfile = $mas1['attach'] ?? null;
@@ -414,6 +426,10 @@ if ($user_id) {
 
         case 'delout' :
             require_once ("../incfiles/head.php");
+            if (!csrf_check()) {
+                echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
+                break;
+            }
             $mess1 = db_query("select * from `privat` where author=? and type='out'", array ($login));
             while ($mas1 = $mess1->fetch()) {
                 $delid = $mas1['id'];
@@ -455,7 +471,7 @@ if ($user_id) {
                 echo '<p><form action="pradd.php?act=out" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
             }
             if ($total > 0) {
-                echo "<a href='pradd.php?act=delout'>清空发件箱</a><br/>";
+                echo "<a href='pradd.php?act=delout&amp;token=" . csrf_token() . "'>清空发件箱</a><br/>";
             }
             break;
 
@@ -478,7 +494,7 @@ if ($user_id) {
             if (!empty ($massiv1['attach'])) {
                 echo "<p>附件：$massiv1[attach]</p>";
             }
-            echo "<hr /><p><a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "'>删除</a></p>";
+            echo "<hr /><p><a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "&amp;token=" . csrf_token() . "'>删除</a></p>";
             break;
 
         case 'trans' :

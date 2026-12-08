@@ -740,6 +740,16 @@ function deletcat($catalog) {
     rmdir($catalog);
 }
 
+function csrf_token() {
+    if (empty($_SESSION['token']))
+        $_SESSION['token'] = bin2hex(random_bytes(16));
+    return $_SESSION['token'];
+}
+
+function csrf_check() {
+    return isset($_REQUEST['token']) && is_string($_REQUEST['token']) && !empty($_SESSION['token']) && hash_equals($_SESSION['token'], $_REQUEST['token']);
+}
+
 function format($name) {
     $f1 = strrpos($name, ".");
     $f2 = substr($name, $f1 + 1, 999);

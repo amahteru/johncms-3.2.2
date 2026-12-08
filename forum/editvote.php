@@ -16,7 +16,7 @@ if ($rights == 3 || $rights >= 6) {
         if ($countvote <= 2)
             header('location: ?act=editvote&id=' . $id . '');
         if ($totalvote != 0) {
-            if (isset ($_GET['yes'])) {
+            if (isset ($_GET['yes']) && csrf_check()) {
                 db_query("DELETE FROM `forum_vote` WHERE `id` = ?", array ($vote));
                 $countus = db_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `vote` = ? AND `topic`=?", array ($vote, $id))->fetchColumn();
                 $topic_vote = db_query("SELECT `count` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
@@ -27,7 +27,7 @@ if ($rights == 3 || $rights >= 6) {
             }
             else {
                 echo '<p>您确定要删除此选项吗？</p>';
-                echo '<p><a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote . '&amp;delvote&amp;yes">删除</a><br />';
+                echo '<p><a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote . '&amp;delvote&amp;yes&amp;token=' . csrf_token() . '">删除</a><br />';
                 echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">取消</a></p>';
             }
         }

@@ -186,13 +186,13 @@ if ($rights < 9)
         break;
 
     case 'clear':
-        if (isset($_GET['yes'])) {
+        if (isset($_GET['yes']) && csrf_check()) {
             db_query("TRUNCATE TABLE `cms_ban_ip`");
             echo '<p>IP 封禁表已清空。<br />所有 IP 地址均已解封。</p>';
             echo '<p><a href="index.php?act=sys_ipban">继续</a><br /><a href="index.php">管理面板</a></p>';
         } else {
             echo '<p><b>注意！</b><br />IP 封禁表将被清空。<br />确定要解封所有 IP 地址吗？</p>';
-            echo '<p><a href="index.php?act=sys_ipban">取消</a><br /><a href="index.php?act=sys_ipban&amp;mod=clear&amp;yes=yes">是，全部解封</a></p><p><a href="index.php">管理面板</a></p>';
+            echo '<p><a href="index.php?act=sys_ipban">取消</a><br /><a href="index.php?act=sys_ipban&amp;mod=clear&amp;yes=yes&amp;token=' . csrf_token() . '">是，全部解封</a></p><p><a href="index.php">管理面板</a></p>';
         }
         break;
 
@@ -249,7 +249,7 @@ if ($rights < 9)
 
     case 'del':
         if ($id) {
-            if (isset($_GET['yes'])) {
+            if (isset($_GET['yes']) && csrf_check()) {
                 db_query("DELETE FROM `cms_ban_ip` WHERE `id`=? LIMIT 1", array ($id));
                 db_query("OPTIMIZE TABLE `cms_ban_ip`");
                 echo '<p>封禁记录已从数据库中删除</p>';
@@ -263,7 +263,7 @@ if ($rights < 9)
                     exit;
                 } else {
                     echo '<p>确定要解封该地址吗？</p>';
-                    echo '<p><a href="index.php?act=sys_ipban&amp;mod=del&amp;id=' . $id . '&amp;yes=yes">解封</a><br /><a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $id . '">取消</a></p>';
+                    echo '<p><a href="index.php?act=sys_ipban&amp;mod=del&amp;id=' . $id . '&amp;yes=yes&amp;token=' . csrf_token() . '">解封</a><br /><a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $id . '">取消</a></p>';
                 }
             }
         }

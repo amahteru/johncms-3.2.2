@@ -16,6 +16,10 @@ if (!empty ($_SESSION['uid'])) {
         require_once ("../incfiles/end.php");
         exit;
     }
+    if (!csrf_check()) {
+        header("location: index.php?id=$id");
+        exit;
+    }
     db_query("insert into `gallery` values(0,?,?,'al',?,?,'','1','','')", array ($id, $realtime, $login, $login));
     $al = $db->lastInsertId();
     header("location: index.php?id=$al");

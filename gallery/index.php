@@ -124,7 +124,7 @@ else {
                         echo "<a href='index.php?id=" . $alb1['id'] . "'>进入个人相册</a><br/>";
                     }
                     else {
-                        echo "<a href='index.php?act=album&amp;id=" . $id . "'>创建个人相册</a><br/>";
+                        echo "<a href='index.php?act=album&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>创建个人相册</a><br/>";
                     }
                 }
                 if ($rights >= 6) {
