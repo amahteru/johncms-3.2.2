@@ -10,7 +10,7 @@ function passgen($length) {
     $vals = "abcdefghijklmnopqrstuvwxyz0123456789";
     $result = '';
     for ($i = 1; $i <= $length; $i++) {
-        $result .= $vals[rand(0, strlen($vals) - 1)];
+        $result .= $vals[random_int(0, strlen($vals) - 1)];
     }
     return $result;
 }
@@ -39,15 +39,16 @@ switch ($act) {
             }
         }
         if (!$error) {
+            $rest_code = bin2hex(random_bytes(16));
             $subject = '找回密码';
             $mail = "您好，" . $res['name'] . "\r\n您在网站 " . $home . " 发起了找回密码申请\r\n";
-            $mail .= "要重置密码，请点击以下链接：\n\n$home/str/skl.php?act=set&id=" . $res['id'] . "&code=" . session_id() . "\n\n";
+            $mail .= "要重置密码，请点击以下链接：\n\n$home/str/skl.php?act=set&id=" . $res['id'] . "&code=" . $rest_code . "\n\n";
             $mail .= "该链接在 1 小时内有效\r\n";
             $mail .= "如果这封邮件是误发给您的，或您并不打算找回密码，请直接忽略此邮件";
             $adds = "From: <" . $emailadmina . ">\r\n";
             $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
             if (mail($res['mail'], $subject, $mail, $adds)) {
-                db_query("UPDATE `users` SET `rest_code` = ?, `rest_time` = ? WHERE `id` = ?", array (session_id(), $realtime, $res['id']));
+                db_query("UPDATE `users` SET `rest_code` = ?, `rest_time` = ? WHERE `id` = ?", array ($rest_code, $realtime, $res['id']));
                 echo '<div class="gmenu"><p>找回密码的说明已发送到您填写的邮箱</p></div>';
             } else {
                 echo '<div class="rmenu"><p>邮件发送失败</p></div>';
@@ -65,7 +66,7 @@ switch ($act) {
         $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
         if ($req->rowCount() == 1) {
             $res = $req->fetch();
-            if (empty($res['rest_code']) || empty($res['rest_time']) || $code != $res['rest_code']) {
+            if (empty($res['rest_code']) || empty($res['rest_time']) || !hash_equals($res['rest_code'], $code)) {
                 $error = '无法完成密码找回';
             }
             if (!$error && $res['rest_time'] < $realtime - 3600) {
