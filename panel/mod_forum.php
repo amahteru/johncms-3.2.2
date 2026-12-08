@@ -463,7 +463,7 @@ switch ($mod) {
             if ($req->rowCount()) {
                 $i = 0;
                 while ($res = $req->fetch()) {
-                    $res['ip'] = ip2long($res['ip']);
+                    $res['ip'] = ip_hex($res['ip']) ?: '';
                     $posttime = ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?", array ($res['refid'], $res['fid']))->fetchColumn() / $kmess);
                     $text = mb_substr($res['text'], 0, 500);

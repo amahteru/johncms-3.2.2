@@ -22,6 +22,10 @@ if ($user_id) {
     switch ($do
             ) {
             case 'reset' :
+                if (!csrf_check()) {
+                    header('Location: index.php?act=new');
+                    exit;
+                }
                 $req = db_query("SELECT `forum`.`id`
             FROM `forum` LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = ?
             WHERE `forum`.`type`='t'
@@ -173,7 +177,7 @@ if ($user_id) {
                     echo '<p>' . pagenav('index.php?act=new&amp;', $start, $total, $kmess) . '</p>';
                     echo '<p><form action="index.php" method="get"><input type="hidden" name="act" value="new"/><input type="text" name="page" size="2"/><input type="submit" value="跳转页面 &gt;&gt;"/></form></p>';
                 }
-                echo '<p><a href="index.php?act=new&amp;do=reset">全部标为已读！</a><br/>';
+                echo '<p><a href="index.php?act=new&amp;do=reset&amp;token=' . csrf_token() . '">全部标为已读！</a><br/>';
             }
             else {
                 echo '<p>暂无未读主题。</p><p>';

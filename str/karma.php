@@ -17,7 +17,7 @@ if ($set_karma['on'] && $user_id) {
                     $res = $req->fetch();
                     if ($res['rights'] && $set_karma['adm'])
                         $error[] = '禁止对管理人员进行声望评价';
-                    if ($res['ip'] == $datauser['ip'])
+                    if ($res['ip'] === $datauser['ip'])
                         $error[] = '禁止刷声望';
                     if ($datauser['total_on_site'] < $set_karma['karma_time'] || $datauser['postforum'] < $set_karma['forum'])
                         $error[] = '仅在线时长不少于 '

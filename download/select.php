@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
 if (!empty ($_GET['cat'])) {
-    $cat = $_GET['cat'];
+    $cat = abs(intval($_GET['cat']));
     provcat($cat);
     if ($rights == 4 || $rights >= 6) {
         echo

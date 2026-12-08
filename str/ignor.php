@@ -12,7 +12,7 @@ if (!empty ($_SESSION['uid'])) {
     switch ($act) {
         case "add" :
             echo '<div class="phdr">加入黑名单</div>';
-            echo "<form action='ignor.php?act=edit&amp;add=1' method='post'>
+            echo "<form action='ignor.php?act=edit&amp;add=1&amp;token=" . csrf_token() . "' method='post'>
 	 请输入昵称<br/>";
             echo "<input type='text' name='nik' value='' /><br/>
  <input type='submit' value='添加' />
@@ -21,6 +21,11 @@ if (!empty ($_SESSION['uid'])) {
             break;
 
         case "edit" :
+            if (!csrf_check()) {
+                echo "错误！<br/><a href='ignor.php'>返回列表</a><br/>";
+                require_once ("../incfiles/end.php");
+                exit;
+            }
             if (!empty ($_POST['nik'])) {
                 $nik = check($_POST['nik']);
             }

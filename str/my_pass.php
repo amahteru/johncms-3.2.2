@@ -17,8 +17,8 @@ if ($id && $id != $user_id && $rights >= 7) {
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
-        if ($user['rights'] > $datauser['rights']) {
-            echo display_error('您无权修改职位高于您的用户的密码');
+        if ($user['rights'] > $datauser['rights'] || ($user['rights'] == $datauser['rights'] && $rights < 9)) {
+            echo display_error('您无权修改职位不低于您的用户的密码');
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -40,7 +40,7 @@ switch ($act) {
         $oldpass = isset ($_POST['oldpass']) ? trim($_POST['oldpass']) : '';
         $newpass = isset ($_POST['newpass']) ? trim($_POST['newpass']) : '';
         $newconf = isset ($_POST['newconf']) ? trim($_POST['newconf']) : '';
-        if ($rights >= 7) {
+        if ($id) {
             if (!$newpass || !$newconf)
                 $error[] = '请填写所有必填项';
         }
@@ -48,7 +48,7 @@ switch ($act) {
             if (!$oldpass || !$newpass || !$newconf)
                 $error[] = '请填写所有必填项';
         }
-        if (!$error && $rights < 7 && !password_verify($oldpass, $user['password']))
+        if (!$error && !$id && !password_verify($oldpass, $user['password']))
             $error[] = '原密码输入错误';
         if ($newpass != $newconf)
             $error[] = '两次输入的新密码不一致';
@@ -76,7 +76,7 @@ switch ($act) {
     default :
         echo '<div class="phdr"><b>修改密码：</b>' . $user['name'] . '</div>';
         echo '<form action="my_pass.php?act=change' . ($id ? '&amp;id=' . $id : '') . '" method="post">';
-        if (!$id || $rights < 7)
+        if (!$id)
             echo '<div class="menu"><p>请输入原密码：<br /><input type="password" name="oldpass" /></p></div>';
         echo '<div class="gmenu"><p>请输入新密码：<br /><input type="password" name="newpass" /><br />确认新密码：<br /><input type="password" name="newconf" />';
         echo '</p><p><input type="submit" value="保存" name="submit" />';

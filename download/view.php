@@ -124,10 +124,10 @@ if ($prg == "mp3") {
     $result = $id3->study();
 
     echo '<p>';
-    echo '艺术家：<b>' . $id3->artists . '</b><br />';
-    echo '专辑：<b>' . $id3->album . '</b><br />';
-    echo '发行年份：<b>' . $id3->year . '</b><br />';
-    echo '曲目：<b>' . $id3->name . '</b>';
+    echo '艺术家：<b>' . htmlspecialchars((string) $id3->artists, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
+    echo '专辑：<b>' . htmlspecialchars((string) $id3->album, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
+    echo '发行年份：<b>' . htmlspecialchars((string) $id3->year, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
+    echo '曲目：<b>' . htmlspecialchars((string) $id3->name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b>';
     echo '</p>';
 
     echo "声道：" . $id3->getTag('mode') . "<br/>";

@@ -30,7 +30,7 @@ if (isset($_POST['submit']) || isset($_POST['save'])) {
         $set_af['dayto'] = 23;
     db_query("UPDATE `cms_settings` SET `val` = ? WHERE `key` = 'antiflood' LIMIT 1", array (serialize($set_af)));
     echo '<div class="rmenu">设置已保存</div>';
-} elseif (empty($set_af) || isset($_GET['reset'])) {
+} elseif (empty($set_af) || (isset($_GET['reset']) && csrf_check())) {
     echo '<div class="rmenu">已恢复默认设置</div>';
     $set_af['mode'] = 2;
     $set_af['day'] = 10;
@@ -55,7 +55,7 @@ echo '<p><h3>日间时段</h3>';
 echo '<input name="dayfrom" size="2" value="' . $set_af['dayfrom'] . '" maxlength="2" style="text-align:right"/>:00&nbsp;日间开始 <span class="gray">(6-12)</span><br />';
 echo '<input name="dayto" size="2" value="' . $set_af['dayto'] . '" maxlength="2" style="text-align:right"/>:00&nbsp;日间结束 <span class="gray">(17-23)</span>';
 echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
-echo '<div class="phdr"><a href="index.php?act=sys_flood&amp;reset">重置设置</a></div>';
+echo '<div class="phdr"><a href="index.php?act=sys_flood&amp;reset&amp;token=' . csrf_token() . '">重置设置</a></div>';
 echo '<p><a href="index.php">管理面板</a></p>';
 
 ?>

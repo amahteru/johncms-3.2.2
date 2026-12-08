@@ -636,22 +636,92 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
             $out .= $sub;
         if ($ip) {
             $out .= '<div class="gray"><u>UserAgent</u>:&nbsp;' . $user['browser'] . '<br />';
-            if ($ip == 2)
-                $out .= '<u>IP Address</u>:&nbsp;<a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . $user['ip'] . '">' . long2ip($user['ip']) . '</a></div>';
+            $ip_s = ip_str($user['ip'] ?? '');
+            if ($ip == 2 && $ip_s !== '')
+                $out .= '<u>IP Address</u>:&nbsp;<a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . urlencode($ip_s) . '">' . $ip_s . '</a></div>';
             else
-                $out .= '<u>IP Address</u>:&nbsp;' . long2ip($user['ip']) . '</div>';
+                $out .= '<u>IP Address</u>:&nbsp;' . $ip_s . '</div>';
         }
         $out .= '</div>';
     }
     return $out;
 }
 
-function ip_valid($ip = '') {
-    $d = explode('.', $ip);
-    for ($x = 0; $x < 4; $x++)
-        if (!is_numeric($d[$x]) || ($d[$x] < 0) || ($d[$x] > 255))
+function ip_hex($ip) {
+    $bin = @inet_pton(trim((string) $ip));
+    if ($bin === false)
+        return false;
+    if (strlen($bin) == 4)
+        $bin = str_repeat("\0", 10) . "\xff\xff" . $bin;
+    return bin2hex($bin);
+}
+
+function ip_str($hex) {
+    $hex = (string) $hex;
+    if (!preg_match('/^[0-9a-f]{32}$/', $hex))
+        return '';
+    $bin = hex2bin($hex);
+    if (substr($bin, 0, 12) === str_repeat("\0", 10) . "\xff\xff")
+        $bin = substr($bin, 12);
+    return inet_ntop($bin);
+}
+
+function ip_range($s) {
+    $s = trim((string) $s);
+    if (strpos($s, '-') !== false) {
+        $p = explode('-', $s, 2);
+        $a = ip_hex($p[0]);
+        $b = ip_hex($p[1]);
+        if ($a === false || $b === false)
             return false;
-    return $ip;
+        return strcmp($a, $b) <= 0 ? array ($a, $b) : array ($b, $a);
+    }
+    if (strpos($s, '*') !== false) {
+        $p = explode('.', $s);
+        if (count($p) > 4)
+            return false;
+        $lo = $hi = array ();
+        $wild = false;
+        for ($i = 0; $i < 4; $i++) {
+            $v = $p[$i] ?? '*';
+            if ($v === '*') {
+                $wild = true;
+                $lo[] = 0;
+                $hi[] = 255;
+            }
+            elseif (!$wild && ctype_digit($v) && $v <= 255) {
+                $lo[] = $hi[] = (int) $v;
+            }
+            else {
+                return false;
+            }
+        }
+        return array (ip_hex(implode('.', $lo)), ip_hex(implode('.', $hi)));
+    }
+    if (strpos($s, '/') !== false) {
+        $p = explode('/', $s, 2);
+        $h = ip_hex($p[0]);
+        if ($h === false || !ctype_digit($p[1]))
+            return false;
+        $len = (int) $p[1] + (strpos($p[0], ':') === false ? 96 : 0);
+        if ($len > 128)
+            return false;
+        $bin = hex2bin($h);
+        $lo = $hi = '';
+        for ($i = 0; $i < 16; $i++) {
+            $bits = max(0, min(8, $len - $i * 8));
+            $mask = (0xff << (8 - $bits)) & 0xff;
+            $lo .= chr(ord($bin[$i]) & $mask);
+            $hi .= chr((ord($bin[$i]) & $mask) | (~$mask & 0xff));
+        }
+        return array (bin2hex($lo), bin2hex($hi));
+    }
+    $h = ip_hex($s);
+    return $h === false ? false : array ($h, $h);
+}
+
+function ip_range_str($ip1, $ip2) {
+    return $ip1 === $ip2 ? ip_str($ip1) : ip_str($ip1) . ' - ' . ip_str($ip2);
 }
 
 function antiflood() {

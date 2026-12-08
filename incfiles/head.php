@@ -56,7 +56,7 @@ echo '<div class="header">你好，' . ($user_id ? '<b>' . $login . '</b>！' : 
 echo '<div class="tmn">';
 echo ($headmod != "mainpage" || ($headmod == 'mainpage' && $act)) ? '<a href=\'' . $home . '\'>首页</a> | ' : '';
 echo ($user_id && $mod != 'cab') ? '<a href="' . $home . '/index.php?act=cab">个人中心</a> | ' : '';
-echo $user_id ? '<a href="' . $home . '/exit.php">退出</a>' : '<a href="' . $home . '/login.php">登录</a> | <a href="' . $home . '/registration.php">注册</a>';
+echo $user_id ? '<a href="' . $home . '/exit.php?token=' . csrf_token() . '">退出</a>' : '<a href="' . $home . '/login.php">登录</a> | <a href="' . $home . '/registration.php">注册</a>';
 echo '</div>';
 echo '<div class="maintxt">';
 
@@ -82,7 +82,7 @@ if ($user_id) {
         $sql .= "`movings` = ?, `place` = ?,";
         array_push($params, $movings, $headmod);
     }
-    if ($datauser['ip'] != $ipl) {
+    if ($datauser['ip'] !== $ipl) {
         $sql .= "`ip` = ?,";
         $params[] = $ipl;
     }
@@ -107,7 +107,7 @@ else {
             $sql .= "`sestime` = ?,";
             $params[] = $realtime;
         }
-        if ($res['ip'] != $ipl) {
+        if ($res['ip'] !== $ipl) {
             $sql .= "`ip` = ?,";
             $params[] = $ipl;
         }

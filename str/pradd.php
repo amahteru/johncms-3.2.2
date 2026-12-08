@@ -5,6 +5,19 @@ define('_IN_JOHNCMS', 1);
 $textl = '私信';
 require_once ("../incfiles/core.php");
 
+function pm_delete($rows) {
+    $files = array ();
+    foreach ($rows as $row) {
+        db_query("DELETE FROM `privat` WHERE `id` = ? LIMIT 1", array (intval($row['id'])));
+        if (!empty ($row['attach']))
+            $files[$row['attach']] = 1;
+    }
+    foreach (array_keys($files) as $file) {
+        if (!db_query("SELECT COUNT(*) FROM `privat` WHERE `attach` = ?", array ($file))->fetchColumn() && is_file('../pratt/' . basename($file)))
+            unlink('../pratt/' . basename($file));
+    }
+}
+
 if ($user_id) {
     $msg = check(trim($_POST['msg'] ?? ''));
     if (($_POST['msgtrans'] ?? null) == 1) {
@@ -335,17 +348,7 @@ if ($user_id) {
                 echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
                 break;
             }
-            $mess1 = db_query("select * from `privat` where user=? and type='in' and chit='yes'", array ($login));
-            while ($mas1 = $mess1->fetch()) {
-                $delid = $mas1['id'];
-                $delfile = $mas1['attach'] ?? null;
-                if (!empty ($delfile)) {
-                    if (file_exists("../pratt/$delfile")) {
-                        unlink("../pratt/$delfile");
-                    }
-                }
-                db_query("delete from `privat` where `id`=?", array (intval($delid)));
-            }
+            pm_delete(db_query("select * from `privat` where user=? and type='in' and chit='yes'", array ($login))->fetchAll());
             echo "已删除所有已读私信<br/>";
             break;
 
@@ -355,16 +358,7 @@ if ($user_id) {
                 echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
                 break;
             }
-            $mess1 = db_query("select * from `privat` where user=? and type='in'", array ($login));
-            while ($mas1 = $mess1->fetch()) {
-                $delfile = $mas1['attach'] ?? null;
-                if (!empty ($delfile)) {
-                    if (file_exists("../pratt/$delfile")) {
-                        unlink("../pratt/$delfile");
-                    }
-                }
-            }
-            db_query("DELETE FROM `privat` WHERE `user` = ? AND `type` = 'in'", array ($login));
+            pm_delete(db_query("select * from `privat` where user=? and type='in'", array ($login))->fetchAll());
             echo "收件箱已清空<br/>";
             break;
 
@@ -412,15 +406,7 @@ if ($user_id) {
                 echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
                 break;
             }
-            $mess1 = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `id` = ? LIMIT 1", array ($login, intval($_GET['del'])));
-            $mas1 = $mess1->fetch();
-            $delfile = $mas1['attach'] ?? null;
-            if (!empty ($delfile)) {
-                if (file_exists("../pratt/$delfile")) {
-                    unlink("../pratt/$delfile");
-                }
-            }
-            db_query("DELETE FROM `privat` WHERE (`user` = ? OR `author` = ?) AND `id` = ? LIMIT 1", array ($login, $login, intval($_GET['del'])));
+            pm_delete(db_query("SELECT * FROM `privat` WHERE `id` = ? AND ((`type` = 'in' AND `user` = ?) OR (`type` = 'out' AND `author` = ?)) LIMIT 1", array (intval($_GET['del'] ?? 0), $login, $login))->fetchAll());
             echo '私信已删除！<br/>';
             break;
 
@@ -430,11 +416,7 @@ if ($user_id) {
                 echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
                 break;
             }
-            $mess1 = db_query("select * from `privat` where author=? and type='out'", array ($login));
-            while ($mas1 = $mess1->fetch()) {
-                $delid = $mas1['id'];
-                db_query("delete from `privat` where `id`=?", array (intval($delid)));
-            }
+            pm_delete(db_query("select * from `privat` where author=? and type='out'", array ($login))->fetchAll());
             echo "发件箱已清空<br/>";
             break;
 

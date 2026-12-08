@@ -111,7 +111,7 @@ switch ($act) {
                 }
                 $text = htmlentities($ps1['text'] ?? '', ENT_QUOTES, 'UTF-8');
                 $otv = htmlentities($ps1['otvet'] ?? '', ENT_QUOTES, 'UTF-8');
-                echo "留言内容：<br /><b>" . ($ps1['name'] ?? '') . "：</b> $text&quot;<br/><br/><form action='guest.php?act=otvet&amp;id=" . $id .
+                echo "留言内容：<br /><b>" . checkout($ps1['name'] ?? '') . "：</b> $text&quot;<br/><br/><form action='guest.php?act=otvet&amp;id=" . $id .
                     "' method='post'>回复：<br/><textarea rows='3' name='otv'>$otv</textarea><br/><input type='submit' name='submit' value='确定'/><br/></form><a href='guest.php?'>返回留言板</a><br/>";
             }
         }

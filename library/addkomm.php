@@ -41,7 +41,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
         `count` = ?,
         `text` = ?,
         `ip` = ?,
-        `soft` = ?", array ($id, $realtime, $login, $user_id, $msg, $ipl, $agn));
+        `soft` = ?", array ($id, $realtime, $login, $user_id, $msg, $ipp, $agn));
         $fpst = $datauser['komm'] + 1;
         db_query("UPDATE `users` SET
 		`komm`=?,

@@ -84,7 +84,7 @@ MIDlet-Jar-URL: ' . $home . '/library/files/' . $id . '.jar';
     }
 
     echo '您可以在本页下载包含所需文章的 Java (MIDP-2) 电子书。<br /><br />';
-    echo '标题：' . $res['name'] . '<br />';
+    echo '标题：' . htmlentities($res['name'], ENT_QUOTES, 'UTF-8') . '<br />';
     echo '下载：<a href="files/' . $id . '.jar">JAR</a> | <a href="files/' . $id . '.jad">JAD</a>';
     echo '<p><a href="index.php?id=' . $id . '">返回文章</a></p>';
 }

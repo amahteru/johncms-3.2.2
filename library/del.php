@@ -51,7 +51,8 @@ if ($rights == 5 || $rights >= 6) {
     else {
         switch ($ms['type'] ?? null) {
             case "komm" :
-                header("location: index.php?act=del&id=$id&yes&token=" . urlencode($_GET['token'] ?? ''));
+                echo "您确定要删除这条评论吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='index.php?act=komm&amp;id=" . $rid .
+                "'>否</a><br/>";
                 break;
             case "bk" :
                 echo "您确定要删除这篇文章吗？<br/><a href='index.php?act=del&amp;id=" . $id . "&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='index.php?id=" . $id .

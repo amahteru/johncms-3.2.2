@@ -78,7 +78,7 @@ if ($rights == 5 || $rights >= 6) {
 							`text`=?,
 							`ip`=?,
 							`soft`=?,
-							`moder`='1'", array ($id, $realtime, $name, $anons, $login, $txt, $ipl, $agn));
+							`moder`='1'", array ($id, $realtime, $name, $anons, $login, $txt, $ipp, $agn));
                     unlink("temp/$ch");
                     $cid = $db->lastInsertId();
                     echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>查看文章</a><br/>";
@@ -169,7 +169,7 @@ if ($rights == 5 || $rights >= 6) {
 								?,
 								?,
 								'1'
-								)", array ($id, $realtime, $name, $anons, $txt, $login, $ipl, $agn));
+								)", array ($id, $realtime, $name, $anons, $txt, $login, $ipp, $agn));
                         unlink("temp/$tmp_name");
                         $cid = $db->lastInsertId();
                         echo "文章已添加<br/><a href='index.php?id=" . $cid . "'>查看文章</a><br/>";

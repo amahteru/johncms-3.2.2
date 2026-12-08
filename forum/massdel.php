@@ -8,7 +8,8 @@ if ($rights == 3 || $rights >= 6) {
         $dc = $_SESSION['dc'];
         $prd = $_SESSION['prd'];
         foreach ($dc as $delid) {
-            db_query("UPDATE `forum` SET  `close` = '1', `close_who` = ? WHERE `id`=?", array ($login, intval($delid)));
+            db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `id` = ? AND `type` = 'm'
+                AND COALESCE((SELECT `rights` FROM `users` WHERE `users`.`id` = `forum`.`user_id`), 0) <= ?", array ($login, intval($delid), $rights));
         }
         echo "所选帖子已删除<br/><a href='" . $prd . "'>返回</a><br/>";
     }

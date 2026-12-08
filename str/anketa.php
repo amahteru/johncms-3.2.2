@@ -68,7 +68,7 @@ if (isset($lastvisit))
     echo '<li><span class="gray">最后访问：</span> ' . $lastvisit . '</li>';
 if ($rights >= 1 && $rights >= $user['rights']) {
     echo '<li><span class="gray">UserAgent:</span> ' . $user['browser'] . '</li>';
-    echo '<li><span class="gray">IP 地址：</span> <a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . $user['ip'] . '">' . long2ip($user['ip']) . '</a></li>';
+    echo '<li><span class="gray">IP 地址：</span> <a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . urlencode(ip_str($user['ip'])) . '">' . ip_str($user['ip']) . '</a></li>';
     if ($user['immunity'])
         echo '<li><span class="green"><b>免封禁保护</b></span></li>';
 }
@@ -90,7 +90,7 @@ if ($set_karma['on']) {
     echo '<b>声望 (' . $user['karma'] . ')</b><div class="sub">
    <span class="green"><a href="karma.php?id=' . $id . '&amp;type=1">好评 (' . $exp[0] . ')</a></span> | <span class="red"><a href="karma.php?id=' . $id . '&amp;type=2">差评 (' . $exp[1] . ')</a></span>';
     if ($id) {
-        if (!$datauser['karma_off'] && (!$user['rights'] || ($user['rights'] && !$set_karma['adm'])) && $user['ip'] != $datauser['ip']) {
+        if (!$datauser['karma_off'] && (!$user['rights'] || ($user['rights'] && !$set_karma['adm'])) && $user['ip'] !== $datauser['ip']) {
             $sum = db_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = ? AND `time` >= ?", array ($user_id, $datauser['karma_time']))->fetchColumn();
             $count = db_query("SELECT COUNT(*) FROM `karma_users` WHERE `user_id` = ? AND `karma_user` = ? AND `time` > ?", array ($user_id, $id, $realtime - 86400))->fetchColumn();
             if ($datauser['postforum'] >= $set_karma['forum'] && $datauser['total_on_site'] >= $set_karma['karma_time'] && ($set_karma['karma_points'] - $sum) > 0 && !$count) {
@@ -178,17 +178,17 @@ if ($id && $id != $user_id) {
     $contacts = db_query("select * from `privat` where me=? and cont=?", array ($login, $user['name']));
     $conts = $contacts->rowCount();
     if ($conts != 1)
-        echo "<a href='cont.php?act=edit&amp;id=" . $id . "&amp;add=1'>添加到联系人</a><br/>";
+        echo "<a href='cont.php?act=edit&amp;id=" . $id . "&amp;add=1&amp;token=" . csrf_token() . "'>添加到联系人</a><br/>";
     else
-        echo "<a href='cont.php?act=edit&amp;id=" . $id . "'>从联系人中移除</a><br/>";
+        echo "<a href='cont.php?act=edit&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>从联系人中移除</a><br/>";
     $igns = db_query("select * from `privat` where me=? and ignor=?", array ($login, $user['name']));
     $ignss = $igns->rowCount();
     if ($ignss != 1) {
         if ($user['rights'] == 0) {
-            echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;add=1'>加入黑名单</a><br/>";
+            echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;add=1&amp;token=" . csrf_token() . "'>加入黑名单</a><br/>";
         }
     } else {
-        echo "<a href='ignor.php?act=edit&amp;id=" . $id . "'>移出黑名单</a><br/>";
+        echo "<a href='ignor.php?act=edit&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>移出黑名单</a><br/>";
     }
     echo '<a href="pradd.php?act=write&amp;adr=' . $user['id'] . '">发送私信</a></p>';
 }

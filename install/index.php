@@ -62,7 +62,7 @@ switch ($act) {
             $meil = trim($_POST['wemailadmina'] ?? '');
             $hom = trim($_POST['whome'] ?? '');
             $brow = $_SERVER["HTTP_USER_AGENT"] ?? '';
-            $ip = ip2long($_SERVER["REMOTE_ADDR"] ?? '') ?: 0;
+            $ip = ip_hex($_SERVER["REMOTE_ADDR"] ?? '') ?: '';
 
             db_query("insert into `users` set
 			`name`=?,

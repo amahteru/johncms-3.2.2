@@ -9,9 +9,14 @@ class ipinit {
     public $flood_limit = '50';
     public $flood_file = 'http_antiflood.dat';
     private $requests;
+    private $key;
 
     function __construct() {
-        $this->ip = ip2long($this->getip());
+        $this->ip = $this->getip();
+        $bin = @inet_pton($this->ip);
+        if ($bin !== false && strlen($bin) == 16 && substr($bin, 0, 12) !== str_repeat("\0", 10) . "\xff\xff")
+            $bin = substr($bin, 0, 8);
+        $this->key = crc32($bin === false ? $this->ip : $bin);
         if ($this->flood_chk) {
             $this->requests = $this->reqcount();
             if ($this->requests > $this->flood_limit)
@@ -43,7 +48,7 @@ class ipinit {
             if (($now - $arr['time']) > $this->flood_interval) {
                 continue;
             }
-            if ($arr['ip'] == $this->ip) {
+            if ($arr['ip'] == $this->key) {
                 $requests++;
             }
             $tmp[] = $arr;
@@ -53,7 +58,7 @@ class ipinit {
         for ($i = 0; $i < count($tmp); $i++) {
             fwrite($in, pack('LL', $tmp[$i]['ip'], $tmp[$i]['time']));
         }
-        fwrite($in, pack('LL', $this->ip, $now));
+        fwrite($in, pack('LL', $this->key, $now));
         fclose($in);
         return $requests;
     }

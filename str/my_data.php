@@ -17,8 +17,8 @@ if ($id && $id != $user_id && $rights >= 7) {
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
-        if ($user['rights'] > $datauser['rights']) {
-            echo display_error('您无权编辑职位高于您的用户的资料');
+        if ($user['rights'] > $datauser['rights'] || ($user['rights'] == $datauser['rights'] && $rights < 9)) {
+            echo display_error('您无权编辑职位不低于您的用户的资料');
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -65,12 +65,14 @@ if (isset($_GET['delavatar']) && csrf_check()) {
     $user['www'] = isset($_POST['www']) ? check(mb_substr($_POST['www'], 0, 40)) : '';
     $user['name'] = isset($_POST['name']) ? check(mb_substr($_POST['name'], 0, 20)) : $user['name'];
     $user['status'] = isset($_POST['status']) ? check(mb_substr($_POST['status'], 0, 50)) : '';
-    $user['immunity'] = isset($_POST['immunity']) ? 1 : 0;
+    if ($rights == 9)
+        $user['immunity'] = isset($_POST['immunity']) ? 1 : 0;
     $user['karma_off'] = isset($_POST['karma_off']) ? 1 : 0;
     $user['sex'] = isset($_POST['sex']) && $_POST['sex'] == 'm' ? 'm' : 'zh';
-    $user['rights'] = isset($_POST['rights']) ? abs(intval($_POST['rights'])) : 0;
-    if ($user['id'] == $user_id)
-        $user['rights'] = $datauser['rights'];
+    $new_rights = isset($_POST['rights']) ? abs(intval($_POST['rights'])) : 0;
+    $allowed_rights = $rights == 9 ? array (0, 2, 3, 4, 5, 6, 7, 9) : array (0, 2, 3, 4, 5, 6);
+    if ($user['id'] != $user_id && in_array($new_rights, $allowed_rights, true))
+        $user['rights'] = $new_rights;
     if ($rights >= 7) {
         if (mb_strlen($user['name']) < 2)
             $error[] = '昵称长度不能少于 2 个字符';

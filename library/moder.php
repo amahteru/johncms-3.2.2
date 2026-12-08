@@ -8,7 +8,7 @@ if ($rights == 5 || $rights >= 6) {
         db_query("UPDATE `lib` SET `moder` = '1' , `time` = ? WHERE `id` = ?", array ($realtime, $id));
         $req = db_query("SELECT `name` FROM `lib` WHERE `id` = ?", array ($id));
         $res = $req->fetch();
-        echo '<div class="rmenu">文章 <b>' . $res['name'] . '</b> 已通过审核并收录</div>';
+        echo '<div class="rmenu">文章 <b>' . htmlentities($res['name'] ?? '', ENT_QUOTES, 'UTF-8') . '</b> 已通过审核并收录</div>';
     }
     if (isset ($_GET['all']) && csrf_check()) {
         $req = db_query("SELECT `id` FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'");
@@ -27,7 +27,7 @@ if ($rights == 5 || $rights >= 6) {
             $vr = $res['time'] + $set_user['sdvig'] * 3600;
             $vr = date("d.m.y / H:i", $vr);
             $tx = $res['soft'];
-            echo "<a href='index.php?id=" . $res['id'] . "'>$res[name]</a><br/>发布者：$res[avtor] ($vr)<br/>$tx <br/>";
+            echo "<a href='index.php?id=" . $res['id'] . "'>" . htmlentities($res['name'], ENT_QUOTES, 'UTF-8') . "</a><br/>发布者：$res[avtor] ($vr)<br/>$tx <br/>";
             $nadir = $res['refid'];
             $pat = "";
             while ($nadir != "0") {

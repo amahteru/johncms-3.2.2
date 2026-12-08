@@ -17,7 +17,7 @@ if (!empty ($_SESSION['uid'])) {
             break;
 
         case "add" :
-            echo "<form action='cont.php?act=edit&amp;add=1' method='post'>请输入昵称<br/>";
+            echo "<form action='cont.php?act=edit&amp;add=1&amp;token=" . csrf_token() . "' method='post'>请输入昵称<br/>";
             echo "<input type='text' name='nik' value='' /><br/>
  <input type='submit' value='添加' />
   </form>";
@@ -25,6 +25,11 @@ if (!empty ($_SESSION['uid'])) {
             break;
 
         case "edit" :
+            if (!csrf_check()) {
+                echo "错误！<br/><a href='cont.php'>返回列表</a><br/>";
+                require_once ("../incfiles/end.php");
+                exit;
+            }
             if (!empty ($_POST['nik'])) {
                 $nik = check($_POST['nik']);
             }
@@ -101,7 +106,7 @@ if (!empty ($_SESSION['uid'])) {
                     echo "女<br/>";
                 }
                 echo "添加日期：$dtime<br/>";
-                if (!empty ($userr['www']) && $userr['www'] !== "http://" && stristr($userr['www'], "http://")) {
+                if (preg_match('#^https?://[^/\s]#i', $userr['www'] ?? '')) {
                     echo "网站：<a href='" . $userr['www'] . "'>" . $userr['www'] . "</a><br/>";
                 }
 
@@ -142,7 +147,7 @@ if (!empty ($_SESSION['uid'])) {
                 else {
                     echo '<font color="#00AA00"> [ON]</font>';
                 }
-                echo ' <a href="cont.php?act=edit&amp;id=' . $mass1['id'] . '">[X]</a></div>';
+                echo ' <a href="cont.php?act=edit&amp;id=' . $mass1['id'] . '&amp;token=' . csrf_token() . '">[X]</a></div>';
             }
 
             echo '<p><a href="?act=add">添加联系人</a><br />';

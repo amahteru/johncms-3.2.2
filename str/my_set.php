@@ -42,7 +42,7 @@ switch ($act) {
             db_query("UPDATE `users` SET `set_forum` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_forum), $user_id));
             echo '<div class="rmenu">设置已保存</div>';
         }
-        if (isset ($_GET['reset']) || empty ($set_forum)) {
+        if ((isset ($_GET['reset']) && csrf_check()) || empty ($set_forum)) {
             $set_forum = array();
             $set_forum['farea'] = 0;
             $set_forum['upfp'] = 0;
@@ -69,7 +69,7 @@ switch ($act) {
         echo '<input type="radio" value="3" name="postcut" ' . ($set_forum['postcut'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;3000 字符<br />';
         echo '<input type="radio" value="0" name="postcut" ' . (!$set_forum['postcut'] ? 'checked="checked"' : '') . '/>&nbsp;不折叠<br />';
         echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
-        echo '<div class="phdr"><a href="my_set.php?act=forum&amp;reset">重置设置</a></div>';
+        echo '<div class="phdr"><a href="my_set.php?act=forum&amp;reset&amp;token=' . csrf_token() . '">重置设置</a></div>';
         echo '<p><a href="../forum">返回论坛</a><br /><a href="../index.php?act=cab">个人中心</a></p>';
         break;
 
@@ -112,7 +112,7 @@ switch ($act) {
             db_query("UPDATE `users` SET `set_chat` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_chat), $user_id));
             echo '<div class="rmenu">设置已保存</div>';
         }
-        if (isset ($_GET['reset']) || empty ($set_chat)) {
+        if ((isset ($_GET['reset']) && csrf_check()) || empty ($set_chat)) {
             $set_chat = array();
             $set_chat['refresh'] = 20;
             $set_chat['chmes'] = 10;
@@ -140,7 +140,7 @@ switch ($act) {
         if ($rights >= 7)
             echo '或自定义心情：<br/><input type="text" name="mood_adm" value="' . (in_array($set_chat['mood'], $mood) ? '' : $set_chat['mood']) . '"/><br/>';
         echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
-        echo '<div class="phdr"><a href="my_set.php?act=chat&amp;reset">重置设置</a></div>';
+        echo '<div class="phdr"><a href="my_set.php?act=chat&amp;reset&amp;token=' . csrf_token() . '">重置设置</a></div>';
         echo '<p><a href="../chat">返回聊天室</a><br /><a href="../index.php?act=cab">个人中心</a></p>';
         break;
 
@@ -182,7 +182,7 @@ switch ($act) {
             db_query("UPDATE `users` SET `set_user` = ? WHERE `id` = ? LIMIT 1", array (serialize($set_user), $user_id));
             echo '<div class="rmenu">设置已保存</div>';
         }
-        if (isset ($_GET['reset']) || empty ($set_user)) {
+        if ((isset ($_GET['reset']) && csrf_check()) || empty ($set_user)) {
             $set_user = array();
             $set_user['avatar'] = 1;
             $set_user['smileys'] = 1;
@@ -223,7 +223,7 @@ switch ($act) {
         closedir($dir);
         echo '</select>';
         echo '</p><p><input type="submit" name="submit" value="保存"/></p></div></form>';
-        echo '<div class="phdr"><a href="my_set.php?reset">重置设置</a></div>';
+        echo '<div class="phdr"><a href="my_set.php?reset&amp;token=' . csrf_token() . '">重置设置</a></div>';
         echo '<p><a href="../index.php?act=cab">个人中心</a></p>';
 }
 

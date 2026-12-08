@@ -70,7 +70,7 @@ while ($mass = $mess->fetch()) {
     }
     echo "$tekst<br/>";
     if ($rights == 5 || $rights >= 6) {
-        echo long2ip($mass['ip']) . " - $mass[soft]<br/><a href='index.php?act=del&amp;id=" . $mass['id'] . "&amp;token=" . csrf_token() . "'>(删除)</a>";
+        echo htmlspecialchars($mass['ip']) . " - $mass[soft]<br/><a href='index.php?act=del&amp;id=" . $mass['id'] . "&amp;yes&amp;token=" . csrf_token() . "'>(删除)</a>";
     }
     echo '</div>';
     ++$i;

@@ -20,49 +20,11 @@ if ($rights < 9)
                 exit;
             }
 
-            if (strstr($ip, '-')) {
-                $mode = 1;
-                $array = explode('-', $ip);
-                $ip = trim($array[0]);
-                if (!ip_valid($ip))
-                    $error[] = '起始 IP 地址格式无效';
-                else
-                    $ip1 = ip2long($ip);
-                $ip = trim($array[1]);
-                if (!ip_valid($ip))
-                    $error[] = '结束 IP 地址格式无效';
-                else
-                    $ip2 = ip2long($ip);
-            } elseif (strstr($ip, '*')) {
-                $mode = 2;
-                $array = explode('.', $ip);
-                $ipt1 = array();
-                $ipt2 = array();
-                for ($i = 0; $i < 4; $i++) {
-                    if (!isset($array[$i]) || $array[$i] == '*') {
-                        $ipt1[$i] = '0';
-                        $ipt2[$i] = '255';
-                    } elseif (is_numeric($array[$i]) && $array[$i] >= 0 && $array[$i] <= 255) {
-                        $ipt1[$i] = $array[$i];
-                        $ipt2[$i] = $array[$i];
-                    } else {
-                        $error[] = 'IP 地址格式无效';
-                        break;
-                    }
-                }
-                if (!$error) {
-                    $ip1 = ip2long($ipt1[0] . '.' . $ipt1[1] . '.' . $ipt1[2] . '.' . $ipt1[3]);
-                    $ip2 = ip2long($ipt2[0] . '.' . $ipt2[1] . '.' . $ipt2[2] . '.' . $ipt2[3]);
-                }
-            } else {
-                $mode = 3;
-                if (!ip_valid($ip)) {
-                    $error[] = 'IP 地址格式无效';
-                } else {
-                    $ip1 = ip2long($ip);
-                    $ip2 = $ip1;
-                }
-            }
+            $range = ip_range($ip);
+            if ($range)
+                list($ip1, $ip2) = $range;
+            else
+                $error[] = 'IP 地址格式无效';
 
             if (!$error) {
                 $req = db_query("SELECT * FROM `cms_ban_ip` WHERE (? BETWEEN `ip1` AND `ip2`) OR (? BETWEEN `ip1` AND `ip2`) OR (`ip1` >= ? AND `ip2` <= ?)", array ($ip1, $ip2, $ip1, $ip2));
@@ -72,7 +34,7 @@ if ($rights < 9)
                     $i = 0;
                     while ($res = $req->fetch()) {
                         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
-                        $ip = $res['ip1'] == $res['ip2'] ? long2ip($res['ip1']) : long2ip($res['ip1']) . ' - ' . long2ip($res['ip2']);
+                        $ip = ip_range_str($res['ip1'], $res['ip2']);
                         echo '<a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $res['id'] . '">' . $ip . '</a>';
                         switch ($res['ban_type']) {
                             case 2:
@@ -94,24 +56,16 @@ if ($rights < 9)
                     require_once("../incfiles/end.php");
                     exit;
                 }
-                if ($ipl >= $ip1 && $ipl <= $ip2)
+                if (strcmp($ipl, $ip1) >= 0 && strcmp($ipl, $ip2) <= 0)
                     $error[] = '您自己的 IP 地址落在该范围内';
             }
             if (!$error) {
                 echo '<form action="index.php?act=sys_ipban&amp;mod=insert" method="post">';
                 echo '<div class="gmenu">请核对您输入的信息</div>';
-                switch ($mode) {
-                    case 1:
-                        echo '<div class="menu"><p><u>封禁 IP 地址段</u><br />[<b>' . long2ip($ip1) . '</b>] - [<b>' . long2ip($ip2) . '</b>]</p>';
-                        break;
-
-                    case 2:
-                        echo '<div class="menu"><p><u>根据输入的掩码，将封禁以下 IP 地址段</u><br />[<b>' . long2ip($ip1) . '</b>] - [<b>' . long2ip($ip2) . '</b>]</p>';
-                        break;
-
-                    default:
-                        echo '<div class="menu"><p><u>封禁 IP 地址</u><br /><b>' . long2ip($ip1) . '</b></p>';
-                }
+                if ($ip1 === $ip2)
+                    echo '<div class="menu"><p><u>封禁 IP 地址</u><br /><b>' . ip_str($ip1) . '</b></p>';
+                else
+                    echo '<div class="menu"><p><u>封禁 IP 地址段</u><br />[<b>' . ip_str($ip1) . '</b>] - [<b>' . ip_str($ip2) . '</b>]</p>';
                 echo '<p><u>封禁类型</u><br />';
                 switch ($ban_term) {
                     case 2:
@@ -143,9 +97,10 @@ if ($rights < 9)
             echo '<input type="text" name="ip"/><br />';
             echo '<small>支持封禁单个地址、地址段或按掩码封禁。示例：<br />';
             echo '<font color="#FF0000">10.5.7.1</font> - 封禁单个地址<br />';
-            echo '<font color="#FF0000">10.5.7.1-10.5.7.100</font> - 按地址段封禁。<br />';
-            echo '注意！地址段中不能使用通配符 *<br />';
-            echo '<font color="#FF0000">10.5.*.*</font> - 按掩码封禁，将封禁从 0 到 255 的整个子网';
+            echo '<font color="#FF0000">2001:db8::1</font> - 封禁单个 IPv6 地址<br />';
+            echo '<font color="#FF0000">10.5.7.1-10.5.7.100</font> - 按地址段封禁<br />';
+            echo '<font color="#FF0000">10.5.*.*</font> - 按 IPv4 掩码封禁整个子网<br />';
+            echo '<font color="#FF0000">2001:db8::/48</font>、<font color="#FF0000">10.5.0.0/16</font> - 按 CIDR 网段封禁';
             echo '</small></p></div>';
             echo '<div class="menu"><u>封禁类型</u><p>';
             echo '<input name="term" type="radio" value="1" checked="checked" />拦截访问<br />';
@@ -163,8 +118,8 @@ if ($rights < 9)
         break;
 
     case 'insert':
-        $ip1 = isset($_POST['ip1']) ? intval($_POST['ip1']) : '';
-        $ip2 = isset($_POST['ip2']) ? intval($_POST['ip2']) : '';
+        $ip1 = isset($_POST['ip1']) && preg_match('/^[0-9a-f]{32}$/', $_POST['ip1']) ? $_POST['ip1'] : '';
+        $ip2 = isset($_POST['ip2']) && preg_match('/^[0-9a-f]{32}$/', $_POST['ip2']) ? $_POST['ip2'] : '';
         $ban_term = isset($_POST['term']) ? intval($_POST['term']) : 1;
         $ban_url = isset($_POST['url']) ? trim($_POST['url']) : '';
         $reason = isset($_POST['reason']) ? trim($_POST['reason']) : '';
@@ -202,8 +157,8 @@ if ($rights < 9)
             $req = db_query("SELECT * FROM `cms_ban_ip` WHERE `id` = ? LIMIT 1", array ($id));
             $ip = '';
         } elseif (isset($_POST['ip'])) {
-            $ip = ip2long($_POST['ip']);
-            if (!$ip) {
+            $ip = ip_hex($_POST['ip']);
+            if ($ip === false) {
                 echo '<p>错误！<br />IP 地址格式无效<br /><a href="index.php">管理面板</a></p>';
                 require_once("../incfiles/end.php");
                 exit;
@@ -221,7 +176,7 @@ if ($rights < 9)
             exit;
         } else {
             $res = $req->fetch();
-            $ip = $res['ip1'] == $res['ip2'] ? '<b>' . long2ip($res['ip1']) . '</b>' : '[<b>' . long2ip($res['ip1']) . '</b>] - [<b>' . long2ip($res['ip2']) . '</b>]';
+            $ip = '<b>' . ip_range_str($res['ip1'], $res['ip2']) . '</b>';
             echo '<div class="rmenu"><p>' . $ip . '</p></div>';
             echo '<div class="menu"><p><u>封禁类型</u><br />';
             switch ($res['ban_type']) {
@@ -289,7 +244,7 @@ if ($rights < 9)
             $i = 0;
             while ($res = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-                $ip = $res['ip1'] == $res['ip2'] ? long2ip($res['ip1']) : long2ip($res['ip1']) . ' - ' . long2ip($res['ip2']);
+                $ip = ip_range_str($res['ip1'], $res['ip2']);
                 echo '<a href="index.php?act=sys_ipban&amp;mod=detail&amp;id=' . $res['id'] . '">' . $ip . '</a>';
                 switch ($res['ban_type']) {
                     case 2:

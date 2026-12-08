@@ -20,8 +20,7 @@ $agn = htmlentities(substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 100), ENT_QUOTE
 
 require_once ($rootpath . 'incfiles/class_ipinit.php');
 $ipinit = new ipinit();
-$ipl = $ipinit->ip;
-$ipp = long2ip($ipl);
+$ip_raw = $ipinit->ip;
 unset ($ipinit);
 
 session_name("SESID");
@@ -38,6 +37,8 @@ if (!is_file($rootpath . 'incfiles/db.php')) {
 require_once ($rootpath . 'incfiles/db.php');
 require_once ($rootpath . 'incfiles/func.php');
 $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
+$ipl = ip_hex($ip_raw) ?: '';
+$ipp = ip_str($ipl);
 
 $res = db_query("SELECT `ban_type`, `link` FROM `cms_ban_ip` WHERE ? BETWEEN `ip1` AND `ip2` LIMIT 1", array ($ipl))->fetch();
 if ($res) {

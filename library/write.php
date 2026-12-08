@@ -59,7 +59,7 @@ if (empty ($ms['ip'])) {
 			`avtor` = ?,
 			`ip` = ?,
 			`soft` = ?,
-			`moder` = ?", array ($id, $realtime, mb_substr(trim($_POST['name']), 0, 100), $anons, $text, $login, $ipl, $agn, $md));
+			`moder` = ?", array ($id, $realtime, mb_substr(trim($_POST['name']), 0, 100), $anons, $text, $login, $ipp, $agn, $md));
             $cid = $db->lastInsertId();
             if ($md == 1) {
                 echo '<p>文章已添加</p>';

@@ -15,12 +15,14 @@ if (!$user_id) {
 
 switch ($act) {
     case 'choice' :
-        if ($_GET['ava'] && intval($_GET['cat'])) {
-            $ava = intval($_GET['ava']);
-            $cat = intval($_GET['cat']);
-            $av = '../avatars/' . $cat . '/' . $ava . '.png';
-            copy($av, '../files/avatar/' . $user_id . '.png');
+        $ava = intval($_GET['ava'] ?? 0);
+        $cat = intval($_GET['cat'] ?? 0);
+        $av = '../avatars/' . $cat . '/' . $ava . '.png';
+        if (!csrf_check() || !$ava || !$cat || !is_file($av)) {
+            echo '<p>错误！<br/><a href="avatar.php">返回分类</a></p>';
+            break;
         }
+        copy($av, '../files/avatar/' . $user_id . '.png');
         echo '<p>头像设置成功！<br /><a href="my_data.php?id=' . $user_id . '">继续</a><br/><a href="avatar.php">返回分类</a></p>';
         break;
 
@@ -41,7 +43,7 @@ switch ($act) {
             for ($i = $start; $i < $end; $i++) {
                 $ava = preg_replace('#^' . $rootpath . 'avatars/' . $id . '/(.*?).png$#isU', '$1', $array [$i], 1);
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
-                echo '<img src="' . $array [$i] . '" alt="" /> - <a href="avatar.php?act=choice&amp;cat=' . $id . '&amp;ava=' . $ava . '">选择</a></div>';
+                echo '<img src="' . $array [$i] . '" alt="" /> - <a href="avatar.php?act=choice&amp;cat=' . $id . '&amp;ava=' . $ava . '&amp;token=' . csrf_token() . '">选择</a></div>';
             }
         }
         else {
