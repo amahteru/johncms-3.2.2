@@ -68,14 +68,9 @@ if (!empty ($_SESSION['uid'])) {
                 }
             }
             else {
-                if ($adc1 == 1) {
-                    if ($addc1 == 1) {
-                        db_query("delete from `privat` where me=? and cont=?", array ($login, $nik));
-                        echo "已删除联系人<br/>";
-                    }
-                    else {
-                        echo "数据库中不存在该用户名<br/>";
-                    }
+                if ($adc1 > 0) {
+                    db_query("delete from `privat` where me=? and cont=?", array ($login, $nik));
+                    echo "已删除联系人<br/>";
                 }
                 else {
                     echo "您的联系人列表中没有该用户<br/>";
@@ -138,8 +133,8 @@ if (!empty ($_SESSION['uid'])) {
             while ($mass = $contacts->fetch()) {
                 $uz = db_query("select * from `users` where name=?", array ($mass['cont']));
                 $mass1 = $uz->fetch();
-                echo '<div class="menu"><a href="?act=write&amp;user=' . $mass1['id'] . '">' . $mass['cont'] . '</a>';
-                $ontime = $mass1['lastdate'];
+                echo '<div class="menu">' . ($mass1 ? '<a href="?act=write&amp;user=' . $mass1['id'] . '">' . $mass['cont'] . '</a>' : $mass['cont']);
+                $ontime = $mass1 ? $mass1['lastdate'] : 0;
                 $ontime2 = $ontime + 300;
                 if ($realtime > $ontime2) {
                     echo '<font color="#FF0000"> [Off]</font>';
@@ -147,7 +142,7 @@ if (!empty ($_SESSION['uid'])) {
                 else {
                     echo '<font color="#00AA00"> [ON]</font>';
                 }
-                echo ' <a href="cont.php?act=edit&amp;id=' . $mass1['id'] . '&amp;token=' . csrf_token() . '">[X]</a></div>';
+                echo ' <a href="cont.php?act=edit&amp;' . ($mass1 ? 'id=' . $mass1['id'] : 'nik=' . urlencode($mass['cont'])) . '&amp;token=' . csrf_token() . '">[X]</a></div>';
             }
 
             echo '<p><a href="?act=add">添加联系人</a><br />';

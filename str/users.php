@@ -14,7 +14,7 @@ $req = db_query("SELECT `id`, `name`, `sex`, `lastdate`, `datereg`, `status`, `r
 $i = 0;
 while ($res = $req->fetch()) {
     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-    echo show_user($res, 1, (($rights > 1) ? 2 : 0)) . '</div>';
+    echo show_user($res, 1, ($rights > 1 && $rights >= $res['rights'] ? 2 : 0)) . '</div>';
     ++$i;
 }
 echo '<div class="phdr">总计：' . $total . '</div><p>';

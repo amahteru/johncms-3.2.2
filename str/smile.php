@@ -7,8 +7,7 @@ require_once('../incfiles/core.php');
 require_once('../incfiles/head.php');
 switch ($act) {
     case 'cat':
-        if (!is_dir($rootpath . 'smileys/user/' . $id)) {
-            echo $id;
+        if (!$id || !is_dir($rootpath . 'smileys/user/' . $id)) {
             echo '<p>错误！<br/><a href="smile.php">返回分类</a></p>';
             require_once('../incfiles/end.php');
             exit;

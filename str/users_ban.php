@@ -88,6 +88,7 @@ switch ($act) {
                     `ban_type` = ?,
                     `ban_who` = ?,
                     `ban_reason` = ?", array ($id, $realtime + $timeval, $realtime, $term, $login, $reason)) or die('error');
+                    $text = '';
                     if ($set_karma['on']) {
                         $points = $set_karma['karma_points'] * 2;
                         db_query("INSERT INTO `karma_users` SET `user_id` = '0', `name` = '系统', `karma_user` = ?, `points` = ?, `type` = '0', `time` = ?, `text` = ?", array ($id, $points, $realtime, '封禁（' . $ban_term[$term] . '）'));
@@ -183,12 +184,12 @@ switch ($act) {
                 echo '<div class="phdr"><b>删除封禁记录</b></div>';
                 echo '<div class="gmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
                 if (isset($_POST['submit'])) {
-                    db_query("DELETE FROM `karma_users` WHERE `karma_user` = ? AND `user_id` = '0' AND `time` = ? LIMIT 1", array ($id, $res['ban_while']));
+                    db_query("DELETE FROM `karma_users` WHERE `karma_user` = ? AND `user_id` = '0' AND `time` = ? LIMIT 1", array ($user['id'], $res['ban_while']));
                     $points = $set_karma['karma_points'] * 2;
                     $plm = explode('|', $user['plus_minus']);
                     $karma = $user['karma'] + $points;
                     $plus_minus = $plm[0] . '|' . ($plm[1] - $points);
-                    db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $id));
+                    db_query("UPDATE `users` SET `karma`=?, `plus_minus`=? WHERE `id` = ? LIMIT 1", array ($karma, $plus_minus, $user['id']));
                     db_query("DELETE FROM `cms_ban_users` WHERE `id` = ? LIMIT 1", array ($ban));
                     echo '<div class="gmenu"><p><h3>封禁记录已删除</h3></p></div>';
                 } else {
@@ -226,7 +227,7 @@ switch ($act) {
         break;
 
     case 'details':
-        $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? LIMIT 1", array ($ban));
+        $req = db_query("SELECT * FROM `cms_ban_users` WHERE `id` = ? AND `user_id` = ? LIMIT 1", array ($ban, $user['id']));
         if ($req->rowCount()) {
             $res = $req->fetch();
             echo '<div class="phdr"><b>违规历史</b></div>';
@@ -236,7 +237,7 @@ switch ($act) {
             if ($rights >= 1)
                 echo '<li><span class="gray">执行人：</span> <b>' . $res['ban_who'] . '</b></li>';
             echo '<li><span class="gray">封禁类型：</span> <b>' . $ban_term[$res['ban_type']] . '</b><br />' . $ban_desc[$res['ban_type']] . '</li>';
-            echo '<li><span class="gray">封禁时间：</span> ' . gmdate('d.m.Y, H:i:s', $res['ban_while']) . '</li>';
+            echo '<li><span class="gray">封禁时间：</span> ' . date('d.m.Y, H:i:s', $res['ban_while']) . '</li>';
             echo '<li><span class="gray">封禁时长：</span> ' . timecount($res['ban_time'] - $res['ban_while']) . '</li>';
             echo '<li><span class="gray">剩余时间：</span> ' . timecount($res['ban_time'] - $realtime) . '</li>';
             echo '</ul></p><p><h3>封禁原因</h3><ul>' . smileys(checkout($res['ban_reason'], 1, 1), 1);
@@ -257,7 +258,7 @@ switch ($act) {
     default:
         echo '<div class="phdr"><b>违规历史</b></div>';
         if ($user['id'] != $user_id)
-            echo '<div class="gmenu"><p>' . show_user($user, 0, ($rights >= 6 ? 1 : 0)) . '</p></div>';
+            echo '<div class="gmenu"><p>' . show_user($user, 0, ($rights >= 6 && $rights >= $user['rights'] ? 1 : 0)) . '</p></div>';
         else
             echo '<div class="gmenu"><p>我的违规记录</p></div>';
         $req = db_query("SELECT * FROM `cms_ban_users` WHERE `user_id`=? ORDER BY `ban_time` DESC", array ($user['id']));

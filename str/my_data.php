@@ -8,7 +8,7 @@ require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    display_error('仅限注册用户访问');
+    echo display_error('仅限注册用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -65,12 +65,13 @@ if (isset($_GET['delavatar']) && csrf_check()) {
     $user['www'] = isset($_POST['www']) ? check(mb_substr($_POST['www'], 0, 40)) : '';
     $user['name'] = isset($_POST['name']) ? check(mb_substr($_POST['name'], 0, 20)) : $user['name'];
     $user['status'] = isset($_POST['status']) ? check(mb_substr($_POST['status'], 0, 50)) : '';
-    if ($rights == 9)
+    if ($rights == 9) {
         $user['immunity'] = isset($_POST['immunity']) ? 1 : 0;
-    $user['karma_off'] = isset($_POST['karma_off']) ? 1 : 0;
+        $user['karma_off'] = isset($_POST['karma_off']) ? 1 : 0;
+    }
     $user['sex'] = isset($_POST['sex']) && $_POST['sex'] == 'm' ? 'm' : 'zh';
     $new_rights = isset($_POST['rights']) ? abs(intval($_POST['rights'])) : 0;
-    $allowed_rights = $rights == 9 ? array (0, 2, 3, 4, 5, 6, 7, 9) : array (0, 2, 3, 4, 5, 6);
+    $allowed_rights = $rights == 9 ? array (0, 1, 2, 3, 4, 5, 6, 7, 9) : array (0, 1, 2, 3, 4, 5, 6);
     if ($user['id'] != $user_id && in_array($new_rights, $allowed_rights, true))
         $user['rights'] = $new_rights;
     if ($rights >= 7) {
@@ -179,6 +180,7 @@ if ($rights >= 7) {
     if ($user['id'] != $user_id) {
         echo '<p><h3><img src="../images/admin.png" width="16" height="16" class="left" />&nbsp;网站职位</h3><ul>';
         echo '<input type="radio" value="0" name="rights" ' . (!$user['rights'] ? 'checked="checked"' : '') . '/>&nbsp;<b>普通用户</b><br />';
+        echo '<input type="radio" value="1" name="rights" ' . ($user['rights'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;执法员<br />';
         echo '<input type="radio" value="2" name="rights" ' . ($user['rights'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;聊天室版主<br />';
         echo '<input type="radio" value="3" name="rights" ' . ($user['rights'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;论坛版主<br />';
         echo '<input type="radio" value="4" name="rights" ' . ($user['rights'] == 4 ? 'checked="checked"' : '') . '/>&nbsp;下载区版主<br />';

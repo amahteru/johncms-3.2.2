@@ -8,7 +8,7 @@ require_once ('../incfiles/core.php');
 require_once ('../incfiles/head.php');
 
 if (!$user_id) {
-    display_error('仅限注册用户访问');
+    echo display_error('仅限注册用户访问');
     require_once ('../incfiles/end.php');
     exit;
 }
@@ -27,8 +27,7 @@ switch ($act) {
         break;
 
     case 'cat' :
-        if (!is_dir($rootpath . 'avatars/' . $id)) {
-            echo $id;
+        if (!$id || !is_dir($rootpath . 'avatars/' . $id)) {
             echo '<p>错误！<br/><a href="avatar.php">返回分类</a></p>';
             require_once ('../incfiles/end.php');
             exit;

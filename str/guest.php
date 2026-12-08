@@ -20,12 +20,16 @@ if (!$set['mod_guest'] && $rights < 7) {
 switch ($act) {
     case 'delpost':
         if ($rights >= 6 && $id) {
-            if (isset($_GET['yes']) && csrf_check()) {
-                db_query("DELETE FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
-                header("Location: guest.php");
-            } else {
-                echo '<p>确定要删除这条留言吗？<br/>';
-                echo '<a href="guest.php?act=delpost&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">删除</a> | <a href="guest.php">取消</a></p>';
+            $req = db_query("SELECT `users`.`rights` FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`id` = ? LIMIT 1", array ($id));
+            $res = $req->fetch();
+            if ($res && $rights >= (int) $res['rights']) {
+                if (isset($_GET['yes']) && csrf_check()) {
+                    db_query("DELETE FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
+                    header("Location: guest.php");
+                } else {
+                    echo '<p>确定要删除这条留言吗？<br/>';
+                    echo '<a href="guest.php?act=delpost&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">删除</a> | <a href="guest.php">取消</a></p>';
+                }
             }
         }
         break;
@@ -60,10 +64,10 @@ switch ($act) {
         if ($user_id) {
             $flood = antiflood();
         } else {
-            $req = db_query("SELECT `time` FROM `guest` WHERE `ip` = ? AND `browser` = ? AND `time` > ?", array ($ipl, $agn, $realtime - 60));
+            $req = db_query("SELECT `time` FROM `guest` WHERE `ip` = ? AND `browser` = ? AND `time` > ? ORDER BY `time` DESC LIMIT 1", array ($ipl, $agn, $realtime - 60));
             if ($req->rowCount()) {
                 $res = $req->fetch();
-                $flood = $realtime - $res['time'];
+                $flood = 60 - ($realtime - $res['time']);
             }
         }
         if ($flood)
@@ -121,29 +125,29 @@ switch ($act) {
 
     case 'edit':
         if ($rights >= 6 && $id) {
-            if (isset($_POST['submit'])) {
-                $req = db_query("SELECT `edit_count` FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
-                $res = $req->fetch();
-                $edit_count = $res['edit_count'] + 1;
-                $msg = mb_substr($_POST['msg'], 0, 500);
-                db_query("UPDATE `guest` SET
-                `text`=?,
-                `edit_who`=?,
-                `edit_time`=?,
-                `edit_count`=?
-                WHERE `id`=?", array ($msg, $login, $realtime, $edit_count, $id));
-                header("location: guest.php");
-            } else {
-                $req = db_query("SELECT * FROM `guest` WHERE `id` = ? LIMIT 1", array ($id));
-                $res = $req->fetch();
-                $text = htmlentities($res['text'] ?? '', ENT_QUOTES, 'UTF-8');
-                echo '<div class="phdr"><b>留言板</b>：编辑留言</div>';
-                echo '<div class="rmenu"><form action="guest.php?act=edit&amp;id=' . $id . '" method="post">
-                <textarea rows="3" name="msg">' . $text .
-                    '</textarea><br/>
-                <input type="submit" name="submit" value="发送"/></form></div>';
-                echo '<div class="phdr"><a href="guest.php?act=trans">转写</a> | <a href="smile.php">表情</a></div>';
-                echo '<p><a href="guest.php">返回</a></p>';
+            $req = db_query("SELECT `guest`.*, `users`.`rights` FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`id` = ? LIMIT 1", array ($id));
+            $res = $req->fetch();
+            if ($res && $rights >= (int) $res['rights']) {
+                if (isset($_POST['submit'])) {
+                    $edit_count = $res['edit_count'] + 1;
+                    $msg = mb_substr($_POST['msg'] ?? '', 0, 500);
+                    db_query("UPDATE `guest` SET
+                    `text`=?,
+                    `edit_who`=?,
+                    `edit_time`=?,
+                    `edit_count`=?
+                    WHERE `id`=?", array ($msg, $login, $realtime, $edit_count, $id));
+                    header("location: guest.php");
+                } else {
+                    $text = htmlentities($res['text'], ENT_QUOTES, 'UTF-8');
+                    echo '<div class="phdr"><b>留言板</b>：编辑留言</div>';
+                    echo '<div class="rmenu"><form action="guest.php?act=edit&amp;id=' . $id . '" method="post">
+                    <textarea rows="3" name="msg">' . $text .
+                        '</textarea><br/>
+                    <input type="submit" name="submit" value="发送"/></form></div>';
+                    echo '<div class="phdr"><a href="guest.php?act=trans">转写</a> | <a href="smile.php">表情</a></div>';
+                    echo '<p><a href="guest.php">返回</a></p>';
+                }
             }
         }
         break;
@@ -234,7 +238,7 @@ switch ($act) {
                 if (empty($res['id'])) {
                     $req_g = db_query("SELECT `lastdate` FROM `cms_guests` WHERE `session_id` = ? LIMIT 1", array (md5($res['ip'] . $res['browser'])));
                     $res_g = $req_g->fetch();
-                    $res['lastdate'] = $res_g['lastdate'];
+                    $res['lastdate'] = $res_g ? $res_g['lastdate'] : 0;
                 }
                 $text = ' <span class="gray">(' . date("d.m.y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                 if ($res['user_id']) {

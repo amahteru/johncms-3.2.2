@@ -102,7 +102,7 @@ if ($user_id) {
                             exit;
                         }
                         if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
-                            echo '<p><b>错误！</b></p><p>文件名“<b>' . $fname . '</b>”包含不允许的字符。<br />';
+                            echo '<p><b>错误！</b></p><p>文件名“<b>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</b>”包含不允许的字符。<br />';
                             echo '仅允许使用英文字母、数字及部分符号 ( .()+_- )<br />禁止包含空格。';
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a></p>';
                             require_once ('../incfiles/end.php');
@@ -271,18 +271,24 @@ if ($user_id) {
             require_once ("../incfiles/head.php");
             if (isset ($_GET['yes']) && csrf_check() && !empty ($_SESSION['dc'])) {
                 $dc = $_SESSION['dc'];
-                $prd = $_SESSION['prd'];
+                $prd = $_SESSION['prd'] ?? 'pradd.php?act=in';
+                unset($_SESSION['dc']);
+                $rows = array();
                 foreach ($dc as $delid) {
-                    db_query("DELETE FROM `privat` WHERE (`user` = ? OR `author` = ?) AND `id`=?", array ($login, $login, intval($delid)));
+                    $row = db_query("SELECT * FROM `privat` WHERE `id` = ? AND ((`type` = 'in' AND `user` = ?) OR (`type` = 'out' AND `author` = ?)) LIMIT 1", array (intval($delid), $login, $login))->fetch();
+                    if ($row)
+                        $rows[] = $row;
                 }
+                pm_delete($rows);
                 echo "已删除选中的私信<br/><a href='" . $prd . "'>返回</a><br/>";
             }
             else {
-                if (empty ($_POST['delch'])) {
+                if (empty ($_POST['delch']) || !is_array($_POST['delch'])) {
                     echo "您尚未选择要删除的私信<br/><a href='pradd.php?act=in'>返回</a><br/>";
                     require_once ("../incfiles/end.php");
                     exit;
                 }
+                $dc = array();
                 foreach ($_POST['delch'] as $v) {
                     $dc[] = intval($v);
                 }
@@ -333,8 +339,9 @@ if ($user_id) {
             echo '</form>';
             echo '<div class="phdr">总计：' . $total . '</div>';
             if ($total > $kmess) {
-                echo '<p>' . pagenav('pradd.php?act=in&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="pradd.php?act=in" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
+                $new_q = isset($_GET['new']) ? '&amp;new' : '';
+                echo '<p>' . pagenav('pradd.php?act=in' . $new_q . '&amp;', $start, $total, $kmess) . '</p>';
+                echo '<p><form action="pradd.php?act=in' . $new_q . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
             }
             if ($total > 0) {
                 echo "<a href='pradd.php?act=delread&amp;token=" . csrf_token() . "'>删除已读私信</a><br/>";
@@ -484,10 +491,17 @@ if ($user_id) {
             include ("../pages/trans.$ras_pages");
             echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
             break;
+
+        default :
+            require_once ("../incfiles/head.php");
+            break;
     }
 
     echo "<p><a href='../index.php?act=cab'>个人中心</a><br/>";
     echo "<a href='pradd.php?act=write'>写私信</a></p>";
+} else {
+    require_once ("../incfiles/head.php");
+    echo display_error('仅限注册用户访问');
 }
 
 require_once ('../incfiles/end.php');

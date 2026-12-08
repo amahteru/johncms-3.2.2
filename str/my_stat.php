@@ -23,15 +23,11 @@ if ($req_u->rowCount()) {
             $doid = isset ($_GET['doid']) ? abs(intval($_GET['doid'])) : '';
             switch ($do) {
                     case 'f' :
-                        $set_forum = empty($datauser['set_forum']) ? array() : @unserialize($datauser['set_forum']);
-                        if (!is_array($set_forum))
-                            $set_forum = array();
-                        if (!isset($set_forum['upfp']))
-                            $set_forum['upfp'] = 0;
+                        $set_forum = empty($datauser['set_forum']) ? array() : (@unserialize($datauser['set_forum']) ?: array());
                         $req = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 'm' LIMIT 1", array ($doid));
                         if ($req->rowCount()) {
                             $res = $req->fetch();
-                            $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?", array ($res['refid'], $doid))->fetchColumn() / $kmess);
+                            $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . (!empty($set_forum['upfp']) ? ">=" : "<=") . " ?", array ($res['refid'], $doid))->fetchColumn() / $kmess);
                             header('Location: ../forum/index.php?id=' . $res['refid'] . '&page=' . $page);
                         }
                         else {
@@ -57,10 +53,12 @@ if ($req_u->rowCount()) {
                 krsort($arr);
                 $i = 0;
                 foreach ($arr as $key => $val) {
-                    $req_t = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($val));
+                    $req_t = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 't'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " LIMIT 1", array ($val));
                     $res_t = $req_t->fetch();
-                    $req_m = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `user_id` = ? AND`type` = 'm' ORDER BY `id` DESC LIMIT 1", array ($val, $user));
+                    $req_m = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `user_id` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `id` DESC LIMIT 1", array ($val, $user));
                     $res_m = $req_m->fetch();
+                    if (!$res_t || !$res_m)
+                        continue;
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo '<span class="gray">(' . date("d.m.Y / H:i", $res_m['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     echo ' <a href="my_stat.php?act=go&amp;do=f&amp;doid=' . $res_m['id'] . '">' . $res_t['text'] . '</a>';

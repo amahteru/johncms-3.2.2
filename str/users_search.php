@@ -33,7 +33,7 @@ if ($search && !$error) {
         $i = 0;
         while ($res = $req->fetch()) {
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-            echo show_user($res, 1, ($rights >= 6 ? 1 : 0));
+            echo show_user($res, 1, ($rights >= 6 && $rights >= $res['rights'] ? 1 : 0));
             echo '</div>';
             ++$i;
         }
