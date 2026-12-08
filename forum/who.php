@@ -37,6 +37,7 @@ if ($id) {
         }
     } else {
         header('Location: index.php');
+        exit;
     }
     echo '<div class="phdr">共计：' . $total . '</div>';
     echo '<p><a href="index.php?id=' . $id . '&amp;act=who' . ($do == 'guest' ? '">显示已登录用户' : '&amp;do=guest">显示游客') . '</a><br /><a href="index.php?id=' . $id . '">返回主题</a></p>';

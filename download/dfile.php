@@ -27,6 +27,6 @@ if ($rights == 4 || $rights >= 6) {
 else {
     echo "无权访问！";
 }
-echo "&#187;<a href='?cat=" . $refd1['id'] . "'>返回文件夹</a><br/>";
+echo "&#187;<a href='?cat=" . ($refd1['id'] ?? 0) . "'>返回文件夹</a><br/>";
 
 ?>

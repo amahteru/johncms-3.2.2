@@ -81,7 +81,6 @@ switch ($res['type']) {
                 }
                 if ($do_file) {
                     if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "files/$fname")) == true) {
-                        @ chmod("$fname", 0777);
                         @ chmod("files/$fname", 0777);
                         echo '文件已添加！<br/>';
                     }
@@ -152,7 +151,7 @@ switch ($res['type']) {
         else {
             echo '<div class="phdr"><b>添加文件</b></div>';
             echo '<div class="gmenu"><form action="index.php?act=addfile&amp;id=' . $id . '" method="post" enctype="multipart/form-data"><p>';
-            if (stripos($agent, 'Opera/8.01') === false) {
+            if (stripos($agn, 'Opera/8.01') === false) {
                 echo '<input type="file" name="fail"/>';
             }
             else {

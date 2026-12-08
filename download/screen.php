@@ -46,7 +46,6 @@ if ($rights == 4 || $rights >= 6) {
             unlink("$screenroot/$adrfile[screen]");
             if ((move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$filnam.$formfot")) == true) {
                 $ch1 = "$filnam.$formfot";
-                @ chmod("$ch1", 0777);
                 @ chmod("$screenroot/$ch1", 0777);
                 echo "截图上传成功！<br/>";
                 db_query("update `download` set screen=? where id=?", array ($ch1, $file));

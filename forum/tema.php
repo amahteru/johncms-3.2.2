@@ -16,6 +16,7 @@ elseif ($set['mod_forum'] == 1 && !$user_id) {
 }
 
 require_once ('../incfiles/head.php');
+$tm = array();
 $delf = opendir("temtemp");
 while ($tt = readdir($delf)) {
     if ($tt != "." && $tt != ".." && $tt != 'index.php') {
@@ -23,7 +24,7 @@ while ($tt = readdir($delf)) {
     }
 }
 closedir($delf);
-$totalt = count($tm ?? array());
+$totalt = count($tm);
 for ($it = 0; $it < $totalt; $it++) {
     $filtime[$it] = filemtime("temtemp/$tm[$it]");
     $tim = time();
@@ -67,7 +68,6 @@ if (isset ($_POST['submit'])) {
             fflush($fp);
             flock($fp, LOCK_UN);
             fclose($fp);
-            @ chmod("$fp", 0777);
             @ chmod("temtemp/$num.txt", 0777);
             echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>下载链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
             break;
@@ -113,7 +113,6 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
             fflush($fp);
             flock($fp, LOCK_UN);
             fclose($fp);
-            @ chmod("$fp", 0777);
             @ chmod("temtemp/$num.htm", 0777);
             echo "<a href='?act=loadtem&amp;n=" . $num . "'>下载</a><br/>下载链接 5 分钟内有效！<br/><a href='?'>返回论坛</a><br/>";
             break;

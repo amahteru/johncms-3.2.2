@@ -14,9 +14,9 @@ if ($rights == 4 || $rights >= 6) {
         $adrdir = $cat1->fetch();
         $loaddir = "$adrdir[adres]/$adrdir[name]";
     }
-    $opis = check(trim($_POST['opis']));
-    $fname = $_FILES['fail']['name'];
-    $fsize = $_FILES['fail']['size'];
+    $opis = check(trim($_POST['opis'] ?? ''));
+    $fname = $_FILES['fail']['name'] ?? '';
+    $fsize = $_FILES['fail']['size'] ?? 0;
     $scrname = $_FILES['screens']['name'] ?? '';
     $scsize = empty($_FILES['screens']['tmp_name']) ? false : GetImageSize($_FILES['screens']['tmp_name']);
     $scwidth = $scsize[0] ?? null;
@@ -76,14 +76,12 @@ if ($rights == 4 || $rights >= 6) {
         }
         if (!empty($_FILES['screens']['tmp_name']) && (move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$newname.$ftip.$formfot")) == true) {
             $ch1 = "$newname.$ftip.$formfot";
-            @ chmod("$ch1", 0777);
             @ chmod("$screenroot/$ch1", 0777);
             echo "截图上传成功！<br/>";
         }
         $newname = "$newname.$ftip";
         if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "$loaddir/$newname")) == true) {
             $ch = $newname;
-            @ chmod("$ch", 0777);
             @ chmod("$loaddir/$ch", 0777);
             echo "文件上传成功！<br/>";
             db_query("insert into `download` values(0,?,?,?,?,'file','','0','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));

@@ -199,9 +199,9 @@ else {
         echo '<img src="../images/' . ($arr['edit'] == 1 ? 'tz' : 'np') . '.gif" alt=""/>';
         if ($arr['realid'] == 1)
             echo '&nbsp;<img src="../images/rate.gif" alt=""/>';
-        echo '&nbsp;<a href="index.php?id=' . $arr['id'] . ($cpg > 1 && $_SESSION['uppost'] ? '&amp;clip&amp;page=' . $cpg : '') . '">' . $arr['text'] . '</a>&nbsp;[' . $colmes1 . ']';
+        echo '&nbsp;<a href="index.php?id=' . $arr['id'] . ($cpg > 1 && !empty($_SESSION['uppost']) ? '&amp;clip&amp;page=' . $cpg : '') . '">' . $arr['text'] . '</a>&nbsp;[' . $colmes1 . ']';
         if ($cpg > 1)
-            echo '&nbsp;<a href="index.php?id=' . $arr['id'] . ($_SESSION['uppost'] ? '' : '&amp;clip&amp;page=' . $cpg) . '">&gt;&gt;</a>';
+            echo '&nbsp;<a href="index.php?id=' . $arr['id'] . (!empty($_SESSION['uppost']) ? '' : '&amp;clip&amp;page=' . $cpg) . '">&gt;&gt;</a>';
         echo '<br/><div class="sub"><a href="index.php?id=' . $razd['id'] . '">' . $frm['text'] . '&nbsp;/&nbsp;' . $razd['text'] . '</a><br />';
         echo $arr['from'];
         if (!empty ($nam['from'])) {

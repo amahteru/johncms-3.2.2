@@ -17,6 +17,7 @@ if ($rights == 3 || $rights >= 6) {
         require_once ("../incfiles/end.php");
         exit;
     }
+    $topic_close = $res['close'];
     if (isset ($_GET['yes']) && $rights == 9) {
         $req1 = db_query("SELECT * FROM `cms_forum_files` WHERE `topic` = ?", array ($id));
         if ($req1->rowCount()) {
@@ -45,7 +46,7 @@ if ($rights == 3 || $rights >= 6) {
     echo '<div class="phdr"><b>论坛：</b>删除主题</div>';
     echo '<div class="rmenu"><p>您确定要删除吗？';
     echo '</p><p><a href="index.php?id=' . $id . '">不删除</a> | <a href="index.php?act=deltema&amp;id=' . $id . '&amp;yes">删除</a>';
-    if ($rights == 9 && $res['close'] != 1)
+    if ($rights == 9 && $topic_close != 1)
         echo ' | <a href="index.php?act=deltema&amp;id=' . $id . '&amp;hid">隐藏</a>';
     echo '</p></div>';
     echo '<div class="phdr">&nbsp;</div>';

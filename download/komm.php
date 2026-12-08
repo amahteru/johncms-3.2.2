@@ -17,6 +17,11 @@ $mess = db_query("select * from `download` where type='komm' and refid=? order b
 $countm = $mess->rowCount();
 $fayl = db_query("select * from `download` where type='file' and id=?", array ($id));
 $fayl1 = $fayl->fetch();
+if (!$fayl1) {
+    echo "错误<br/><a href='index.php'>返回下载区</a><br/>";
+    require_once ('../incfiles/end.php');
+    exit;
+}
 echo "评论文件 <font color=''>$fayl1[name]</font><br/>";
 if ($user_id && empty($ban['1']) && empty($ban['10'])) {
     echo "<a href='?act=addkomm&amp;id=" . $id . "'>发表评论</a><br/>";

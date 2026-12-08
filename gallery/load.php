@@ -67,7 +67,6 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         }
         if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "foto/$fname")) == true) {
             $ch = $fname;
-            @ chmod("$ch", 0777);
             @ chmod("foto/$ch", 0777);
             echo "照片上传成功！<br/><a href='index.php?id=" . $id . "'>返回相册集</a><br/>";
             db_query("insert into `gallery` values(0,?,?,'ft',?,?,?,'','','')", array ($id, $realtime, $login, $text, $ch));

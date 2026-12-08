@@ -14,6 +14,7 @@ if ($total) {
     $i = 0;
     while ($res = $req->fetch()) {
         echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
+        $place = '';
         if ($user_id) {
             $where = explode(",", $res['place']);
             switch ($where[0]) {

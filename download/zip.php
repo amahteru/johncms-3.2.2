@@ -2,6 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 require_once ("../incfiles/head.php");
+$mp = array();
 $delarc = opendir("$filesroot/arctemp");
 while ($zp = readdir($delarc)) {
     if ($zp != "." && $zp != ".." && $zp != "index.php") {
@@ -9,7 +10,7 @@ while ($zp = readdir($delarc)) {
     }
 }
 closedir($delarc);
-$totalmp = count($mp ?? array());
+$totalmp = count($mp);
 for ($imp = 0; $imp < $totalmp; $imp++) {
     $filtime[$imp] = filemtime("$filesroot/arctemp/$mp[$imp]");
     $tim = time();

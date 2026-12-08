@@ -396,7 +396,7 @@ switch ($from) {
         echo '<br />';
         if (!empty ($arr['day']))
             echo ' <b>天数：</b> ' . $arr['day'] . '<br />';
-        echo '<b>添加日期：</b>  ' . date('d.m.y H:i', $arr['time'] + $sdvig) . '<br />';
+        echo '<b>添加日期：</b>  ' . date('d.m.y H:i', $arr['time'] + $set_user['sdvig'] * 3600) . '<br />';
         echo '<b>可见对象：</b> ';
         if ($arr['view'] == 0)
             echo '所有人<br/> ';

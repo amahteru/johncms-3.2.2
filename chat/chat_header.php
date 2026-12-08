@@ -13,7 +13,7 @@ echo "\n" . '<head>';
 echo "\n" . '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />';
 if (!empty($arefresh))
     echo "\n" . '<meta http-equiv="refresh" content="' . $set_chat['refresh'] . ';URL=index.php?id=' . intval($_GET['id']) . '&amp;refr=' . $refr . '"/>';
-echo "\n" . '<link rel="shortcut icon" href="favicon . ico" />';
+echo "\n" . '<link rel="shortcut icon" href="' . $home . '/favicon.ico" />';
 echo "\n" . '<title>' . $textl . '</title>';
 
 echo "\n" . '<link rel="stylesheet" href="' . $home . '/chat/style.css" type="text/css" />' . "\n";

@@ -3,6 +3,7 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
+$im = array();
 $delimag = opendir("$filesroot/graftemp");
 while ($imd = readdir($delimag)) {
     if ($imd != "." && $imd != ".." && $imd != "index.php") {
@@ -10,7 +11,7 @@ while ($imd = readdir($delimag)) {
     }
 }
 closedir($delimag);
-$totalim = count($im ?? array());
+$totalim = count($im);
 for ($imi = 0; $imi < $totalim; $imi++) {
     $filtime[$imi] = filemtime("$filesroot/graftemp/$im[$imi]");
     $tim = time();
@@ -214,6 +215,7 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
                 break;
         }
         $color = imagecolorallocate($im, 55, 255, 255);
+        $arr = array();
         $fontdir = opendir("$filesroot/fonts");
         while ($ttf = readdir($fontdir)) {
             if ($ttf != "." && $ttf != ".." && $ttf != "index.php") {
@@ -221,7 +223,7 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
             }
         }
 
-        $it = count($arr ?? array());
+        $it = count($arr);
         $ii = rand(0, $it - 1);
         $fontus = "$filesroot/fonts/$arr[$ii]";
         $font_size = ceil(($width + $height) / 15);
@@ -278,8 +280,7 @@ if ($set['mod_down_comm'] || $rights >= 7) {
 }
 $dnam = db_query("select * from `download` where type = 'cat' and id = ?", array ($adrfile['refid']));
 $dnam1 = $dnam->fetch();
-$dirname = "$dnam1[text]";
-$dirid = "$dnam1[id]";
+$dirname = $dnam1 ? $dnam1['text'] : '';
 $nadir = $adrfile['refid'];
 while ($nadir != "" && $nadir != "0") {
     echo "&#187;<a href='?cat=" . $nadir . "'>$dirname</a><br/>";

@@ -11,7 +11,7 @@ if ($rights == 5 || $rights >= 6) {
     $req = db_query("SELECT * FROM `lib` WHERE `id` = ?", array ($id));
     $ms = $req->fetch();
     if (isset ($_POST['submit'])) {
-        switch ($ms['type']) {
+        switch ($ms['type'] ?? null) {
             case "bk" :
                 if (empty ($_POST['name'])) {
                     echo '<p>错误！<br />您未输入标题！<br/><a href="index.php?act=edit&amp;id=' . $id . '">重试</a></p>';
@@ -62,12 +62,12 @@ if ($rights == 5 || $rights >= 6) {
             default :
                 $text = check($_POST['text']);
                 db_query("update `lib` set text=? where id=?", array ($text, $id));
-                header("location: index.php?id=$ms[refid]");
+                header('location: index.php?id=' . ($ms['refid'] ?? 0));
                 break;
         }
     }
     else {
-        switch ($ms['type']) {
+        switch ($ms['type'] ?? null) {
             case 'bk' :
                 echo '<div class="phdr"><b>编辑文章</b></div>';
                 echo '<form action="index.php?act=edit&amp;id=' . $id . '" method="post">';

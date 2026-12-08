@@ -44,6 +44,8 @@ if ($totalnew != 0) {
             while ($nadir != "0") {
                 $dnew = db_query("select * from `lib` where type = 'cat' and id = ?", array ($nadir));
                 $dnew1 = $dnew->fetch();
+                if (!$dnew1)
+                    break;
                 $pat = $dnew1['text'] . '/' . $pat;
                 $nadir = $dnew1['refid'];
             }

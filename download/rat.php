@@ -16,12 +16,12 @@ if (($ms['type'] ?? null) != "file") {
     require_once ('../incfiles/end.php');
     exit;
 }
-if ($_SESSION['rat'] == $id) {
+if (($_SESSION['rat'] ?? null) == $id) {
     echo "您已经评价过此文件！<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
-$rat = intval(check($_POST['rat']));
+$rat = intval($_POST['rat'] ?? 0);
 if (!empty ($ms['soft'])) {
     $rt = explode(",", $ms['soft']);
     $rt1 = $rt[0] + $rat;

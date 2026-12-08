@@ -47,7 +47,6 @@ if ($rights == 5 || $rights >= 6) {
                 }
                 if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "temp/$fname")) == true) {
                     $ch = $fname;
-                    @ chmod("$ch", 0777);
                     @ chmod("temp/$ch", 0777);
                     $txt = file_get_contents("temp/$ch");
                     if (mb_check_encoding($txt, 'UTF-8')) {

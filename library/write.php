@@ -2,14 +2,14 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if ($_GET['id'] == "") {
+if (!isset ($_GET['id']) || $_GET['id'] === "") {
     echo "错误<br/><a href='index.php?'>返回文库</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 
 $old = ($rights > 0) ? 5 : 60;
-if ($datauser['lastpost'] > ($realtime - $old)) {
+if ($user_id && $datauser['lastpost'] > ($realtime - $old)) {
     require_once ("../incfiles/head.php");
     echo '<p><b>防刷屏限制！</b><br />您不能如此频繁地发布内容<br/>间隔限制为 ' . $old . ' 秒<br/><br/><a href ="index.php?id=' . $id . '">返回</a></p>';
     require_once ("../incfiles/end.php");
@@ -18,13 +18,13 @@ if ($datauser['lastpost'] > ($realtime - $old)) {
 
 $typ = db_query("select * from `lib` where id=?", array ($id));
 $ms = $typ->fetch();
-if ($id != 0 && $ms['type'] != "cat") {
+if ($id != 0 && (!$ms || $ms['type'] != "cat")) {
     echo "错误<br/><a href='index.php?'>返回文库</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
-if ($ms['ip'] == 0) {
-    if (($rights == 5 || $rights >= 6) || ($ms['soft'] == 1 && !empty ($_SESSION['uid']))) {
+if (empty ($ms['ip'])) {
+    if (($rights == 5 || $rights >= 6) || (!empty ($ms['soft']) && !empty ($_SESSION['uid']))) {
         if (isset ($_POST['submit'])) {
             if (empty ($_POST['name'])) {
                 echo "您未输入标题！<br/><a href='index.php?act=write&amp;id=" . $id . "'>重试</a><br/>";

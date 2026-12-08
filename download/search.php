@@ -22,6 +22,7 @@ if (empty ($_GET['start']))
 else
     $start = $_GET['start'];
 
+$res = array();
 while ($array = $psk->fetch()) {
     if (stristr($array ['name'], $srh)) {
         $res[] = "按名称匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
@@ -30,7 +31,7 @@ while ($array = $psk->fetch()) {
         $res[] = "按描述匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>$array[text]<br/>";
     }
 }
-$g = count($res ?? array());
+$g = count($res);
 if ($g == 0) {
     echo "<br/>未找到符合您搜索条件的结果<br/>";
 }

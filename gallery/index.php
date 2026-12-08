@@ -136,6 +136,7 @@ else {
                 break;
 
             case "al" :
+                $im = array();
                 $delimag = opendir("temp");
                 while ($imd = readdir($delimag)) {
                     if ($imd != "." && $imd != ".." && $imd != "index.php") {
@@ -143,7 +144,7 @@ else {
                     }
                 }
                 closedir($delimag);
-                $totalim = count($im ?? array());
+                $totalim = count($im);
                 for ($imi = 0; $imi < $totalim; $imi++) {
                     $filtime[$imi] = filemtime("temp/$im[$imi]");
                     $tim = time();

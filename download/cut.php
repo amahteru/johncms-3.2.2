@@ -6,6 +6,7 @@ if (!class_exists('MP3_Id')) {
     require_once ("../incfiles/mp3.php");
 }
 require_once ("../incfiles/head.php");
+$mp = array();
 $delmp3 = opendir("$filesroot/mp3temp");
 while ($muzd = readdir($delmp3)) {
     if ($muzd != "." && $muzd != ".." && $muzd != "index.php") {
@@ -13,7 +14,7 @@ while ($muzd = readdir($delmp3)) {
     }
 }
 closedir($delmp3);
-$totalmp = count($mp ?? array());
+$totalmp = count($mp);
 for ($imp = 0; $imp < $totalmp; $imp++) {
     $filtime[$imp] = filemtime("$filesroot/mp3temp/$mp[$imp]");
     $tim = time();

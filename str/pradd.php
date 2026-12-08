@@ -100,7 +100,6 @@ if ($user_id) {
                         }
                         if ($do_file) {
                             if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "../pratt/$fname")) == true) {
-                                @ chmod("$fname", 0777);
                                 @ chmod("../pratt/$fname", 0777);
                                 echo '附件上传成功！<br/>';
                             }
@@ -366,6 +365,10 @@ if ($user_id) {
             $id = intval($_GET['id']);
             $messages1 = db_query("select * from `privat` where user=? and type='in' and id=?", array ($login, $id));
             $massiv1 = $messages1->fetch();
+            if (!$massiv1) {
+                echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
+                break;
+            }
             if ($massiv1['chit'] == "no") {
                 db_query("update `privat` set `chit`='yes' where `id`=?", array ($massiv1['id']));
             }
@@ -379,15 +382,15 @@ if ($user_id) {
             $text = tags($text);
             if ($set_user['smileys'])
                 $text = smileys($text, ($mass['rights'] ?? null) >= 1 ? 1 : 0);
-            echo "<p>发件人：<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[author]</a><br/>";
+            echo "<p>发件人：" . ($mass ? "<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[author]</a>" : $massiv1['author']) . "<br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
             echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
             if (!empty ($massiv1['attach'])) {
                 echo "<p>附件：<a href='?act=load&amp;id=" . $id . "'>$massiv1[attach]</a></p>";
             }
-            echo "<hr /><p><a href='pradd.php?act=write&amp;adr=" . $mass['id'] . "&amp;id=" . $massiv1['id'] . "'>回复</a><br/><a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "'>删除</a></p>";
+            echo "<hr /><p>" . ($mass ? "<a href='pradd.php?act=write&amp;adr=" . $mass['id'] . "&amp;id=" . $massiv1['id'] . "'>回复</a><br/>" : '') . "<a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "'>删除</a></p>";
             $mas2 = db_query("select * from `privat` where `time`=? and author=? and type='out'", array ($massiv1['time'], $massiv1['author']))->fetch();
-            if ($mas2['chit'] == "no") {
+            if ($mas2 && $mas2['chit'] == "no") {
                 db_query("update `privat` set `chit`='yes' where `id`=?", array ($mas2['id']));
             }
             if ($massiv1['chit'] == "no") {
@@ -460,12 +463,16 @@ if ($user_id) {
             require_once ("../incfiles/head.php");
             $messages1 = db_query("select * from `privat` where author=? and type='out' and id=?", array ($login, $id));
             $massiv1 = $messages1->fetch();
+            if (!$massiv1) {
+                echo "错误！<br/><a href='pradd.php?act=out'>返回发件箱</a><br/>";
+                break;
+            }
             $mass = db_query("select * from `users` where `name`=?", array ($massiv1['user']))->fetch();
             $text = $massiv1['text'];
             $text = tags($text);
             if ($set_user['smileys'])
                 $text = smileys($text, $rights >= 1 ? 1 : 0);
-            echo "<p>收件人：<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[user]</a><br/>";
+            echo "<p>收件人：" . ($mass ? "<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[user]</a>" : $massiv1['user']) . "<br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
             echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
             if (!empty ($massiv1['attach'])) {

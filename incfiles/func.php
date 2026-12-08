@@ -716,6 +716,7 @@ function forum_link($m) {
 }
 
 function provcat($catalog) {
+    global $cms_ads, $headmod, $act, $home, $set_user, $copyright, $user_id, $movings;
     $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($catalog));
     $cat2 = $cat1->rowCount();
     $adrdir = $cat1->fetch();

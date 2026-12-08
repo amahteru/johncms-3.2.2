@@ -58,7 +58,7 @@ else {
         $tip = "cat";
     }
     else {
-        $tip = $zag['type'];
+        $tip = $zag['type'] ?? null;
         if ($tip == "cat") {
             echo '<div class="phdr"><b>' . htmlentities($zag['text'], ENT_QUOTES, 'UTF-8') . '</b></div>';
         }
@@ -129,7 +129,7 @@ else {
                 echo "<a href='index.php?act=mkcat&amp;id=" . $id . "'>创建分类</a><br/>";
             }
             if (($zag['ip'] ?? null) == 0 && $id != 0) {
-                if (($rights == 5 || $rights >= 6) || ($zag['soft'] == 1 && !empty ($_SESSION['uid']))) {
+                if (($rights == 5 || $rights >= 6) || (!empty ($zag['soft']) && !empty ($_SESSION['uid']))) {
                     echo "<a href='index.php?act=write&amp;id=" . $id . "'>撰写文章</a><br/>";
                 }
                 if ($rights == 5 || $rights >= 6) {
@@ -142,13 +142,14 @@ else {
                 $dnam2 = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($dnam1['refid']));
                 $dnam3 = $dnam2->fetch();
                 $catname = $dnam3['text'] ?? '';
-                $dirid = "$dnam1[id]";
 
                 $nadir = $dnam1['refid'];
                 while ($nadir != "0") {
                     echo "&#187;<a href='index.php?id=" . $nadir . "'>$catname</a><br/>";
                     $dnamm = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($nadir));
                     $dnamm1 = $dnamm->fetch();
+                    if (!$dnamm1)
+                        break;
                     $dnamm2 = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($dnamm1['refid']));
                     $dnamm3 = $dnamm2->fetch();
                     $nadir = $dnamm1['refid'];
@@ -247,13 +248,14 @@ else {
             echo '<a href="index.php?act=java&amp;id=' . $id . '">下载 Java 电子书</a><br /><br />';
             $dnam = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($zag['refid']));
             $dnam1 = $dnam->fetch();
-            $catname = "$dnam1[text]";
-            $dirid = "$dnam1[id]";
+            $catname = $dnam1 ? $dnam1['text'] : '';
             $nadir = $zag['refid'];
             while ($nadir != "0") {
                 echo "&#187;<a href='index.php?id=" . $nadir . "'>$catname</a><br/>";
                 $dnamm = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($nadir));
                 $dnamm1 = $dnamm->fetch();
+                if (!$dnamm1)
+                    break;
                 $dnamm2 = db_query("select `id`, `refid`, `text` from `lib` where type = 'cat' and id = ?", array ($dnamm1['refid']));
                 $dnamm3 = $dnamm2->fetch();
                 $nadir = $dnamm1['refid'];

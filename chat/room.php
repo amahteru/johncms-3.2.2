@@ -4,7 +4,7 @@ defined('_IN_JOHNCMS') or die('Error:restricted access');
 
 $type = db_query("SELECT * FROM `chat` WHERE `id`= ? LIMIT 1", array ($id));
 $type1 = $type->fetch();
-$tip = $type1['type'];
+$tip = $type1['type'] ?? null;
 switch ($tip) {
     case "r" :
         if ($type1['dpar'] != "in") {

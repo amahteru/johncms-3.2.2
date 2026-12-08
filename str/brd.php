@@ -7,10 +7,6 @@ $textl = '今日寿星';
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
 
-$page = $_GET['page'];
-if ($page <= 0) {
-    $page = 1;
-}
 $q = db_query("select * from `users` where `dayb`=? and `monthb`=? and `preg`='1'", array ($day, $mon));
 $count = $q->rowCount();
 if (empty ($_GET['page'])) {
@@ -26,13 +22,15 @@ if ($count < $start + 10) {
 else {
     $end = $start + 10;
 }
+$i = 0;
 while ($arr = $q->fetch()) {
     if ($i >= $start && $i < $end) {
+        $pol = '';
         if ($arr['sex'] == "m") {
-            $pol = "<img src='../images/m.gif' alt=''/>";
+            $pol = "<img src='../theme/" . $set_user['skin'] . "/images/m.png' alt=''/>";
         }
         elseif ($arr['sex'] == "zh") {
-            $pol = "<img src='../images/f.gif' alt=''/>";
+            $pol = "<img src='../theme/" . $set_user['skin'] . "/images/w.png' alt=''/>";
         }
 
         if (empty ($_SESSION['uid']) || $_SESSION['uid'] == $arr['id']) {

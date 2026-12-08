@@ -12,7 +12,7 @@ if ($rights >= 6) {
     $typ = db_query("select * from `gallery` where id=?", array ($id));
     $ms = $typ->fetch();
     if (isset ($_GET['yes'])) {
-        switch ($ms['type']) {
+        switch ($ms['type'] ?? null) {
             case "al" :
                 $ft = db_query("select * from `gallery` where `type`='ft' and `refid`=?", array ($id));
                 while ($ft1 = $ft->fetch()) {
@@ -51,7 +51,7 @@ if ($rights >= 6) {
         }
     }
     else {
-        switch ($ms['type']) {
+        switch ($ms['type'] ?? null) {
             case "al" :
                 echo "确定要删除相册集 $ms[text] 吗？<br/>";
                 break;
