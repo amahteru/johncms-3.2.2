@@ -15,7 +15,7 @@ switch ($adres) {
         break;
 
     case 'set':
-        header("location: $home/str/usset.php");
+        header("location: $home/str/my_set.php");
         break;
 
     case 'privat':
