@@ -1,30 +1,59 @@
-# JohnCMS 3.2.2（PHP 8 中文版）
+# [JohnCMS](http://johncms.com)
 
-[JohnCMS](https://github.com/johncms/johncms) 3.2.2（2010 年发布）的非官方修改版，原版是一套面向手机浏览器的 WAP 建站系统。本仓库在原版基础上做了以下改动：
+JohnCMS 是一套面向手机浏览器设计的网站内容管理系统。  
+遵循 XHTML Mobile Profile 规范，生成的页面体积小巧。
 
-- 适配 PHP 8：数据库访问改用 PDO 预处理语句，字符集改为 `utf8mb4`
-- 界面、演示数据全部翻译为中文
-- 修复原版遗留的安全问题与 bug，例如改用 `password_hash` 存储密码、为操作链接加 CSRF 令牌
-
-包含论坛、留言板、聊天室、文库、相册、下载区、站内私信等模块。
+## 主要功能
+- 较高的安全性
+- 基于 MySQL，运行速度快
+- 完善的管理员与版主权限分级体系
+- 论坛：支持置顶/关闭主题、导出主题为 `.txt` 文件、主题附件上传等
+- 留言板
+- 管理员俱乐部
+- 聊天室：支持问答房间与私密房间
+- 文库：支持无限级分类，访客可投稿并经版主审核发布，支持自动打包 Java 电子书
+- 相册：支持用户创建个人相册
+- 下载区：支持无限级分类、下载计数、评分与评论
+- 站内私信：支持发送附件
+- 便捷的表情系统
+- 主题风格切换
+- 以及更多功能……
 
 ## 系统要求
 - PHP 8.0 及以上，需启用扩展：`pdo_mysql`、`gd`、`zlib`、`zip`、`iconv`、`mbstring`
-- MySQL 8（需支持 `utf8mb4`）
-- Apache 2.4 及以上，并允许使用 `.htaccess`
+- 支持 `utf8mb4` 的 MySQL
+- Apache 2.4 及以上（支持 `.htaccess`）
 
-## 安装
-1. 上传全部文件，并让 Web 服务器用户对以下目录有写权限：
-   `cache/` `incfiles/` `files/avatar/` `files/photo/` `pratt/`
-   `forum/files/` `forum/temtemp/` `gallery/foto/` `gallery/temp/`
-   `library/files/` `library/temp/` `library/java/textfile.txt` `library/java/META-INF/MANIFEST.MF`
-   `download/files/` `download/screen/` `download/upl/` `download/arctemp/` `download/graftemp/` `download/mp3temp/`
-2. 在浏览器访问 `http://你的域名/install`，按向导完成安装。
-3. 安装完成后删除 `install/` 目录，并把 `incfiles/` 改回只读。
-
-## 部署注意
-- 上传目录只靠 `.htaccess` 里的 `php_flag engine 0` 禁止执行 PHP，而这一项只在 Apache + mod_php 下生效。使用 PHP-FPM 或 nginx 时，请在服务器配置中禁止上述可写目录执行 PHP。
-- 访客 IP 只取 `REMOTE_ADDR`。部署在反向代理或 CDN 之后时，请用 nginx `real_ip` 或 Apache `mod_remoteip` 还原真实 IP，否则所有访客会共用同一个 IP，全站一起触发防刷限制。
-
-## 许可
-见 [LICENSE.txt](LICENSE.txt)（原版许可）。
+## 安装步骤
+1. 解压程序压缩包
+2. 将解压后的全部文件上传至主机
+3. 将以下目录权限设为 `777`：  
+   `/files/avatar/`  
+   `/files/photo/`  
+   `/cache/`  
+   `/incfiles/`  
+   `/gallery/foto/`  
+   `/gallery/temp/`  
+   `/library/files/`  
+   `/library/temp/`  
+   `/pratt/`  
+   `/forum/files/`  
+   `/forum/temtemp/`  
+   `/download/arctemp/`  
+   `/download/files/`  
+   `/download/graftemp/`  
+   `/download/screen/`  
+   `/download/mp3temp/`  
+   `/download/upl/`  
+4. 将以下文件权限设为 `666`：  
+   `/library/java/textfile.txt`  
+   `/library/java/META-INF/MANIFEST.MF`
+5. 在浏览器访问 `http://你的域名/install` 启动安装向导
+6. 系统会先进行环境检测。  
+   如果有标红项，可能无法正常运行，通常是因为主机的 PHP 配置不当或限制过严（例如部分主机不支持 `.htaccess`）。  
+   检查通过后，点击“继续”
+7. 填写 MySQL 数据库连接参数  
+   注意：数据库服务器地址在部分主机上为 `localhost`，在另一些主机上则需填写完整地址（例如 `mysql.myhost.com`）。  
+   填写完成后点击“继续”
+8. 填写系统管理员信息，然后点击“继续”
+9. 若信息填写无误，程序将自动初始化 MySQL 数据库，完成后即安装成功。
