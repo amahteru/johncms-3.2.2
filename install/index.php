@@ -2,7 +2,8 @@
 
 define('_IN_JOHNCMS', 1);
 session_start();
-if (file_exists('../incfiles/db.php') && empty($_SESSION['install']))
+$act = $_GET['act'] ?? '';
+if (file_exists('../incfiles/db.php') && empty($_SESSION['install']) && !($act === 'demo' && !empty($_SESSION['install_demo'])))
     die('系统已安装。如需重新安装，请先删除 incfiles/db.php 文件');
 
 echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">' . "\n";
@@ -20,7 +21,7 @@ li { padding-bottom: 6px; }
 </head><body>";
 echo '<h2 class="green">JohnCMS v.3.2.2</h2>系统安装<hr />';
 
-switch ($_GET['act'] ?? '') {
+switch ($act) {
     case 'set' :
         echo '<h2>系统安装</h2><ul>';
         require_once ("../incfiles/db.php");
@@ -40,13 +41,13 @@ switch ($_GET['act'] ?? '') {
         if (empty ($error)) {
             echo '<span class="green">OK</span> - 数据表已创建<br />';
 
-            $log = trim($_POST['wnickadmina']);
+            $log = trim($_POST['wnickadmina'] ?? '');
             $latlog = rus_lat(mb_strtolower($log));
-            $par = trim($_POST['wpassadmina']);
+            $par = trim($_POST['wpassadmina'] ?? '');
             $par1 = password_hash($par, PASSWORD_DEFAULT);
-            $meil = trim($_POST['wemailadmina']);
-            $hom = trim($_POST['whome']);
-            $brow = $_SERVER["HTTP_USER_AGENT"];
+            $meil = trim($_POST['wemailadmina'] ?? '');
+            $hom = trim($_POST['whome'] ?? '');
+            $brow = $_SERVER["HTTP_USER_AGENT"] ?? '';
             $ip = ip2long($_SERVER["REMOTE_ADDR"] ?? '') ?: 0;
 
             db_query("insert into `users` set
@@ -66,7 +67,7 @@ switch ($_GET['act'] ?? '') {
             echo '<span class="green">OK</span> - 管理员已配置<br />';
 
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='emailadmina'", array ($meil));
-            db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='copyright'", array (trim($_POST['wcopyright'])));
+            db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='copyright'", array (trim($_POST['wcopyright'] ?? '')));
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='homeurl'", array ($hom));
             echo '<span class="green">OK</span> - 系统设置已导入<br />';
 
@@ -79,6 +80,8 @@ switch ($_GET['act'] ?? '') {
 				`otvet`=?
 				", array (trim($tx[0]), trim($tx[1])));
             }
+            unset($_SESSION['install']);
+            $_SESSION['install_demo'] = 1;
             echo '<span class="green">OK</span> - 问答题库已导入（共 ' . $i . ' 道题）</ul>';
             echo '<br /><h2 class="green">安装完成</h2>';
             echo '<ul>如有需要，您还可以安装 <a href="index.php?act=demo">演示数据</a><br />这对刚开始建站的用户很有帮助。<br />将在数据库中写入部分初始内容与演示板块。</ul>';
@@ -114,18 +117,29 @@ switch ($_GET['act'] ?? '') {
             echo $error;
             echo '<br /><span class="red">错误！</span><br />安装演示数据时发生错误。<br />';
         }
+        unset($_SESSION['install'], $_SESSION['install_demo']);
         echo "恭喜！安装已全部完成。<br />请勿忘记：<br />1) 将 incfiles 目录权限改为 755<br />2) 将 incfiles/db.php 文件权限改为 644<br />3) 删除网站中的 install 目录。<br />";
         echo "<p style='step'><a class='button' href='../login.php'>进入网站</a></p>";
         break;
 
     case "admin" :
-        $dhost = trim($_POST['host']);
-        $duser = trim($_POST['user']);
-        $dpass = trim($_POST['pass']);
-        $dname = trim($_POST['name']);
-        $text = "<?php\r\n\r\n" . "defined('_IN_JOHNCMS') or die ('Error: restricted access');\r\n\r\n" . "$" . "db_host=\"$dhost\";\r\n" . "$" . "db_user=\"$duser\";\r\n" . "$" . "db_pass=\"$dpass\";\r\n" . "$" . "db_name=\"$dname\";\r\n"
-        . "\r\n?>";
+        $dhost = trim($_POST['host'] ?? '');
+        $duser = trim($_POST['user'] ?? '');
+        $dpass = trim($_POST['pass'] ?? '');
+        $dname = trim($_POST['name'] ?? '');
+        $text = "<?php\r\n\r\n"
+            . "defined('_IN_JOHNCMS') or die ('Error: restricted access');\r\n\r\n"
+            . '$db_host = ' . var_export($dhost, true) . ";\r\n"
+            . '$db_user = ' . var_export($duser, true) . ";\r\n"
+            . '$db_pass = ' . var_export($dpass, true) . ";\r\n"
+            . '$db_name = ' . var_export($dname, true) . ";\r\n"
+            . "\r\n?>";
         $fp = @ fopen("../incfiles/db.php", "w");
+        if ($fp === false) {
+            echo '<p><span class="red">错误！</span>无法写入 <b>incfiles/db.php</b>，请检查 <b>incfiles</b> 目录权限。</p>';
+            echo '<p><a class="button" href="index.php?act=db">返回重试</a></p>';
+            break;
+        }
         fputs($fp, $text);
         fclose($fp);
         $_SESSION['install'] = 1;

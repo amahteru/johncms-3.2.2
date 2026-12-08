@@ -43,12 +43,13 @@ if ($user_id) {
                     $adres = $us['id'];
                     $do_file = false;
                     $do_file_mini = false;
-                    if ($_FILES['fail']['size'] > 0) {
+                    $fname = '';
+                    if (isset($_FILES['fail']['size']) && $_FILES['fail']['size'] > 0) {
                         $do_file = true;
-                        $fname = strtolower($_FILES['fail']['name']);
+                        $fname = strtolower($_FILES['fail']['name'] ?? '');
                         $fsize = $_FILES['fail']['size'];
                     }
-                    elseif (strlen($_POST['fail1']) > 0) {
+                    elseif (isset($_POST['fail1']) && strlen($_POST['fail1']) > 0) {
                         $do_file_mini = true;
                         $array = explode('file=', $_POST['fail1']);
                         $fname = strtolower($array [0]);
@@ -131,7 +132,7 @@ if ($user_id) {
                     db_query("insert into `privat` values(0,?,?,?,?,'in','no',?,'0','','','',?)", array ($foruser, $msg, $realtime, $login, $tem, $fname));
                     db_query("insert into `privat` values(0,?,?,?,?,'out','no',?,'0','','','',?)", array ($foruser, $msg, $realtime, $login, $tem, $fname));
                     if (!empty ($idm)) {
-                        db_query("update `privat` set otvet='1' where id=?", array ($idm));
+                        db_query("update `privat` set otvet='1' where id=? and user=?", array ($idm, $login));
                     }
                     db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
                     echo "<p>私信已发送！</p>";
@@ -150,9 +151,15 @@ if ($user_id) {
             break;
 
         case 'load' :
-            $id = intval($_GET['id']);
-            $fil = db_query("select * from `privat` where id=?", array ($id));
+            $id = intval($_GET['id'] ?? 0);
+            $fil = db_query("select * from `privat` where id=? and (user=? or author=?)", array ($id, $login, $login));
             $mas = $fil->fetch();
+            if (!$mas) {
+                require_once ("../incfiles/head.php");
+                echo "错误！<br/>&#187;<a href='pradd.php?act=in'>返回私信</a><br/>";
+                require_once ("../incfiles/end.php");
+                exit;
+            }
             $att = $mas['attach'];
             if (!empty ($att)) {
                 $tfl = strtolower(format(trim($att)));
@@ -165,8 +172,13 @@ if ($user_id) {
                 }
                 if (file_exists("../pratt/$att")) {
                     header("location: ../pratt/$att");
+                    exit;
                 }
             }
+            require_once ("../incfiles/head.php");
+            echo "错误！<br/>&#187;<a href='pradd.php?act=in'>返回私信</a><br/>";
+            require_once ("../incfiles/end.php");
+            exit;
             break;
 
         case 'write' :
@@ -198,8 +210,13 @@ if ($user_id) {
             }
             if (!empty ($_GET['id'])) {
                 $id = intval($_GET['id']);
-                $messages2 = db_query("select * from `privat` where id=?", array ($id));
+                $messages2 = db_query("select * from `privat` where id=? and (user=? or author=?)", array ($id, $login, $login));
                 $tm = $messages2->fetch();
+                if (!$tm) {
+                    echo "错误！<br/><a href='pradd.php?act=in'>返回私信</a><br/>";
+                    require_once ("../incfiles/end.php");
+                    exit;
+                }
                 $thm = $tm['temka'];
                 if (stristr($thm, "Re:")) {
                     $thm = str_replace("Re:", "", $thm);
@@ -208,7 +225,7 @@ if ($user_id) {
                 elseif (stristr($thm, "Re[")) {
                     $t1 = str_replace("Re[", "", $thm);
                     $t1 = strtok($t1, "]");
-                    $t1 = $t1 + 1;
+                    $t1 = intval($t1) + 1;
                     $o = explode(" ", $thm);
                     $thm = str_replace("$o[0]", "", $thm);
                     $tema = "Re[$t1]:$thm";

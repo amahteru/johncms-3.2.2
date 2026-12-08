@@ -26,8 +26,8 @@ CREATE TABLE `cms_ads` (
 DROP TABLE IF EXISTS `cms_ban_ip`;
 CREATE TABLE `cms_ban_ip` (
   `id` int(11) NOT NULL auto_increment,
-  `ip1` int(11) NOT NULL,
-  `ip2` int(11) NOT NULL,
+  `ip1` bigint(20) NOT NULL,
+  `ip2` bigint(20) NOT NULL,
   `ban_type` tinyint(4) NOT NULL default '0',
   `link` varchar(100) NOT NULL,
   `who` varchar(25) NOT NULL,
@@ -104,7 +104,7 @@ CREATE TABLE `chat` (
 DROP TABLE IF EXISTS `cms_guests`;
 CREATE TABLE `cms_guests` (
   `session_id` char(32) NOT NULL,
-  `ip` int(11) NOT NULL,
+  `ip` bigint(20) NOT NULL,
   `browser` tinytext NOT NULL,
   `lastdate` int(11) NOT NULL,
   `sestime` int(11) NOT NULL,
@@ -260,7 +260,7 @@ CREATE TABLE `guest` (
   `user_id` int(11) NOT NULL,
   `name` varchar(25) NOT NULL,
   `text` text NOT NULL,
-  `ip` int(11) NOT NULL,
+  `ip` bigint(20) NOT NULL,
   `browser` tinytext NOT NULL,
   `admin` varchar(25) NOT NULL,
   `otvet` text NOT NULL,
@@ -287,7 +287,7 @@ CREATE TABLE `lib` (
   `announce` text NOT NULL,
   `avtor` varchar(25) NOT NULL,
   `text` mediumtext NOT NULL,
-  `ip` int(11) NOT NULL,
+  `ip` bigint(20) NOT NULL,
   `soft` text NOT NULL,
   `moder` tinyint(1) NOT NULL default '0',
   `count` int(11) NOT NULL default '0',
