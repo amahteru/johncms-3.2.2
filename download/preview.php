@@ -4,9 +4,7 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
 if (isset ($_POST['submit'])) {
-    if (!empty ($_POST['razmer'])) {
-        $razmer = intval($_POST['razmer']);
-    }
+    $razmer = max(32, min(320, intval($_POST['razmer'] ?? 50)));
     $_SESSION['razm'] = $razmer;
     echo "当前会话期间，<br/>图片预览的最大尺寸已设为 <br/>$razmer*$razmer px<br/>";
 }

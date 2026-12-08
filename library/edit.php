@@ -39,6 +39,10 @@ if ($rights == 5 || $rights >= 6) {
 				`avtor` = ?,
 				`count` = ?
 				WHERE `id` = ?", array (mb_substr(trim($_POST['name']), 0, 100), $anons, $text, $autor, $count, $id));
+                if (is_file('files/' . $id . '.jar'))
+                    unlink('files/' . $id . '.jar');
+                if (is_file('files/' . $id . '.jad'))
+                    unlink('files/' . $id . '.jad');
                 header('location: index.php?id=' . $id);
                 break;
 

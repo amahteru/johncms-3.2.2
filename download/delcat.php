@@ -1,6 +1,7 @@
 <?php
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
+require_once ("../incfiles/head.php");
 
 if (($rights == 4 || $rights >= 6) && !empty ($_GET['cat']) && csrf_check()) {
     $cat = abs(intval($_GET['cat']));
@@ -22,5 +23,6 @@ if (($rights == 4 || $rights >= 6) && !empty ($_GET['cat']) && csrf_check()) {
         echo "目录已删除<br/>";
     }
 }
+echo "&#187;<a href='?'>返回分类</a><br/>";
 
 ?>

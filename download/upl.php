@@ -18,12 +18,13 @@ if ($rights == 4 || $rights >= 6) {
     $fname = $_FILES['fail']['name'] ?? '';
     $fsize = $_FILES['fail']['size'] ?? 0;
     $scrname = $_FILES['screens']['name'] ?? '';
-    $scsize = empty($_FILES['screens']['tmp_name']) ? false : GetImageSize($_FILES['screens']['tmp_name']);
-    $scwidth = $scsize[0] ?? null;
-    $scheight = $scsize[1] ?? null;
+    $scsize = empty($_FILES['screens']['tmp_name']) ? false : @GetImageSize($_FILES['screens']['tmp_name']);
+    $scwidth = $scsize[0] ?? 0;
+    $scheight = $scsize[1] ?? 0;
     $ftip = format($fname);
     $ffot = strtolower($scrname);
     $dopras = array("gif", "jpg", "png");
+    $img_types = array('gif' => IMAGETYPE_GIF, 'jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG, 'png' => IMAGETYPE_PNG);
     if ($fname != "") {
         if (empty ($_POST['newname'])) {
             $newname = str_replace(".$ftip", "", $fname);
@@ -33,7 +34,7 @@ if ($rights == 4 || $rights >= 6) {
         }
         if ($scrname != "") {
             $formfot = format($ffot);
-            if (!in_array($formfot, $dopras)) {
+            if (!in_array($formfot, $dopras) || !$scsize || $scsize[2] !== $img_types[$formfot]) {
                 echo "上传截图时出错。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
@@ -73,6 +74,14 @@ if ($rights == 4 || $rights >= 6) {
             echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
+        }
+        if (isset($img_types[$ftip])) {
+            $finfo = empty($_FILES['fail']['tmp_name']) ? false : @getimagesize($_FILES['fail']['tmp_name']);
+            if (!$finfo || $finfo[2] !== $img_types[$ftip]) {
+                echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+                require_once ('../incfiles/end.php');
+                exit;
+            }
         }
         if (!empty($_FILES['screens']['tmp_name']) && (move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$newname.$ftip.$formfot")) == true) {
             $ch1 = "$newname.$ftip.$formfot";
@@ -130,7 +139,7 @@ if ($rights == 4 || $rights >= 6) {
             if (strlen($uploadedfile1) > 0) {
                 $array1 = explode('file=', $uploadedfile1);
                 $tmp_name1 = $array1[0];
-                $filebas64 = $array1[1];
+                $filebas64 = $array1[1] ?? '';
             }
             if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name1)) {
                 echo
@@ -160,7 +169,13 @@ if ($rights == 4 || $rights >= 6) {
                     fclose($fid1);
                 }
                 if (file_exists($FileName1) && filesize($FileName1) == strlen($filedata1)) {
-                    $sizsf = GetImageSize("$FileName1");
+                    $sizsf = @GetImageSize("$FileName1");
+                    if (!$sizsf || $sizsf[2] !== $img_types[$formfot]) {
+                        echo "上传截图时出错。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+                        unlink("$FileName1");
+                        require_once ('../incfiles/end.php');
+                        exit;
+                    }
                     $widthf = $sizsf[0];
                     $heightf = $sizsf[1];
                     if ($widthf > 320 || $heightf > 320) {
@@ -182,6 +197,14 @@ if ($rights == 4 || $rights >= 6) {
         if (strlen($filebase64) > 0) {
             $FileName = "$uploaddir/$newname.$ftip";
             $filedata = base64_decode($filebase64);
+            if (isset($img_types[$ftip])) {
+                $finfo = @getimagesizefromstring($filedata);
+                if (!$finfo || $finfo[2] !== $img_types[$ftip]) {
+                    echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+                    require_once ('../incfiles/end.php');
+                    exit;
+                }
+            }
             $fid = @ fopen($FileName, "wb");
             if ($fid) {
                 if (flock($fid, LOCK_EX)) {

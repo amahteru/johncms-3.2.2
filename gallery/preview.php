@@ -3,9 +3,7 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 if (isset ($_POST['submit'])) {
-    if (!empty ($_POST['razmer'])) {
-        $razmer = intval($_POST['razmer']);
-    }
+    $razmer = max(32, min(320, intval($_POST['razmer'] ?? 50)));
     $_SESSION['frazm'] = $razmer;
     echo "本次会话期间，<br/>图片预览的最大尺寸已设为 <br/>$razmer*$razmer 像素<br/>";
 }

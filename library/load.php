@@ -35,7 +35,7 @@ if ($rights == 5 || $rights >= 6) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
+                if ((preg_match("/\.php/i", $fname)) or (preg_match("/\.pl/i", $fname)) or ($fname == ".htaccess")) {
                     echo "禁止上传此类型的文件。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
@@ -104,7 +104,7 @@ if ($rights == 5 || $rights >= 6) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $tmp_name)) or ($fname == ".htaccess")) {
+                if ((preg_match("/\.php/i", $tmp_name)) or (preg_match("/\.pl/i", $tmp_name)) or ($tmp_name == ".htaccess")) {
                     echo "禁止上传此类型的文件。<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;

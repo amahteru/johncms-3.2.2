@@ -3,7 +3,7 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
-if ($_GET['id'] == "") {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_check() || empty($_GET['id'])) {
     echo "错误<br/><a href='index.php?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
@@ -22,6 +22,11 @@ if (($_SESSION['rat'] ?? null) == $id) {
     exit;
 }
 $rat = intval($_POST['rat'] ?? 0);
+if ($rat < 1 || $rat > 10) {
+    echo "错误<br/><a href='index.php?act=view&amp;file=" . $id . "'>返回文件</a><br/>";
+    require_once ('../incfiles/end.php');
+    exit;
+}
 if (!empty ($ms['soft'])) {
     $rt = explode(",", $ms['soft']);
     $rt1 = $rt[0] + $rat;

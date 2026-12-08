@@ -8,8 +8,9 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
         require_once ('../incfiles/end.php');
         exit;
     }
-    $req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? AND (`moder` = '1' OR ?) LIMIT 1", array ($id, ($rights == 5 || $rights >= 6) ? 1 : 0));
-    if ($req->rowCount() != 1) {
+    $req = db_query("SELECT `moder`, `avtor` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
+    $article = $req->fetch();
+    if (!$article || (!$article['moder'] && $rights != 5 && $rights < 6 && $article['avtor'] !== $login)) {
         echo '<p>未选择文章<br/><a href="index.php">返回分类</a></p>';
         require_once ('../incfiles/end.php');
         exit;

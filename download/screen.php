@@ -19,15 +19,16 @@ if ($rights == 4 || $rights >= 6) {
         exit;
     }
     if (isset ($_POST['submit'])) {
-        $scrname = $_FILES['screens']['name'];
-        $scsize = empty($_FILES['screens']['tmp_name']) ? false : GetImageSize($_FILES['screens']['tmp_name']);
-        $scwidth = $scsize[0];
-        $scheight = $scsize[1];
+        $scrname = $_FILES['screens']['name'] ?? '';
+        $scsize = empty($_FILES['screens']['tmp_name']) ? false : @GetImageSize($_FILES['screens']['tmp_name']);
+        $scwidth = $scsize[0] ?? 0;
+        $scheight = $scsize[1] ?? 0;
         $ffot = strtolower($scrname);
         $dopras = array("gif", "jpg", "png");
+        $img_types = array('gif' => IMAGETYPE_GIF, 'jpg' => IMAGETYPE_JPEG, 'png' => IMAGETYPE_PNG);
         if ($scrname != "") {
             $formfot = format($ffot);
-            if (!in_array($formfot, $dopras)) {
+            if (!in_array($formfot, $dopras) || !$scsize || $scsize[2] !== $img_types[$formfot]) {
                 echo "上传截图时出错。<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
@@ -43,7 +44,8 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             $filnam = "$adrfile[name]";
-            unlink("$screenroot/$adrfile[screen]");
+            if ($adrfile['screen'] !== '' && is_file("$screenroot/$adrfile[screen]"))
+                unlink("$screenroot/$adrfile[screen]");
             if ((move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$filnam.$formfot")) == true) {
                 $ch1 = "$filnam.$formfot";
                 @ chmod("$screenroot/$ch1", 0777);
@@ -57,7 +59,7 @@ if ($rights == 4 || $rights >= 6) {
             if (strlen($uploadedfile) > 0) {
                 $array = explode('file=', $uploadedfile);
                 $tmp_name = $array [0];
-                $filebase64 = $array [1];
+                $filebase64 = $array [1] ?? '';
             }
             if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
                 echo
@@ -76,7 +78,8 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             if (strlen($filebase64) > 0) {
-                unlink("$screenroot/$adrfile[screen]");
+                if ($adrfile['screen'] !== '' && is_file("$screenroot/$adrfile[screen]"))
+                    unlink("$screenroot/$adrfile[screen]");
                 $filnam = "$adrfile[name]";
                 $FileName = "$uploaddir/$filnam.$formfot";
                 $filedata = base64_decode($filebase64);
@@ -89,7 +92,13 @@ if ($rights == 4 || $rights >= 6) {
                     fclose($fid);
                 }
                 if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                    $sizsf = GetImageSize("$FileName");
+                    $sizsf = @GetImageSize("$FileName");
+                    if (!$sizsf || $sizsf[2] !== $img_types[$formfot]) {
+                        echo "上传截图时出错。<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
+                        unlink("$FileName");
+                        require_once ('../incfiles/end.php');
+                        exit;
+                    }
                     $widthf = $sizsf[0];
                     $heightf = $sizsf[1];
                     if ($widthf > 320 || $heightf > 320) {

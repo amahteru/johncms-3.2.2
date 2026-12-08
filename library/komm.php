@@ -12,13 +12,13 @@ if (!$set['mod_lib_comm'] && $rights < 7) {
     require_once ('../incfiles/end.php');
     exit;
 }
-$req = db_query("SELECT `name` FROM `lib` WHERE `type` = 'bk' AND `id` = ? AND (`moder` = '1' OR ?) LIMIT 1", array ($id, ($rights == 5 || $rights >= 6) ? 1 : 0));
-if ($req->rowCount() != 1) {
+$req = db_query("SELECT `name`, `moder`, `avtor` FROM `lib` WHERE `type` = 'bk' AND `id` = ? LIMIT 1", array ($id));
+$article = $req->fetch();
+if (!$article || (!$article['moder'] && $rights != 5 && $rights < 6 && (!$user_id || $article['avtor'] !== $login))) {
     echo '<p>未选择文章<br/><a href="index.php">返回分类</a></p>';
     require_once ('../incfiles/end.php');
     exit;
 }
-$article = $req->fetch();
 $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'komm' AND `refid` = ?", array ($id));
 $countm = $req->fetchColumn();
 echo '<div class="phdr">文章评论：<br /><b>' . htmlentities($article['name'], ENT_QUOTES, 'UTF-8') . '</b></div>';

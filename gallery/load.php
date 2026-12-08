@@ -39,7 +39,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
     if ($fname != "") {
         $ffail = strtolower($fname);
         $formfail = format($ffail);
-        if ((preg_match("/php/i", $ffail)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
+        if ((preg_match("/\.php/i", $ffail)) or (preg_match("/\.pl/i", $fname)) or ($fname == ".htaccess")) {
             echo "禁止上传此类型的文件。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -66,9 +66,6 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             require_once ('../incfiles/end.php');
             exit;
         }
-        if ($rz1['user'] == 1 && $ms['text'] == $login) {
-            $fname = ($_SESSION['pid'] ?? '') . ".$fname";
-        }
         if (file_exists("foto/$fname")) {
             $fname = "$realtime.$fname";
         }
@@ -92,7 +89,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         }
         $ffail = strtolower($tmp_name);
         $fftip = format($ffail);
-        if ((preg_match("/php/i", $ffail)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess")) {
+        if ((preg_match("/\.php/i", $ffail)) or (preg_match("/\.pl/i", $tmp_name)) or ($tmp_name == ".htaccess")) {
             echo "禁止上传此类型的文件。<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -120,10 +117,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
                 require_once ('../incfiles/end.php');
                 exit;
             }
-            if ($rz1['user'] == 1 && $ms['text'] == $login) {
-                $tmp_name = ($_SESSION['pid'] ?? '') . ".$tmp_name";                ####7.02.08
-            }
-            if (file_exists("foto/$fname")) {
+            if (file_exists("foto/$tmp_name")) {
                 $tmp_name = "$realtime.$tmp_name";
             }
 

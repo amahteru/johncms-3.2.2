@@ -44,79 +44,68 @@ echo "文件：$adrfile[name]<br/>大小：$siz KB<br/>上传日期：$filtime<b
 $graf = array("gif", "jpg", "png");
 $prg = strtolower(format($adrfile['name']));
 if (in_array($prg, $graf)) {
-    $sizsf = GetImageSize("$adrfile[adres]/$adrfile[name]");
-    $widthf = $sizsf[0];
-    $heightf = $sizsf[1];
-    echo "尺寸：$widthf*$heightf px<br/>";
     $namefile = $adrfile['name'];
     $infile = "$adrfile[adres]/$namefile";
-
-    if (!empty ($_SESSION['razm'])) {
-        $razm = $_SESSION['razm'];
-    }
-    else {
-        $razm = 50;
-    }
-    $sizs = GetImageSize($infile);
-    $width = $sizs[0];
-    $height = $sizs[1];
-    $quality = 100;
-    $x_ratio = $razm / $width;
-    $y_ratio = $razm / $height;
-    if (($width <= $razm) && ($height <= $razm)) {
-        $tn_width = $width;
-        $tn_height = $height;
-    }
-    else
-        if (($x_ratio * $height) < $razm) {
-            $tn_height = ceil($x_ratio * $height);
-            $tn_width = $razm;
+    $sizs = @GetImageSize($infile);
+    if ($sizs && $sizs[0] > 0 && $sizs[1] > 0) {
+        $width = $sizs[0];
+        $height = $sizs[1];
+        echo "尺寸：$width*$height px<br/>";
+        $razm = !empty ($_SESSION['razm']) ? $_SESSION['razm'] : 50;
+        $quality = 100;
+        $x_ratio = $razm / $width;
+        $y_ratio = $razm / $height;
+        if (($width <= $razm) && ($height <= $razm)) {
+            $tn_width = $width;
+            $tn_height = $height;
         }
-        else {
-            $tn_width = ceil($y_ratio * $width);
-            $tn_height = $razm;
+        else
+            if (($x_ratio * $height) < $razm) {
+                $tn_height = ceil($x_ratio * $height);
+                $tn_width = $razm;
+            }
+            else {
+                $tn_width = ceil($y_ratio * $width);
+                $tn_height = $razm;
+        }
+        $im = false;
+        switch ($prg) {
+            case "gif" :
+                $im = @ImageCreateFromGIF($infile);
+                break;
+            case "jpg" :
+            case "jpeg" :
+                $im = @ImageCreateFromJPEG($infile);
+                break;
+            case "png" :
+                $im = @ImageCreateFromPNG($infile);
+                break;
+        }
+        if ($im) {
+            $im1 = ImageCreateTrueColor($tn_width, $tn_height);
+            imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
+            $path = "$filesroot/graftemp";
+            switch ($prg) {
+                case "gif" :
+                    $imagnam = "$path/$namefile.temp.gif";
+                    ImageGif($im1, $imagnam);
+                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                    break;
+                case "jpg" :
+                case "jpeg" :
+                    $imagnam = "$path/$namefile.temp.jpg";
+                    imageJpeg($im1, $imagnam, $quality);
+                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                    break;
+                case "png" :
+                    $imagnam = "$path/$namefile.temp.png";
+                    imagePng($im1, $imagnam);
+                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                    break;
+            }
+            @ chmod("$imagnam", 0644);
+        }
     }
-    switch ($prg) {
-        case "gif" :
-            $im = ImageCreateFromGIF($infile);
-            break;
-        case "jpg" :
-            $im = ImageCreateFromJPEG($infile);
-            break;
-        case "jpeg" :
-            $im = ImageCreateFromJPEG($infile);
-            break;
-        case "png" :
-            $im = ImageCreateFromPNG($infile);
-            break;
-    }
-    $im1 = ImageCreateTrueColor($tn_width, $tn_height);
-    imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
-    $path = "$filesroot/graftemp";
-    switch ($prg) {
-        case "gif" :
-            $imagnam = "$path/$namefile.temp.gif";
-            ImageGif($im1, $imagnam);
-            echo "<img src='" . $imagnam . "' alt=''/><br/>";
-            break;
-        case "jpg" :
-            $imagnam = "$path/$namefile.temp.jpg";
-            imageJpeg($im1, $imagnam, $quality);
-            echo "<img src='" . $imagnam . "' alt=''/><br/>";
-            break;
-        case "jpeg" :
-            $imagnam = "$path/$namefile.temp.jpg";
-            imageJpeg($im1, $imagnam, $quality);
-            echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-            break;
-        case "png" :
-            $imagnam = "$path/$namefile.temp.png";
-            imagePng($im1, $imagnam);
-            echo "<img src='" . $imagnam . "' alt=''/><br/>";
-            break;
-    }
-    @ chmod("$imagnam", 0644);
 }
 if ($prg == "mp3") {
     $id3 = new MP3_Id();
@@ -158,7 +147,7 @@ if (!empty ($adrfile['soft'])) {
     echo "平均评分：$rat<br/>评价人数：$rating[1] 人<br/>";
 }
 
-echo "评分：<br/><form action='index.php?act=rat&amp;id=" . $file . "' method='post'><select name='rat'>";
+echo "评分：<br/><form action='index.php?act=rat&amp;id=" . $file . "' method='post'><input type='hidden' name='token' value='" . csrf_token() . "'/><select name='rat'>";
 for ($i = 10; $i >= 1;--$i) {
     echo "<option>$i</option>";
 }
@@ -170,92 +159,84 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
     else {
         echo "截图<br/>";
         $infile = "$screenroot/$adrfile[screen]";
-
-        if (!empty ($_SESSION['razm'])) {
-            $razm = $_SESSION['razm'];
-        }
-        else {
-            $razm = 50;
-        }
-        $sizs = GetImageSize($infile);
-        $width = $sizs[0];
-        $height = $sizs[1];
-        $quality = 100;
-        $angle = 0;
-        $fontsiz = 20;
-        $tekst = $copyright;
-        $x_ratio = $razm / $width;
-        $y_ratio = $razm / $height;
-        if (($width <= $razm) && ($height <= $razm)) {
-            $tn_width = $width;
-            $tn_height = $height;
-        }
-        else
-            if (($x_ratio * $height) < $razm) {
-                $tn_height = ceil($x_ratio * $height);
-                $tn_width = $razm;
+        $sizs = is_file($infile) ? @GetImageSize($infile) : false;
+        if ($sizs && $sizs[0] > 0 && $sizs[1] > 0) {
+            $razm = !empty ($_SESSION['razm']) ? $_SESSION['razm'] : 50;
+            $width = $sizs[0];
+            $height = $sizs[1];
+            $quality = 100;
+            $angle = 0;
+            $fontsiz = 20;
+            $tekst = $copyright;
+            $x_ratio = $razm / $width;
+            $y_ratio = $razm / $height;
+            if (($width <= $razm) && ($height <= $razm)) {
+                $tn_width = $width;
+                $tn_height = $height;
             }
-            else {
-                $tn_width = ceil($y_ratio * $width);
-                $tn_height = $razm;
-        }
-        $format = format($infile);
-        switch ($format) {
-            case "gif" :
-                $im = ImageCreateFromGIF($infile);
-                break;
-            case "jpg" :
-                $im = ImageCreateFromJPEG($infile);
-                break;
-            case "jpeg" :
-                $im = ImageCreateFromJPEG($infile);
-                break;
-            case "png" :
-                $im = ImageCreateFromPNG($infile);
-                break;
-        }
-        $color = imagecolorallocate($im, 55, 255, 255);
-        $arr = array();
-        $fontdir = opendir("$filesroot/fonts");
-        while ($ttf = readdir($fontdir)) {
-            if ($ttf != "." && $ttf != ".." && $ttf != "index.php") {
-                $arr[] = $ttf;
+            else
+                if (($x_ratio * $height) < $razm) {
+                    $tn_height = ceil($x_ratio * $height);
+                    $tn_width = $razm;
+                }
+                else {
+                    $tn_width = ceil($y_ratio * $width);
+                    $tn_height = $razm;
             }
-        }
+            $format = format($infile);
+            $im = false;
+            switch ($format) {
+                case "gif" :
+                    $im = @ImageCreateFromGIF($infile);
+                    break;
+                case "jpg" :
+                case "jpeg" :
+                    $im = @ImageCreateFromJPEG($infile);
+                    break;
+                case "png" :
+                    $im = @ImageCreateFromPNG($infile);
+                    break;
+            }
+            if ($im) {
+                $color = imagecolorallocate($im, 55, 255, 255);
+                $arr = array();
+                $fontdir = opendir("$filesroot/fonts");
+                while ($ttf = readdir($fontdir)) {
+                    if ($ttf != "." && $ttf != ".." && $ttf != "index.php") {
+                        $arr[] = $ttf;
+                    }
+                }
 
-        $it = count($arr);
-        $ii = rand(0, $it - 1);
-        $fontus = "$filesroot/fonts/$arr[$ii]";
-        $font_size = ceil(($width + $height) / 15);
-        imagettftext($im, $font_size, $angle, '10', $height - 10, $color, $fontus, $tekst);
+                $it = count($arr);
+                $ii = rand(0, $it - 1);
+                $fontus = "$filesroot/fonts/$arr[$ii]";
+                $font_size = ceil(($width + $height) / 15);
+                imagettftext($im, $font_size, $angle, '10', $height - 10, $color, $fontus, $tekst);
 
-        $im1 = imagecreatetruecolor($tn_width, $tn_height);
-        $namefile = "$adrfile[name]";
+                $im1 = imagecreatetruecolor($tn_width, $tn_height);
+                $namefile = "$adrfile[name]";
 
-        imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
-        $path = "$filesroot/graftemp";
-        switch ($format) {
-            case "gif" :
-                $imagnam = "$path/$namefile.temp.gif";
-                ImageGif($im1, $imagnam);
-                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                break;
-            case "jpg" :
-                $imagnam = "$path/$namefile.temp.jpg";
-                imageJpeg($im1, $imagnam, $quality);
-                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                break;
-            case "jpeg" :
-                $imagnam = "$path/$namefile.temp.jpg";
-                imageJpeg($im1, $imagnam, $quality);
-                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-                break;
-            case "png" :
-                $imagnam = "$path/$namefile.temp.png";
-                imagePng($im1, $imagnam);
-                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                break;
+                imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
+                $path = "$filesroot/graftemp";
+                switch ($format) {
+                    case "gif" :
+                        $imagnam = "$path/$namefile.temp.gif";
+                        ImageGif($im1, $imagnam);
+                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                        break;
+                    case "jpg" :
+                    case "jpeg" :
+                        $imagnam = "$path/$namefile.temp.jpg";
+                        imageJpeg($im1, $imagnam, $quality);
+                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                        break;
+                    case "png" :
+                        $imagnam = "$path/$namefile.temp.png";
+                        imagePng($im1, $imagnam);
+                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                        break;
+                }
+            }
         }
     }
 }
