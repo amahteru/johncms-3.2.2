@@ -19,7 +19,7 @@ $headmod = 'forum,' . $id . ',1';
 $agn1 = strtok($agn, ' ');
 $type = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($id));
 $type1 = $type->fetch();
-$tip = $type1['type'];
+$tip = $type1['type'] ?? null;
 
 switch ($tip) {
     case "t" :
@@ -96,7 +96,7 @@ switch ($tip) {
         $th = $type1['refid'];
         $th2 = db_query("SELECT * FROM `forum` WHERE `id` = ?", array ($th));
         $th1 = $th2->fetch();
-        if (($th1['edit'] == 1 || $th1['close'] == 1) && $rights < 7) {
+        if ((!$th1 || $th1['edit'] == 1 || $th1['close'] == 1 || $type1['close'] == 1) && $rights < 7) {
             require_once ('../incfiles/head.php');
             echo '<div class="rmenu"><p>错误！<br />无法在已关闭的主题中回复<br /><a href="index.php?id=' . $id . '">返回</a></p></div>';
             require_once ('../incfiles/end.php');

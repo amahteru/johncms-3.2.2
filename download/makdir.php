@@ -17,9 +17,9 @@ if ($rights == 4 || $rights >= 6) {
             $adrdir = $cat1->fetch();
             $droot = "$adrdir[adres]/$adrdir[name]";
         }
-        $drn = check(trim($_POST['drn']));
-        $rusn = check(trim($_POST['rusn']));
-        $mk = mkdir("$droot/$drn", 0777);
+        $drn = trim($_POST['drn'] ?? '');
+        $rusn = check(trim($_POST['rusn'] ?? ''));
+        $mk = preg_match('/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/', $drn) && mkdir("$droot/$drn", 0777);
         if ($mk == true) {
             chmod("$droot/$drn", 0777);
             echo "文件夹已创建<br/>";

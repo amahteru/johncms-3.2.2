@@ -43,7 +43,7 @@ else {
     $input = '';
 }
 if ($c || $s || $t) {
-    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
+    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'") . " LIMIT 1", array ($id));
     if ($req->rowCount() > 0) {
         $res = $req->fetch();
         $caption .= $res['text'];

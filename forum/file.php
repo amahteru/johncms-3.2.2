@@ -7,7 +7,10 @@ if ($id) {
     $req = db_query("SELECT * FROM `cms_forum_files` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount() > 0) {
         $res = $req->fetch();
-        if (file_exists('./files/' . $res['filename'])) {
+        if ($res['del'] && $rights < 7) {
+            $error = '文件不存在';
+        }
+        elseif (file_exists('./files/' . $res['filename'])) {
             $dlcount = $res['dlcount'] + 1;
             db_query("UPDATE `cms_forum_files` SET  `dlcount` = ? WHERE `id` = ?", array ($dlcount, $id));
             header('location: ./files/' . $res['filename']);

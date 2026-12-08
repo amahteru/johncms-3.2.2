@@ -8,14 +8,17 @@ if (empty ($_GET['id'])) {
     require_once ("../incfiles/end.php");
     exit;
 }
-$s = intval($_GET['s']);
 $req = db_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
 FROM `forum` LEFT JOIN `users` ON `forum`.`user_id` = `users`.`id`
 WHERE `forum`.`type` = 'm' AND `forum`.`id` = ?" . ($rights
 >= 7 ? "" : " AND `forum`.`close` != '1'") . " LIMIT 1", array ($id));
 $res = $req->fetch();
-
-$them = db_query("SELECT * FROM `forum` WHERE `type` = 't' AND `id` = ?", array ($res['refid']))->fetch();
+$them = $res ? db_query("SELECT * FROM `forum` WHERE `type` = 't' AND `id` = ?", array ($res['refid']))->fetch() : false;
+if (!$them || ($them['close'] == 1 && $rights < 7)) {
+    echo '<div class="rmenu"><p>帖子不存在或已删除！<br /><a href="index.php">返回论坛</a></p></div>';
+    require_once ("../incfiles/end.php");
+    exit;
+}
 echo '<div class="phdr"><b>主题：</b>' . $them['text'] . '</div><div class="menu">';
 if ($res['sex'])
     echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($res['sex'] == 'm' ? 'm' : 'w') . '.png" alt=""  width="16" height="16"/>&nbsp;';
@@ -45,7 +48,7 @@ switch ($res['rights']) {
 echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [Off]</span>' : '<span class="green"> [ON]</span>');
 echo ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
 if (!empty ($res['status']))
-    echo '<div class="status"><img src="../theme/' . $set_user['skin'] . '/images/star.gif" alt=""/>&nbsp;' . $res['status'] . '</div>';
+    echo '<div class="status"><img src="../images/star.gif" alt=""/>&nbsp;' . $res['status'] . '</div>';
 $text = htmlentities($res['text'], ENT_QUOTES, 'UTF-8');
 $text = nl2br($text);
 $text = tags($text);

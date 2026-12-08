@@ -80,8 +80,10 @@ $headmod = $id ? 'forum,' . $id : 'forum';
 if (empty($id)) {
     $textl = '论坛';
 } else {
-    $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
+    $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ?" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($id));
     $res = $req->fetch();
+    if (!$res)
+        $res = array ('text' => '论坛');
     $hdr = strtr($res['text'], array (
         '&quot;' => '',
         '&amp;' => '',
@@ -139,7 +141,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
     if ($id) {
         $type = db_query("SELECT * FROM `forum` WHERE `id`= ? LIMIT 1", array ($id));
         $type1 = $type->fetch();
-        $tip = $type1['type'];
+        $tip = $type1['type'] ?? null;
         switch ($tip) {
             case 'f':
                 forum_new(1);
@@ -302,7 +304,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     $postres = $postreq->fetch();
                     echo '<div class="clip">';
                     if ($postres['sex'])
-                        echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($postres['sex'] == 'm' ? 'm' : 'f') . ($postres['datereg'] > $realtime - 86400 ? '_new.gif" width="14"' : '.gif" width="10"') . ' height="10"/>&nbsp;';
+                        echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($postres['sex'] == 'm' ? 'm' : 'w') . ($postres['datereg'] > $realtime - 86400 ? '_new' : '') . '.png" width="16" height="16" align="middle" />&nbsp;';
                     else
                         echo '<img src="../images/del.png" width="10" height="10" />&nbsp;';
                     if ($user_id && $user_id != $postres['user_id']) {
