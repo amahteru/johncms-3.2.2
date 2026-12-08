@@ -81,12 +81,14 @@ switch ($from) {
             exit;
 
         }
+        $arr = $req->fetch();
         if (isset ($_POST['submit'])) {
             $error = '';
+            $color = '';
             if (empty ($_POST['link']) || empty ($_POST['name']))
                 $error = '<div>请填写必填字段。</div>';
             $old = $rights > 0 ? 15 : 30;
-            $spam = $lastpost > ($realtime - $old) ? 1 : false;
+            $spam = $datauser['lastpost'] > ($realtime - $old) ? 1 : false;
             if ($spam)
                 $error = $error . '<div><b>防灌水限制！</b><br />间隔限制为 ' . $old . ' 秒。</div>';
             if (!empty ($_POST['color'])) {
@@ -96,10 +98,10 @@ switch ($from) {
                 if (strlen($color) < 6)
                     $error = $error . '<div>“颜色”字段填写不正确。</div>';
             }
-            $type = abs(intval($_POST['type']));
+            $type = isset ($_POST['type']) ? abs(intval($_POST['type'])) : 0;
             if ($type > 3 || $type < 0)
                 $type = 0;
-            $mesto = mb_substr(abs(intval($_POST['mesto'])), 0, 2);
+            $mesto = isset ($_POST['mesto']) ? mb_substr(abs(intval($_POST['mesto'])), 0, 2) : 0;
             if (!empty ($mesto)) {
                 $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `mesto` = ? AND `type` = ? AND `id` != ?", array ($mesto, $type, $id))->fetchColumn();
                 if ($total != 0)
@@ -119,11 +121,10 @@ switch ($from) {
             $font_2 = isset ($_POST['font_2']) ? 3 : 0;
             $font_3 = isset ($_POST['font_3']) ? 4 : 0;
             $font = $font_1 + $font_2 + $font_3;
-            $view = abs(intval($_POST['view']));
-            $day = abs(intval($_POST['day']));
-            $count = abs(intval($_POST['count']));
-            $day = abs(intval($_POST['day']));
-            $layout = abs(intval($_POST['layout']));
+            $view = isset ($_POST['view']) ? abs(intval($_POST['view'])) : intval($arr['view']);
+            $day = isset ($_POST['day']) ? abs(intval($_POST['day'])) : 0;
+            $count = isset ($_POST['count']) ? abs(intval($_POST['count'])) : 0;
+            $layout = isset ($_POST['layout']) ? abs(intval($_POST['layout'])) : 0;
             if ($mesto == 0) {
                 $total = db_query("SELECT COUNT(*) FROM `cms_ads`")->fetchColumn();
                 $req = db_query("SELECT `mesto` FROM `cms_ads` ORDER BY `mesto` DESC LIMIT 1");
@@ -149,10 +150,10 @@ switch ($from) {
                `to`='0',
               `time`=? WHERE `id` = ?", array ($type, $view, $font, $mesto, $link, $name, $color, $count, $day, $layout, $realtime, $id));
             db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
-            echo '链接修改成功<br /><a href="' . $_SESSION['prd'] . '">继续</a>';
+            $back = !empty ($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads';
+            echo '链接修改成功<br /><a href="' . $back . '">继续</a>';
         }
         else {
-            $arr = $req->fetch();
             echo '<div class="phdr"><b>编辑链接</b></div>
             <form action="index.php?act=mod_ads&amp;from=edit&amp;id=' . $id . '" method="post">
             <div class="menu"><b>链接地址：</b><br /><input type="text" name="link" value="' . htmlentities($arr['link'], ENT_QUOTES, 'UTF-8') . '"/><br />
@@ -177,7 +178,11 @@ switch ($from) {
             '"/>
       <br /><small>留空则将链接添加到列表末尾。</small> <br />
 
-</div><div class="gmenu"><b>显示位置：</b><br />
+</div><div class="gmenu"><b>可见对象：</b><br />
+  <input type="radio" name="view" value="0" ' . ($arr['view'] == 0 ? 'checked="checked"' : '') . '/> 所有人<br/>
+    <input type="radio" name="view" value="1" ' . ($arr['view'] == 1 ? 'checked="checked"' : '') . '/> 仅游客<br/>
+    <input type="radio" name="view" value="2" ' . ($arr['view'] == 2 ? 'checked="checked"' : '') . '/> 仅注册用户<br/>
+<b>显示位置：</b><br />
   <input type="radio" name="type" value="0" '
             . ($arr['type'] == 0 ? 'checked="checked"' : '') . '/> Logo 上方<br/>
     <input type="radio" name="type" value="1" ' . ($arr['type'] == 1 ? 'checked="checked"' : '') .
@@ -214,16 +219,17 @@ switch ($from) {
     case 'addlink' :
         if (isset ($_POST['submit'])) {
             $error = '';
+            $color = '';
             if (empty ($_POST['link']) || empty ($_POST['name']))
                 $error = '<div>请填写必填字段。</div>';
             $old = $rights > 0 ? 15 : 30;
             $spam = $datauser['lastpost'] > ($realtime - $old) ? 1 : false;
             if ($spam)
                 $error = $error . '<div><b>防灌水限制！</b><br />间隔限制为 ' . $old . ' 秒。</div>';
-            $type = abs(intval($_POST['type']));
+            $type = isset ($_POST['type']) ? abs(intval($_POST['type'])) : 0;
             if ($type > 3 || $type < 0)
                 $type = 0;
-            $mesto = mb_substr(abs(intval($_POST['mesto'])), 0, 2);
+            $mesto = isset ($_POST['mesto']) ? mb_substr(abs(intval($_POST['mesto'])), 0, 2) : 0;
             if (!empty ($mesto)) {
                 $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `mesto` = ? AND `type` = ?", array ($mesto, $type))->fetchColumn();
                 if ($total != 0)
@@ -250,11 +256,10 @@ switch ($from) {
             $font_2 = isset ($_POST['font_2']) ? 3 : 0;
             $font_3 = isset ($_POST['font_3']) ? 4 : 0;
             $font = $font_1 + $font_2 + $font_3;
-            $view = abs(intval($_POST['view']));
-            $day = abs(intval($_POST['day']));
-            $count = abs(intval($_POST['count']));
-            $day = abs(intval($_POST['day']));
-            $layout = abs(intval($_POST['layout']));
+            $view = isset ($_POST['view']) ? abs(intval($_POST['view'])) : 0;
+            $day = isset ($_POST['day']) ? abs(intval($_POST['day'])) : 0;
+            $count = isset ($_POST['count']) ? abs(intval($_POST['count'])) : 0;
+            $layout = isset ($_POST['layout']) ? abs(intval($_POST['layout'])) : 0;
             if ($mesto == 0) {
                 $total = db_query("SELECT COUNT(*) FROM `cms_ads`")->fetchColumn();
                 $req = db_query("SELECT `mesto` FROM `cms_ads` ORDER BY `mesto` DESC LIMIT 1");
@@ -461,7 +466,7 @@ switch ($from) {
         echo '</div><div class="gmenu"><a href="index.php?act=mod_ads&amp;from=addlink">添加链接</a></div>';
         $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '0' AND `type` = ?", array ($sort))->fetchColumn();
         if ($total > 0) {
-            $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '0' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($_SESSION['abs_link']));
+            $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '0' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($sort));
             $i = 0;
             while ($arr = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
@@ -538,7 +543,7 @@ switch ($from) {
         echo '</div><div class="gmenu"><a href="index.php?act=mod_ads&amp;from=addlink">添加链接</a></div>';
         $total = db_query("SELECT COUNT(*) FROM `cms_ads` WHERE `to` = '1' AND `type` = ?", array ($sort))->fetchColumn();
         if ($total > 0) {
-            $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '1' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($_SESSION['abs_link']));
+            $req = db_query("SELECT * FROM `cms_ads` WHERE `to` = '1' AND `type` = ? ORDER BY  `mesto` ASC LIMIT " . $start . "," . $kmess, array ($sort));
             $i = 0;
             while ($arr = $req->fetch()) {
                 echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';

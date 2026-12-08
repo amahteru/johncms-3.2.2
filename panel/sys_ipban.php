@@ -9,7 +9,7 @@ if ($rights < 9)
     case 'new':
         echo '<div class="phdr"><b>封禁 IP</b></div>';
         if (isset($_POST['submit'])) {
-            $error = '';
+            $error = array();
             $ip = isset($_POST['ip']) ? trim($_POST['ip']) : '';
             $ban_term = isset($_POST['term']) ? intval($_POST['term']) : 1;
             $ban_url = isset($_POST['url']) ? htmlentities(trim($_POST['url']), ENT_QUOTES, 'UTF-8') : '';
@@ -36,6 +36,8 @@ if ($rights < 9)
             } elseif (strstr($ip, '*')) {
                 $mode = 2;
                 $array = explode('.', $ip);
+                $ipt1 = array();
+                $ipt2 = array();
                 for ($i = 0; $i < 4; $i++) {
                     if (!isset($array[$i]) || $array[$i] == '*') {
                         $ipt1[$i] = '0';
@@ -44,15 +46,18 @@ if ($rights < 9)
                         $ipt1[$i] = $array[$i];
                         $ipt2[$i] = $array[$i];
                     } else {
-                        $error = 'IP 地址格式无效';
+                        $error[] = 'IP 地址格式无效';
+                        break;
                     }
+                }
+                if (!$error) {
                     $ip1 = ip2long($ipt1[0] . '.' . $ipt1[1] . '.' . $ipt1[2] . '.' . $ipt1[3]);
                     $ip2 = ip2long($ipt2[0] . '.' . $ipt2[1] . '.' . $ipt2[2] . '.' . $ipt2[3]);
                 }
             } else {
                 $mode = 3;
                 if (!ip_valid($ip)) {
-                    $error = 'IP 地址格式无效';
+                    $error[] = 'IP 地址格式无效';
                 } else {
                     $ip1 = ip2long($ip);
                     $ip2 = $ip1;
@@ -89,9 +94,9 @@ if ($rights < 9)
                     require_once("../incfiles/end.php");
                     exit;
                 }
+                if ($ipl >= $ip1 && $ipl <= $ip2)
+                    $error[] = '您自己的 IP 地址落在该范围内';
             }
-            if ($ipl >= $ip1 && $ipl <= $ip2)
-                $error = '您自己的 IP 地址落在该范围内';
             if (!$error) {
                 echo '<form action="index.php?act=sys_ipban&amp;mod=insert" method="post">';
                 echo '<div class="gmenu">请核对您输入的信息</div>';
@@ -130,7 +135,7 @@ if ($rights < 9)
                 echo '</form>';
                 echo '<p><a href="index.php?act=sys_ipban">取消</a><br /><a href="index.php">管理面板</a></p>';
             } else {
-                echo display_error($error, '<a href="index.php?act=sys_ipban&amp;mod=new">返回</a></');
+                echo display_error($error, '<a href="index.php?act=sys_ipban&amp;mod=new">返回</a>');
             }
         } else {
             echo '<form action="index.php?act=sys_ipban&amp;mod=new" method="post">';
