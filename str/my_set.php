@@ -15,8 +15,9 @@ if (!$user_id) {
 
 switch ($act) {
     case 'forum' :
-        $set_forum = array();
-        $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
+        $set_forum = empty($datauser['set_forum']) ? array() : @unserialize($datauser['set_forum']);
+        if (!is_array($set_forum))
+            $set_forum = array();
         echo '<div class="phdr"><b>论坛设置</b></div>';
         echo '<div class="bmenu"><small>这些设置将影响论坛内容的显示方式</small></div>';
         if (isset ($_POST['submit'])) {
@@ -77,8 +78,9 @@ switch ($act) {
         "困倦", "恼火", "无聊", "兴奋", "阴郁", "沉思", "忙碌", "傲慢", "冷漠", "害羞", "酷炫",
         "恶魔般", "爱发牢骚", "幸福", "火热", "恋爱中", "纯真", "充满灵感", "孤独", "隐蔽", "若有所思",
         "迷幻", "放松", "难过", "害怕", "震惊", "震撼", "狡黠", "疲惫", "精疲力竭");
-        $set_chat = array();
-        $set_chat = $datauser['set_chat'] ? unserialize($datauser['set_chat']) : false;
+        $set_chat = empty($datauser['set_chat']) ? array() : @unserialize($datauser['set_chat']);
+        if (!is_array($set_chat))
+            $set_chat = array();
         echo '<div class="phdr"><b>聊天室设置</b></div>';
         echo '<div class="bmenu"><small>个性化聊天室显示设置</small></div>';
         if (isset ($_POST['submit'])) {
@@ -143,8 +145,9 @@ switch ($act) {
         break;
 
     default :
-        $set_user = array();
-        $set_user = $datauser['set_user'] ? unserialize($datauser['set_user']) : false;
+        $set_user = empty($datauser['set_user']) ? array() : @unserialize($datauser['set_user']);
+        if (!is_array($set_user))
+            $set_user = array();
         echo '<div class="phdr"><b>通用设置</b></div>';
         echo '<div class="bmenu"><small>这些设置将作用于整个网站及其所有模块</small></div>';
         if (isset ($_POST['submit'])) {

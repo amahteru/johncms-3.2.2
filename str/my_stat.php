@@ -23,9 +23,10 @@ if ($req_u->rowCount()) {
             $doid = isset ($_GET['doid']) ? abs(intval($_GET['doid'])) : '';
             switch ($do) {
                     case 'f' :
-                        $set_forum = array();
-                        $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
-                        if (empty ($set_forum))
+                        $set_forum = empty($datauser['set_forum']) ? array() : @unserialize($datauser['set_forum']);
+                        if (!is_array($set_forum))
+                            $set_forum = array();
+                        if (!isset($set_forum['upfp']))
                             $set_forum['upfp'] = 0;
                         $req = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 'm' LIMIT 1", array ($doid));
                         if ($req->rowCount()) {
