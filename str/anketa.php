@@ -115,7 +115,7 @@ if ($req->rowCount()) {
 if (!empty($user['imname']))
     $out .= '<li><span class="gray">姓名：</span> ' . $user['imname'] . '</li>';
 if (!empty($user['dayb']))
-    $out .= '<li><span class="gray">出生日期：</span> ' . $user['dayb'] . '&nbsp;' . $mesyac[$user['monthb']] . '&nbsp;' . $user['yearofbirth'] . '</li>';
+    $out .= '<li><span class="gray">出生日期：</span> ' . ($user['yearofbirth'] ? $user['yearofbirth'] . '年' : '') . $mesyac[$user['monthb']] . $user['dayb'] . '日</li>';
 if (!empty($user['live']))
     $out .= '<li><span class="gray">城市：</span> ' . $user['live'] . '</li>';
 if (!empty($user['about']))
