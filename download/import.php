@@ -28,7 +28,7 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (!preg_match('#^https?://[^/]#i', $url) || !preg_match('/^[a-z0-9]+$/i', $tipf) || preg_match('/php|^pl$|^cgi$|^phtml$/i', $tipf)) {
+        if (!preg_match('#^https?://[^/]#i', $url) || !download_name_ok($newn, $tipf)) {
             echo "只能通过 http/https 导入，且不允许导入此类型的文件<br/><a href='?act=import&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;

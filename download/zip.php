@@ -75,12 +75,11 @@ for ($i = $start; $i < $end; $i++) {
     $fname = preg_replace('#.*[\\\\/]#', '', $path);
     $zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
     $tfl = strtolower(format($fname));
-    $df = array("asp", "aspx", "shtml", "htd", "php", "php3", "php4", "php5", "phtml", "htt", "cfm", "tpl", "dtd", "hta", "pl", "js", "jsp");
-    if (in_array($tfl, $df)) {
-        echo "$zdir/$fname";
+    if (!download_name_ok($fname, $tfl)) {
+        echo htmlspecialchars("$zdir/$fname");
     }
     else {
-        echo $zdir . '/<a href="?act=arc&amp;file=' . $file . '&amp;f=' . $i . '&amp;start=' . $start . '">' . $fname . '</a>';
+        echo htmlspecialchars($zdir) . '/<a href="?act=arc&amp;file=' . $file . '&amp;f=' . $i . '&amp;start=' . $start . '">' . htmlspecialchars($fname) . '</a>';
     }
     if ($sizefiles[$i] != "0") {
         $sizekb = round($sizefiles[$i] / 1024, 2);

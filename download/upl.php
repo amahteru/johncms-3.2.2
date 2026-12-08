@@ -69,7 +69,7 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if ((preg_match("/.php/i", $fname)) or (preg_match("/.pl/i", $fname)) or ($fname == ".htaccess") or (preg_match("/php/i", $newname)) or (preg_match("/.pl/i", $newname)) or ($newname == ".htaccess")) {
+        if (!download_name_ok($fname, $ftip) || !download_name_ok($newname, $ftip)) {
             echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -104,6 +104,26 @@ if ($rights == 4 || $rights >= 6) {
         else {
             $newname = check(trim($_POST['newname']));
         }
+        $uploaddir = "$loaddir";
+        if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
+            echo
+            "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
+            . $cat . "'>重试</a><br/>";
+            require_once ('../incfiles/end.php');
+            exit;
+        }
+        if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
+            echo
+            "新文件名 <b>$newname</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
+            . $cat . "'>重试</a><br/>";
+            require_once ('../incfiles/end.php');
+            exit;
+        }
+        if (!download_name_ok($tmp_name, $ftip) || !download_name_ok($newname, $ftip)) {
+            echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+            require_once ('../incfiles/end.php');
+            exit;
+        }
         if (!empty ($_POST['screens1'])) {
             $uploaddir1 = "$screenroot";
             $uploadedfile1 = $_POST['screens1'];
@@ -129,7 +149,7 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             if (strlen($filebas64) > 0) {
-                $FileName1 = "$uploaddir/$newname.$ftip.$formfot";
+                $FileName1 = "$uploaddir1/$newname.$ftip.$formfot";
                 $filedata1 = base64_decode($filebas64);
                 $fid1 = @ fopen($FileName1, "wb");
                 if ($fid1) {
@@ -158,26 +178,6 @@ if ($rights == 4 || $rights >= 6) {
                     echo '上传截图时出错<br/>';
                 }
             }
-        }
-        $uploaddir = "$loaddir";
-        if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
-            echo
-            "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
-            . $cat . "'>重试</a><br/>";
-            require_once ('../incfiles/end.php');
-            exit;
-        }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
-            echo
-            "新文件名 <b>$newname</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
-            . $cat . "'>重试</a><br/>";
-            require_once ('../incfiles/end.php');
-            exit;
-        }
-        if ((preg_match("/php/i", $tmp_name)) or (preg_match("/.pl/i", $tmp_name)) or ($fname == ".htaccess") or (preg_match("/php/i", $newname)) or (preg_match("/.pl/i", $newname)) or ($newname == ".htaccess")) {
-            echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
-            require_once ('../incfiles/end.php');
-            exit;
         }
         if (strlen($filebase64) > 0) {
             $FileName = "$uploaddir/$newname.$ftip";

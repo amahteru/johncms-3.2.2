@@ -47,8 +47,7 @@ $path = $selectfile[$f];
 $fname = preg_replace('#.*[\\\\/]#', '', $path);
 $zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
 $tfl = strtolower(format($fname));
-$df = array("asp", "aspx", "shtml", "htd", "php", "php3", "php4", "php5", "phtml", "htt", "cfm", "tpl", "dtd", "hta", "pl", "js", "jsp");
-if (!in_array($tfl, $df)) {
+if (download_name_ok($fname, $tfl)) {
     $content = $zip->getFromName($path);
     $zip->close();
     $FileName = "$filesroot/arctemp/$fname";

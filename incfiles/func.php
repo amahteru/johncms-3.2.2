@@ -750,6 +750,20 @@ function csrf_check() {
     return isset($_REQUEST['token']) && is_string($_REQUEST['token']) && !empty($_SESSION['token']) && hash_equals($_SESSION['token'], $_REQUEST['token']);
 }
 
+function download_name_ok($name, $ext) {
+    static $allowed = array (
+        'txt', 'pdf', 'doc', 'docx', 'rtf', 'djvu', 'xls', 'xlsx', 'ppt', 'pptx', 'epub', 'fb2',
+        'jpg', 'jpeg', 'gif', 'png', 'bmp', 'webp',
+        'zip', 'rar', '7z', 'tar', 'gz',
+        '3gp', 'avi', 'flv', 'mpeg', 'mp4', 'mkv', 'webm',
+        'mp3', 'amr', 'wav', 'mid', 'midi', 'mmf', 'imy', 'ogg', 'aac', 'm4a', 'flac',
+        'jar', 'jad', 'sis', 'sisx', 'apk', 'thm', 'nth',
+        'exe', 'msi'
+    );
+    $name = (string) $name;
+    return $name !== '' && $name[0] !== '.' && in_array(strtolower((string) $ext), $allowed, true);
+}
+
 function format($name) {
     $f1 = strrpos($name, ".");
     $f2 = substr($name, $f1 + 1, 999);
