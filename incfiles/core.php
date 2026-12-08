@@ -50,14 +50,6 @@ if ($res) {
 
 $user_id = false;
 $user_ps = false;
-$dostadm = 0;
-$dostsmod = 0;
-$dostlmod = 0;
-$dostdmod = 0;
-$dostfmod = 0;
-$dostcmod = 0;
-$dostkmod = 0;
-$dostmod = 0;
 $rights = 0;
 
 $set = $db->query("SELECT `key`, `val` FROM `cms_settings`")->fetchAll(PDO::FETCH_KEY_PAIR);
