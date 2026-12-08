@@ -2402,29 +2402,32 @@ class upload {
                 if ($this->mime_fileinfo) {
                     $this->log .= '- Checking MIME type with Fileinfo PECL extension<br />';
                     if (function_exists('finfo_open')) {
+                        $path = '';
                         if ($this->mime_fileinfo !== '') {
                             if ($this->mime_fileinfo === true) {
-                                if (getenv('MAGIC') === FALSE) {
-                                    if (substr(PHP_OS, 0, 3) == 'WIN') {
-                                        $path = realpath(ini_get('extension_dir') . '/../') . 'extras/magic';
-                                    } else {
-                                        $path = '/usr/share/file/magic';
-                                    }
-                                    $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MAGIC path defaults to ' . $path . '<br />';
-                                } else {
+                                if (getenv('MAGIC') !== FALSE && getenv('MAGIC') !== '') {
                                     $path = getenv('MAGIC');
                                     $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MAGIC path is set to ' . $path . ' from MAGIC variable<br />';
+                                } else {
+                                    $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MAGIC path will not be used (using bundled magic database)<br />';
                                 }
                             } else {
                                 $path = $this->mime_fileinfo;
                                 $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MAGIC path is set to ' . $path . '<br />';
                             }
-                            $f = @finfo_open(FILEINFO_MIME, $path);
                         } else {
                             $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MAGIC path will not be used<br />';
+                        }
+                        if ($path !== '') {
+                            $f = @finfo_open(FILEINFO_MIME, $path);
+                            if (!($f instanceof finfo) && !is_resource($f)) {
+                                $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MAGIC path failed, falling back to bundled magic database<br />';
+                                $f = @finfo_open(FILEINFO_MIME);
+                            }
+                        } else {
                             $f = @finfo_open(FILEINFO_MIME);
                         }
-                        if (is_resource($f)) {
+                        if ($f instanceof finfo || is_resource($f)) {
                             $mime = finfo_file($f, realpath($this->file_src_pathname));
                             $this->file_src_mime = $mime;
                             $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MIME type detected as ' . $this->file_src_mime . ' by Fileinfo PECL extension<br />';

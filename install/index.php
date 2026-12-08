@@ -24,6 +24,22 @@ echo '<h2 class="green">JohnCMS v.3.2.2</h2>系统安装<hr />';
 switch ($act) {
     case 'set' :
         echo '<h2>系统安装</h2><ul>';
+        $log = trim($_POST['wnickadmina'] ?? '');
+        $par = trim($_POST['wpassadmina'] ?? '');
+        $set_err = array();
+        if ($log === '') {
+            $set_err[] = '管理员昵称不能为空';
+        }
+        if (mb_strlen($par, 'UTF-8') < 3 || mb_strlen($par, 'UTF-8') > 50) {
+            $set_err[] = '管理员密码长度须在 3 到 50 个字符之间';
+        }
+        if (!empty($set_err)) {
+            foreach ($set_err as $err_msg) {
+                echo '<span class="red">错误！</span> - ' . $err_msg . '<br />';
+            }
+            echo '</ul><p><a class="button" href="javascript:history.back()">返回重试</a></p>';
+            break;
+        }
         require_once ("../incfiles/db.php");
         require_once ("../incfiles/func.php");
         $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db</div></body></html>');
@@ -41,9 +57,7 @@ switch ($act) {
         if (empty ($error)) {
             echo '<span class="green">OK</span> - 数据表已创建<br />';
 
-            $log = trim($_POST['wnickadmina'] ?? '');
-            $latlog = rus_lat(mb_strtolower($log));
-            $par = trim($_POST['wpassadmina'] ?? '');
+            $latlog = rus_lat(mb_strtolower($log, 'UTF-8'));
             $par1 = password_hash($par, PASSWORD_DEFAULT);
             $meil = trim($_POST['wemailadmina'] ?? '');
             $hom = trim($_POST['whome'] ?? '');

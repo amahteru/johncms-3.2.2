@@ -11,7 +11,7 @@ $error = array ();
 $captcha = false;
 $display_form = 1;
 $user_login = isset($_POST['n']) ? check($_POST['n']) : NULL;
-$user_pass = isset($_POST['p']) ? check($_POST['p']) : NULL;
+$user_pass = isset($_POST['p']) ? trim($_POST['p']) : '';
 $user_mem = isset($_POST['mem']) ? 1 : 0;
 $user_code = isset($_POST['code']) ? trim($_POST['code']) : NULL;
 if ($user_pass && !$user_login)
@@ -20,8 +20,8 @@ if ($user_login && !$user_pass)
     $error[] = '请输入密码';
 if ($user_login && (mb_strlen($user_login) < 2 || mb_strlen($user_login) > 20))
     $error[] = '用户名长度须在 2 到 20 个字符之间';
-if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 15))
-    $error[] = '密码长度须在 3 到 15 个字符之间';
+if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 50))
+    $error[] = '密码长度须在 3 到 50 个字符之间';
 if (!$error && $user_pass && $user_login) {
     $req = db_query("SELECT * FROM `users` WHERE `name_lat`=? LIMIT 1", array (rus_lat(mb_strtolower($user_login))));
     if ($req->rowCount()) {
@@ -37,7 +37,7 @@ if (!$error && $user_pass && $user_login) {
                 }
             } else {
                 $display_form = 0;
-                echo '<form action="login.php" method="post"><div class="menu"><p><img src="captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />请输入图片中的验证码：<br/><input type="text" size="5" maxlength="5"  name="code"/><input type="hidden" name="n" value="' . $user_login . '"/><input type="hidden" name="p" value="' . $user_pass . '"/><input type="hidden" name="mem" value="' . $user_mem . '"/><input type="submit" name="submit" value="继续"/></p></div></form>';
+                echo '<form action="login.php" method="post"><div class="menu"><p><img src="captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />请输入图片中的验证码：<br/><input type="text" size="5" maxlength="5"  name="code"/><input type="hidden" name="n" value="' . htmlentities($user_login, ENT_QUOTES, 'UTF-8') . '"/><input type="hidden" name="p" value="' . htmlentities($user_pass, ENT_QUOTES, 'UTF-8') . '"/><input type="hidden" name="mem" value="' . $user_mem . '"/><input type="submit" name="submit" value="继续"/></p></div></form>';
             }
         }
         if ($user['failed_login'] < 3 || $captcha) {
@@ -87,7 +87,7 @@ if (!$error && $user_pass && $user_login) {
 if ($display_form) {
     if ($error)
         echo display_error($error);
-    echo '<div class="gmenu"><form action="login.php" method="post">用户名：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
+    echo '<div class="gmenu"><form action="login.php" method="post">用户名：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="50"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
 }
 
 require_once('incfiles/end.php');

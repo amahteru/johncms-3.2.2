@@ -10,7 +10,7 @@ INSERT INTO `chat` (`realid`, `type`, `dpar`, `text`) VALUES
 -- 新闻演示数据
 --
 INSERT INTO `news` (`time`, `avt`, `name`, `text`, `kom`) VALUES
-(1217062347, 'admin', '站点正式上线！', '欢迎访问本站！<br/>希望您在这里玩得开心，常来看看。', 10);
+(1217062347, 'admin', '站点正式上线！', '欢迎访问本站！\r\n希望您在这里玩得开心，常来看看。', 10);
 
 --
 -- 论坛演示数据
