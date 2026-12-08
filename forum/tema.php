@@ -2,19 +2,6 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if (!$set['mod_forum'] && $rights < 7) {
-    require_once ('../incfiles/head.php');
-    echo '<div class="rmenu"><p>论坛已关闭</p></div>';
-    require_once ('../incfiles/end.php');
-    exit;
-}
-elseif ($set['mod_forum'] == 1 && !$user_id) {
-    require_once ('../incfiles/head.php');
-    echo '<div class="rmenu"><p>论坛仅对<a href="../login.php">已登录</a>用户开放</p></div>';
-    require_once ('../incfiles/end.php');
-    exit;
-}
-
 require_once ('../incfiles/head.php');
 $tm = array();
 $delf = opendir("temtemp");
@@ -62,7 +49,7 @@ if (isset ($_POST['submit'])) {
                 $text .= $stroka;
             }
             $num = "$realtime$id";
-            $fp = fopen("temtemp/$num.txt", "a+");
+            $fp = fopen("temtemp/$num.txt", "wb");
             flock($fp, LOCK_EX);
             fputs($fp, "$text\r\n");
             fflush($fp);
@@ -107,7 +94,7 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
             }
             $text = $text . '<p>本主题下载自站点论坛：<b>' . $copyright . '</b></p></body></html>';
             $num = "$realtime$id";
-            $fp = fopen("temtemp/$num.htm", "a+");
+            $fp = fopen("temtemp/$num.htm", "wb");
             flock($fp, LOCK_EX);
             fputs($fp, "$text\r\n");
             fflush($fp);

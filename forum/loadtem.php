@@ -2,19 +2,6 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-if (!$set['mod_forum'] && $rights < 7) {
-    require_once ("../incfiles/head.php");
-    echo '<div class="rmenu"><p>论坛已关闭</p></div>';
-    require_once ("../incfiles/end.php");
-    exit;
-}
-elseif ($set['mod_forum'] == 1 && !$user_id) {
-    require_once ("../incfiles/head.php");
-    echo '<div class="rmenu"><p>论坛仅对<a href="../login.php">已登录</a>用户开放</p></div>';
-    require_once ("../incfiles/end.php");
-    exit;
-}
-
 $n = (isset($_GET['n']) && is_string($_GET['n'])) ? $_GET['n'] : '';
 if ($n === '' || !preg_match('/^[0-9]+$/', $n)) {
     require_once ("../incfiles/head.php");

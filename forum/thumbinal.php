@@ -1,33 +1,10 @@
 <?php
 
-function format($name) {
-    $f1 = strrpos($name, ".");
-    if ($f1 === false) {
-        return '';
-    }
-    $f2 = substr($name, $f1 + 1, 999);
-    $fname = strtolower($f2);
-    return $fname;
-}
-
 $base_dir = realpath(__DIR__ . '/files');
 $raw_file = (isset($_GET['file']) && is_string($_GET['file'])) ? $_GET['file'] : '';
 $file = basename($raw_file);
-
-if ($base_dir === false || $raw_file === '' || $file !== $raw_file || $file === '.' || $file === '..' || strpos($raw_file, "\0") !== false || strpos($raw_file, '/') !== false || strpos($raw_file, '\\') !== false) {
-    http_response_code(404);
-    exit;
-}
-
-$target = realpath($base_dir . DIRECTORY_SEPARATOR . $file);
+$target = ($base_dir !== false && $file !== '' && $file === $raw_file && strpos($raw_file, "\0") === false) ? realpath($base_dir . DIRECTORY_SEPARATOR . $file) : false;
 if ($target === false || !is_file($target) || strpos($target, $base_dir . DIRECTORY_SEPARATOR) !== 0) {
-    http_response_code(404);
-    exit;
-}
-
-$att_ext = strtolower(format($target));
-$pic_ext = array('gif', 'jpg', 'jpeg', 'png');
-if (!in_array($att_ext, $pic_ext, true)) {
     http_response_code(404);
     exit;
 }
@@ -56,17 +33,14 @@ else
         $tn_height = $razm;
 }
 $im = false;
-switch ($att_ext) {
-    case "gif" :
+switch ($sizs[2]) {
+    case IMAGETYPE_GIF :
         $im = @ImageCreateFromGIF($target);
         break;
-    case "jpg" :
+    case IMAGETYPE_JPEG :
         $im = @ImageCreateFromJPEG($target);
         break;
-    case "jpeg" :
-        $im = @ImageCreateFromJPEG($target);
-        break;
-    case "png" :
+    case IMAGETYPE_PNG :
         $im = @ImageCreateFromPNG($target);
         break;
 }

@@ -25,17 +25,11 @@ for ($imp = 0; $imp < $totalmp; $imp++) {
 }
 $rand = rand(1, 999);
 $fid = !empty ($_POST['fid']) ? intval($_POST['fid']) : 0;
-$mp3 = '';
 $muz1 = false;
 if (!empty ($_GET['id'])) {
     $id = intval($_GET['id']);
     $muz = db_query("select * from `download` where type = 'file' and id = ?", array ($id));
     $muz1 = $muz->fetch();
-    if ($muz1) {
-        $mp3 = "$muz1[adres]/$muz1[name]";
-        $mp3 = str_replace("../", "", $mp3);
-        $mp3 = rtrim($home, '/') . '/' . ltrim($mp3, '/');
-    }
 }
 if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     $_SESSION['rand'] = $rand;
@@ -44,16 +38,10 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     if ($muz1) {
         $result = $id3->read("$muz1[adres]/$muz1[name]");
         $result = $id3->study();
-    }
-    if (!empty ($mp3)) {
-        echo "剪辑文件 $muz1[name]<br/><input type='hidden' name='url' value='" . $mp3 . "'/>";
-    }
-    else {
-        echo "MP3 链接：<br/><input type='text' title='请输入 URL' name='url' value='http://'/><br/>";
-        echo "<input type='submit' name='a' value='信息'/><br/>";
-    }
-    if (!empty ($mp3) && $id3->getTag('bitrate') == "0") {
-        echo "无法识别编码格式<br/>仅支持按大小剪辑<br/>";
+        echo "剪辑文件 $muz1[name]<br/>";
+        if ($id3->getTag('bitrate') == "0") {
+            echo "无法识别编码格式<br/>仅支持按大小剪辑<br/>";
+        }
     }
     echo "<input type='hidden' name='fid' value='" . $id . "'/>剪辑方式：<br/>
 <select title='选择方式' name='way'>
@@ -76,42 +64,19 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     }
 }
 else {
-    $url = trim($_POST['url'] ?? '');
     $a = check(trim($_POST['a'] ?? ''));
-    $s = intval(trim($_POST['s'] ?? ''));
-    $p = intval(trim($_POST['p'] ?? ''));
+    $s_raw = trim($_POST['s'] ?? '');
+    $p_raw = trim($_POST['p'] ?? '');
+    $s = intval($s_raw);
+    $p = intval($p_raw);
     $way = check(trim($_POST['way'] ?? ''));
     $error = 0;
     $local_file = false;
-    $home_parts = parse_url($home);
-    $url_parts = parse_url($url);
-    if (is_array($home_parts) && is_array($url_parts)) {
-        $url_scheme = strtolower($url_parts['scheme'] ?? '');
-        $home_scheme = strtolower($home_parts['scheme'] ?? '');
-        $url_port = $url_parts['port'] ?? ($url_scheme === 'https' ? 443 : 80);
-        $home_port = $home_parts['port'] ?? ($home_scheme === 'https' ? 443 : 80);
-        $home_path = rtrim($home_parts['path'] ?? '', '/');
-        $url_path = rawurldecode($url_parts['path'] ?? '');
-        $down_prefix = $home_path . '/download/files/';
-        if (preg_match('/^https?:\/\/([a-z0-9-]+(\.[a-z0-9-]+)*|([0-9]{1,3}\.){3}[0-9]{1,3})(:[0-9]{1,5})?\/[^\r\n?#]+\.mp3$/i', $url)
-            && $url_scheme === $home_scheme
-            && strtolower($url_parts['host'] ?? '') === strtolower($home_parts['host'] ?? '')
-            && $url_port === $home_port
-            && empty($url_parts['query'])
-            && empty($url_parts['fragment'])
-            && strpos($url_path, "\0") === false
-            && strpos($url_path, $down_prefix) === 0
-        ) {
-            $rel_path = substr($url_path, strlen($down_prefix));
-            $base_dir = realpath($loadroot);
-            $candidate = ($base_dir !== false && $rel_path !== '') ? realpath($base_dir . DIRECTORY_SEPARATOR . $rel_path) : false;
-            if ($candidate !== false
-                && strpos($candidate, $base_dir . DIRECTORY_SEPARATOR) === 0
-                && is_file($candidate)
-                && preg_match('/\.mp3$/i', $candidate)
-            ) {
-                $local_file = $candidate;
-            }
+    if ($fid > 0) {
+        $muz = db_query("select * from `download` where type = 'file' and id = ?", array ($fid));
+        $muz1 = $muz->fetch();
+        if ($muz1 && format($muz1['name']) === 'mp3' && is_file("$muz1[adres]/$muz1[name]")) {
+            $local_file = "$muz1[adres]/$muz1[name]";
         }
     }
     if ($local_file === false) {
@@ -119,11 +84,11 @@ else {
         $error = 1;
     }
     if ($a != "信息") {
-        if (!isset ($s) || empty ($s)) {
+        if ($s_raw === '' || $s < 0) {
             print "您尚未输入起始数值！<br/> ";
             $error = 2;
         }
-        if (!isset ($p) || empty ($p)) {
+        if ($p_raw === '' || $p <= 0) {
             print "您尚未输入结束数值！<br/> ";
             $error = 2;
         }

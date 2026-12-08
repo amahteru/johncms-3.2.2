@@ -42,27 +42,20 @@ if ($search && mb_strlen($search) > 64)
 if ($search && !$error) {
     echo '<div class="bmenu">搜索结果</div>';
     if ($search_t) {
-        $sql_where = "WHERE MATCH (`text`) AGAINST (?) AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'");
-        $total = db_query("SELECT COUNT(*) FROM `forum` " . $sql_where, array ($search))->fetchColumn();
+        $sql_from = "FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'");
+        $sql_select = "SELECT * ";
+    }
+    elseif ($rights >= 7) {
+        $sql_from = "FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = 'm'";
+        $sql_select = "SELECT * ";
     }
     else {
-        if ($rights >= 7) {
-            $sql_from = "FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = 'm'";
-            $sql_select = "SELECT * ";
-        }
-        else {
-            $sql_from = "FROM `forum` AS `f` INNER JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' WHERE MATCH (`f`.`text`) AGAINST (?) AND `f`.`type` = 'm' AND `f`.`close` != '1' AND `t`.`close` != '1'";
-            $sql_select = "SELECT `f`.* ";
-        }
-        $total = db_query("SELECT COUNT(*) " . $sql_from, array ($search))->fetchColumn();
+        $sql_from = "FROM `forum` AS `f` INNER JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' WHERE MATCH (`f`.`text`) AGAINST (?) AND `f`.`type` = 'm' AND `f`.`close` != '1' AND `t`.`close` != '1'";
+        $sql_select = "SELECT `f`.* ";
     }
+    $total = db_query("SELECT COUNT(*) " . $sql_from, array ($search))->fetchColumn();
     if ($total) {
-        if ($search_t) {
-            $req = db_query("SELECT * FROM `forum` " . $sql_where . " LIMIT " . $start . ", " . $kmess, array ($search));
-        }
-        else {
-            $req = db_query($sql_select . $sql_from . " LIMIT " . $start . ", " . $kmess, array ($search));
-        }
+        $req = db_query($sql_select . $sql_from . " LIMIT " . $start . ", " . $kmess, array ($search));
         $i = 0;
         while ($res = $req->fetch()) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
