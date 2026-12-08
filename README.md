@@ -20,9 +20,11 @@ JohnCMS 是一套面向手机浏览器设计的网站内容管理系统。
 - 以及更多功能……
 
 ## 系统要求
-- PHP 8.0 及以上（已在 PHP 8.6 验证），需启用扩展：`pdo_mysql`、`gd`、`zlib`、`zip`、`iconv`、`mbstring`
-- 支持 `utf8mb4` 的 MySQL（已在 MySQL 9.7 验证）
-- 支持 `.htaccess`
+- PHP 8.0 及以上，需启用扩展：`pdo_mysql`、`gd`、`zlib`、`zip`、`iconv`、`mbstring`
+- 支持 `utf8mb4` 的 MySQL
+- Apache 2.4 及以上（支持 `.htaccess`）
+
+已完整验证的组合：PHP 8.5 + MySQL 8.4、PHP 8.6 + MySQL 9.7。
 
 ## 安装步骤
 1. 解压程序压缩包

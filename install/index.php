@@ -188,15 +188,6 @@ switch ($act) {
             $err = 1;
             echo '<div><span class="red">错误！- PHP 版本 ' . phpversion() . ' 过旧，系统不支持。</span></div>';
         }
-        if (ini_get('arg_separator.output') == '&amp;') {
-            echo '<div><span class="green">OK</span> - arg_separator.output "&amp;amp;"</div>';
-        }
-        else {
-            $err = 2;
-            echo '<div><span class="red">注意！- arg_separator.output "' . htmlentities(ini_get('arg_separator.output')) . '"</span><br />';
-            echo
-            '<span class="gray">您可以继续安装，但强烈建议将该参数设为 "&amp;amp;"，<br />否则 xHTML 中的超链接可能无法正确处理。</span></div>';
-        }
 
         echo '</ul><br /><h2>PHP 扩展检查</h2><ul>';
         foreach (array('pdo_mysql', 'gd', 'zlib', 'zip', 'iconv', 'mbstring') as $ext) {
@@ -245,12 +236,6 @@ switch ($act) {
             case '1' :
                 echo '<span class="red">注意！</span>存在严重错误！<br />修复这些错误之前无法继续安装。';
                 echo '<p clss="step"><a class="button" href="index.php?act=check">重新检查</a></p>';
-                break;
-
-            case '2' :
-                echo
-                '<span class="red">注意！</span>配置存在警告项！<br />您可以继续安装，但无法保证系统完全正常运行。';
-                echo '<p class="step"><a class="button" href="index.php?act=check">重新检查</a> <a class="button" href="index.php?act=db">继续安装</a></p>';
                 break;
 
             default :

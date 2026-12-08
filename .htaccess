@@ -44,9 +44,6 @@ AddType application/x-httpd-php-source .phtml .php3 .php4 .php5 .php6 .phps .cgi
 
 <IfModule mod_php.c>
 php_flag display_errors 0
-php_value error_reporting 7
-php_flag session.use_trans_sid off
-php_value arg_separator.output "&amp;"
 </IfModule>
 DirectoryIndex index.php
 AddDefaultCharset UTF-8
