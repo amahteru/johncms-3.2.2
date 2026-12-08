@@ -24,7 +24,7 @@ if ($rights == 5 || $rights >= 6) {
                 exit;
             }
             $name = mb_substr($_POST['name'], 0, 50);
-            $fname = $_FILES['fail']['name'];
+            $fname = $_FILES['fail']['name'] ?? '';
             $ftip = format($fname);
             $ftip = strtolower($ftip);
             if ($fname != "") {
@@ -129,15 +129,13 @@ if ($rights == 5 || $rights >= 6) {
                     if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
                         echo '文件已上传！<br/>';
                         $txt = file_get_contents("temp/$tmp_name");
-                        if (mb_check_encoding($txt, 'windows-1251')) {
+                        if (mb_check_encoding($txt, 'UTF-8')) {
+                        }
+                        elseif (mb_check_encoding($txt, 'windows-1251')) {
                             $txt = iconv("windows-1251", "UTF-8", $txt);
-
                         }
                         elseif (mb_check_encoding($txt, 'KOI8-R')) {
                             $txt = iconv("KOI8-R", "UTF-8", $txt);
-                        }
-                        elseif (mb_check_encoding($txt, 'UTF-8')) {
-                            $txt = $txt;
                         }
                         else {
                             echo "文件编码无法识别！<br /><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";

@@ -40,7 +40,7 @@ if ($rights == 4 || $rights >= 6) {
                             db_query("insert into `download` values(0,?,?,?,?,'cat','','','',?,'')", array ($obn1['id'], $pap, $realtime, $file, $file));
                         }
                         if (is_file("$dirop/$file")) {
-                            db_query("insert into `download` values(0,?,?,?,?,'file','','','','','')", array ($obn1['id'], $pap, $realtime, $file));
+                            db_query("insert into `download` values(0,?,?,?,?,'file','','0','','','')", array ($obn1['id'], $pap, $realtime, $file));
                         }
                     }
                     $fod = array();                    ########## 7.02.08

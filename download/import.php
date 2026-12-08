@@ -3,8 +3,10 @@
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
+$cat = 0;
 if ($rights == 4 || $rights >= 6) {
     if (empty ($_GET['cat'])) {
+        $cat = 0;
         $loaddir = $loadroot;
     }
     else {
@@ -32,7 +34,7 @@ if ($rights == 4 || $rights >= 6) {
             if (copy($url, $import)) {
                 $ch = "$newn.$tipf";
                 echo "文件上传成功<br/>";
-                db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,'')", array ($cat, $loaddir, $realtime, $ch, $opis));
+                db_query("insert into `download` values(0,?,?,?,?,'file','','0','',?,'')", array ($cat, $loaddir, $realtime, $ch, $opis));
             }
             else {
                 echo "文件上传失败！<br/>";

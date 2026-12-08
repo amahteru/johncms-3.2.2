@@ -6,7 +6,7 @@ $fil = db_query("select * from `download` where id=?", array ($id));
 $mas = $fil->fetch();
 if (!empty ($mas['name'])) {
     if (file_exists("$mas[adres]/$mas[name]")) {
-        $sc = $mas['ip'] + 1;
+        $sc = (int)$mas['ip'] + 1;
         db_query("update `download` set ip = ? where id = ?", array ($sc, $id));
         $_SESSION['upl'] = "";
         header("location: $mas[adres]/$mas[name]");

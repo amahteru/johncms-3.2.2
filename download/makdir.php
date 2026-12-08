@@ -4,11 +4,10 @@ defined('_IN_JOHNCMS') or die('Error: restricted access');
 
 require_once ("../incfiles/head.php");
 if ($rights == 4 || $rights >= 6) {
-    if (!empty ($_GET['cat'])) {
-        $cat = $_GET['cat'];
-    }
+    $cat = !empty ($_GET['cat']) ? intval(trim($_GET['cat'])) : 0;
     if (isset ($_POST['submit'])) {
         if (empty ($cat)) {
+            $cat = 0;
             $droot = $loadroot;
         }
         else {
@@ -34,7 +33,7 @@ if ($rights == 4 || $rights >= 6) {
         }
     }
     else {
-        echo "<form action='?act=makdir&amp;cat=" . $_GET['cat'] .
+        echo "<form action='?act=makdir&amp;cat=" . $cat .
         "' method='post'>
          文件夹名称：<br/>
          <input type='text' name='drn'/><br/>

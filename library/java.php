@@ -14,12 +14,11 @@ if ($user_id && $user_ps) {
 
     if (!file_exists('files/' . $id . '.jar')) {
         $midlet_name = mb_substr($res['name'], 0, 10);
-        $midlet_name = iconv('UTF-8', 'windows-1251', $midlet_name);
 
         $files = fopen("java/textfile.txt", 'w+');
         flock($files, LOCK_EX);
-        $book_name = iconv('UTF-8', 'windows-1251', $res['name']);
-        $book_text = iconv('UTF-8', 'windows-1251', $res['text']);
+        $book_name = preg_replace("/\r\n|\r|\n/", "\r\n", $res['name']);
+        $book_text = preg_replace("/\r\n|\r|\n/", "\r\n", $res['text']);
         $result = "\r\n" . $book_name . "\r\n\r\n----------\r\n\r\n" . $book_text . "\r\n\r\nDownloaded from $home";
         fputs($files, $result);
         flock($files, LOCK_UN);

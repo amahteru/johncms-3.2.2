@@ -2,7 +2,9 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-require_once ("mp3.php");
+if (!class_exists('MP3_Id')) {
+    require_once ("../incfiles/mp3.php");
+}
 require_once ("../incfiles/head.php");
 $delmp3 = opendir("$filesroot/mp3temp");
 while ($muzd = readdir($delmp3)) {
@@ -21,23 +23,27 @@ for ($imp = 0; $imp < $totalmp; $imp++) {
     }
 }
 $rand = rand(1, 999);
-if (!empty ($_POST['fid'])) {
-    $fid = intval($_POST['fid']);
-}
+$fid = !empty ($_POST['fid']) ? intval($_POST['fid']) : 0;
+$mp3 = '';
+$muz1 = false;
 if (!empty ($_GET['id'])) {
     $id = intval($_GET['id']);
     $muz = db_query("select * from `download` where type = 'file' and id = ?", array ($id));
     $muz1 = $muz->fetch();
-    $mp3 = "$muz1[adres]/$muz1[name]";
-    $mp3 = str_replace("../", "", $mp3);
-    $mp3 = "$home/$mp3";
+    if ($muz1) {
+        $mp3 = "$muz1[adres]/$muz1[name]";
+        $mp3 = str_replace("../", "", $mp3);
+        $mp3 = rtrim($home, '/') . '/' . ltrim($mp3, '/');
+    }
 }
 if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     $_SESSION['rand'] = $rand;
     print "<form action='?act=cut' method='post'>";
     $id3 = new MP3_Id();
-    $result = $id3->read("$muz1[adres]/$muz1[name]");
-    $result = $id3->study();
+    if ($muz1) {
+        $result = $id3->read("$muz1[adres]/$muz1[name]");
+        $result = $id3->study();
+    }
     if (!empty ($mp3)) {
         echo "剪辑文件 $muz1[name]<br/><input type='hidden' name='url' value='" . $mp3 . "'/>";
     }
@@ -69,13 +75,45 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     }
 }
 else {
-    $url = $_POST['url'];
-    $a = check(trim($_POST['a']));
-    $s = intval(trim($_POST['s']));
-    $p = intval(trim($_POST['p']));
-    $way = check(trim($_POST['way']));
+    $url = trim($_POST['url'] ?? '');
+    $a = check(trim($_POST['a'] ?? ''));
+    $s = intval(trim($_POST['s'] ?? ''));
+    $p = intval(trim($_POST['p'] ?? ''));
+    $way = check(trim($_POST['way'] ?? ''));
     $error = 0;
-    if (!preg_match('/^(http:\/\/)([a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z;]{2,3}))|(([0-9]{1,3}\.){3}([0-9]{1,3}))((\/|\?)[a-z0-9~#%&\'_\+=:;\?\.-])(.mp3)$/i', $url)) {
+    $local_file = false;
+    $home_parts = parse_url($home);
+    $url_parts = parse_url($url);
+    if (is_array($home_parts) && is_array($url_parts)) {
+        $url_scheme = strtolower($url_parts['scheme'] ?? '');
+        $home_scheme = strtolower($home_parts['scheme'] ?? '');
+        $url_port = $url_parts['port'] ?? ($url_scheme === 'https' ? 443 : 80);
+        $home_port = $home_parts['port'] ?? ($home_scheme === 'https' ? 443 : 80);
+        $home_path = rtrim($home_parts['path'] ?? '', '/');
+        $url_path = rawurldecode($url_parts['path'] ?? '');
+        $down_prefix = $home_path . '/download/files/';
+        if (preg_match('/^https?:\/\/([a-z0-9-]+(\.[a-z0-9-]+)*|([0-9]{1,3}\.){3}[0-9]{1,3})(:[0-9]{1,5})?\/[^\r\n?#]+\.mp3$/i', $url)
+            && $url_scheme === $home_scheme
+            && strtolower($url_parts['host'] ?? '') === strtolower($home_parts['host'] ?? '')
+            && $url_port === $home_port
+            && empty($url_parts['query'])
+            && empty($url_parts['fragment'])
+            && strpos($url_path, "\0") === false
+            && strpos($url_path, $down_prefix) === 0
+        ) {
+            $rel_path = substr($url_path, strlen($down_prefix));
+            $base_dir = realpath($loadroot);
+            $candidate = ($base_dir !== false && $rel_path !== '') ? realpath($base_dir . DIRECTORY_SEPARATOR . $rel_path) : false;
+            if ($candidate !== false
+                && strpos($candidate, $base_dir . DIRECTORY_SEPARATOR) === 0
+                && is_file($candidate)
+                && preg_match('/\.mp3$/i', $candidate)
+            ) {
+                $local_file = $candidate;
+            }
+        }
+    }
+    if ($local_file === false) {
         print "这不是 MP3 文件！<br/>";
         $error = 1;
     }
@@ -96,7 +134,7 @@ else {
         $randint = rand(10000000, 99999999);
         $randintval = "$randint.mp3";
         $randintval = "$filesroot/mp3temp/$randintval";
-        if (copy($url, $randintval)) {
+        if (copy($local_file, $randintval)) {
             if ($a == "信息") {
                 if (!empty ($_POST['fid'])) {
                     $fid = intval($_POST['fid']);
@@ -130,35 +168,44 @@ else {
                     $result = $id3->read($randintval);
                     $result = $id3->study();
                     $byterate = $id3->getTag('bitrate') / 8;
-                    $secbit = $raz / 1024 / $byterate;
-                    if ($s > $secbit || $s < 0) {
+                    if ($byterate > 0) {
+                        $secbit = $raz / 1024 / $byterate;
+                        if ($s > $secbit || $s < 0) {
+                            $s = 0;
+                        }
+                        if ($p > $secbit || $p < $s) {
+                            $p = $secbit;
+                        }
+                        $s = $s * $byterate * 1024;
+                        $p = $p * $byterate * 1024;
+                    }
+                    else {
                         $s = 0;
+                        $p = $raz;
                     }
-                    if ($p > $secbit || $p < $s) {
-                        $p = $secbit;
-                    }
-                    $s = $s * $byterate * 1024;
-                    $p = $p * $byterate * 1024;
                 }
-                $p = $p - $s;
+                $s = intval($s);
+                $p = intval($p - $s);
                 fseek($fp, $s);
-                $filefp = fread($fp, $p);
+                $filefp = $p > 0 ? fread($fp, $p) : '';
                 fclose($fp);
                 unlink($randintval);
                 if (!empty ($_SESSION['rand'])) {
                     $fp = fopen($randintval, "xb");
-                    if (!fwrite($fp, $filefp) === false) {
-                        print "文件剪辑成功！<br/>链接有效期为 5 分钟<br/>
+                    if ($fp) {
+                        if (fwrite($fp, $filefp) !== false) {
+                            print "文件剪辑成功！<br/>链接有效期为 5 分钟<br/>
 <a href='?act=mp3&amp;r=" . $randint . "'>下载</a><br/>";
 
-                        echo "<a href='?act=cut'>再剪一个！</a><br/>";
-                        unset ($_SESSION['rand']);
+                            echo "<a href='?act=cut'>再剪一个！</a><br/>";
+                            unset ($_SESSION['rand']);
+                        }
+                        fclose($fp);
                     }
                 }
                 else {
                     print "错误！<br/> <a href='?act=cut'>返回</a><br/>";
                 }
-                fclose($fp);
             }
         }
         else {

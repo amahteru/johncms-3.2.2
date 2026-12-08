@@ -2,7 +2,7 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 require_once ("../incfiles/head.php");
-$cat = '';
+$cat = 0;
 if ($rights == 4 || $rights >= 6) {
     if (empty ($_POST['cat'])) {
         $loaddir = $loadroot;
@@ -86,7 +86,7 @@ if ($rights == 4 || $rights >= 6) {
             @ chmod("$ch", 0777);
             @ chmod("$loaddir/$ch", 0777);
             echo "文件上传成功！<br/>";
-            db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
+            db_query("insert into `download` values(0,?,?,?,?,'file','','0','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
         }
         else {
             echo "上传文件时出错<br/>";
@@ -205,7 +205,7 @@ if ($rights == 4 || $rights >= 6) {
                 echo '文件上传成功！<br/>';
 
                 $ch = "$newname.$ftip";
-                db_query("insert into `download` values(0,?,?,?,?,'file','','','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
+                db_query("insert into `download` values(0,?,?,?,?,'file','','0','',?,?)", array ($cat, $loaddir, $realtime, $ch, $opis, $ch1 ?? ''));
             }
             else {
                 echo '上传文件时出错<br/>';
