@@ -25,10 +25,10 @@ if (empty ($_GET['id'])) {
                     $ontime = $uz1['lastdate'];
                     $ontime2 = $ontime + 300;
                     if ($realtime > $ontime2) {
-                        echo "<font color=''> [Off]</font><br/>";
+                        echo "<font color=''> [离线]</font><br/>";
                     }
                     else {
-                        echo "<font color=''> [ON]</font><br/>";
+                        echo "<font color=''> [在线]</font><br/>";
                     }
                 }
             }
@@ -81,10 +81,10 @@ else {
                 $ontime = $uz1['lastdate'];
                 $ontime2 = $ontime + 300;
                 if ($realtime > $ontime2) {
-                    echo '<span class="red"> [Off]</span><br/>';
+                    echo '<span class="red"> [离线]</span><br/>';
                 }
                 else {
-                    echo '<span class="green"> [ON]</span><br/>';
+                    echo '<span class="green"> [在线]</span><br/>';
                 }
             }
         }

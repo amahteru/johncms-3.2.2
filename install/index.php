@@ -45,7 +45,7 @@ switch ($act) {
             break;
         }
         require_once ("../incfiles/db.php");
-        $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db</div></body></html>');
+        $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('无法连接数据库</div></body></html>');
         $error = '';
         $query = fread(fopen('data/install.sql', 'r'), filesize('data/install.sql'));
         $pieces = split_sql($query);
@@ -115,7 +115,7 @@ switch ($act) {
     case 'demo' :
         require_once ("../incfiles/db.php");
         require_once ("../incfiles/func.php");
-        $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
+        $db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('无法连接数据库');
         $error = '';
         $query = fread(fopen('data/demo.sql', 'r'), filesize('data/demo.sql'));
         $pieces = split_sql($query);

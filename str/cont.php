@@ -131,10 +131,10 @@ if (!empty ($_SESSION['uid'])) {
                 $ontime = $mass1 ? $mass1['lastdate'] : 0;
                 $ontime2 = $ontime + 300;
                 if ($realtime > $ontime2) {
-                    echo '<font color="#FF0000"> [Off]</font>';
+                    echo '<font color="#FF0000"> [离线]</font>';
                 }
                 else {
-                    echo '<font color="#00AA00"> [ON]</font>';
+                    echo '<font color="#00AA00"> [在线]</font>';
                 }
                 echo ' <a href="cont.php?act=edit&amp;' . ($mass1 ? 'id=' . $mass1['id'] : 'nik=' . urlencode($mass['cont'])) . '&amp;token=' . csrf_token() . '">[X]</a></div>';
             }

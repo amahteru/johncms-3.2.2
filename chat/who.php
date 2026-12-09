@@ -28,16 +28,16 @@ if (!empty ($_SESSION['uid'])) {
                 echo "<b>$arr[name]</b>";
                 switch ($arr['rights']) {
                     case 7 :
-                        echo ' Adm ';
+                        echo ' [管理] ';
                         break;
                     case 6 :
-                        echo ' Smd ';
+                        echo ' [超版] ';
                         break;
                     case 2 :
-                        echo ' Mod ';
+                        echo ' [聊天版主] ';
                         break;
                     case 1 :
-                        echo ' Kil ';
+                        echo ' [执法] ';
                         break;
                 }
                 echo "<br/>";

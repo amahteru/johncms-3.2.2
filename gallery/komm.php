@@ -62,22 +62,22 @@ while ($mass = $mess->fetch()) {
         $vr1 = date("Y-m-d H:i", $vr);
         switch ($mass1['rights']) {
             case 7 :
-                echo ' Adm ';
+                echo ' [管理] ';
                 break;
             case 6 :
-                echo ' Smd ';
+                echo ' [超版] ';
                 break;
             case 1 :
-                echo ' Kil ';
+                echo ' [执法] ';
                 break;
         }
         $ontime = $mass1['lastdate'];
         $ontime2 = $ontime + 300;
         if ($realtime > $ontime2) {
-            echo " [Off]";
+            echo " [离线]";
         }
         else {
-            echo " [ON]";
+            echo " [在线]";
         }
         echo "($vr1)<br/>";
         $text = tags($mass['text']);

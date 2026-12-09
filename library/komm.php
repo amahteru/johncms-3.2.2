@@ -41,25 +41,25 @@ while ($mass = $mess->fetch()) {
     $vr1 = date("Y-m-d H:i", $vr);
     switch ($mass1['rights']) {
         case 7 :
-            echo ' Adm ';
+            echo ' [管理] ';
             break;
         case 6 :
-            echo ' Smd ';
+            echo ' [超版] ';
             break;
         case 5 :
-            echo ' Mod ';
+            echo ' [文库版主] ';
             break;
         case 1 :
-            echo ' Kil ';
+            echo ' [执法] ';
             break;
     }
     $ontime = $mass1['lastdate'];
     $ontime2 = $ontime + 300;
     if ($realtime > $ontime2) {
-        echo '<font color="#FF0000"> [Off]</font>';
+        echo '<font color="#FF0000"> [离线]</font>';
     }
     else {
-        echo '<font color="#00AA00"> [ON]</font>';
+        echo '<font color="#00AA00"> [在线]</font>';
     }
     echo "($vr1)<br/>";
     if ($set_user['smileys']) {

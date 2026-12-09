@@ -315,14 +315,14 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '<b>' . $postres['from'] . '</b> ';
                     }
                     $user_rights = array (
-                        1 => 'Kil',
-                        3 => 'Mod',
-                        6 => 'Smd',
-                        7 => 'Adm',
-                        9 => 'SV'
+                        1 => '[执法]',
+                        3 => '[论坛版主]',
+                        6 => '[超版]',
+                        7 => '[管理]',
+                        9 => '[站长]'
                     );
                     echo $user_rights[$postres['rights'] ?? 0] ?? '';
-                    echo ($realtime > $postres['lastdate'] + 300 ? '<span class="red"> [Off]</span>' : '<span class="green"> [ON]</span>');
+                    echo ($realtime > $postres['lastdate'] + 300 ? '<span class="red"> [离线]</span>' : '<span class="green"> [在线]</span>');
                     echo ' <span class="gray">(' . date("Y-m-d H:i", $postres['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
                     if ($postres['close']) {
                         echo '<span class="red">帖子已删除！</span><br/>';
@@ -377,13 +377,13 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '<b>' . $res['from'] . '</b> ';
                     }
                     $user_rights = array (
-                        3 => '(FMod)',
-                        6 => '(Smd)',
-                        7 => '(Adm)',
-                        9 => '(SV!)'
+                        3 => '(论坛版主)',
+                        6 => '(超版)',
+                        7 => '(管理)',
+                        9 => '(站长)'
                     );
                     echo $user_rights[$res['rights'] ?? 0] ?? '';
-                    echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [Off]</span> ' : '<span class="green"> [ON]</span> ');
+                    echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [离线]</span> ' : '<span class="green"> [在线]</span> ');
                     if ($user_id && $user_id != $res['user_id']) {
                         echo '<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '">[回]</a>&nbsp;<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '&amp;cyt">[引]</a> ';
                     }

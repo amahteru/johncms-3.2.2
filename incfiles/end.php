@@ -21,7 +21,7 @@ if (!empty($set_user['quick_go'])) {
     <option value="down">下载区</option>
     <option value="lib">文库</option>
     <option value="chat">聊天室</option>
-    </select><input type="submit" value="Go!" style="font-size:x-small"/>';
+    </select><input type="submit" value="跳转" style="font-size:x-small"/>';
     echo '</div></form>';
 }
 echo '</div><div class="footer">' . usersonline() . '</div>';

@@ -35,10 +35,10 @@ if ($user['dayb'] == $day && $user['monthb'] == $mon) {
 echo '<div class="gmenu"><p><h3><img src="../theme/' . $set_user['skin'] . '/images/' . ($user['sex'] == 'm' ? 'm' : 'w') . ($user['datereg'] > $realtime - 86400 ? '_new' : '') . '.png" width="16" height="16" class="left" />&nbsp;';
 echo '<b>' . $user['name'] . '</b> (id: ' . $user['id'] . ')';
 if ($realtime > $user['lastdate'] + 300) {
-    echo '<span class="red"> [Off]</span>';
+    echo '<span class="red"> [离线]</span>';
     $lastvisit = date("Y-m-d H:i", $user['lastdate']);
 } else {
-    echo '<span class="green"> [ON]</span>';
+    echo '<span class="green"> [在线]</span>';
 }
 echo '</h3><ul>';
 if (file_exists(('../files/avatar/' . $user['id'] . '.png'))) {
@@ -67,7 +67,7 @@ if ($user['rights']) {
 if (isset($lastvisit))
     echo '<li><span class="gray">最后访问：</span> ' . $lastvisit . '</li>';
 if ($rights >= 1 && $rights >= $user['rights']) {
-    echo '<li><span class="gray">UserAgent:</span> ' . $user['browser'] . '</li>';
+    echo '<li><span class="gray">浏览器标识：</span> ' . $user['browser'] . '</li>';
     echo '<li><span class="gray">IP 地址：</span> <a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . urlencode(ip_str($user['ip'])) . '">' . ip_str($user['ip']) . '</a></li>';
     if ($user['immunity'])
         echo '<li><span class="green"><b>免封禁保护</b></span></li>';
@@ -129,7 +129,7 @@ $out = '';
 if (!empty($user['mibile']))
     $out .= '<li><span class="gray">手机号：</span> ' . $user['mibile'] . '</li>';
 if (!empty($user['mail']) && (($id && $user['mailvis']) || !$id || $rights >= 7)) {
-    $out .= '<li><span class="gray">E-mail:</span> ' . $user['mail'];
+    $out .= '<li><span class="gray">电子邮箱：</span> ' . $user['mail'];
     $out .= ($user['mailvis'] ? '' : '<span class="gray"> [隐藏]</span>') . '</li>';
 }
 if ($user['qq'] !== '')

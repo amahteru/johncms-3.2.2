@@ -33,19 +33,19 @@ else {
 }
 switch ($res['rights']) {
     case 7 :
-        echo " Adm ";
+        echo " [管理] ";
         break;
     case 6 :
-        echo " Smd ";
+        echo " [超版] ";
         break;
     case 3 :
-        echo " Mod ";
+        echo " [论坛版主] ";
         break;
     case 1 :
-        echo " Kil ";
+        echo " [执法] ";
         break;
 }
-echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [Off]</span>' : '<span class="green"> [ON]</span>');
+echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [离线]</span>' : '<span class="green"> [在线]</span>');
 echo ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
 if (!empty ($res['status']))
     echo '<div class="status"><img src="../images/star.gif" alt=""/>&nbsp;' . $res['status'] . '</div>';

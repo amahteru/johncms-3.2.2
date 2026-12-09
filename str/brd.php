@@ -41,35 +41,35 @@ while ($arr = $q->fetch()) {
         }
         switch ($arr['rights']) {
             case 7 :
-                echo ' Adm ';
+                echo ' [管理] ';
                 break;
             case 6 :
-                echo ' Smd ';
+                echo ' [超版] ';
                 break;
             case 5 :
-                echo ' Mod ';
+                echo ' [文库版主] ';
                 break;
             case 4 :
-                echo ' Mod ';
+                echo ' [下载版主] ';
                 break;
             case 3 :
-                echo ' Mod ';
+                echo ' [论坛版主] ';
                 break;
             case 2 :
-                echo ' Mod ';
+                echo ' [聊天版主] ';
                 break;
             case 1 :
-                echo ' Kil ';
+                echo ' [执法] ';
                 break;
         }
 
         $ontime = $arr['lastdate'];
         $ontime2 = $ontime + 300;
         if ($realtime > $ontime2) {
-            echo " [Off]<br/>";
+            echo " [离线]<br/>";
         }
         else {
-            echo " [ON]<br/>";
+            echo " [在线]<br/>";
         }
 
     }

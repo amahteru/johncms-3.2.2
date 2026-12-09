@@ -20,7 +20,7 @@ switch ($mod) {
                 }
                 $res = $req->fetch();
                 echo '<div class="phdr"><b>查看统计代码</b></div>';
-                echo '<div class="menu">' . ($res['switch'] == 1 ? '<font color="#00AA00">[ON]</font>' : '<font color="#FF0000">[OFF]</font>') . '&nbsp;<b>' . $res['name'] . '</b></div>';
+                echo '<div class="menu">' . ($res['switch'] == 1 ? '<font color="#00AA00">[启用]</font>' : '<font color="#FF0000">[已停用]</font>') . '&nbsp;<b>' . $res['name'] . '</b></div>';
                 echo ($res['switch'] == 1 ? '<div class="gmenu">' : '<div class="rmenu">') . '<p><u>方案 1</u><br />' . $res['link1'] . '</p>';
                 echo '<p><u>方案 2</u><br />' . $res['link2'] . '</p>';
                 echo '<p><u>显示模式</u><br />';

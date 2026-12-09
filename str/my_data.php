@@ -164,7 +164,7 @@ echo '<li><span class="gray">个人简介：</span><br /><textarea cols="20" row
 echo '</ul></p>';
 echo '<p><h3><img src="../images/mail.png" width="16" height="16" class="left" />&nbsp;联系方式</h3><ul>';
 echo '<li><span class="gray">手机号：</span><br /><input type="text" value="' . $user['mibile'] . '" name="mibile" /></li>';
-echo '<li><span class="gray">E-mail:</span><br /><small>注意！请准确填写您的电子邮箱地址！<br />找回密码时将发送到此邮箱。</small><br />';
+echo '<li><span class="gray">电子邮箱：</span><br /><small>注意！请准确填写您的电子邮箱地址！<br />找回密码时将发送到此邮箱。</small><br />';
 echo '<input type="text" value="' . $user['mail'] . '" name="mail" /><br />';
 echo '<input name="mailvis" type="checkbox" value="1" ' . ($user['mailvis'] ? 'checked="checked"' : '') . ' />&nbsp;在个人资料中显示</li>';
 echo '<li><span class="gray">QQ：</span><br /><input type="text" value="' . htmlspecialchars($user['qq'], ENT_QUOTES, 'UTF-8') . '" name="qq" size="11" maxlength="11" /></li>';

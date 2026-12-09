@@ -36,7 +36,7 @@ if (!is_file($rootpath . 'incfiles/db.php')) {
 }
 require_once ($rootpath . 'incfiles/db.php');
 require_once ($rootpath . 'incfiles/func.php');
-$db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('cannot connect to db');
+$db = db_connect($db_host, $db_user, $db_pass, $db_name) or die('无法连接数据库');
 $ipl = ip_hex($ip_raw) ?: '';
 $ipp = ip_str($ipl);
 

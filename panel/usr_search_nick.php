@@ -48,7 +48,7 @@ else {
     if ($error)
         echo '<div class="rmenu"><p>错误！<br />' . $error . '</p></div>';
     echo '<div class="phdr"><small>';
-    echo '按用户昵称（NickName）搜索，不区分大小写。例如 <b>UsEr</b> 和 <b>user</b> 的搜索结果相同。';
+    echo '按用户昵称搜索，不区分大小写。例如 <b>UsEr</b> 和 <b>user</b> 的搜索结果相同。';
     echo '</small></div>';
 }
 

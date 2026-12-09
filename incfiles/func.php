@@ -542,17 +542,17 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
         $out .= !$user_id || $user_id == $user['id'] ? '<b>' . $user['name'] . '</b>' : '<a href="../str/anketa.php?id=' . $user['id'] . '"><b>' . $user['name'] . '</b></a>';
         $rights = array (
             0 => '',
-            1 => '(GMod)',
-            2 => '(CMod)',
-            3 => '(FMod)',
-            4 => '(DMod)',
-            5 => '(LMod)',
-            6 => '(Smd)',
-            7 => '(Adm)',
-            9 => '(SV!)'
+            1 => '(执法)',
+            2 => '(聊天版主)',
+            3 => '(论坛版主)',
+            4 => '(下载版主)',
+            5 => '(文库版主)',
+            6 => '(超版)',
+            7 => '(管理)',
+            9 => '(站长)'
         );
         $out .= ' ' . $rights[$user['rights']];
-        $out .= ($realtime > $user['lastdate'] + 300 ? '<span class="red"> [Off]</span>' : '<span class="green"> [ON]</span>');
+        $out .= ($realtime > $user['lastdate'] + 300 ? '<span class="red"> [离线]</span>' : '<span class="green"> [在线]</span>');
         if (!empty($str))
             $out .= ' ' . $str;
         if ($status && !empty($user['status']))
@@ -567,12 +567,12 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
         if (!empty($sub))
             $out .= $sub;
         if ($ip) {
-            $out .= '<div class="gray"><u>UserAgent</u>:&nbsp;' . $user['browser'] . '<br />';
+            $out .= '<div class="gray"><u>浏览器标识</u>:&nbsp;' . $user['browser'] . '<br />';
             $ip_s = ip_str($user['ip'] ?? '');
             if ($ip == 2 && $ip_s !== '')
-                $out .= '<u>IP Address</u>:&nbsp;<a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . urlencode($ip_s) . '">' . $ip_s . '</a></div>';
+                $out .= '<u>IP 地址</u>:&nbsp;<a href="../' . $admp . '/index.php?act=usr_search_ip&amp;ip=' . urlencode($ip_s) . '">' . $ip_s . '</a></div>';
             else
-                $out .= '<u>IP Address</u>:&nbsp;' . $ip_s . '</div>';
+                $out .= '<u>IP 地址</u>:&nbsp;' . $ip_s . '</div>';
         }
         $out .= '</div>';
     }

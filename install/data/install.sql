@@ -1,5 +1,5 @@
 --
--- Структура таблицы `cms_ads`
+-- 表结构 `cms_ads`
 --
 DROP TABLE IF EXISTS `cms_ads`;
 CREATE TABLE `cms_ads` (
@@ -21,7 +21,7 @@ CREATE TABLE `cms_ads` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `cms_ban_ip`
+-- 表结构 `cms_ban_ip`
 --
 DROP TABLE IF EXISTS `cms_ban_ip`;
 CREATE TABLE `cms_ban_ip` (
@@ -39,7 +39,7 @@ CREATE TABLE `cms_ban_ip` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `cms_ban_users`
+-- 表结构 `cms_ban_users`
 --
 DROP TABLE IF EXISTS `cms_ban_users`;
 CREATE TABLE `cms_ban_users` (
@@ -58,7 +58,7 @@ CREATE TABLE `cms_ban_users` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `cms_counters`
+-- 表结构 `cms_counters`
 --
 DROP TABLE IF EXISTS `cms_counters`;
 CREATE TABLE IF NOT EXISTS `cms_counters` (
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS `cms_counters` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `chat`
+-- 表结构 `chat`
 --
 DROP TABLE IF EXISTS `chat`;
 CREATE TABLE `chat` (
@@ -99,7 +99,7 @@ CREATE TABLE `chat` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `cms_guests`
+-- 表结构 `cms_guests`
 --
 DROP TABLE IF EXISTS `cms_guests`;
 CREATE TABLE `cms_guests` (
@@ -116,7 +116,7 @@ CREATE TABLE `cms_guests` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `download`
+-- 表结构 `download`
 --
 DROP TABLE IF EXISTS `download`;
 CREATE TABLE `download` (
@@ -138,7 +138,7 @@ CREATE TABLE `download` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `forum`
+-- 表结构 `forum`
 --
 DROP TABLE IF EXISTS `forum`;
 CREATE TABLE `forum` (
@@ -167,7 +167,7 @@ CREATE TABLE `forum` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `cms_forum_rdm`
+-- 表结构 `cms_forum_rdm`
 --
 DROP TABLE IF EXISTS `cms_forum_rdm`;
 CREATE TABLE IF NOT EXISTS `cms_forum_rdm` (
@@ -179,7 +179,7 @@ CREATE TABLE IF NOT EXISTS `cms_forum_rdm` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `cms_forum_files`
+-- 表结构 `cms_forum_files`
 --
 DROP TABLE IF EXISTS `cms_forum_files`;
 CREATE TABLE `cms_forum_files` (
@@ -201,7 +201,7 @@ CREATE TABLE `cms_forum_files` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `forum_vote`
+-- 表结构 `forum_vote`
 --
 DROP TABLE IF EXISTS `forum_vote`;
 CREATE TABLE `forum_vote` (
@@ -215,7 +215,7 @@ CREATE TABLE `forum_vote` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `forum_vote_us`
+-- 表结构 `forum_vote_us`
 --
 DROP TABLE IF EXISTS `forum_vote_us`;
 CREATE TABLE `forum_vote_us` (
@@ -227,7 +227,7 @@ CREATE TABLE `forum_vote_us` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `gallery`
+-- 表结构 `gallery`
 --
 DROP TABLE IF EXISTS `gallery`;
 CREATE TABLE `gallery` (
@@ -249,7 +249,7 @@ CREATE TABLE `gallery` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `guest`
+-- 表结构 `guest`
 --
 DROP TABLE IF EXISTS `guest`;
 CREATE TABLE `guest` (
@@ -274,7 +274,7 @@ CREATE TABLE `guest` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `lib`
+-- 表结构 `lib`
 --
 DROP TABLE IF EXISTS `lib`;
 CREATE TABLE `lib` (
@@ -298,7 +298,7 @@ CREATE TABLE `lib` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `news`
+-- 表结构 `news`
 --
 DROP TABLE IF EXISTS `news`;
 CREATE TABLE `news` (
@@ -312,7 +312,7 @@ CREATE TABLE `news` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `privat`
+-- 表结构 `privat`
 --
 DROP TABLE IF EXISTS `privat`;
 CREATE TABLE `privat` (
@@ -335,7 +335,7 @@ CREATE TABLE `privat` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `cms_settings`
+-- 表结构 `cms_settings`
 --
 DROP TABLE IF EXISTS `cms_settings`;
 CREATE TABLE `cms_settings` (
@@ -345,7 +345,7 @@ CREATE TABLE `cms_settings` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Дамп данных таблицы `cms_settings`
+-- 表数据 `cms_settings`
 --
 INSERT INTO `cms_settings` (`key`, `val`) VALUES
 ('meta_desc', ''),
@@ -373,7 +373,7 @@ INSERT INTO `cms_settings` (`key`, `val`) VALUES
 ('news', 'a:8:{s:4:"view";i:1;s:4:"size";i:500;s:8:"quantity";i:2;s:4:"days";i:5;s:6:"breaks";i:1;s:7:"smileys";i:0;s:4:"tags";i:1;s:3:"kom";i:1;}');
 
 --
--- Структура таблицы `users`
+-- 表结构 `users`
 --
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
@@ -435,7 +435,7 @@ CREATE TABLE `users` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `karma_users`
+-- 表结构 `karma_users`
 --
 DROP TABLE IF EXISTS `karma_users`;
 CREATE TABLE `karma_users` (
@@ -454,7 +454,7 @@ CREATE TABLE `karma_users` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Структура таблицы `vik`
+-- 表结构 `vik`
 --
 DROP TABLE IF EXISTS `vik`;
 CREATE TABLE `vik` (

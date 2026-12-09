@@ -83,10 +83,10 @@ switch ($act) {
                 $ontime = $mod1['lastdate'];
                 $ontime2 = $ontime + 300;
                 if ($realtime > $ontime2) {
-                    echo '<font color="#FF0000"> [Off]</font>';
+                    echo '<font color="#FF0000"> [离线]</font>';
                 }
                 else {
-                    echo '<font color="#00AA00"> [ON]</font>';
+                    echo '<font color="#00AA00"> [在线]</font>';
                 }
             }
         }
@@ -304,10 +304,10 @@ switch ($act) {
                         $ontime = $udat['lastdate'];
                         $ontime2 = $ontime + 300;
                         if ($realtime > $ontime2) {
-                            echo "<font color=''> [Off]</font><br/>";
+                            echo "<font color=''> [离线]</font><br/>";
                         }
                         else {
-                            echo "<font color=''> [ON]</font><br/>";
+                            echo "<font color=''> [在线]</font><br/>";
                         }
                         if ($udat['dayb'] == $day && $udat['monthb'] == $mon) {
                             echo "<font color=''>今日寿星！！！</font><br/>";

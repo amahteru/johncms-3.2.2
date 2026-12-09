@@ -158,16 +158,16 @@ switch ($tip) {
                     if ($mass['from'] != "智多星") {
                         switch ($mass1['rights']) {
                             case 7 :
-                                echo " [Adm] ";
+                                echo " [管理] ";
                                 break;
                             case 6 :
-                                echo " [Smd] ";
+                                echo " [超版] ";
                                 break;
                             case 2 :
-                                echo " [Mod] ";
+                                echo " [聊天版主] ";
                                 break;
                             case 1 :
-                                echo " [Kil] ";
+                                echo " [执法] ";
                                 break;
                         }
                     }
