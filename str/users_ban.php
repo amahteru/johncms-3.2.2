@@ -59,8 +59,7 @@ switch ($act) {
                 $timeval = isset($_POST['timeval']) ? intval($_POST['timeval']) : '';
                 $time = isset($_POST['time']) ? intval($_POST['time']) : '';
                 $reason = !empty($_POST['reason']) ? trim($_POST['reason']) : '';
-                $banref = isset($_POST['banref']) ? intval($_POST['banref']) : '';
-                if (empty($reason) && empty($banref))
+                if (empty($reason))
                     $reason = '未注明原因';
                 if (empty($term) || empty($timeval) || empty($time) || $timeval < 1)
                     $error = '缺少必要参数';
@@ -101,7 +100,7 @@ switch ($act) {
                     `ban_while` = ?,
                     `ban_type` = ?,
                     `ban_who` = ?,
-                    `ban_reason` = ?", array ($id, $realtime + $timeval, $realtime, $term, $login, $reason)) or die('error');
+                    `ban_reason` = ?", array ($id, $realtime + $timeval, $realtime, $term, $login, $reason)) or die('封禁失败');
                     $text = '';
                     if ($set_karma['on']) {
                         $points = $set_karma['karma_points'] * 2;
@@ -143,11 +142,6 @@ switch ($act) {
                 if ($rights >= 7)
                     echo '&nbsp;<input name="time" type="radio" value="4" />&nbsp;<b>永久（直至解除）</b>';
                 echo '</p><p><h3>封禁原因</h3>';
-                if (isset($_GET['fid'])) {
-                    $fid = intval($_GET['fid']);
-                    echo '&nbsp;关联违规帖子：<a href="' . $home . '/forum/index.php?act=post&amp;id=' . $fid . '">查看论坛原帖</a><br />';
-                    echo '<input type="hidden" value="' . $fid . '" name="banref" />';
-                }
                 echo '&nbsp;<textarea cols="20" rows="4" name="reason"></textarea>';
                 echo '</p><p><input type="submit" value="确认封禁" name="submit" />';
                 echo '</p></div></form>';
