@@ -2,7 +2,16 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-$id = intval(trim($_GET['id']));
+// J2ME 电子书：阅读器为 TequilaCat BookReader（library/java/br）。
+// - props.ini、menu.txt 由 DataInputStream.readChar() 读取，须为 UTF-16BE（开头 BOM 被跳过）
+// - 正文 textfile.txt 以 BOM 判断是否 Unicode，但显示时实际按小端取字，须为 UTF-16LE（FF FE 开头）
+// 正文为 Unicode 时阅读器自动改用手机自带字体显示，中文可正常显示（自带点阵字体只有拉丁与西里尔字母）
+function j2me_utf16($str, $le = false) {
+    $str = preg_replace("/\r\n|\r|\n/", "\r\n", $str);
+    return $le ? "\xFF\xFE" . mb_convert_encoding($str, 'UTF-16LE', 'UTF-8') : "\xFE\xFF" . mb_convert_encoding($str, 'UTF-16BE', 'UTF-8');
+}
+
+$id = intval(trim($_GET['id'] ?? ''));
 if ($user_id && $user_ps) {
     $req = db_query("select `name`, `text` from `lib` where `id` = ? and `type` = 'bk' and `moder`='1' LIMIT 1", array ($id));
     if ($req->rowCount() == 0) {
@@ -11,81 +20,53 @@ if ($user_id && $user_ps) {
         exit;
     }
     $res = $req->fetch();
+    $jar = 'files/' . $id . '.jar';
+    $jad = 'files/' . $id . '.jad';
+    // MIDlet-1 以逗号分隔字段，名称中不能含逗号、冒号与换行
+    $midlet_name = trim(preg_replace('/[\s,:]+/u', ' ', mb_substr($res['name'], 0, 20)));
+    if ($midlet_name === '')
+        $midlet_name = '图书 ' . $id;
+    $manifest = "Manifest-Version: 1.0\r\n"
+        . "MIDlet-1: " . $midlet_name . ", , br.BookReader\r\n"
+        . "MIDlet-Name: " . $midlet_name . "\r\n"
+        . "MIDlet-Vendor: JohnCMS\r\n"
+        . "MIDlet-Version: 1.5.3\r\n"
+        . "MIDletX-No-Command: true\r\n"
+        . "MIDletX-LG-Contents: true\r\n"
+        . "MicroEdition-Configuration: CLDC-1.0\r\n"
+        . "MicroEdition-Profile: MIDP-1.0\r\n";
 
-    if (!file_exists('files/' . $id . '.jar')) {
-        $midlet_name = mb_substr($res['name'], 0, 10);
-
-        $files = fopen("java/textfile.txt", 'w+');
-        flock($files, LOCK_EX);
-        $book_name = preg_replace("/\r\n|\r|\n/", "\r\n", $res['name']);
-        $book_text = preg_replace("/\r\n|\r|\n/", "\r\n", $res['text']);
-        $result = "\r\n" . $book_name . "\r\n\r\n----------\r\n\r\n" . $book_text . "\r\n\r\nDownloaded from $home";
-        fputs($files, $result);
-        flock($files, LOCK_UN);
-        fclose($files);
-
-        $manifest_text = 'Manifest-Version: 1.0
-MIDlet-1: 图书 ' . $id . ', , br.BookReader
-MIDlet-Name: 图书 ' . $id .
-        '
-MIDlet-Vendor: JohnCMS
-MIDlet-Version: 1.5.3
-MIDletX-No-Command: true
-MIDletX-LG-Contents: true
-MicroEdition-Configuration: CLDC-1.0
-MicroEdition-Profile: MIDP-1.0
-TCBR-Platform: Generic version (all phones)';
-        $files = fopen("java/META-INF/MANIFEST.MF", 'w+');
-        flock($files, LOCK_EX);
-        fputs($files, $manifest_text);
-        flock($files, LOCK_UN);
-        fclose($files);
-
-        $archive = new ZipArchive();
-        if ($archive->open('files/' . $id . '.jar', ZipArchive::CREATE) === true) {
-            $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('java', FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
-            foreach ($items as $item) {
-                $name = str_replace('\\', '/', substr($item->getPathname(), strlen('java') + 1));
-                if ($item->isDir())
-                    $archive->addEmptyDir($name);
-                else
-                    $archive->addFile($item->getPathname(), $name);
-            }
-            $archive->close();
+    if (!is_file($jar)) {
+        // 在内存中组装后原子替换，不再改写模板目录，多人同时下载不会互相覆盖
+        $tmp = $jar . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        $zip = new ZipArchive();
+        $ok = $zip->open($tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true;
+        if ($ok) {
+            $zip->addFromString('META-INF/MANIFEST.MF', $manifest);
+            foreach (glob('java/br/*.class') as $class)
+                $zip->addFile($class, 'br/' . basename($class));
+            foreach (array ('font.png', 'font-lscp.png', 'menu.txt') as $res_file)
+                $zip->addFile('java/' . $res_file, $res_file);
+            $zip->addFromString('props.ini', j2me_utf16("main.bgcolor=16777215\nmain.fgcolor=0\nJ/textfile.txt.label=" . str_replace(array ("\r", "\n"), ' ', $res['name'])));
+            $zip->addFromString('textfile.txt', j2me_utf16("\n" . $res['name'] . "\n\n----------\n\n" . $res['text'] . "\n\n下载自 " . $home, true));
+            $ok = $zip->close() && rename($tmp, $jar);
         }
-        if (!file_exists('files/' . $id . '.jar')) {
+        if (!$ok) {
+            @unlink($tmp);
             echo '<p>创建 JAR 文件失败</p>';
             require_once ("../incfiles/end.php");
             exit;
         }
+        if (is_file($jad))
+            unlink($jad);
     }
 
-    if (!file_exists('files/' . $id . '.jad')) {
-        $filesize = filesize('files/' . $id . '.jar');
-        $jad_text = 'Manifest-Version: 1.0
-MIDlet-1: 图书 ' . $id . ', , br.BookReader
-MIDlet-Name: 图书 ' . $id .
-        '
-MIDlet-Vendor: JohnCMS
-MIDlet-Version: 1.5.3
-MIDletX-No-Command: true
-MIDletX-LG-Contents: true
-MicroEdition-Configuration: CLDC-1.0
-MicroEdition-Profile: MIDP-1.0
-TCBR-Platform: Generic version (all phones)
-MIDlet-Jar-Size: ' . $filesize
-        . '
-MIDlet-Jar-URL: ' . $home . '/library/files/' . $id . '.jar';
-        $files = fopen('files/' . $id . '.jad', 'w+');
-        flock($files, LOCK_EX);
-        fputs($files, $jad_text);
-        flock($files, LOCK_UN);
-        fclose($files);
-    }
+    if (!is_file($jad))
+        file_put_contents($jad, $manifest . "MIDlet-Jar-Size: " . filesize($jar) . "\r\nMIDlet-Jar-URL: " . $home . '/library/' . $jar . "\r\n", LOCK_EX);
 
-    echo '您可以在本页下载包含所需文章的 Java (MIDP-2) 电子书。<br /><br />';
+    echo '您可以在本页下载包含所需文章的 Java（J2ME）电子书，适用于支持 Java 的功能机及安卓上的 J2ME 模拟器（如 J2ME Loader）。<br /><br />';
     echo '标题：' . htmlentities($res['name'], ENT_QUOTES, 'UTF-8') . '<br />';
-    echo '下载：<a href="files/' . $id . '.jar">JAR</a> | <a href="files/' . $id . '.jad">JAD</a>';
+    echo '下载：<a href="' . $jar . '">JAR</a> | <a href="' . $jad . '">JAD</a>';
     echo '<p><a href="index.php?id=' . $id . '">返回文章</a></p>';
 }
 else {

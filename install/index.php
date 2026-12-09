@@ -221,17 +221,6 @@ switch ($act) {
             }
         }
 
-        $arr = array('library/java/textfile.txt', 'library/java/META-INF/MANIFEST.MF');
-        foreach ($arr as $v) {
-            if (permissions($v) < 666) {
-                $cherr = $cherr . '<div class="smenu"><span class="red">错误！- ' . $v . '</span><br/><span class="gray">需要将访问权限设为 666。</span></div>';
-                $err = 1;
-            }
-            else {
-                $cherr = $cherr . '<div class="smenu"><span class="green">OK</span> - ' . $v . '</div>';
-            }
-        }
-
         echo '</ul><br /><h2>目录与文件权限</h2><ul>';
         echo $cherr;
         echo '</ul><hr />';
