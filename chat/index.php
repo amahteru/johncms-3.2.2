@@ -157,7 +157,7 @@ switch ($act) {
                         $vopr1 = $vopr->fetch();
                         $answer = $vopr1['otvet'] ?? null;
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
-                            if (preg_match("/$answer/i", "$msg")) {
+                            if (mb_stripos($msg, $answer) !== false) {
                                 $itg = $datauser['otvetov'] + 1;
                                 switch ($protv1['otv']) {
                                     case "2" :
@@ -257,7 +257,7 @@ switch ($act) {
                         $vopr1 = $vopr->fetch();
                         $answer = $vopr1['otvet'] ?? null;
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
-                            if (preg_match("/$answer/i", "$msg")) {
+                            if (mb_stripos($msg, $answer) !== false) {
                                 $itg = $datauser['otvetov'] + 1;
                                 switch ($protv1['otv']) {
                                     case "2" :
