@@ -129,8 +129,8 @@ switch ($mod) {
             echo '<div class="rmenu">如果统计代码显示正常且无错误，请点击“保存”按钮。<br />否则请点击浏览器的“返回”按钮进行修改。</div>';
             echo '<form action="index.php?act=mod_counters&amp;mod=add" method="post">';
             echo '<input type="hidden" value="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" name="name" />';
-            echo '<input type="hidden" value="' . htmlspecialchars($link1) . '" name="link1" />';
-            echo '<input type="hidden" value="' . htmlspecialchars($link2) . '" name="link2" />';
+            echo '<input type="hidden" value="' . htmlspecialchars($link1, ENT_QUOTES, 'UTF-8') . '" name="link1" />';
+            echo '<input type="hidden" value="' . htmlspecialchars($link2, ENT_QUOTES, 'UTF-8') . '" name="link2" />';
             echo '<input type="hidden" value="' . $mode . '" name="mode" />';
             if ($id)
                 echo '<input type="hidden" value="' . $id . '" name="id" />';
@@ -147,8 +147,8 @@ switch ($mod) {
                 if ($req->rowCount() > 0) {
                     $res = $req->fetch();
                     $name = $res['name'];
-                    $link1 = htmlspecialchars($res['link1']);
-                    $link2 = htmlspecialchars($res['link2']);
+                    $link1 = htmlspecialchars($res['link1'], ENT_QUOTES, 'UTF-8');
+                    $link2 = htmlspecialchars($res['link2'], ENT_QUOTES, 'UTF-8');
                     $mode = $res['mode'];
                     $switch = 1;
                 }

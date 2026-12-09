@@ -22,7 +22,7 @@ function passgen($length) {
 switch ($act) {
     case 'sent':
         $nick = isset($_POST['nick']) ? rus_lat(mb_strtolower(check($_POST['nick']))) : '';
-        $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email'])) : '';
+        $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QUOTES, 'UTF-8') : '';
         $code = isset($_POST['code']) ? trim($_POST['code']) : '';
         $error = false;
         if (!$nick || !$email || !$code)

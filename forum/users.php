@@ -10,7 +10,7 @@ if ($rights < 7) {
 require_once ('../incfiles/head.php');
 $topic_vote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type` = '1' AND `topic` = ?", array ($id))->fetchColumn();
 if ($topic_vote == 0) {
-    echo '错误！<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a>';
+    echo '错误！<br /> <a href="' . htmlspecialchars(getenv("HTTP_REFERER"), ENT_QUOTES, 'UTF-8') . '">返回</a>';
     require_once ('../incfiles/end.php');
 }
 else {

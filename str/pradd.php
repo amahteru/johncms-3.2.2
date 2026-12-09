@@ -296,7 +296,7 @@ if ($user_id) {
                 }
                 $_SESSION['pm_dc'] = $dc;
                 $_SESSION['pm_prd'] = (string) getenv("HTTP_REFERER");
-                echo "确定要删除选中的私信吗？<br/><a href='pradd.php?act=delch&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER")) . "'>否</a><br/>";
+                echo "确定要删除选中的私信吗？<br/><a href='pradd.php?act=delch&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER"), ENT_QUOTES, 'UTF-8') . "'>否</a><br/>";
             }
             break;
 
@@ -304,7 +304,7 @@ if ($user_id) {
             $headmod = 'pradd';
             require_once ("../incfiles/head.php");
             if (isset ($_GET['new'])) {
-                $_SESSION['refpr'] = htmlspecialchars(getenv("HTTP_REFERER"));
+                $_SESSION['refpr'] = htmlspecialchars(getenv("HTTP_REFERER"), ENT_QUOTES, 'UTF-8');
                 $total = db_query("SELECT COUNT(*) FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no'", array ($login))->fetchColumn();
                 $req = db_query("SELECT * FROM `privat` WHERE `user` = ? AND `type` = 'in' AND `chit` = 'no' ORDER BY `id` DESC LIMIT " . $start . "," . $kmess, array ($login));
                 echo '<div class="phdr">未读私信</div>';

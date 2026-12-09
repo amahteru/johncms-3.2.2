@@ -59,7 +59,7 @@ switch ($act) {
 
     default :
         if (empty ($_SESSION['refsm'])) {
-            $_SESSION['refsm'] = htmlspecialchars($_SERVER['HTTP_REFERER'] ?? '');
+            $_SESSION['refsm'] = htmlspecialchars($_SERVER['HTTP_REFERER'] ?? '', ENT_QUOTES, 'UTF-8');
         }
         echo '<div class="phdr"><b>头像图库</b></div>';
         $dir = glob($rootpath . 'avatars/*', GLOB_ONLYDIR);

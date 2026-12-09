@@ -421,9 +421,11 @@ switch ($act) {
         break;
 
     case "pass" :
-        $parol = check($_POST['parol']);
-        $_SESSION['intim'] = $parol;
-        db_query("update `users` set alls=? where id=?", array ($parol, intval($_SESSION['uid'])));
+        if (isset($_POST['parol']) && $user_id) {
+            $parol = check($_POST['parol']);
+            $_SESSION['intim'] = $parol;
+            db_query("update `users` set alls=? where id=?", array ($parol, $user_id));
+        }
         header("location: $home/chat/index.php?id=$id");
         break;
 

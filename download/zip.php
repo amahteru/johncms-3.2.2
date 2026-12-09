@@ -76,10 +76,10 @@ for ($i = $start; $i < $end; $i++) {
     $zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
     $tfl = strtolower(format($fname));
     if (!download_name_ok($fname, $tfl)) {
-        echo htmlspecialchars("$zdir/$fname");
+        echo htmlspecialchars("$zdir/$fname", ENT_QUOTES, 'UTF-8');
     }
     else {
-        echo htmlspecialchars($zdir) . '/<a href="?act=arc&amp;file=' . $file . '&amp;f=' . $i . '&amp;start=' . $start . '">' . htmlspecialchars($fname) . '</a>';
+        echo htmlspecialchars($zdir, ENT_QUOTES, 'UTF-8') . '/<a href="?act=arc&amp;file=' . $file . '&amp;f=' . $i . '&amp;start=' . $start . '">' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</a>';
     }
     if ($sizefiles[$i] != "0") {
         $sizekb = round($sizefiles[$i] / 1024, 2);

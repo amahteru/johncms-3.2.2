@@ -73,7 +73,7 @@ if ($do
             $fls = round($fls / 1024, 0);
             echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
             echo ($res['del'] ? '<img src="../images/del.png" width="16" height="16" class="left" />' : '') . '<img src="images/' . $res['filetype'] . '.png" width="16" height="16" class="left" />&nbsp;<a href="index.php?act=file&amp;id=' .
-            $res['id'] . '">' . htmlspecialchars($res['filename']) . '</a>&nbsp;[' . $res['dlcount'] . '] <font color="#999999">' . $fls . ' KB</font>';
+            $res['id'] . '">' . htmlspecialchars($res['filename'], ENT_QUOTES, 'UTF-8') . '</a>&nbsp;[' . $res['dlcount'] . '] <font color="#999999">' . $fls . ' KB</font>';
             echo '<div class="sub">';
             $uz = db_query("SELECT `id`, 'from', `sex`, `rights`, `lastdate`, `dayb`, `status`, `datereg` FROM `users` WHERE `name`=? LIMIT 1", array ($res['from']));
             $mass1 = $uz->fetch();
@@ -89,7 +89,7 @@ if ($do
             }
             $vrp = $res['time'] + $set_user['sdvig'] * 3600;
             $vr = date("Y-m-d H:i", $vrp);
-            switch ($mass1['rights']) {
+            switch ($mass1['rights'] ?? 0) {
                 case 7 :
                     echo ' [管理] ';
                     break;
@@ -106,7 +106,7 @@ if ($do
                     echo ' [执法] ';
                     break;
             }
-            $ontime = $mass1['lastdate'];
+            $ontime = $mass1['lastdate'] ?? 0;
             $ontime2 = $ontime + 300;
             if ($realtime > $ontime2) {
                 echo '<font color="#FF0000"> [离线]</font>';

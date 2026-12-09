@@ -8,7 +8,7 @@ if ($rights != 9)
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 系统设置</div>';
 if (isset ($_POST['submit'])) {
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'skindef'", array (check($_POST['skindef'])));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'emailadmina'", array (htmlspecialchars($_POST['madm'])));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'emailadmina'", array (htmlspecialchars($_POST['madm'], ENT_QUOTES, 'UTF-8')));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'sdvigclock'", array (intval($_POST['sdvigclock'])));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'copyright'", array (check($_POST['copyright'])));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'homeurl'", array (check($_POST['homeurl'])));
