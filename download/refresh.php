@@ -43,7 +43,7 @@ if (($rights == 4 || $rights >= 6) && csrf_check()) {
                             db_query("insert into `download` values(0,?,?,?,?,'file','','0','','','')", array ($obn1['id'], $pap, $realtime, $file));
                         }
                     }
-                    $fod = array();                    ########## 7.02.08
+                    $fod = array();
                 }
             }
         }

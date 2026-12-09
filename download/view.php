@@ -167,7 +167,6 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
             $quality = 100;
             $angle = 0;
             $fontsiz = 20;
-            // 自带水印字体不含汉字，版权含中文时改用站点域名，域名也非 ASCII 时不加水印
             $tekst = preg_match('/^[\x20-\x7E]+$/', $copyright) ? $copyright : (string) parse_url($home, PHP_URL_HOST);
             $x_ratio = $razm / $width;
             $y_ratio = $razm / $height;

@@ -65,8 +65,6 @@ switch ($tip) {
                 $ans = $vopr1['otvet'];
                 $b = mb_strlen($ans);
                 $d = (round($b / 3)) + 1;
-                //if ($d == 1)
-                //    $d = 2;
                 $c = mb_substr($ans, 0, $d);
                 for ($i = $d; $i < $b;++$i) {
                     $c = "$c*";

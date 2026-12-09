@@ -41,7 +41,6 @@ if ($search && mb_strlen($search) > 64)
 
 if ($search && !$error) {
     echo '<div class="bmenu">搜索结果</div>';
-    // 中文没有空格分词，全文索引搜不到词中片段，改为按空格拆词、每个词都须出现的子串匹配
     $terms = array_slice(array_unique(preg_split('/\s+/', trim($search))), 0, 5);
     $col = ($search_t || $rights >= 7) ? '`text`' : '`f`.`text`';
     $where = implode(' AND ', array_fill(0, count($terms), $col . ' LIKE ?'));

@@ -2,10 +2,6 @@
 
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 
-// J2ME 电子书：阅读器为 TequilaCat BookReader（library/java/br）。
-// - props.ini、menu.txt 由 DataInputStream.readChar() 读取，须为 UTF-16BE（开头 BOM 被跳过）
-// - 正文 textfile.txt 以 BOM 判断是否 Unicode，但显示时实际按小端取字，须为 UTF-16LE（FF FE 开头）
-// 正文为 Unicode 时阅读器自动改用手机自带字体显示，中文可正常显示（自带点阵字体只有拉丁与西里尔字母）
 function j2me_utf16($str, $le = false) {
     $str = preg_replace("/\r\n|\r|\n/", "\r\n", $str);
     return $le ? "\xFF\xFE" . mb_convert_encoding($str, 'UTF-16LE', 'UTF-8') : "\xFE\xFF" . mb_convert_encoding($str, 'UTF-16BE', 'UTF-8');
@@ -22,7 +18,6 @@ if ($user_id && $user_ps) {
     $res = $req->fetch();
     $jar = 'files/' . $id . '.jar';
     $jad = 'files/' . $id . '.jad';
-    // MIDlet-1 以逗号分隔字段，名称中不能含逗号、冒号与换行
     $midlet_name = trim(preg_replace('/[\s,:]+/u', ' ', mb_substr($res['name'], 0, 20)));
     if ($midlet_name === '')
         $midlet_name = '图书 ' . $id;
@@ -37,7 +32,6 @@ if ($user_id && $user_ps) {
         . "MicroEdition-Profile: MIDP-1.0\r\n";
 
     if (!is_file($jar)) {
-        // 在内存中组装后原子替换，不再改写模板目录，多人同时下载不会互相覆盖
         $tmp = $jar . '.' . bin2hex(random_bytes(6)) . '.tmp';
         $zip = new ZipArchive();
         $ok = $zip->open($tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true;

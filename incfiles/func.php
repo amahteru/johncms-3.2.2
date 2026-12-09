@@ -467,7 +467,6 @@ function nick_chars_ok($nick) {
 }
 
 function user_rename_data($old, $new, $uid) {
-    // 私信、联系人、黑名单、个人相册、文库投稿与聊天私聊按昵称归属，改名时一并迁移
     foreach (array ('user', 'author', 'me', 'cont', 'ignor') as $col)
         db_query("UPDATE `privat` SET `" . $col . "` = ? WHERE `" . $col . "` = ?", array ($new, $old));
     db_query("UPDATE `gallery` SET `text` = ? WHERE `type` = 'al' AND `text` = ?", array ($new, $old));
@@ -767,12 +766,10 @@ function download_name_ok($name, $ext) {
 }
 
 function file_name_ok($name) {
-    // 上传文件名：字母（含中文等各国文字）、数字及 . ( ) + _ -，不含空格与路径分隔符
     return preg_match('/^[\p{L}\p{N}.()+_-]+$/u', (string) $name) === 1;
 }
 
 function to_utf8($str) {
-    // 中文环境常见编码：带 BOM 的 UTF-8/UTF-16（记事本“Unicode”）、UTF-8、GBK/GB18030；无法识别返回 false
     $str = (string) $str;
     if (strncmp($str, "\xEF\xBB\xBF", 3) === 0)
         $str = substr($str, 3);
@@ -784,7 +781,6 @@ function to_utf8($str) {
 }
 
 function zip_name_utf8($zip, $i) {
-    // Windows 自带压缩等工具以 GBK 存文件名且不设 UTF-8 标志，libzip 会按 CP437 误转，取原始字节自行识别
     $name = to_utf8($zip->getNameIndex($i, ZipArchive::FL_ENC_RAW));
     return $name === false ? (string) $zip->getNameIndex($i) : $name;
 }

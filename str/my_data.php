@@ -70,7 +70,6 @@ if (isset($_GET['delavatar']) && csrf_check()) {
         $user['karma_off'] = isset($_POST['karma_off']) ? 1 : 0;
     }
     $user['sex'] = isset($_POST['sex']) && $_POST['sex'] == 'm' ? 'm' : 'zh';
-    // 未提交职位时保持原职位（旧版 1 级职位不在选项中，原先会被悄悄降为普通用户）
     $new_rights = isset($_POST['rights']) ? abs(intval($_POST['rights'])) : (int) $user['rights'];
     $allowed_rights = $rights == 9 ? array (0, 2, 3, 4, 5, 6, 7, 9) : array (0, 2, 3, 4, 5, 6);
     if ($user['id'] != $user_id && in_array($new_rights, $allowed_rights, true))

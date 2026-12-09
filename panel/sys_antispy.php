@@ -240,7 +240,6 @@ class scaner {
     function snap() {
         foreach ($this->scan_folders as $data) {
             $this->scan_files(ROOT_DIR . $data, true);
-        //$this->scan_files(ROOT_DIR . $data);
         }
         $filecontents = "";
         foreach ($this->snap_files as $idx => $data) {
