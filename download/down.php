@@ -9,7 +9,7 @@ if (!empty ($mas['name'])) {
         $sc = (int)$mas['ip'] + 1;
         db_query("update `download` set ip = ? where id = ?", array ($sc, $id));
         $_SESSION['upl'] = "";
-        header("location: $mas[adres]/$mas[name]");
+        header("location: $mas[adres]/" . rawurlencode($mas['name']));
     }
 }
 else {

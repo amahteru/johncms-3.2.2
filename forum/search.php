@@ -34,28 +34,35 @@ echo '<input name="t" type="checkbox" value="1" ' . ($search_t ? 'checked="check
 echo '</p></form></div>';
 
 $error = false;
-if ($search && mb_strlen($search) < 4)
-    $error = '搜索关键词总长度不能少于 4 个字符。';
+if ($search && mb_strlen(trim($search)) < 2)
+    $error = '搜索关键词不能少于 2 个字符。';
 if ($search && mb_strlen($search) > 64)
     $error = '搜索关键词总长度不能超过 64 个字符。';
 
 if ($search && !$error) {
     echo '<div class="bmenu">搜索结果</div>';
+    // 中文没有空格分词，全文索引搜不到词中片段，改为按空格拆词、每个词都须出现的子串匹配
+    $terms = array_slice(array_unique(preg_split('/\s+/', trim($search))), 0, 5);
+    $col = ($search_t || $rights >= 7) ? '`text`' : '`f`.`text`';
+    $where = implode(' AND ', array_fill(0, count($terms), $col . ' LIKE ?'));
+    $params = array ();
+    foreach ($terms as $term)
+        $params[] = '%' . addcslashes($term, '%_\\') . '%';
     if ($search_t) {
-        $sql_from = "FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'");
+        $sql_from = "FROM `forum` WHERE " . $where . " AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'");
         $sql_select = "SELECT * ";
     }
     elseif ($rights >= 7) {
-        $sql_from = "FROM `forum` WHERE MATCH (`text`) AGAINST (?) AND `type` = 'm'";
+        $sql_from = "FROM `forum` WHERE " . $where . " AND `type` = 'm'";
         $sql_select = "SELECT * ";
     }
     else {
-        $sql_from = "FROM `forum` AS `f` INNER JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' WHERE MATCH (`f`.`text`) AGAINST (?) AND `f`.`type` = 'm' AND `f`.`close` != '1' AND `t`.`close` != '1'";
+        $sql_from = "FROM `forum` AS `f` INNER JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' WHERE " . $where . " AND `f`.`type` = 'm' AND `f`.`close` != '1' AND `t`.`close` != '1'";
         $sql_select = "SELECT `f`.* ";
     }
-    $total = db_query("SELECT COUNT(*) " . $sql_from, array ($search))->fetchColumn();
+    $total = db_query("SELECT COUNT(*) " . $sql_from, $params)->fetchColumn();
     if ($total) {
-        $req = db_query($sql_select . $sql_from . " LIMIT " . $start . ", " . $kmess, array ($search));
+        $req = db_query($sql_select . $sql_from . " ORDER BY " . ($search_t || $rights >= 7 ? "`id`" : "`f`.`id`") . " DESC LIMIT " . $start . ", " . $kmess, $params);
         $i = 0;
         while ($res = $req->fetch()) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
@@ -95,7 +102,7 @@ else {
     if ($error)
         echo '<div class="rmenu"><p>错误！<br />' . $error . '</p></div>';
     echo
-    '<div class="phdr"><small>关键词长度：最少 4 个字符，最多 64 个字符<br />搜索不区分字母大小写<br />结果按相关性排序显示</small></div>';
+    '<div class="phdr"><small>关键词长度：最少 2 个字符，最多 64 个字符<br />多个关键词用空格分隔，须同时出现<br />搜索不区分字母大小写，结果按时间从新到旧显示</small></div>';
 }
 
 echo '<p>' . ($search ? '<a href="search.php">重新搜索</a><br />' : '') . '<a href="index.php">返回论坛</a></p>';

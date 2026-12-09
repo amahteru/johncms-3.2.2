@@ -11,12 +11,12 @@ if ($rights == 5 || $rights >= 6) {
     $id = intval(trim($_GET['id']));
     $typ = db_query("select * from `lib` where id=?", array ($id));
     $ms = $typ->fetch();
-    if ($id != 0 && $ms['type'] != "cat") {
+    if ($id != 0 && ($ms['type'] ?? null) != "cat") {
         echo "错误<br/><a href='index.php?'>返回文库</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
     }
-    if ($ms['ip'] == 0) {
+    if (($ms['ip'] ?? 0) == 0) {
         if (isset ($_POST['submit'])) {
             if (empty ($_POST['name'])) {
                 echo "您未输入标题！<br/><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
@@ -28,9 +28,9 @@ if ($rights == 5 || $rights >= 6) {
             $ftip = format($fname);
             $ftip = strtolower($ftip);
             if ($fname != "") {
-                if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
+                if (!file_name_ok($fname)) {
                     echo
-                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
+                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
@@ -48,16 +48,9 @@ if ($rights == 5 || $rights >= 6) {
                 if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "temp/$fname")) == true) {
                     $ch = $fname;
                     @ chmod("temp/$ch", 0777);
-                    $txt = file_get_contents("temp/$ch");
-                    if (mb_check_encoding($txt, 'UTF-8')) {
-                    }
-                    elseif (mb_check_encoding($txt, 'windows-1251')) {
-                        $txt = iconv("windows-1251", "UTF-8", $txt);
-                    }
-                    elseif (mb_check_encoding($txt, 'KOI8-R')) {
-                        $txt = iconv("KOI8-R", "UTF-8", $txt);
-                    }
-                    else {
+                    $txt = to_utf8(file_get_contents("temp/$ch"));
+                    if ($txt === false) {
+                        unlink("temp/$ch");
                         echo "文件编码无法识别！<br /><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                         require_once ('../incfiles/end.php');
                         exit;
@@ -97,9 +90,9 @@ if ($rights == 5 || $rights >= 6) {
                     $filebase64 = $array [1] ?? '';
                 }
                 $ftip = strtolower(format($tmp_name));
-                if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
+                if (!file_name_ok($tmp_name)) {
                     echo
-                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
+                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
@@ -127,16 +120,9 @@ if ($rights == 5 || $rights >= 6) {
                     }
                     if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
                         echo '文件已上传！<br/>';
-                        $txt = file_get_contents("temp/$tmp_name");
-                        if (mb_check_encoding($txt, 'UTF-8')) {
-                        }
-                        elseif (mb_check_encoding($txt, 'windows-1251')) {
-                            $txt = iconv("windows-1251", "UTF-8", $txt);
-                        }
-                        elseif (mb_check_encoding($txt, 'KOI8-R')) {
-                            $txt = iconv("KOI8-R", "UTF-8", $txt);
-                        }
-                        else {
+                        $txt = to_utf8(file_get_contents("temp/$tmp_name"));
+                        if ($txt === false) {
+                            unlink("temp/$tmp_name");
                             echo "文件编码无法识别！<br /><a href='index.php?act=load&amp;id=" . $id . "'>重试</a><br/>";
                             require_once ('../incfiles/end.php');
                             exit;
@@ -181,7 +167,7 @@ if ($rights == 5 || $rights >= 6) {
             }
         }
         else {
-            echo "上传文章<br/>（支持 Win-1251、KOI8-R、UTF-8 编码）<br/><form action='index.php?act=load&amp;id=" . $id .
+            echo "上传文章<br/>（支持 UTF-8、GBK/GB18030 及记事本 Unicode 编码）<br/><form action='index.php?act=load&amp;id=" . $id .
             "' method='post' enctype='multipart/form-data'>文章标题（最多 50 字符）<br/><input type='text' name='name'/><br/>摘要（最多 100 字符）<br/><input type='text' name='anons'/><br/>选择文本文件（.txt）：<br/><input type='file' name='fail'/><hr/>Opera Mini 专用：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a>
 <hr/><input type='submit' name='submit' value='确定'/><br/></form><a href ='index.php?id="

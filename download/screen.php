@@ -38,7 +38,7 @@ if ($rights == 4 || $rights >= 6) {
                 require_once ('../incfiles/end.php');
                 exit;
             }
-            if (preg_match('/[^a-z0-9.()+_-]/i', $scrname)) {
+            if (!file_name_ok($scrname)) {
                 echo "图片名称 $scrname 中包含非法字符<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
@@ -61,9 +61,9 @@ if ($rights == 4 || $rights >= 6) {
                 $tmp_name = $array [0];
                 $filebase64 = $array [1] ?? '';
             }
-            if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
+            if (!file_name_ok($tmp_name)) {
                 echo
-                "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=screen&amp;file="
+                "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=screen&amp;file="
                 . $file . "'>重试</a></div>";
                 require_once ('../incfiles/end.php');
                 exit;

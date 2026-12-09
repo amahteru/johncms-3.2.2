@@ -45,7 +45,7 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $scrname)) {
+        if ($scrname != "" && !file_name_ok($scrname)) {
             echo "图片名称 $scrname 中包含非法字符<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -56,16 +56,16 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
+        if (!file_name_ok($fname)) {
             echo
-            "文件名 <b>$fname</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
+            "文件名 <b>$fname</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
             . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
+        if (!file_name_ok($newname)) {
             echo
-            "新文件名 <b>$newname</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
+            "新文件名 <b>$newname</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
             . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -114,16 +114,16 @@ if ($rights == 4 || $rights >= 6) {
             $newname = check(trim($_POST['newname']));
         }
         $uploaddir = "$loaddir";
-        if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
+        if (!file_name_ok($tmp_name)) {
             echo
-            "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
+            "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
             . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $newname)) {
+        if (!file_name_ok($newname)) {
             echo
-            "新文件名 <b>$newname</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
+            "新文件名 <b>$newname</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
             . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -141,9 +141,9 @@ if ($rights == 4 || $rights >= 6) {
                 $tmp_name1 = $array1[0];
                 $filebas64 = $array1[1] ?? '';
             }
-            if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name1)) {
+            if (!file_name_ok($tmp_name1)) {
                 echo
-                "文件名 <b>$tmp_name1</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
+                "文件名 <b>$tmp_name1</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=select&amp;cat="
                 . $cat . "'>重试</a></div>";
                 require_once ('../incfiles/end.php');
                 exit;

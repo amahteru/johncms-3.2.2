@@ -63,13 +63,13 @@ switch ($res['type']) {
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                if (strlen($fname) > 30) {
+                if (mb_strlen($fname) > 30) {
                     echo '<p><b>错误！</b></p><p>文件名长度不得超过 30 个字符！';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
-                if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
+                if (!file_name_ok($fname)) {
                     echo '<p><b>错误！</b></p><p>文件名包含不允许的字符。<br />';
                     echo '仅允许使用拉丁字母、数字及部分符号（ .()+_- ）<br />禁止包含空格。';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';

@@ -26,9 +26,9 @@ if ($rights == 4 || $rights >= 6) {
         else {
             $newf = $stn;
         }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $newf)) {
+        if (!file_name_ok($newf)) {
             echo
-            "新文件名 <b>$newf</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=renf&amp;file="
+            "新文件名 <b>$newf</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=renf&amp;file="
             . $file . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;

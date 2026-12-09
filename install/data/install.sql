@@ -163,8 +163,7 @@ CREATE TABLE `forum` (
   KEY `type` (`type`),
   KEY `time` (`time`),
   KEY `close` (`close`),
-  KEY `user_id` (`user_id`),
-  FULLTEXT KEY `text` (`text`)
+  KEY `user_id` (`user_id`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

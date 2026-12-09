@@ -13,7 +13,7 @@ if ($id) {
         elseif (file_exists('./files/' . $res['filename'])) {
             $dlcount = $res['dlcount'] + 1;
             db_query("UPDATE `cms_forum_files` SET  `dlcount` = ? WHERE `id` = ?", array ($dlcount, $id));
-            header('location: ./files/' . $res['filename']);
+            header('location: ./files/' . rawurlencode($res['filename']));
         }
         else {
             $error = '文件不存在';

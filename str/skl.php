@@ -6,6 +6,10 @@ $textl = '找回密码';
 require_once('../incfiles/core.php');
 require_once('../incfiles/head.php');
 
+function mail_headers($from) {
+    return "From: <" . $from . ">\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=\"utf-8\"\r\nContent-Transfer-Encoding: 8bit";
+}
+
 function passgen($length) {
     $vals = "abcdefghijklmnopqrstuvwxyz0123456789";
     $result = '';
@@ -45,9 +49,7 @@ switch ($act) {
             $mail .= "要重置密码，请点击以下链接：\n\n$home/str/skl.php?act=set&id=" . $res['id'] . "&code=" . $rest_code . "\n\n";
             $mail .= "该链接在 1 小时内有效\r\n";
             $mail .= "如果这封邮件是误发给您的，或您并不打算找回密码，请直接忽略此邮件";
-            $adds = "From: <" . $emailadmina . ">\r\n";
-            $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
-            if (mail($res['mail'], $subject, $mail, $adds)) {
+            if (mail($res['mail'], mb_encode_mimeheader($subject, 'UTF-8', 'B'), $mail, mail_headers($emailadmina))) {
                 db_query("UPDATE `users` SET `rest_code` = ?, `rest_time` = ? WHERE `id` = ?", array ($rest_code, $realtime, $res['id']));
                 echo '<div class="gmenu"><p>找回密码的说明已发送到您填写的邮箱</p></div>';
             } else {
@@ -82,9 +84,7 @@ switch ($act) {
             $mail = "您好，" . $res['name'] . "\r\n您在网站 " . $home . " 的密码已重置\r\n";
             $mail .= "您的新密码：$pass\r\n";
             $mail .= "登录后，您可以随时将其修改为其他密码。";
-            $adds = "From: <" . $emailadmina . ">\n";
-            $adds .= "Content-Type: text/plain; charset=\"utf-8\"\r\n";
-            if (mail($res['mail'], $subject, $mail, $adds)) {
+            if (mail($res['mail'], mb_encode_mimeheader($subject, 'UTF-8', 'B'), $mail, mail_headers($emailadmina))) {
                 db_query("UPDATE `users` SET `rest_code` = '', `password` = ? WHERE `id` = ?", array (password_hash($pass, PASSWORD_DEFAULT), $id));
                 echo '<div class="phdr">修改密码</div>';
                 echo '<div class="gmenu"><p>密码修改成功。<br />新密码已发送到您的邮箱</p></div>';

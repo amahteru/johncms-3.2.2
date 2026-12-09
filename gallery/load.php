@@ -55,7 +55,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
+        if (!file_name_ok($fname)) {
             echo "图片名称 $fname 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -105,7 +105,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (preg_match('/[^a-z0-9.()+_-]/i', $tmp_name)) {
+        if (!file_name_ok($tmp_name)) {
             echo "图片名称 $tmp_name 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;

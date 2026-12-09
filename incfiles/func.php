@@ -547,7 +547,7 @@ function display_error($error = false, $link = '') {
 }
 
 function nick_chars_ok($nick) {
-    return !preg_match('/[^0-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]/', rus_lat(mb_strtolower((string) $nick, 'UTF-8')));
+    return !preg_match('/[^0-9a-z\-\@\*\(\)\?\!\~\_\=\[\]\p{Han}]/u', rus_lat(mb_strtolower((string) $nick, 'UTF-8')));
 }
 
 function user_rename_data($old, $new, $uid) {
@@ -848,6 +848,29 @@ function download_name_ok($name, $ext) {
     );
     $name = (string) $name;
     return $name !== '' && $name[0] !== '.' && in_array(strtolower((string) $ext), $allowed, true);
+}
+
+function file_name_ok($name) {
+    // 上传文件名：字母（含中文等各国文字）、数字及 . ( ) + _ -，不含空格与路径分隔符
+    return preg_match('/^[\p{L}\p{N}.()+_-]+$/u', (string) $name) === 1;
+}
+
+function to_utf8($str) {
+    // 中文环境常见编码：带 BOM 的 UTF-8/UTF-16（记事本“Unicode”）、UTF-8、GBK/GB18030；无法识别返回 false
+    $str = (string) $str;
+    if (strncmp($str, "\xEF\xBB\xBF", 3) === 0)
+        $str = substr($str, 3);
+    elseif (strncmp($str, "\xFF\xFE", 2) === 0 || strncmp($str, "\xFE\xFF", 2) === 0)
+        return mb_convert_encoding(substr($str, 2), 'UTF-8', $str[0] === "\xFF" ? 'UTF-16LE' : 'UTF-16BE');
+    if (mb_check_encoding($str, 'UTF-8'))
+        return $str;
+    return mb_check_encoding($str, 'GB18030') ? mb_convert_encoding($str, 'UTF-8', 'GB18030') : false;
+}
+
+function zip_name_utf8($zip, $i) {
+    // Windows 自带压缩等工具以 GBK 存文件名且不设 UTF-8 标志，libzip 会按 CP437 误转，取原始字节自行识别
+    $name = to_utf8($zip->getNameIndex($i, ZipArchive::FL_ENC_RAW));
+    return $name === false ? (string) $zip->getNameIndex($i) : $name;
 }
 
 function format($name) {

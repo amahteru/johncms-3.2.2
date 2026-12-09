@@ -32,7 +32,7 @@ switch ($act) {
             $set_err[] = '管理员昵称长度须在 2 到 20 个字符之间';
         }
         elseif (!nick_chars_ok($log)) {
-            $set_err[] = '管理员昵称只能使用英文字母、数字及 - @ * ( ) ? ! ~ _ = [ ]';
+            $set_err[] = '管理员昵称只能使用汉字、英文字母、数字及 - @ * ( ) ? ! ~ _ = [ ]';
         }
         if (mb_strlen($par, 'UTF-8') < 3 || mb_strlen($par, 'UTF-8') > 50) {
             $set_err[] = '管理员密码长度须在 3 到 50 个字符之间';

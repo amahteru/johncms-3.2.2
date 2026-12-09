@@ -44,7 +44,7 @@ for ($i = 0; $i < $zip->numFiles; $i++) {
     $stat = $zip->statIndex($i);
     $sizelist .= $stat['size'] . '|';
     $sizelist2 += $stat['size'];
-    $savelist .= $stat['name'] . '|';
+    $savelist .= zip_name_utf8($zip, $i) . '|';
 }
 $zip->close();
 $obkb = round($sizelist2 / 1024, 2);

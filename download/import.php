@@ -21,9 +21,9 @@ if ($rights == 4 || $rights >= 6) {
         $opis = check(trim($_POST['opis']));
         $newn = check(trim($_POST['newn']));
         $tipf = format($url);
-        if (preg_match('/[^a-z0-9.()+_-]/i', $newn)) {
+        if (!file_name_ok($newn)) {
             echo
-            "新文件名 <b>$newn</b> 中包含非法字符<br/>仅允许使用英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=import&amp;cat="
+            "新文件名 <b>$newn</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=import&amp;cat="
             . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;

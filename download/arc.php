@@ -35,20 +35,20 @@ for ($i = 0; $i < $zip->numFiles; $i++) {
     $stat = $zip->statIndex($i);
     $sizelist .= $stat['size'] . '|';
     $sizelist2 += $stat['size'];
-    $savelist .= $stat['name'] . '|';
+    $savelist .= zip_name_utf8($zip, $i) . '|';
 }
 $obkb = round($sizelist2 / 1024, 2);
 $preview = "$savelist";
 $preview = explode("|", $preview);
 $sizefiles = explode("|", $sizelist);
 $selectfile = explode("|", $savelist);
-$f = $_GET['f'];
-$path = $selectfile[$f];
+$f = intval($_GET['f']);
+$path = $selectfile[$f] ?? '';
 $fname = preg_replace('#.*[\\\\/]#', '', $path);
 $zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
 $tfl = strtolower(format($fname));
 if (download_name_ok($fname, $tfl)) {
-    $content = $zip->getFromName($path);
+    $content = $zip->getFromIndex($f);
     $zip->close();
     $FileName = "$filesroot/arctemp/$fname";
     $fid = @ fopen($FileName, "wb");
@@ -60,7 +60,7 @@ if (download_name_ok($fname, $tfl)) {
         fclose($fid);
     }
     if (is_file("$filesroot/arctemp/$fname")) {
-        header("location: $filesroot/arctemp/$fname");
+        header("location: $filesroot/arctemp/" . rawurlencode($fname));
     }
 }
 

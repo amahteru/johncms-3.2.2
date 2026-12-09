@@ -95,15 +95,15 @@ if ($user_id) {
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        if (strlen($fname) > 30) {
+                        if (mb_strlen($fname) > 30) {
                             echo '<p><b>错误！</b></p><p>文件名长度不得超过 30 个字符！';
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a></p>';
                             require_once ('../incfiles/end.php');
                             exit;
                         }
-                        if (preg_match('/[^a-z0-9.()+_-]/i', $fname)) {
+                        if (!file_name_ok($fname)) {
                             echo '<p><b>错误！</b></p><p>文件名“<b>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</b>”包含不允许的字符。<br />';
-                            echo '仅允许使用英文字母、数字及部分符号 ( .()+_- )<br />禁止包含空格。';
+                            echo '仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br />禁止包含空格。';
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a></p>';
                             require_once ('../incfiles/end.php');
                             exit;
@@ -188,7 +188,7 @@ if ($user_id) {
                         ob_end_clean();
                     header('Content-Type: application/octet-stream');
                     header('X-Content-Type-Options: nosniff');
-                    header('Content-Disposition: attachment; filename="' . basename($att) . '"');
+                    header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode(basename($att)));
                     header('Content-Length: ' . filesize($att_path));
                     readfile($att_path);
                     exit;
