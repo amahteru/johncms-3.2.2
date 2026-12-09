@@ -1,5 +1,22 @@
 <?php
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+// JohnCMS                Mobile Content Management System                    //
+// Project site:          http://johncms.com                                  //
+// Support site:          http://gazenwagen.com                               //
+////////////////////////////////////////////////////////////////////////////////
+// Lead Developer:        Oleg Kasyanov   (AlkatraZ)  alkatraz@gazenwagen.com //
+// Development Team:      Eugene Ryabinin (john77)    john77@gazenwagen.com   //
+//                        Dmitry Liseenko (FlySelf)   flyself@johncms.com     //
+////////////////////////////////////////////////////////////////////////////////
+*
+* Данный модуль построен на основе алгоритма и кода KCAPTCHA v.1.2.6
+* KCAPTCHA PROJECT, Copyright by Kruglov Sergei, 2006, 2007, 2008
+* www.captcha.ru, www.kruglov.ru
+*  
+*/
+
 class KCAPTCHA {
     var $keystring;
     // generates keystring and image

@@ -1,5 +1,20 @@
 <?php
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+// JohnCMS                             Content Management System              //
+// Официальный сайт сайт проекта:      http://johncms.com                     //
+// Дополнительный сайт поддержки:      http://gazenwagen.com                  //
+////////////////////////////////////////////////////////////////////////////////
+// JohnCMS core team:                                                         //
+// Евгений Рябинин aka john77          john77@gazenwagen.com                  //
+// Олег Касьянов aka AlkatraZ          alkatraz@gazenwagen.com                //
+//                                                                            //
+// Информацию о версиях смотрите в прилагаемом файле version.txt              //
+////////////////////////////////////////////////////////////////////////////////
+// Модуль голосований от FlySelf
+*/
+
 defined('_IN_JOHNCMS') or die('Error: restricted access');
 if ($user_id) {
     $topic = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `id`=? AND `edit` != '1'", array ($id))->fetchColumn();
