@@ -28,7 +28,7 @@ if ($set_karma['on'] && $user_id) {
                     $sum = db_query("SELECT SUM(`points`) FROM `karma_users` WHERE `user_id` = ? AND `time` >= ?", array ($user_id, $datauser['karma_time']))->fetchColumn();
                     if (($set_karma['karma_points'] - $sum) <= 0)
                         $error[] = '今日评价次数已用完，下次重置时间：'
-                            . date('d.m.y H:i:s', ($datauser['karma_time'] + 86400));
+                            . date('Y-m-d H:i:s', ($datauser['karma_time'] + 86400));
                 }
                 if ($error) {
                     $error[] = '<a href="anketa.php?id=' . $id . '">返回</a>';
@@ -122,7 +122,7 @@ if ($set_karma['on'] && $user_id) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo $res['type'] ? '<span class="green">+' . $res['points'] . '</span> ' : '<span class="red">-' . $res['points'] . '</span> ';
                     echo $user_id == $res['user_id'] || !$res['user_id'] ? '<b>' . $res['name'] . '</b>' : '<a href="anketa.php?id=' . $res['user_id'] . '"><b>' . $res['name'] . '</b></a>';
-                    echo ' <span class="gray">(' . date("d.m.y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
+                    echo ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     if (!empty($res['text']))
                         echo '<div class="sub">' . checkout($res['text']) . '</div>';
                     echo '</div>';
@@ -181,7 +181,7 @@ if ($set_karma['on'] && $user_id) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
                     echo $res['type'] ? '<span class="green">+' . $res['points'] . '</span> ' : '<span class="red">-' . $res['points'] . '</span> ';
                     echo $user_id == $res['user_id'] || !$res['user_id'] ? '<b>' . $res['name'] . '</b>' : '<a href="anketa.php?id=' . $res['user_id'] . '"><b>' . $res['name'] . '</b></a>';
-                    echo ' <span class="gray">(' . date("d.m.y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
+                    echo ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     if ($rights == 9)
                         echo ' <span class="red"><a href="karma.php?act=delete&amp;id=' . $id . '&amp;del=' . $res['id'] . '&amp;type=' . $type . '">[X]</a></span>';
                     if (!empty($res['text']))

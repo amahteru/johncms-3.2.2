@@ -200,7 +200,7 @@ switch ($do
             if ($set_user['smileys'])
                 $text = smileys($text, 1);
             $vr = $nw1['time'] + $set_user['sdvig'] * 3600;
-            $vr1 = date("d.m.y / H:i", $vr);
+            $vr1 = date("Y-m-d H:i", $vr);
             echo '<b>' . $nw1['name'] . '</b><br/>' . $text . '<div class="func"><font color="#999999">发布者：' . $nw1['avt'] . ' (' . $vr1 . ')</font><br/>';
             if ($nw1['kom'] != 0 && $nw1['kom'] != "") {
                 $mes = db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($nw1['kom']));

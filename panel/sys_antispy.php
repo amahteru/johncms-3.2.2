@@ -277,7 +277,7 @@ class scaner {
                         $folder = str_replace("../..", ".", $dir);
                         $file_size = filesize($dir . '/' . $file);
                         $file_crc = strtoupper(dechex(crc32(file_get_contents($dir . '/' . $file))));
-                        $file_date = date("d.m.Y H:i:s", filectime($dir . '/' . $file));
+                        $file_date = date("Y-m-d H:i:s", filectime($dir . '/' . $file));
                         if ($snap) {
                             $this->snap_files[] = array (
                                 'file_path' => $folder . '/' . $file,

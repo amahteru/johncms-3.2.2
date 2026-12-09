@@ -210,7 +210,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo '&nbsp;/&nbsp;' . $nam['from'];
                     }
                     $vrp = $mass['time'] + $set_user['sdvig'] * 3600;
-                    echo ' <font color="#777777">' . date("d.m.y / H:i", $vrp) . "</font></div></div>";
+                    echo ' <font color="#777777">' . date("Y-m-d H:i", $vrp) . "</font></div></div>";
                     ++$i;
                 }
                 echo '<div class="phdr">共计：' . $coltem . '</div>';
@@ -324,7 +324,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     );
                     echo $user_rights[$postres['rights'] ?? 0] ?? '';
                     echo ($realtime > $postres['lastdate'] + 300 ? '<span class="red"> [Off]</span>' : '<span class="green"> [ON]</span>');
-                    echo ' <span class="gray">(' . date("d.m.Y / H:i", $postres['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
+                    echo ' <span class="gray">(' . date("Y-m-d H:i", $postres['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
                     if ($postres['close']) {
                         echo '<span class="red">帖子已删除！</span><br/>';
                     }
@@ -390,7 +390,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     if ($user_id && $user_id != $res['user_id']) {
                         echo '<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '">[回]</a>&nbsp;<a href="index.php?act=say&amp;id=' . $res['id'] . '&amp;start=' . $start . '&amp;cyt">[引]</a> ';
                     }
-                    echo ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span><br />';
+                    echo ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span><br />';
                     if (!empty($res['status']))
                         echo '<div class="status"><img src="../theme/' . $set_user['skin'] . '/images/label.png" alt="" align="middle"/>&nbsp;' . $res['status'] . '</div>';
                     if ($set_user['avatar'])
@@ -421,7 +421,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         echo $text;
                     }
                     if ($res['kedit']) {
-                        $dizm = date("d.m /H:i", $res['tedit'] + $set_user['sdvig'] * 3600);
+                        $dizm = date("m-d H:i", $res['tedit'] + $set_user['sdvig'] * 3600);
                         echo '<br /><span class="gray"><small>编辑：<b>' . $res['edit'] . '</b>（' . $dizm . '）<b>[' . $res['kedit'] . ']</b></small></span>';
                     }
                     $freq = db_query("SELECT * FROM `cms_forum_files` WHERE `post` = ?", array ($res['id']));

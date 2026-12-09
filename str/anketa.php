@@ -36,7 +36,7 @@ echo '<div class="gmenu"><p><h3><img src="../theme/' . $set_user['skin'] . '/ima
 echo '<b>' . $user['name'] . '</b> (id: ' . $user['id'] . ')';
 if ($realtime > $user['lastdate'] + 300) {
     echo '<span class="red"> [Off]</span>';
-    $lastvisit = date("d.m.Y (H:i)", $user['lastdate']);
+    $lastvisit = date("Y-m-d H:i", $user['lastdate']);
 } else {
     echo '<span class="green"> [ON]</span>';
 }
@@ -156,7 +156,7 @@ if ($rights >= 7) {
     else
         echo '<li>自由注册</li>';
 }
-echo '<li><span class="gray">' . ($user['sex'] == 'm' ? '注册时间' : '注册时间') . '：</span> ' . date("d.m.Y", $user['datereg']) . '</li>';
+echo '<li><span class="gray">' . ($user['sex'] == 'm' ? '注册时间' : '注册时间') . '：</span> ' . date("Y-m-d", $user['datereg']) . '</li>';
 echo '<li><span class="gray">' . ($user['sex'] == 'm' ? '在线时长' : '在线时长') . '：</span> ' . timecount($user['total_on_site']) . '</li>';
 echo '<li><a href="my_stat.php?id=' . $user['id'] . '">活跃统计</a></li>';
 echo '<li><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">最近发言</a></li>';

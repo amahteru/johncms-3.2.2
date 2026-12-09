@@ -90,7 +90,7 @@ if (!empty ($_SESSION['uid'])) {
                 $adresat = $userr['name'];
                 $contime = db_query("select * from `privat` where me=? and cont=?", array ($login, $userr['name']));
                 $ctim = $contime->fetch();
-                $dtime = $ctim ? date("d.m.Y / H:i", $ctim['time']) : '';
+                $dtime = $ctim ? date("Y-m-d H:i", $ctim['time']) : '';
                 echo "<form action='pradd.php?act=send' method='post' enctype='multipart/form-data'>
 	 收件人：$adresat<br/>";
                 echo "姓名：$userr[imname]<br/>";

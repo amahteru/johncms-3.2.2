@@ -104,7 +104,7 @@ if ($totalnew != 0) {
                     break;
             }
             $vrf = $newf['time'] + $set_user['sdvig'] * 3600;
-            $vrf1 = date("d.m.y / H:i", $vrf);
+            $vrf1 = date("Y-m-d H:i", $vrf);
             $kom = db_query("select * from `gallery` where type='km' and refid=?", array ($newf['id']));
             $kom1 = $kom->rowCount();
             echo "</a><br/>上传时间：$vrf1<br/>说明：$newf[text]<br/><a href='index.php?act=komm&amp;id=" . $newf['id'] . "'>评论</a> ($kom1)<br/>";

@@ -144,7 +144,7 @@ switch ($act) {
         if (!$total_news && !$total_forum && !$total_guest && !$total_gal && !$total_lib && !$total_karma)
             echo '暂无新动态';
         $last = isset ($_GET['last']) ? intval($_GET['last']) : $datauser['lastdate'];
-        echo '</ul></div><div class="phdr">上次访问：' . date("d.m.Y (H:i)", $last) . '</div>';
+        echo '</ul></div><div class="phdr">上次访问：' . date("Y-m-d H:i", $last) . '</div>';
         break;
 
     default :

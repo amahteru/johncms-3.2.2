@@ -12,7 +12,7 @@ if ($total > 0) {
     while ($newf = $req->fetch()) {
         echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
         $vr = $newf['time'] + $set_user['sdvig'] * 3600;
-        $vr = date("d.m.y / H:i", $vr);
+        $vr = date("Y-m-d H:i", $vr);
         echo '<b><a href="?id=' . $newf['id'] . '">' . htmlentities($newf['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';
         echo htmlentities($newf['announce'], ENT_QUOTES, 'UTF-8') . '<br />';
         echo '发布者：' . $newf['avtor'] . ' (' . $vr . ')<br/>';

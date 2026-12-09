@@ -240,7 +240,7 @@ switch ($act) {
                     $res_g = $req_g->fetch();
                     $res['lastdate'] = $res_g ? $res_g['lastdate'] : 0;
                 }
-                $text = ' <span class="gray">(' . date("d.m.y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
+                $text = ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                 if ($res['user_id']) {
                     $post = checkout($res['text'], 1, 1);
                     if ($set_user['smileys'])
@@ -250,13 +250,13 @@ switch ($act) {
                     $post = antilink(checkout($res['text'], 0, 2));
                 }
                 if ($res['edit_count']) {
-                    $dizm = date("d.m /H:i", $res['edit_time'] + $set_user['sdvig'] * 3600);
+                    $dizm = date("m-d H:i", $res['edit_time'] + $set_user['sdvig'] * 3600);
                     $post .= '<br /><span class="gray"><small>编辑者：<b>' . $res['edit_who'] . '</b> (' . $dizm . ') <b>[' . $res['edit_count'] . ']</b></small></span>';
                 }
                 if (!empty($res['otvet'])) {
                     $otvet = checkout($res['otvet'], 1, 1);
                     $vrp1 = $res['otime'] + $set_user['sdvig'] * 3600;
-                    $vr1 = date("d.m.Y / H:i", $vrp1);
+                    $vr1 = date("Y-m-d H:i", $vrp1);
                     if ($set_user['smileys'])
                         $otvet = smileys($otvet, 1);
                     $post .= '<div class="reply"><b>' . $res['admin'] . '</b>: (' . $vr1 . ')<br/>' . $otvet . '</div>';

@@ -39,7 +39,7 @@ $_SESSION['downl'] = rand(1000, 9999);
 $siz = filesize("$adrfile[adres]/$adrfile[name]");
 $siz = round($siz / 1024, 2);
 $filtime = filemtime("$adrfile[adres]/$adrfile[name]");
-$filtime = date("d.m.Y", $filtime);
+$filtime = date("Y-m-d", $filtime);
 echo "文件：$adrfile[name]<br/>大小：$siz KB<br/>上传日期：$filtime<br/>";
 $graf = array("gif", "jpg", "png");
 $prg = strtolower(format($adrfile['name']));

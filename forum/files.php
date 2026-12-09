@@ -88,7 +88,7 @@ if ($do
                 echo '<b>' . $res['from'] . '</b>';
             }
             $vrp = $res['time'] + $set_user['sdvig'] * 3600;
-            $vr = date("d.m.Y / H:i", $vrp);
+            $vr = date("Y-m-d H:i", $vrp);
             switch ($mass1['rights']) {
                 case 7 :
                     echo ' Adm ';

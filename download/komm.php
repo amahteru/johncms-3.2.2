@@ -63,7 +63,7 @@ while ($mass = $mess->fetch()) {
             echo "$mass[avtor]";
         }
         $vr = $mass['time'] + $set_user['sdvig'] * 3600;
-        $vr1 = date("d.m.Y / H:i", $vr);
+        $vr1 = date("Y-m-d H:i", $vr);
         switch ($mass1['rights']) {
             case 7 :
                 echo ' Adm ';

@@ -60,7 +60,7 @@ if ($req_u->rowCount()) {
                     if (!$res_t || !$res_m)
                         continue;
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-                    echo '<span class="gray">(' . date("d.m.Y / H:i", $res_m['time'] + $set_user['sdvig'] * 3600) . ')</span>';
+                    echo '<span class="gray">(' . date("Y-m-d H:i", $res_m['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     echo ' <a href="my_stat.php?act=go&amp;do=f&amp;doid=' . $res_m['id'] . '">' . $res_t['text'] . '</a>';
                     $text = mb_substr($res_m['text'], 0, 500);
                     $text = preg_replace('#\[c\](.*?)\[/c\]#si', '', $text);
@@ -86,7 +86,7 @@ if ($req_u->rowCount()) {
                 $i = 0;
                 while ($res = $req->fetch()) {
                     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
-                    echo ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
+                    echo ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     $text = checkout($res['text'], 1, 1);
                     echo '<div class="sub">' . $text . '</div>';
                     echo '</div>';

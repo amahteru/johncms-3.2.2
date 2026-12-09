@@ -195,7 +195,7 @@ if ($rights < 9)
                 echo '<br />重定向地址：' . $res['link'];
             echo '</p><p><u>原因</u><br />' . (empty($res['reason']) ? '未填写' : $res['reason']) . '</p></div>';
             echo '<div class="menu">操作人：<b>' . $res['who'] . '</b><br />';
-            echo '日期：<b>' . date('d.m.Y', $res['date']) . '</b><br />';
+            echo '日期：<b>' . date('Y-m-d', $res['date']) . '</b><br />';
             echo '时间：<b>' . date('H:i:s', $res['date']) . '</b></div>';
             echo '<div class="phdr"><a href="index.php?act=sys_ipban&amp;mod=del&amp;id=' . $res['id'] . '">解封</a></div>';
             echo '<p><a href="index.php?act=sys_ipban">返回列表</a><br /><a href="index.php">管理面板</a></p>';

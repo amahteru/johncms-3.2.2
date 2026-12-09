@@ -237,7 +237,7 @@ switch ($act) {
             if ($rights >= 1)
                 echo '<li><span class="gray">执行人：</span> <b>' . $res['ban_who'] . '</b></li>';
             echo '<li><span class="gray">封禁类型：</span> <b>' . $ban_term[$res['ban_type']] . '</b><br />' . $ban_desc[$res['ban_type']] . '</li>';
-            echo '<li><span class="gray">封禁时间：</span> ' . date('d.m.Y, H:i:s', $res['ban_while']) . '</li>';
+            echo '<li><span class="gray">封禁时间：</span> ' . date('Y-m-d H:i:s', $res['ban_while']) . '</li>';
             echo '<li><span class="gray">封禁时长：</span> ' . timecount($res['ban_time'] - $res['ban_while']) . '</li>';
             echo '<li><span class="gray">剩余时间：</span> ' . timecount($res['ban_time'] - $realtime) . '</li>';
             echo '</ul></p><p><h3>封禁原因</h3><ul>' . smileys(checkout($res['ban_reason'], 1, 1), 1);
@@ -266,7 +266,7 @@ switch ($act) {
         if ($total) {
             while ($res = $req->fetch()) {
                 echo '<div class="' . ($res['ban_time'] > $realtime ? 'rmenu' : 'menu') . '">';
-                echo '<a href="users_ban.php?act=details&amp;id=' . $user['id'] . '&amp;ban=' . $res['id'] . '">' . date("d.m.Y", $res['ban_while']) . '</a> <b>' . $ban_term[$res['ban_type']] . '</b>';
+                echo '<a href="users_ban.php?act=details&amp;id=' . $user['id'] . '&amp;ban=' . $res['id'] . '">' . date("Y-m-d", $res['ban_while']) . '</a> <b>' . $ban_term[$res['ban_type']] . '</b>';
                 echo '</div>';
             }
         } else {

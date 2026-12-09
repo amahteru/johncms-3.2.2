@@ -107,7 +107,7 @@ if ($user_id) {
                     if ($colmes1 > 1) {
                         echo '&nbsp;/&nbsp;' . $nick['from'];
                     }
-                    echo ' <font color="#777777">' . date("d.m.y / H:i", $nick['time']) . '</font>';
+                    echo ' <font color="#777777">' . date("Y-m-d H:i", $nick['time']) . '</font>';
                     echo '</div></div>';
                     ++$i;
                 }
@@ -168,7 +168,7 @@ if ($user_id) {
                     if ($colmes1 > 1) {
                         echo '&nbsp;/&nbsp;' . $nick['from'];
                     }
-                    echo ' <font color="#777777">' . date("d.m.y / H:i", $nick['time']) . '</font>';
+                    echo ' <font color="#777777">' . date("Y-m-d H:i", $nick['time']) . '</font>';
                     echo '</div></div>';
                     ++$i;
                 }
@@ -211,7 +211,7 @@ else {
         if (!empty ($nam['from'])) {
             echo '&nbsp;/&nbsp;' . $nam['from'];
         }
-        echo ' <font color="#777777">' . date("d.m.y / H:i", $nam['time']) . '</font>';
+        echo ' <font color="#777777">' . date("Y-m-d H:i", $nam['time']) . '</font>';
         echo '</div></div>';
         $i++;
     }

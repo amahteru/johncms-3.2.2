@@ -253,7 +253,7 @@ else {
                         }
                         $fotsz = filesize("foto/$ms[name]");
                         $vrf = $fot1['time'] + $set_user['sdvig'] * 3600;
-                        $vrf1 = date("d.m.y / H:i", $vrf);
+                        $vrf1 = date("Y-m-d H:i", $vrf);
                         echo '</a>';
                         if (!empty ($fot1['text']))
                             echo "$fot1[text]<br/>";
@@ -407,7 +407,7 @@ else {
                 $fwidth = $sizs[0];
                 $fheight = $sizs[1];
                 $vrf = $ms['time'] + $set_user['sdvig'] * 3600;
-                $vrf1 = date("d.m.y / H:i", $vrf);
+                $vrf1 = date("Y-m-d H:i", $vrf);
                 echo "<p>说明：$ms[text]<br/>";
                 if ($set['mod_gal_comm'] || $rights >= 7) {
                     $comm = db_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'km' AND `refid` = ?", array ($id))->fetchColumn();

@@ -45,7 +45,7 @@ if (isset ($_POST['submit'])) {
                 $txt_tmp = str_replace("[l]", "", $txt_tmp);
                 $txt_tmp = str_replace("[l/]", "-", $txt_tmp);
                 $txt_tmp = str_replace("[/l]", "", $txt_tmp);
-                $stroka = $arr['from'] . '(' . date("d.m.Y/H:i", $arr['time']) . ")\r\n" . $txt_tmp . "\r\n\r\n";
+                $stroka = $arr['from'] . '(' . date("Y-m-d H:i", $arr['time']) . ")\r\n" . $txt_tmp . "\r\n\r\n";
                 $text .= $stroka;
             }
             $num = "$realtime$id";
@@ -88,7 +88,7 @@ div { margin: 1px 0px 1px 0px; padding: 5px 5px 5px 5px;}
                 $txt_tmp = tags($txt_tmp);
                 $txt_tmp = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class="quote">\1</div>', $txt_tmp);
                 $txt_tmp = str_replace("\r\n", "<br/>", $txt_tmp);
-                $stroka = "$div <b>$arr[from]</b>(" . date("d.m.Y/H:i", $arr['time']) . ")<br/>$txt_tmp</div>";
+                $stroka = "$div <b>$arr[from]</b>(" . date("Y-m-d H:i", $arr['time']) . ")<br/>$txt_tmp</div>";
                 $text = "$text $stroka";
                 ++$i;
             }

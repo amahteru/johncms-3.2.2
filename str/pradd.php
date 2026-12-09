@@ -330,7 +330,7 @@ if ($user_id) {
                 }
                 echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/><a href="pradd.php?id=' . $res['id'] . '&amp;act=readmess">发件人：' . $res['author'] . '</a>';
                 $vrp = $res['time'] + $set_user['sdvig'] * 3600;
-                echo '&nbsp;<span class="gray">(' . date("d.m.y H:i", $vrp) . ')<br/>主题：</span> ' . $res['temka'] . '<br/>';
+                echo '&nbsp;<span class="gray">(' . date("Y-m-d H:i", $vrp) . ')<br/>主题：</span> ' . $res['temka'] . '<br/>';
                 if (!empty ($res['attach'])) {
                     echo "+ 附件<br/>";
                 }
@@ -400,7 +400,7 @@ if ($user_id) {
                 $text = smileys($text, ($mass['rights'] ?? null) >= 1 ? 1 : 0);
             echo "<p>发件人：" . ($mass ? "<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[author]</a>" : $massiv1['author']) . "<br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
-            echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
+            echo "(" . date("Y-m-d H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
             if (!empty ($massiv1['attach'])) {
                 echo "<p>附件：<a href='?act=load&amp;id=" . $id . "'>$massiv1[attach]</a></p>";
             }
@@ -450,7 +450,7 @@ if ($user_id) {
                 }
                 echo '<input type="checkbox" name="delch[]" value="' . $res['id'] . '"/>收件人：<a href="pradd.php?id=' . $res['id'] . '&amp;act=readout">' . $res['user'] . '</a>';
                 $vrp = $res['time'] + $set_user['sdvig'] * 3600;
-                echo '&nbsp;<span class="gray">(' . date("d.m.y H:i", $vrp) . ')<br/>主题：</span> ' . $res['temka'] . '<br/>';
+                echo '&nbsp;<span class="gray">(' . date("Y-m-d H:i", $vrp) . ')<br/>主题：</span> ' . $res['temka'] . '<br/>';
                 if (!empty ($res['attach'])) {
                     echo "+ 附件<br/>";
                 }
@@ -486,7 +486,7 @@ if ($user_id) {
                 $text = smileys($text, $rights >= 1 ? 1 : 0);
             echo "<p>收件人：" . ($mass ? "<a href='anketa.php?id=" . $mass['id'] . "'>$massiv1[user]</a>" : $massiv1['user']) . "<br/>";
             $vrp = $massiv1['time'] + $set_user['sdvig'] * 3600;
-            echo "(" . date("d.m.y H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
+            echo "(" . date("Y-m-d H:i", $vrp) . ")</p><p><div class='b'>主题：$massiv1[temka]<br/></div>内容：$text</p>";
             if (!empty ($massiv1['attach'])) {
                 echo "<p>附件：$massiv1[attach]</p>";
             }

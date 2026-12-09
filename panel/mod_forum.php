@@ -408,7 +408,7 @@ switch ($mod) {
                 while ($res = $req->fetch()) {
                     $subcat = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']))->fetch();
                     $cat = db_query("SELECT * FROM `forum` WHERE `id` = ? LIMIT 1", array ($subcat['refid']))->fetch();
-                    $ttime = '<span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
+                    $ttime = '<span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     $text = '<a href="../forum/index.php?id=' . $res['fid'] . '"><b>' . $res['text'] . '</b></a>';
                     $text .= '<br /><small><a href="../forum/index.php?id=' . $cat['id'] . '">' . $cat['text'] . '</a> / <a href="../forum/index.php?id=' . $subcat['id'] . '">' . $subcat['text'] . '</a></small>';
                     $subtext = '<span class="gray"><u>筛选</u>：</span> ';
@@ -474,7 +474,7 @@ switch ($mod) {
                 $i = 0;
                 while ($res = $req->fetch()) {
                     $res['ip'] = ip_hex($res['ip']) ?: '';
-                    $posttime = ' <span class="gray">(' . date("d.m.Y / H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
+                    $posttime = ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span>';
                     $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?", array ($res['refid'], $res['fid']))->fetchColumn() / $kmess);
                     $text = mb_substr($res['text'], 0, 500);
                     $text = checkout($text, 1, 0);
