@@ -123,9 +123,6 @@ if (!$error) {
                     exit;
                 }
                 $msg = trim($_POST['msg']);
-                if (($_POST['msgtrans'] ?? null) == 1) {
-                    $msg = trans($msg);
-                }
                 db_query("UPDATE `forum` SET
                 `tedit` = ?,
                 `edit` = ?,
@@ -138,10 +135,8 @@ if (!$error) {
                 echo '<div class="phdr"><b>论坛：</b>编辑帖子</div>';
                 echo '<div class="rmenu"><form action="?act=editpost&amp;id=' . $id . '&amp;start=' . $start . '" method="post">';
                 echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg">' . htmlentities($res['text'], ENT_QUOTES, 'UTF-8') . '</textarea><br/>';
-                if ($set_user['translit'])
-                    echo '<input type="checkbox" name="msgtrans" value="1" /> 转写内容<br/>';
                 echo "<input type='submit' title='点击发送' name='submit' value='发送'/></form></div>";
-                echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+                echo '<div class="phdr"><a href="../str/smile.php">表情</a></div>';
                 echo '<p><a href="' . $link . '">返回</a></p>';
             }
     }

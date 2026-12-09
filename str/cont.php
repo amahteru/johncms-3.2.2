@@ -11,10 +11,6 @@ if (!empty ($_SESSION['uid'])) {
         $act = $_GET['act'];
     }
     switch ($act) {
-        case "trans" :
-            include ("../pages/trans.$ras_pages");
-            echo '<p><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
-            break;
 
         case "add" :
             echo "<form action='cont.php?act=edit&amp;add=1&amp;token=" . csrf_token() . "' method='post'>请输入昵称<br/>";
@@ -115,11 +111,9 @@ if (!empty ($_SESSION['uid'])) {
          <input type='file' name='fail'/><hr/>
 添加附件（Opera Mini）：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a><hr/>
-        <input type='checkbox' name='msgtrans' value='1' /> 消息转写
-      <br/>
       <input type='submit' value='发送' />
   </form>";
-                echo "<p><a href='cont.php?act=trans'>转写</a><br /><a href='smile.php'>表情</a><br /><a href='?'>返回列表</a><br />";
+                echo "<p><a href='smile.php'>表情</a><br /><a href='?'>返回列表</a><br />";
             }
             else {
                 echo '<p>错误：未指定收件人<br/>';

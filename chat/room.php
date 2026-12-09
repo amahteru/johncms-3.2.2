@@ -117,8 +117,6 @@ switch ($tip) {
         if ($set_chat['carea']) {
             echo "<form action='index.php?act=say&amp;id=" . $id . "' method='post'><textarea cols='" . $set_chat['carea_w'] . "' rows='" . $set_chat['carea_h'] .
             "' title='输入消息内容' name='msg'></textarea><br/>";
-            if ($set_user['translit'])
-                echo "<input type='checkbox' name='msgtrans' value='1' /> 转写消息<br/>";
             echo "<input type='submit' title='点击发送' name='submit' value='发言'/><br/></form>";
         }
         else {

@@ -22,15 +22,10 @@ switch ($do) {
         include_once ('pages/forumfaq.txt');
         break;
 
-    case 'trans' :
-        include_once ('pages/trans.txt');
-        break;
-
     default :
         echo '<div class="menu"><a href="read.php?do=actmail">邮箱激活说明</a></div>';
         echo '<div class="menu"><a href="read.php?do=forum">论坛规则</a></div>';
         echo '<div class="menu"><a href="read.php?do=forumfaq">标签使用说明</a></div>';
-        echo '<div class="menu"><a href="read.php?do=trans">转写说明</a></div>';
         echo '<div class="menu"><a href="str/smile.php?">表情列表</a></div>';
 }
 

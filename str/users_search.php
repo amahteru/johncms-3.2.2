@@ -54,8 +54,6 @@ else {
         echo '<div class="rmenu"><p>错误！<br />' . $error . '</p></div>';
     echo '<div class="phdr"><small>';
     echo '按用户昵称（NickName）搜索，不区分大小写，例如 <b>UsEr</b> 与 <b>user</b> 的搜索结果相同。';
-    echo
-    '<br />搜索词会自动转写，例如要查找昵称 ДИМА，输入 dima 也能得到相同结果。';
     echo '</small></div>';
 }
 

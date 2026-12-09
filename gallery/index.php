@@ -20,7 +20,7 @@ if ($error) {
 }
 
 $do
-    = array('new', 'edf', 'delf', 'edit', 'del', 'delmes', 'addkomm', 'trans', 'komm', 'preview', 'load', 'upl', 'cral', 'album', 'razd');
+    = array('new', 'edf', 'delf', 'edit', 'del', 'delmes', 'addkomm', 'komm', 'preview', 'load', 'upl', 'cral', 'album', 'razd');
 if (in_array($act, $do
         ) ) {
         require_once ($act . '.php');

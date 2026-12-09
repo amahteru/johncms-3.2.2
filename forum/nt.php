@@ -35,10 +35,6 @@ if (isset($_POST['submit'])) {
         $error .= '<div>您未输入帖子内容</div>';
     if (!$error) {
         $th = check(mb_substr($th, 0, 100));
-        if (($_POST['msgtrans'] ?? null) == 1) {
-            $th = trans($th);
-            $msg = trans($msg);
-        }
         $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
         if (db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ? AND `text` = ?", array ($id, $th))->fetchColumn() > 0)
             $error = '该板块中已存在同名主题';
@@ -96,10 +92,8 @@ if (isset($_POST['submit'])) {
     echo '<div class="gmenu"><p>标题（最多 100 字）：<br/><input type="text" size="20" maxlength="100" name="th"/><br/>';
     echo '内容：<br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br />';
     echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件';
-    if ($set_user['translit'])
-        echo '<br /><input type="checkbox" name="msgtrans" value="1" /> 转写内容';
     echo '</p><p><input type="submit" name="submit" value="发送"/></p></div></form>';
-    echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+    echo '<div class="phdr"><a href="../str/smile.php">表情</a></div>';
     echo '<p><a href="?id=' . $id . '">返回</a></p>';
 }
 

@@ -31,9 +31,6 @@ switch ($tip) {
         }
         if (isset ($_POST['submit']) && !empty ($_POST['msg'])) {
             $msg = trim($_POST['msg']);
-            if (($_POST['msgtrans'] ?? null) == 1) {
-                $msg = trans($msg);
-            }
             $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
             if ($req->rowCount() > 0) {
                 $res = $req->fetch();
@@ -83,12 +80,10 @@ switch ($tip) {
             echo '<form action="index.php?act=say&amp;id=' . $id . '&amp;start=' . $start . '" method="post"><div class="gmenu">';
             echo '<b>内容：</b><br /><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br />';
             echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
-            if ($set_user['translit'])
-                echo '<input type="checkbox" name="msgtrans" value="1" /> 转写<br/>';
             echo '<input type="submit" name="submit" value="发送"/>';
             echo '</div></form>';
         }
-        echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+        echo '<div class="phdr"><a href="../str/smile.php">表情</a></div>';
         echo '<p><a href="?id=' . $id . '&amp;start=' . $start . '">返回</a></p>';
         break;
 
@@ -112,9 +107,6 @@ switch ($tip) {
                 exit;
             }
             $msg = trim($_POST['msg']);
-            if (($_POST['msgtrans'] ?? null) == 1) {
-                $msg = trans($msg);
-            }
             $to = $type1['from'];
             if (!empty ($_POST['citata'])) {
                 $citata = trim($_POST['citata']);
@@ -212,11 +204,9 @@ switch ($tip) {
             }
             echo '<div class="gmenu"><b>内容：</b><br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
             echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
-            if ($set_user['translit'])
-                echo '<input type="checkbox" name="msgtrans" value="1" /> 转写内容<br/>';
             echo '<input type="submit" name="submit" value="发送"/></div></form>';
         }
-        echo '<div class="phdr"><a href="index.php?act=trans">转写</a> | <a href="../str/smile.php">表情</a></div>';
+        echo '<div class="phdr"><a href="../str/smile.php">表情</a></div>';
         echo '<p><a href="?id=' . $type1['refid'] . '&amp;start=' . $start . '">返回</a></p>';
         break;
 

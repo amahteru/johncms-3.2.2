@@ -148,7 +148,6 @@ switch ($act) {
             $set_user['sdvig'] = isset ($_POST['sdvig']) ? intval($_POST['sdvig']) : 0;
             $set_user['avatar'] = isset ($_POST['avatar']) ? 1 : 0;
             $set_user['smileys'] = isset ($_POST['smileys']) ? 1 : 0;
-            $set_user['translit'] = isset ($_POST['translit']) ? 1 : 0;
             $set_user['digest'] = isset ($_POST['digest']) ? 1 : 0;
             $set_user['kmess'] = isset ($_POST['kmess']) ? intval($_POST['kmess']) : 10;
             $set_user['quick_go'] = isset ($_POST['quick_go']) ? 1 : 0;
@@ -180,7 +179,6 @@ switch ($act) {
             $set_user = array();
             $set_user['avatar'] = 1;
             $set_user['smileys'] = 1;
-            $set_user['translit'] = 1;
             $set_user['quick_go'] = 1;
             $set_user['gzip'] = 1;
             $set_user['online'] = 1;
@@ -198,7 +196,6 @@ switch ($act) {
         echo '</p><p><h3>系统功能</h3>';
         echo '<input name="avatar" type="checkbox" value="1" ' . ($set_user['avatar'] ? 'checked="checked"' : '') . ' />&nbsp;头像<br/>';
         echo '<input name="smileys" type="checkbox" value="1" ' . ($set_user['smileys'] ? 'checked="checked"' : '') . ' />&nbsp;表情<br/>';
-        echo '<input name="translit" type="checkbox" value="1" ' . ($set_user['translit'] ? 'checked="checked"' : '') . ' />&nbsp;转写<br/>';
         echo '<input name="digest" type="checkbox" value="1" ' . ($set_user['digest'] ? 'checked="checked"' : '') . ' />&nbsp;动态摘要';
         echo '</p><p><h3>界面外观</h3>';
         echo '<input type="text" name="kmess" size="2" maxlength="2" value="' . $set_user['kmess'] . '"/> 每页显示条数（5-99）<br />';

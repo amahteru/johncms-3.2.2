@@ -29,7 +29,7 @@ switch ($act) {
             for ($i = $start; $i < $end; $i++) {
                 $smile = preg_replace('#^(.*?).(gif|jpg|png)$#isU', '$1', $array[$i], 1);
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
-                echo '<img src="../smileys/user/' . $id . '/' . $array[$i] . '" alt="" /> - :' . $smile . ': 或 :' . trans($smile) . ':</div>';
+                echo '<img src="../smileys/user/' . $id . '/' . $array[$i] . '" alt="" /> - :' . $smile . ':</div>';
             }
         } else {
             echo '该分类下暂无表情！<br/>';
@@ -66,7 +66,7 @@ switch ($act) {
             for ($i = $start; $i < $end; $i++) {
                 $smile = preg_replace('#^(.*?).(gif|jpg|png)$#isU', '$1', $array[$i], 1);
                 echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
-                echo '<img src="../smileys/admin/' . $array[$i] . '" alt="" /> - :' . $smile . ': 或 :' . trans($smile) . ':</div>';
+                echo '<img src="../smileys/admin/' . $array[$i] . '" alt="" /> - :' . $smile . ':</div>';
             }
         } else {
             echo '该分类下暂无表情！<br/>';

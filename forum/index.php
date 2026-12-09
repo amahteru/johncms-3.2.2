@@ -120,7 +120,6 @@ $array = array (
     'post',
     'read',
     'faq',
-    'trans',
     'massdel',
     'files',
     'filter',
@@ -348,8 +347,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     if ($set_forum['farea']) {
                         echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
                         echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
-                        if ($set_user['translit'])
-                            echo '<input type="checkbox" name="msgtrans" value="1" /> 转写内容<br/>';
                     }
                     echo '<input type="submit" name="submit" value="回复"/>';
                     echo '</form></div>';
@@ -475,8 +472,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     if ($set_forum['farea']) {
                         echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
                         echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
-                        if ($set_user['translit'])
-                            echo '<input type="checkbox" name="msgtrans" value="1" /> 转写内容<br/>';
                     }
                     echo '<input type="submit" name="submit" value="回复"/>';
                     echo '</form></div>';

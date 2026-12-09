@@ -251,76 +251,6 @@ function antilink($var) {
     return $var;
 }
 
-function trans($str) {
-    $str = strtr($str, array (
-        'a' => 'а',
-        'b' => 'б',
-        'v' => 'в',
-        'g' => 'г',
-        'd' => 'д',
-        'e' => 'е',
-        'yo' => 'ё',
-        'zh' => 'ж',
-        'z' => 'з',
-        'i' => 'и',
-        'j' => 'й',
-        'k' => 'к',
-        'l' => 'л',
-        'm' => 'м',
-        'n' => 'н',
-        'o' => 'о',
-        'p' => 'п',
-        'r' => 'р',
-        's' => 'с',
-        't' => 'т',
-        'u' => 'у',
-        'f' => 'ф',
-        'h' => 'х',
-        'c' => 'ц',
-        'ch' => 'ч',
-        'w' => 'ш',
-        'sh' => 'щ',
-        'q' => 'ъ',
-        'y' => 'ы',
-        'x' => 'э',
-        'yu' => 'ю',
-        'ya' => 'я',
-        'A' => 'А',
-        'B' => 'Б',
-        'V' => 'В',
-        'G' => 'Г',
-        'D' => 'Д',
-        'E' => 'Е',
-        'YO' => 'Ё',
-        'ZH' => 'Ж',
-        'Z' => 'З',
-        'I' => 'И',
-        'J' => 'Й',
-        'K' => 'К',
-        'L' => 'Л',
-        'M' => 'М',
-        'N' => 'Н',
-        'O' => 'О',
-        'P' => 'П',
-        'R' => 'Р',
-        'S' => 'С',
-        'T' => 'Т',
-        'U' => 'У',
-        'F' => 'Ф',
-        'H' => 'Х',
-        'C' => 'Ц',
-        'CH' => 'Ч',
-        'W' => 'Ш',
-        'SH' => 'Щ',
-        'Q' => 'Ъ',
-        'Y' => 'Ы',
-        'X' => 'Э',
-        'YU' => 'Ю',
-        'YA' => 'Я'
-    ));
-    return $str;
-}
-
 function pagenav($base_url, $start, $max_value, $num_per_page) {
     $pgcont = 4;
     $pgcont = (int)($pgcont - ($pgcont % 2)) / 2;
@@ -358,20 +288,10 @@ function pagenav($base_url, $start, $max_value, $num_per_page) {
 }
 
 function timecount($var) {
-    $str = '';
-    if ($var < 0)
-        $var = 0;
-    $day = ceil($var / 86400);
-    if ($var > 345600) {
-        $str = $day . ' 天';
-    }  elseif ($var >= 172800) {
-        $str = $day . ' 天';
-    }  elseif ($var >= 86400) {
-        $str = '1 天';
-    } else {
-        $str = gmdate('G:i:s', $var);
-    }
-    return $str;
+    $var = max(0, $var);
+    if ($var < 86400)
+        return gmdate('G:i:s', $var);
+    return ($var < 172800 ? 1 : ceil($var / 86400)) . ' 天';
 }
 
 function check($str) {
@@ -481,19 +401,16 @@ function smileys($str, $adm = 0) {
             }
         }
         closedir($dir);
-        $array2 = array ();
         $array3 = array ();
         $path = $rootpath . 'smileys/admin/';
         $dir = opendir($path);
         while ($file = readdir($dir)) {
             $name = explode(".", $file);
             if ($name[1] == 'gif' || $name[1] == 'jpg' || $name[1] == 'png') {
-                $array2[':' . trans($name[0]) . ':'] = '<img src="' . $path . $file . '" alt="" />';
                 $array3[':' . $name[0] . ':'] = '<img src="' . $path . $file . '" alt="" />';
                 ++$count;
             }
         }
-        $array4 = array ();
         $array5 = array ();
         $cat = glob($rootpath . 'smileys/user/*', GLOB_ONLYDIR);
         $total = count($cat);
@@ -502,15 +419,14 @@ function smileys($str, $adm = 0) {
             while ($file = readdir($dir)) {
                 $name = explode(".", $file);
                 if ($name[1] == 'gif' || $name[1] == 'jpg' || $name[1] == 'png') {
-                    $array4[':' . trans($name[0]) . ':'] = '<img src="' . $cat[$i] . '/' . $file . '" alt="" />';
                     $array5[':' . $name[0] . ':'] = '<img src="' . $cat[$i] . '/' . $file . '" alt="" />';
                     ++$count;
                 }
             }
             closedir($dir);
         }
-        $smileys = serialize(array_merge($array1, $array4, $array5));
-        $smileys_adm = serialize(array_merge($array2, $array3));
+        $smileys = serialize(array_merge($array1, $array5));
+        $smileys_adm = serialize($array3);
         if ($fp = fopen($rootpath . 'cache/smileys_cache.dat', 'w')) {
             fputs($fp, $smileys . "\r\n" . $smileys_adm);
             fclose($fp);

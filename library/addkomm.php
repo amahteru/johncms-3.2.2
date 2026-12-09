@@ -29,9 +29,6 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
             exit;
         }
         $msg = check(trim($_POST['msg']));
-        if (($_POST['msgtrans'] ?? null) == 1) {
-            $msg = trans($msg);
-        }
         $msg = mb_substr($msg, 0, 500);
         $agn = strtok($agn, ' ');
         db_query("INSERT INTO `lib` SET
@@ -55,10 +52,9 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
         "' method='post'>
 消息（最多 500 字符）<br/>
 <textarea rows='3' name='msg'></textarea><br/><br/>
-<input type='checkbox' name='msgtrans' value='1' /> 转写<br/>
 <input type='submit' name='submit' value='添加' />
   </form><br/>";
-        echo "<a href='index.php?act=trans'>转写</a><br /><a href='../str/smile.php'>表情</a><br/>";
+        echo "<a href='../str/smile.php'>表情</a><br/>";
     }
     echo '<a href="?act=komm&amp;id=' . $id . '">返回评论</a></p>';
 }

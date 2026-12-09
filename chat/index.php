@@ -97,13 +97,6 @@ switch ($act) {
         require_once ("../incfiles/end.php");
         break;
 
-    case "trans" :
-        require_once ("../incfiles/head.php");
-        include ("../pages/trans.$ras_pages");
-        echo '<br/><br/><a href="' . htmlspecialchars((string)getenv("HTTP_REFERER")) . '">返回</a><br/>';
-        require_once ("../incfiles/end.php");
-        break;
-
     case "say" :
         if (empty ($id)) {
             require_once ("../incfiles/head.php");
@@ -133,9 +126,6 @@ switch ($act) {
                     }
                     $msg = check(trim($_POST['msg']));
                     $msg = mb_substr($msg, 0, 500);
-                    if (($_POST['msgtrans'] ?? null) == 1) {
-                        $msg = trans($msg);
-                    }
                     $agn = strtok($agn, ' ');
                     db_query("insert into `chat` values(0,?,'','m',?,?,'','0',?,?,?,'','')", array ($id, $realtime, $login, $msg, $ipp, $agn));
                     if (empty ($datauser['postchat'])) {
@@ -209,10 +199,8 @@ switch ($act) {
                     echo '<div class="title1">' . $type1['text'] . '</div>';
                     echo "<form action='index.php?act=say&amp;id=" . $id . "' method='post'><textarea cols='" . $set_chat['carea_w'] . "' rows='" . $set_chat['carea_h'] .
                     "' title='输入消息内容' name='msg'></textarea><br/>";
-                    if ($set_user['translit'])
-                        echo "<input type='checkbox' name='msgtrans' value='1' /> 转写消息<br/>";
                     echo "<input type='submit' title='点击发送' name='submit' value='发送'/></form>";
-                    echo "<div class='title2'><a href='index.php?act=trans'>转写</a> | <a href='../str/smile.php'>表情</a><br/>";
+                    echo "<div class='title2'><a href='../str/smile.php'>表情</a><br/>";
                     echo "</div><br />[0] <a href='index.php?id=" . $id . "' accesskey='0'>返回</a>";
                 }
                 break;
@@ -242,9 +230,6 @@ switch ($act) {
                     $nas = check($_POST['nas'] ?? '');
                     $msg = check(trim($_POST['msg']));
                     $msg = mb_substr($msg, 0, 500);
-                    if (($_POST['msgtrans'] ?? null) == 1) {
-                        $msg = trans($msg);
-                    }
                     db_query("insert into `chat` values(0,?,'','m',?,?,?,?,?,?,?,?,'')", array ($th, $realtime, $login, $to, $priv, $msg, $ipp, $agn, $nas));
                     if (empty ($datauser['postchat'])) {
                         $fpst = 1;
@@ -379,8 +364,6 @@ switch ($act) {
                     }
                     echo "在房间 <b>" . ($th1['text'] ?? '') . "</b> 中发言<br />回复 <b>$type1[from]</b>（最多 500 字）：<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
                     echo "<textarea cols='40' rows='3' title='输入回复内容' name='msg'></textarea><br/>";
-                    if ($set_user['translit'])
-                        echo '<input type="checkbox" name="msgtrans" value="1" /> 转写消息<br/>';
                     echo '<select name="priv">';
                     echo '<option value="0">公开</option>';
                     echo '<option value="1">悄悄话</option>';
@@ -413,7 +396,7 @@ switch ($act) {
 <option value='[坦白地] '>坦白地</option>
 </select><br/>";
                     echo "<input type='submit' title='点击发送' name='submit' value='发送'/><br/></form>";
-                    echo "<a href='index.php?act=trans'>转写</a><br/><a href='../str/smile.php'>表情</a><br/>";
+                    echo "<a href='../str/smile.php'>表情</a><br/>";
                     if ($ruz != 0) {
                         echo "<br/><a href='../str/pradd.php?act=write&amp;adr=" . $udat['id'] . "'>发送私信</a><br/>";
                         if (($rights == 2 || $rights >= 6)) {

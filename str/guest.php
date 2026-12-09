@@ -34,20 +34,12 @@ switch ($act) {
         }
         break;
 
-    case "trans":
-        include("../pages/trans.$ras_pages");
-        echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
-        break;
-
     case 'say':
         $admset = isset($_SESSION['ga']) ? 1 : 0;
         $name = isset($_POST['name']) ? mb_substr(trim($_POST['name']), 0, 20) : '';
         $msg = isset($_POST['msg']) ? mb_substr(trim($_POST['msg']), 0, 5000) : '';
-        $trans = isset($_POST['msgtrans']) ? 1 : 0;
         $code = isset($_POST['code']) ? trim($_POST['code']) : '';
         $from = $user_id ? $login : $name;
-        if ($trans)
-            $msg = trans($msg);
         $error = array ();
         $flood = false;
         if (!$user_id && $set['mod_guest'] != 2)
@@ -145,7 +137,7 @@ switch ($act) {
                     <textarea rows="3" name="msg">' . $text .
                         '</textarea><br/>
                     <input type="submit" name="submit" value="发送"/></form></div>';
-                    echo '<div class="phdr"><a href="guest.php?act=trans">转写</a> | <a href="smile.php">表情</a></div>';
+                    echo '<div class="phdr"><a href="smile.php">表情</a></div>';
                     echo '<p><a href="guest.php">返回</a></p>';
                 }
             }
@@ -206,8 +198,6 @@ switch ($act) {
             if (!$user_id)
                 echo "昵称（最多 25 字）：<br/><input type='text' name='name' maxlength='25'/><br/>";
             echo '留言内容（最多 500 字）：<br/><textarea cols="20" rows="2" name="msg"></textarea><br/>';
-            if (!empty($set_user['translit']))
-                echo '<input type="checkbox" name="msgtrans" value="1" /> 留言转写<br/>';
             if (!$user_id) {
                 echo '<img src="../captcha.php?r=' . rand(1000, 9999) . '" alt="验证码"/><br />';
                 echo '<input type="text" size="5" maxlength="5"  name="code"/>&nbsp;请输入验证码<br />';

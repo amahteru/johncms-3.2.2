@@ -20,9 +20,6 @@ function pm_delete($rows) {
 
 if ($user_id) {
     $msg = check(trim($_POST['msg'] ?? ''));
-    if (($_POST['msgtrans'] ?? null) == 1) {
-        $msg = trans($msg);
-    }
     $foruser = check(trim($_POST['foruser'] ?? ''));
     $tem = check(trim($_POST['tem'] ?? ''));
     $idm = intval($_POST['idm'] ?? null);
@@ -268,10 +265,8 @@ if ($user_id) {
             echo " <br/>主题：<br/><input type='text' name='tem' value='" . $tema .
             "'/><br/> 消息内容：<br/><textarea rows='5' name='msg'></textarea><br/>添加附件（最大 $flsz KB）：<br/><input type='file' name='fail'/><hr/>添加附件（Opera Mini）：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a><hr/>";
-            if ($set_user['translit'])
-                echo '<input type="checkbox" name="msgtrans" value="1" /> 消息转写<br/>';
             echo "<input type='hidden' name='idm' value='" . $id . "'/><input type='submit' value='发送' /></form>";
-            echo "<a href='pradd.php?act=trans'>转写</a><br/><a href='smile.php'>表情</a><br/>";
+            echo "<a href='smile.php'>表情</a><br/>";
             break;
 
         case 'delch' :
@@ -491,12 +486,6 @@ if ($user_id) {
                 echo "<p>附件：$massiv1[attach]</p>";
             }
             echo "<hr /><p><a href='pradd.php?act=delmess&amp;del=" . $massiv1['id'] . "&amp;token=" . csrf_token() . "'>删除</a></p>";
-            break;
-
-        case 'trans' :
-            require_once ("../incfiles/head.php");
-            include ("../pages/trans.$ras_pages");
-            echo '<br/><br/><a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">返回</a><br/>';
             break;
 
         default :

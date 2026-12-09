@@ -33,7 +33,7 @@ else {
 require_once ("../incfiles/head.php");
 
 $do
-    = array('java', 'symb', 'search', 'new', 'moder', 'addkomm', 'komm', 'del', 'edit', 'load', 'write', 'mkcat', 'topread', 'trans');
+    = array('java', 'symb', 'search', 'new', 'moder', 'addkomm', 'komm', 'del', 'edit', 'load', 'write', 'mkcat', 'topread');
 if (in_array($act, $do
         ) ) {
         require_once ($act . '.php');
