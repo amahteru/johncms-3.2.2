@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if ($rights == 5 || $rights >= 6) {
     echo '<div class="phdr">文章审核</div>';

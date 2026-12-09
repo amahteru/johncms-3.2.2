@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 $fil = db_query("select * from `download` where id=?", array ($id));
 $mas = $fil->fetch();

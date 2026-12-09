@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if ($_GET['file'] == "") {
     require_once ("../incfiles/head.php");

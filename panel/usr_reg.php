@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNADM') or die('Error: restricted access');
+defined('_IN_JOHNADM') or die('禁止直接访问');
 
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 注册审核</div>';
 switch ($mod) {

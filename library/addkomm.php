@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] || $rights >= 7)) {
     if (!$id) {

@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 function db_connect($host, $user, $pass, $name) {
     $host = explode(':', $host, 2);

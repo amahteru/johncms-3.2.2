@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNADM') or die('Error: restricted access');
+defined('_IN_JOHNADM') or die('禁止直接访问');
 
 require_once ('../incfiles/ban.php');
 switch ($mod) {

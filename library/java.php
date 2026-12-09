@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 function j2me_utf16($str, $le = false) {
     $str = preg_replace("/\r\n|\r|\n/", "\r\n", $str);

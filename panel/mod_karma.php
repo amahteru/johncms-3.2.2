@@ -14,10 +14,10 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNADM') or die('Error: restricted access');
+defined('_IN_JOHNADM') or die('禁止直接访问');
 
 if ($rights < 7)
-    die('Error: restricted access');
+    die('禁止直接访问');
 if ($rights == 9 && $do == 'clean') {
     if (isset($_GET['yes']) && csrf_check()) {
         db_query("TRUNCATE TABLE `karma_users`");

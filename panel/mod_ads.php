@@ -15,7 +15,7 @@
 // Рекламный модуль от FlySelf
 */
 
-defined('_IN_JOHNADM') or die('Error: restricted access');
+defined('_IN_JOHNADM') or die('禁止直接访问');
 
 if ($rights < 7) {
     echo display_error('无权访问');

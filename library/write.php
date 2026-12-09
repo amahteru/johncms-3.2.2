@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if (!isset ($_GET['id']) || $_GET['id'] === "") {
     echo "错误<br/><a href='index.php?'>返回文库</a><br/>";

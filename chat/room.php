@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error:restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 $type = db_query("SELECT * FROM `chat` WHERE `id`= ? LIMIT 1", array ($id));
 $type1 = $type->fetch();

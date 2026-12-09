@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 require_once ("../incfiles/head.php");
 
 if (($rights == 4 || $rights >= 6) && !empty ($_GET['cat']) && csrf_check()) {

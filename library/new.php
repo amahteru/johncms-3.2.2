@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 echo '<div class="phdr"><b>最新文章</b></div>';
 $old = $realtime - (3 * 24 * 3600);

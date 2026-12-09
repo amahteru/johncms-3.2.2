@@ -14,10 +14,10 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNADM') or die('Error: restricted access');
+defined('_IN_JOHNADM') or die('禁止直接访问');
 
 if ($rights < 7)
-    die('Error: restricted access');
+    die('禁止直接访问');
 
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 表情</div>';
 if ($total = smileys(0, 2)) {

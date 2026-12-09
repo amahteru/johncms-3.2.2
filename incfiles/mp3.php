@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 define('PEAR_MP3_ID_FNO', 1);
 define('PEAR_MP3_ID_RE', 2);
@@ -586,7 +586,7 @@ class MP3_Id
         $this->padding = $bits[22];
         $this->private = $bits[23];
 
-        $mode = array(array('Stereo', 'Joint Stereo'), array('Dual Channel', 'Mono'), );
+        $mode = array(array('立体声', '联合立体声'), array('双声道', '单声道'), );
         $this->mode = $mode[$bits[24]][$bits[25]];
 
         $this->copyright = $bits[28];

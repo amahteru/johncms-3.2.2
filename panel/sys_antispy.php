@@ -14,11 +14,11 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNADM') or die('Error: restricted access');
+defined('_IN_JOHNADM') or die('禁止直接访问');
 define('ROOT_DIR', '..');
 
 if ($rights < 7)
-    die('Error: restricted access');
+    die('禁止直接访问');
 
 class scaner {
     public $scan_folders = array (

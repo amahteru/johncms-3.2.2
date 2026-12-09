@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if (!empty ($cms_ads[2]))
     echo '<div class="gmenu">' . $cms_ads[2] . '</div>';

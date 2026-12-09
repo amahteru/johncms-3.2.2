@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 class ipinit {
     public $ip;
@@ -34,7 +34,7 @@ class ipinit {
         if ($this->flood_chk) {
             $this->requests = $this->reqcount();
             if ($this->requests > $this->flood_limit)
-                die('Flood!!!');
+                die('访问过于频繁，请稍后再试');
         }
     }
 
@@ -43,7 +43,7 @@ class ipinit {
             return $_SERVER['REMOTE_ADDR'];
         }
         else {
-            die('Unknown IP');
+            die('无法识别您的 IP 地址');
         }
     }
 
@@ -55,7 +55,7 @@ class ipinit {
             $in = fopen($rootpath . 'cache/' . $this->flood_file, "w+");
         else
             $in = fopen($rootpath . 'cache/' . $this->flood_file, "r+");
-        flock($in, LOCK_EX) or die("Cannot flock ANTIFLOOD file.");
+        flock($in, LOCK_EX) or die('防刷记录文件加锁失败');
         $now = time();
         while ($block = fread($in, 8)) {
             $arr = unpack("Lip/Ltime", $block);

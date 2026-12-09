@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 $n = (isset($_GET['n']) && is_string($_GET['n'])) ? $_GET['n'] : '';
 if ($n === '' || !preg_match('/^[0-9]+$/', $n)) {

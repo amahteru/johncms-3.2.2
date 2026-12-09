@@ -15,7 +15,7 @@
 // Модуль голосований от FlySelf
 */
 
-defined('_IN_JOHNCMS') or die('Error: restricted access');
+defined('_IN_JOHNCMS') or die('禁止直接访问');
 if ($user_id) {
     $topic = db_query("SELECT COUNT(*) FROM `forum` WHERE `type`='t' AND `id`=? AND `edit` != '1'", array ($id))->fetchColumn();
     $vote = abs(intval($_POST['vote']));

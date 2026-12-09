@@ -160,7 +160,7 @@ switch ($act) {
         $dpass = trim($_POST['pass'] ?? '');
         $dname = trim($_POST['name'] ?? '');
         $text = "<?php\r\n\r\n"
-            . "defined('_IN_JOHNCMS') or die ('Error: restricted access');\r\n\r\n"
+            . "defined('_IN_JOHNCMS') or die ('禁止直接访问');\r\n\r\n"
             . '$db_host = ' . var_export($dhost, true) . ";\r\n"
             . '$db_user = ' . var_export($duser, true) . ";\r\n"
             . '$db_pass = ' . var_export($dpass, true) . ";\r\n"
