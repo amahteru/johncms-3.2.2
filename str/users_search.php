@@ -18,7 +18,7 @@ echo '</p></div></form>';
 $error = false;
 if (!empty ($search) && (mb_strlen($search) < 2 || mb_strlen($search) > 20))
     $error = '<div>昵称长度不符合要求，须为 2 至 20 个字符。</div>';
-if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", rus_lat(mb_strtolower($search))))
+if (!nick_chars_ok($search))
     $error .= '<div>包含不允许的字符</div>';
 
 if ($search && !$error) {

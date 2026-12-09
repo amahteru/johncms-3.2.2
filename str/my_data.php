@@ -63,6 +63,7 @@ if (isset($_GET['delavatar']) && csrf_check()) {
     $user['skype'] = isset($_POST['skype']) ? check(mb_substr($_POST['skype'], 0, 40)) : '';
     $user['jabber'] = isset($_POST['jabber']) ? check(mb_substr($_POST['jabber'], 0, 40)) : '';
     $user['www'] = isset($_POST['www']) ? check(mb_substr($_POST['www'], 0, 40)) : '';
+    $old_name = $user['name'];
     $user['name'] = isset($_POST['name']) ? check(mb_substr($_POST['name'], 0, 20)) : $user['name'];
     $user['status'] = isset($_POST['status']) ? check(mb_substr($_POST['status'], 0, 50)) : '';
     if ($rights == 9) {
@@ -74,12 +75,15 @@ if (isset($_GET['delavatar']) && csrf_check()) {
     $allowed_rights = $rights == 9 ? array (0, 1, 2, 3, 4, 5, 6, 7, 9) : array (0, 1, 2, 3, 4, 5, 6);
     if ($user['id'] != $user_id && in_array($new_rights, $allowed_rights, true))
         $user['rights'] = $new_rights;
-    if ($rights >= 7) {
+    $lat_nick = $user['name_lat'];
+    if ($rights >= 7 && $user['name'] !== $old_name) {
+        $lat_nick = rus_lat(mb_strtolower($user['name']));
         if (mb_strlen($user['name']) < 2)
             $error[] = '昵称长度不能少于 2 个字符';
-        $lat_nick = rus_lat(mb_strtolower($user['name']));
-        if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", $lat_nick))
-            $error[] = '昵称包含不允许的字符<br/>';
+        elseif (!nick_chars_ok($user['name']))
+            $error[] = '昵称包含不允许的字符';
+        elseif (db_query("SELECT COUNT(*) FROM `users` WHERE (`name` = ? OR `name_lat` = ?) AND `id` != ?", array ($user['name'], $lat_nick, $user['id']))->fetchColumn())
+            $error[] = '该昵称已被其他用户使用';
     }
     if ($user['dayb'] || $user['monthb'] || $user['yearofbirth']) {
         if ($user['dayb'] < 1 || $user['dayb'] > 31 || $user['monthb'] < 1 || $user['monthb'] > 12)
@@ -106,12 +110,15 @@ if (isset($_GET['delavatar']) && csrf_check()) {
         if ($rights >= 7) {
             db_query("UPDATE `users` SET
             `name` = ?,
+            `name_lat` = ?,
             `status` = ?,
             `immunity` = ?,
             `karma_off` = ?,
             `sex` = ?,
             `rights` = ?
-            WHERE `id` = ? LIMIT 1", array ($user['name'], $user['status'], $user['immunity'], $user['karma_off'], $user['sex'], $user['rights'], $user['id']));
+            WHERE `id` = ? LIMIT 1", array ($user['name'], $lat_nick, $user['status'], $user['immunity'], $user['karma_off'], $user['sex'], $user['rights'], $user['id']));
+            if ($user['name'] !== $old_name)
+                user_rename_data($old_name, $user['name'], $user['id']);
         }
         echo '<div class="gmenu">资料已保存</div>';
     }

@@ -546,6 +546,22 @@ function display_error($error = false, $link = '') {
     }
 }
 
+function nick_chars_ok($nick) {
+    return !preg_match('/[^0-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]/', rus_lat(mb_strtolower((string) $nick, 'UTF-8')));
+}
+
+function user_rename_data($old, $new, $uid) {
+    // 私信、联系人、黑名单、个人相册、文库投稿与聊天私聊按昵称归属，改名时一并迁移
+    foreach (array ('user', 'author', 'me', 'cont', 'ignor') as $col)
+        db_query("UPDATE `privat` SET `" . $col . "` = ? WHERE `" . $col . "` = ?", array ($new, $old));
+    db_query("UPDATE `gallery` SET `text` = ? WHERE `type` = 'al' AND `text` = ?", array ($new, $old));
+    db_query("UPDATE `gallery` SET `avtor` = ? WHERE `avtor` = ?", array ($new, $old));
+    db_query("UPDATE `lib` SET `avtor` = ? WHERE `avtor` = ?", array ($new, $old));
+    db_query("UPDATE `forum` SET `from` = ? WHERE `user_id` = ?", array ($new, $uid));
+    db_query("UPDATE `chat` SET `from` = ? WHERE `from` = ?", array ($new, $old));
+    db_query("UPDATE `chat` SET `to` = ? WHERE `to` = ?", array ($new, $old));
+}
+
 function rus_lat($str) {
     $str = strtr($str, array (
         'а' => 'a',

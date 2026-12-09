@@ -77,7 +77,7 @@ switch ($act) {
             $error = '该用户不存在';
         }
         if (!$error) {
-            $pass = passgen(4);
+            $pass = passgen(10);
             $subject = '您的新密码';
             $mail = "您好，" . $res['name'] . "\r\n您在网站 " . $home . " 的密码已重置\r\n";
             $mail .= "您的新密码：$pass\r\n";

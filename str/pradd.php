@@ -182,8 +182,15 @@ if ($user_id) {
                     require_once ("../incfiles/end.php");
                     exit;
                 }
-                if (file_exists("../pratt/$att")) {
-                    header("location: ../pratt/$att");
+                $att_path = '../pratt/' . basename($att);
+                if (is_file($att_path)) {
+                    while (ob_get_level())
+                        ob_end_clean();
+                    header('Content-Type: application/octet-stream');
+                    header('X-Content-Type-Options: nosniff');
+                    header('Content-Disposition: attachment; filename="' . basename($att) . '"');
+                    header('Content-Length: ' . filesize($att_path));
+                    readfile($att_path);
                     exit;
                 }
             }
@@ -269,10 +276,10 @@ if ($user_id) {
 
         case 'delch' :
             require_once ("../incfiles/head.php");
-            if (isset ($_GET['yes']) && csrf_check() && !empty ($_SESSION['dc'])) {
-                $dc = $_SESSION['dc'];
-                $prd = $_SESSION['prd'] ?? 'pradd.php?act=in';
-                unset($_SESSION['dc']);
+            if (isset ($_GET['yes']) && csrf_check() && !empty ($_SESSION['pm_dc'])) {
+                $dc = $_SESSION['pm_dc'];
+                $prd = !empty ($_SESSION['pm_prd']) ? $_SESSION['pm_prd'] : 'pradd.php?act=in';
+                unset($_SESSION['pm_dc'], $_SESSION['pm_prd']);
                 $rows = array();
                 foreach ($dc as $delid) {
                     $row = db_query("SELECT * FROM `privat` WHERE `id` = ? AND ((`type` = 'in' AND `user` = ?) OR (`type` = 'out' AND `author` = ?)) LIMIT 1", array (intval($delid), $login, $login))->fetch();
@@ -280,7 +287,7 @@ if ($user_id) {
                         $rows[] = $row;
                 }
                 pm_delete($rows);
-                echo "已删除选中的私信<br/><a href='" . $prd . "'>返回</a><br/>";
+                echo "已删除选中的私信<br/><a href='" . htmlspecialchars($prd, ENT_QUOTES, 'UTF-8') . "'>返回</a><br/>";
             }
             else {
                 if (empty ($_POST['delch']) || !is_array($_POST['delch'])) {
@@ -292,8 +299,8 @@ if ($user_id) {
                 foreach ($_POST['delch'] as $v) {
                     $dc[] = intval($v);
                 }
-                $_SESSION['dc'] = $dc;
-                $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
+                $_SESSION['pm_dc'] = $dc;
+                $_SESSION['pm_prd'] = (string) getenv("HTTP_REFERER");
                 echo "确定要删除选中的私信吗？<br/><a href='pradd.php?act=delch&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER")) . "'>否</a><br/>";
             }
             break;

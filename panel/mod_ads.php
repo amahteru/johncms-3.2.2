@@ -27,11 +27,11 @@ switch ($from) {
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='0' WHERE `id`=?", array ($id));
-            header('Location: ' . (!empty($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads'));
+            header('Location: ' . (!empty($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads'));
             exit;
         }
         else {
-            $_SESSION['prd'] = $ref;
+            $_SESSION['ads_prd'] = $ref;
             echo '<p>确定要恢复该链接吗？</p>';
             echo '<p><a href="index.php?act=mod_ads&amp;from=recovery&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">否</a></p>';
 
@@ -48,11 +48,11 @@ switch ($from) {
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='1' WHERE `id`=?", array ($id));
-            header('Location: ' . (!empty($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads'));
+            header('Location: ' . (!empty($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads'));
             exit;
         }
         else {
-            $_SESSION['prd'] = $ref;
+            $_SESSION['ads_prd'] = $ref;
             echo '<p>确定要隐藏该链接吗？</p>';
             echo '<p><a href="index.php?act=mod_ads&amp;from=to&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">否</a></p>';
 
@@ -69,11 +69,11 @@ switch ($from) {
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("DELETE FROM `cms_ads` WHERE `id`=?", array ($id));
-            header('Location: ' . (!empty($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads'));
+            header('Location: ' . (!empty($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads'));
             exit;
         }
         else {
-            $_SESSION['prd'] = $ref;
+            $_SESSION['ads_prd'] = $ref;
             echo '<p>确定要删除该链接吗？</p>';
             echo '<p><a href="index.php?act=mod_ads&amp;from=del&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">否</a></p>';
 
@@ -157,7 +157,7 @@ switch ($from) {
                `to`='0',
               `time`=? WHERE `id` = ?", array ($type, $view, $font, $mesto, $link, $name, $color, $count, $day, $layout, $realtime, $id));
             db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
-            $back = !empty ($_SESSION['prd']) ? $_SESSION['prd'] : 'index.php?act=mod_ads';
+            $back = !empty ($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads';
             echo '链接修改成功<br /><a href="' . htmlspecialchars($back, ENT_QUOTES, 'UTF-8') . '">继续</a>';
         }
         else {
@@ -218,7 +218,7 @@ switch ($from) {
      <input type="submit" name="submit" value="编辑" />
    </div>
   </form>';
-            $_SESSION['prd'] = $ref;
+            $_SESSION['ads_prd'] = $ref;
             echo '<a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">返回</a><br /><a href="index.php?act=mod_ads&amp;">广告管理</a>';
         }
         break;

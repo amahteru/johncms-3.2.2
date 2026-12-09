@@ -14,13 +14,12 @@ if ($rights == 3 || $rights >= 6) {
         db_query("DELETE FROM `forum_vote` WHERE `topic` = ?", array ($id));
         db_query("DELETE FROM `forum_vote_us` WHERE `topic` = ?", array ($id));
         db_query("UPDATE `forum` SET  `realid` = '0'  WHERE `id` = ?", array ($id));
-        echo '投票已删除<br /><a href="' . $_SESSION['prd'] . '">继续</a>';
+        echo '投票已删除<br /><a href="index.php?id=' . $id . '">继续</a>';
     }
     else {
         echo '<p>您确定要删除此投票吗？</p>';
         echo '<p><a href="?act=delvote&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">删除</a><br />';
         echo '<a href="' . htmlspecialchars(getenv("HTTP_REFERER")) . '">取消</a></p>';
-        $_SESSION['prd'] = htmlspecialchars(getenv("HTTP_REFERER"));
     }
 }
 else {

@@ -43,7 +43,7 @@ if (isset($_POST['submit'])) {
         $error = $error . '未输入用户名！<br/>';
     elseif (mb_strlen($reg_nick) < 2 || mb_strlen($reg_nick) > 15)
         $error = $error . '用户名长度不合要求<br />';
-    if (preg_match("/[^1-9a-z\-\@\*\(\)\?\!\~\_\=\[\]]+/", $lat_nick))
+    if (!nick_chars_ok($reg_nick))
         $error = $error . '用户名包含非法字符！<br/>';
     if (empty($reg_pass))
         $error = $error . '未输入密码！<br/>';

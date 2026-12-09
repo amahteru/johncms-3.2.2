@@ -44,10 +44,10 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             $filnam = "$adrfile[name]";
-            if ($adrfile['screen'] !== '' && is_file("$screenroot/$adrfile[screen]"))
-                unlink("$screenroot/$adrfile[screen]");
             if ((move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$filnam.$formfot")) == true) {
                 $ch1 = "$filnam.$formfot";
+                if ($adrfile['screen'] !== '' && $adrfile['screen'] !== $ch1 && is_file("$screenroot/$adrfile[screen]"))
+                    unlink("$screenroot/$adrfile[screen]");
                 @ chmod("$screenroot/$ch1", 0777);
                 echo "截图上传成功！<br/>";
                 db_query("update `download` set screen=? where id=?", array ($ch1, $file));
@@ -78,11 +78,17 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             if (strlen($filebase64) > 0) {
-                if ($adrfile['screen'] !== '' && is_file("$screenroot/$adrfile[screen]"))
-                    unlink("$screenroot/$adrfile[screen]");
                 $filnam = "$adrfile[name]";
                 $FileName = "$uploaddir/$filnam.$formfot";
                 $filedata = base64_decode($filebase64);
+                $sizsf = @getimagesizefromstring($filedata);
+                if (!$sizsf || $sizsf[2] !== $img_types[$formfot] || $sizsf[0] > 320 || $sizsf[1] > 320) {
+                    echo ($sizsf && $sizsf[2] === $img_types[$formfot] ? "图片尺寸不能超过 320*320 px" : "上传截图时出错。") . "<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
+                    require_once ('../incfiles/end.php');
+                    exit;
+                }
+                if ($adrfile['screen'] !== '' && $adrfile['screen'] !== "$filnam.$formfot" && is_file("$screenroot/$adrfile[screen]"))
+                    unlink("$screenroot/$adrfile[screen]");
                 $fid = @ fopen($FileName, "wb");
                 if ($fid) {
                     if (flock($fid, LOCK_EX)) {
@@ -92,21 +98,6 @@ if ($rights == 4 || $rights >= 6) {
                     fclose($fid);
                 }
                 if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                    $sizsf = @GetImageSize("$FileName");
-                    if (!$sizsf || $sizsf[2] !== $img_types[$formfot]) {
-                        echo "上传截图时出错。<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
-                        unlink("$FileName");
-                        require_once ('../incfiles/end.php');
-                        exit;
-                    }
-                    $widthf = $sizsf[0];
-                    $heightf = $sizsf[1];
-                    if ($widthf > 320 || $heightf > 320) {
-                        echo "图片尺寸不能超过 320*320 px<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
-                        unlink("$FileName");
-                        require_once ('../incfiles/end.php');
-                        exit;
-                    }
                     echo '截图上传成功！<br/>';
                     $ch1 = "$filnam.$formfot";
                     db_query("update `download` set screen=? where id=?", array ($ch1, $file));
