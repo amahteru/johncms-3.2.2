@@ -34,8 +34,12 @@ switch ($act) {
         elseif (!nick_chars_ok($log)) {
             $set_err[] = '管理员昵称只能使用汉字、英文字母、数字及 - @ * ( ) ? ! ~ _ = [ ]';
         }
-        if (mb_strlen($par, 'UTF-8') < 3 || mb_strlen($par, 'UTF-8') > 50) {
-            $set_err[] = '管理员密码长度须在 3 到 50 个字符之间';
+        // 与注册、修改密码相同的原版规则，保证管理员日后能在“修改密码”中正常更换
+        if (strlen($par) < 3 || strlen($par) > 10) {
+            $set_err[] = '管理员密码长度须在 3 到 10 个字符之间';
+        }
+        elseif (preg_match('/[^\da-zA-Z_]/', $par)) {
+            $set_err[] = '管理员密码只能使用英文字母、数字和下划线';
         }
         if (!empty($set_err)) {
             foreach ($set_err as $err_msg) {
@@ -163,7 +167,7 @@ switch ($act) {
         echo '<p>创建系统管理员</p>';
         echo '<form method="post" action="index.php?act=set">';
         echo '<p><b>管理员昵称</b><br/><input name="wnickadmina" maxlength="20" value="Admin" /></p>';
-        echo '<p><b>管理员密码</b><br/><input name="wpassadmina" maxlength="50" value="password" /></p>';
+        echo '<p><b>管理员密码</b><br/><input name="wpassadmina" maxlength="10" value="password" /></p>';
         echo '<p><b>管理员邮箱</b><br/><input name="wemailadmina" maxlength="50" /></p>';
         echo '<p><b>站点版权信息</b><br/><input name="wcopyright" maxlength="100" /></p>';
         echo '<p><b>站点首页地址</b>（末尾不要加斜杠）<br/><input name="whome" maxlength="100" value="http://' . $_SERVER["SERVER_NAME"] . '" /></p>';

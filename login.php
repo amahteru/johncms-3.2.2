@@ -20,8 +20,8 @@ if ($user_login && !$user_pass)
     $error[] = '请输入密码';
 if ($user_login && (mb_strlen($user_login) < 2 || mb_strlen($user_login) > 20))
     $error[] = '用户名长度须在 2 到 20 个字符之间';
-if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 50))
-    $error[] = '密码长度须在 3 到 50 个字符之间';
+if ($user_pass && (mb_strlen($user_pass) < 3 || mb_strlen($user_pass) > 15))
+    $error[] = '密码长度须在 3 到 15 个字符之间';
 if (!$error && $user_pass && $user_login) {
     $req = db_query("SELECT * FROM `users` WHERE `name_lat`=? LIMIT 1", array (rus_lat(mb_strtolower($user_login))));
     if ($req->rowCount()) {
@@ -88,7 +88,7 @@ if (!$error && $user_pass && $user_login) {
 if ($display_form) {
     if ($error)
         echo display_error($error);
-    echo '<div class="gmenu"><form action="login.php" method="post">用户名：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="50"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
+    echo '<div class="gmenu"><form action="login.php" method="post">用户名：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
 }
 
 require_once('incfiles/end.php');
