@@ -62,7 +62,7 @@ if (!$error) {
         $do = $do == 'delete' ? 'del' : '';
     switch ($do) {
             case 'restore' :
-                if ($rights >= 7 && $res['close'] == 1) {
+                if ($res['close'] == 1) {
                     $req_u = db_query("SELECT `postforum` FROM `users` WHERE `id` = ? LIMIT 1", array ($res['user_id']));
                     if ($req_u->rowCount()) {
                         $res_u = $req_u->fetch();
