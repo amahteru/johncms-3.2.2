@@ -59,9 +59,8 @@ if (isset($_GET['delavatar']) && csrf_check()) {
     $user['mibile'] = isset($_POST['mibile']) ? check(mb_substr($_POST['mibile'], 0, 40)) : '';
     $user['mail'] = isset($_POST['mail']) ? check(mb_substr($_POST['mail'], 0, 40)) : '';
     $user['mailvis'] = isset($_POST['mailvis']) ? 1 : 0;
-    $user['icq'] = isset($_POST['icq']) ? intval($_POST['icq']) : 0;
-    $user['skype'] = isset($_POST['skype']) ? check(mb_substr($_POST['skype'], 0, 40)) : '';
-    $user['jabber'] = isset($_POST['jabber']) ? check(mb_substr($_POST['jabber'], 0, 40)) : '';
+    $user['qq'] = trim((string) ($_POST['qq'] ?? ''));
+    $user['wechat'] = trim((string) ($_POST['wechat'] ?? ''));
     $user['www'] = isset($_POST['www']) ? check(mb_substr($_POST['www'], 0, 40)) : '';
     $old_name = $user['name'];
     $user['name'] = isset($_POST['name']) ? check(mb_substr($_POST['name'], 0, 20)) : $user['name'];
@@ -89,8 +88,10 @@ if (isset($_GET['delavatar']) && csrf_check()) {
         if ($user['dayb'] < 1 || $user['dayb'] > 31 || $user['monthb'] < 1 || $user['monthb'] > 12)
             $error[] = '出生日期格式不正确';
     }
-    if ($user['icq'] && ($user['icq'] < 10000 || $user['icq'] > 999999999))
-        $error[] = 'ICQ 号码必须为 5 到 10 位数字';
+    if ($user['qq'] !== '' && !preg_match('/^[1-9][0-9]{4,10}$/', $user['qq']))
+        $error[] = 'QQ 号必须为 5 到 11 位数字';
+    if ($user['wechat'] !== '' && !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]{5,19}$/', $user['wechat']))
+        $error[] = '微信号须为 6 到 20 位，以字母开头，只能包含字母、数字、下划线和减号';
     if (!$error) {
         db_query("UPDATE `users` SET
         `imname` = ?,
@@ -102,11 +103,10 @@ if (isset($_GET['delavatar']) && csrf_check()) {
         `mibile` = ?,
         `mail` = ?,
         `mailvis` = ?,
-        `icq` = ?,
-        `skype` = ?,
-        `jabber` = ?,
+        `qq` = ?,
+        `wechat` = ?,
         `www` = ?
-        WHERE `id` = ? LIMIT 1", array ($user['imname'], $user['live'], $user['dayb'], $user['monthb'], $user['yearofbirth'], $user['about'], $user['mibile'], $user['mail'], $user['mailvis'], $user['icq'], $user['skype'], $user['jabber'], $user['www'], $user['id']));
+        WHERE `id` = ? LIMIT 1", array ($user['imname'], $user['live'], $user['dayb'], $user['monthb'], $user['yearofbirth'], $user['about'], $user['mibile'], $user['mail'], $user['mailvis'], $user['qq'], $user['wechat'], $user['www'], $user['id']));
         if ($rights >= 7) {
             db_query("UPDATE `users` SET
             `name` = ?,
@@ -167,9 +167,8 @@ echo '<li><span class="gray">手机号：</span><br /><input type="text" value="
 echo '<li><span class="gray">E-mail:</span><br /><small>注意！请准确填写您的电子邮箱地址！<br />找回密码时将发送到此邮箱。</small><br />';
 echo '<input type="text" value="' . $user['mail'] . '" name="mail" /><br />';
 echo '<input name="mailvis" type="checkbox" value="1" ' . ($user['mailvis'] ? 'checked="checked"' : '') . ' />&nbsp;在个人资料中显示</li>';
-echo '<li><span class="gray">ICQ:</span><br /><input type="text" value="' . $user['icq'] . '" name="icq" size="10" maxlength="10" /></li>';
-echo '<li><span class="gray">Skype:</span><br /><input type="text" value="' . $user['skype'] . '" name="skype" /></li>';
-echo '<li><span class="gray">Jabber:</span><br /><input type="text" value="' . $user['jabber'] . '" name="jabber" /></li>';
+echo '<li><span class="gray">QQ：</span><br /><input type="text" value="' . htmlspecialchars($user['qq'], ENT_QUOTES, 'UTF-8') . '" name="qq" size="11" maxlength="11" /></li>';
+echo '<li><span class="gray">微信号：</span><br /><input type="text" value="' . htmlspecialchars($user['wechat'], ENT_QUOTES, 'UTF-8') . '" name="wechat" maxlength="20" /></li>';
 echo '<li><span class="gray">个人网站：</span><br /><input type="text" value="' . $user['www'] . '" name="www" /></li>';
 echo '</ul></p></div>';
 if ($rights >= 7) {

@@ -132,12 +132,10 @@ if (!empty($user['mail']) && (($id && $user['mailvis']) || !$id || $rights >= 7)
     $out .= '<li><span class="gray">E-mail:</span> ' . $user['mail'];
     $out .= ($user['mailvis'] ? '' : '<span class="gray"> [隐藏]</span>') . '</li>';
 }
-if (!empty($user['icq']))
-    $out .= '<li><span class="gray">ICQ:</span>&nbsp;' . $user['icq'] . '</li>';
-if (!empty($user['skype']))
-    $out .= '<li><span class="gray">Skype:</span>&nbsp;' . $user['skype'] . '</li>';
-if (!empty($user['jabber']))
-    $out .= '<li><span class="gray">Jabber:</span>&nbsp;' . $user['jabber'] . '</li>';
+if ($user['qq'] !== '')
+    $out .= '<li><span class="gray">QQ：</span> ' . htmlspecialchars($user['qq'], ENT_QUOTES, 'UTF-8') . '</li>';
+if ($user['wechat'] !== '')
+    $out .= '<li><span class="gray">微信号：</span> ' . htmlspecialchars($user['wechat'], ENT_QUOTES, 'UTF-8') . '</li>';
 if (!empty($user['www']))
     $out .= '<li><span class="gray">个人网站：</span> ' . tags($user['www']) . '</li>';
 if (!empty($out)) {
