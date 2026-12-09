@@ -319,7 +319,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         3 => '[论坛版主]',
                         6 => '[超版]',
                         7 => '[管理]',
-                        9 => '[站长]'
+                        9 => '[超管]'
                     );
                     echo $user_rights[$postres['rights'] ?? 0] ?? '';
                     echo ($realtime > $postres['lastdate'] + 300 ? '<span class="red"> [离线]</span>' : '<span class="green"> [在线]</span>');
@@ -380,7 +380,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         3 => '(论坛版主)',
                         6 => '(超版)',
                         7 => '(管理)',
-                        9 => '(站长)'
+                        9 => '(超管)'
                     );
                     echo $user_rights[$res['rights'] ?? 0] ?? '';
                     echo ($realtime > $res['lastdate'] + 300 ? '<span class="red"> [离线]</span> ' : '<span class="green"> [在线]</span> ');

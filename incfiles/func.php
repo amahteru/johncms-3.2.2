@@ -549,7 +549,7 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
             5 => '(文库版主)',
             6 => '(超版)',
             7 => '(管理)',
-            9 => '(站长)'
+            9 => '(超管)'
         );
         $out .= ' ' . $rights[$user['rights']];
         $out .= ($realtime > $user['lastdate'] + 300 ? '<span class="red"> [离线]</span>' : '<span class="green"> [在线]</span>');

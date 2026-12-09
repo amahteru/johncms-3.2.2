@@ -70,8 +70,9 @@ if (isset($_GET['delavatar']) && csrf_check()) {
         $user['karma_off'] = isset($_POST['karma_off']) ? 1 : 0;
     }
     $user['sex'] = isset($_POST['sex']) && $_POST['sex'] == 'm' ? 'm' : 'zh';
-    $new_rights = isset($_POST['rights']) ? abs(intval($_POST['rights'])) : 0;
-    $allowed_rights = $rights == 9 ? array (0, 1, 2, 3, 4, 5, 6, 7, 9) : array (0, 1, 2, 3, 4, 5, 6);
+    // 未提交职位时保持原职位（旧版 1 级职位不在选项中，原先会被悄悄降为普通用户）
+    $new_rights = isset($_POST['rights']) ? abs(intval($_POST['rights'])) : (int) $user['rights'];
+    $allowed_rights = $rights == 9 ? array (0, 2, 3, 4, 5, 6, 7, 9) : array (0, 2, 3, 4, 5, 6);
     if ($user['id'] != $user_id && in_array($new_rights, $allowed_rights, true))
         $user['rights'] = $new_rights;
     $lat_nick = $user['name_lat'];
@@ -185,8 +186,9 @@ if ($rights >= 7) {
     echo '</ul></p>';
     if ($user['id'] != $user_id) {
         echo '<p><h3><img src="../images/admin.png" width="16" height="16" class="left" />&nbsp;网站职位</h3><ul>';
+        if ($user['rights'] == 1)
+            echo '<span class="gray">当前职位：执法员（旧版职位，已不再任命；不选择新职位则保持不变）</span><br />';
         echo '<input type="radio" value="0" name="rights" ' . (!$user['rights'] ? 'checked="checked"' : '') . '/>&nbsp;<b>普通用户</b><br />';
-        echo '<input type="radio" value="1" name="rights" ' . ($user['rights'] == 1 ? 'checked="checked"' : '') . '/>&nbsp;执法员<br />';
         echo '<input type="radio" value="2" name="rights" ' . ($user['rights'] == 2 ? 'checked="checked"' : '') . '/>&nbsp;聊天室版主<br />';
         echo '<input type="radio" value="3" name="rights" ' . ($user['rights'] == 3 ? 'checked="checked"' : '') . '/>&nbsp;论坛版主<br />';
         echo '<input type="radio" value="4" name="rights" ' . ($user['rights'] == 4 ? 'checked="checked"' : '') . '/>&nbsp;下载区版主<br />';
