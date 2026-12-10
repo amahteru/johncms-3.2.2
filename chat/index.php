@@ -173,7 +173,7 @@ switch ($act) {
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (mb_stripos($msg, $answer) !== false) {
                                 $itg = $datauser['otvetov'] + 1;
-                                switch ($protv1['otv']) {
+                                switch (mb_strlen($answer) < 4 ? min($protv1['otv'], 3) : $protv1['otv']) {
                                     case "2" :
                                         $pods = "未使用提示";
                                         $bls = 5;
@@ -273,7 +273,7 @@ switch ($act) {
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (mb_stripos($msg, $answer) !== false) {
                                 $itg = $datauser['otvetov'] + 1;
-                                switch ($protv1['otv']) {
+                                switch (mb_strlen($answer) < 4 ? min($protv1['otv'], 3) : $protv1['otv']) {
                                     case "2" :
                                         $pods = "未使用提示";
                                         $bls = 5;

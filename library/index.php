@@ -216,7 +216,7 @@ else {
                     $string = mb_substr($tx, $t_si, $simvol);
                     $chunk_len = mb_strlen($string);
                     if ($t_si + $chunk_len < $tx_len) {
-                        $t_ki = mb_strrpos($string, " ");
+                        $t_ki = mb_strrpos($string, "\n", intdiv($simvol, 2)) ?: mb_strrpos($string, " ");
                         if ($t_ki !== false && $t_ki > 0) {
                             $string = mb_substr($string, 0, $t_ki);
                             $step = $t_ki + 1;
