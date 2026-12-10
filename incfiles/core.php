@@ -62,7 +62,7 @@ if ($res) {
             break;
         case 2 :
             if (!empty ($res['link'])) {
-                header("Location: " . $res['link']);
+                header("Location: " . html_entity_decode($res['link'], ENT_QUOTES, 'UTF-8'));
                 exit;
             }
         default :

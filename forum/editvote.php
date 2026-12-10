@@ -79,12 +79,11 @@ if ($rights == 3 || $rights >= 6) {
             echo '<form action="index.php?act=editvote&amp;id=' . $id . '" method="post">';
             echo '<br />投票问题（最多 150 字）：<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
             $vote_result = db_query("SELECT `id`, `name` FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id));
-            while ($vote = $vote_result->fetch()) {
+            for ($i = 0; $vote = $vote_result->fetch(); ++$i) {
                 echo '选项 ' . ($i + 1) . '（最多 50 字）：<br/><input type="text" name="' . $vote['id'] . 'vote" value="' . htmlentities($vote['name'], ENT_QUOTES, 'UTF-8') . '"/>';
                 if ($countvote > 2)
                     echo '[<a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote['id'] . '&amp;delvote">del</a>]';
                 echo '<br/>';
-                ++$i;
             }
             for ($vote = $i; $vote < 8; $vote++) {
                 echo '选项 ' . ($vote + 1) . '（最多 50 字）：<br/><input type="text" name="' . $vote . '"/><br/>';
