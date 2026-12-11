@@ -33,7 +33,7 @@ if (!empty ($_SESSION['uid'])) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        echo "房间内在线用户：<font color=''>$ms[text]</font><hr/>";
+        echo "房间内在线用户：$ms[text]<hr/>";
         $onltime = $realtime - 300;
         $i = 0;
         $q = db_query("SELECT * FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'chat,' . $id));
@@ -80,7 +80,7 @@ if (!empty ($_SESSION['uid'])) {
         $uz = array();
         $kom = db_query("select * from `chat` where type='r' order by realid ");
         while ($mass = $kom->fetch()) {
-            echo "<a href='index.php?id=" . $mass['id'] . "'><font color=''>$mass[text]</font></a><br/>";
+            echo "<a href='index.php?id=" . $mass['id'] . "'>$mass[text]</a><br/>";
 
             $q = db_query("SELECT `name` FROM `users` WHERE `lastdate` >= ? AND `place` = ?", array (intval($onltime), 'chat,' . $mass['id']));
             while ($arr = $q->fetch()) {

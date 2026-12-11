@@ -168,8 +168,8 @@ if ($rights >= 7) {
     else
         echo '<li>自由注册</li>';
 }
-echo '<li><span class="gray">' . ($user['sex'] == 'm' ? '注册时间' : '注册时间') . '：</span> ' . date("Y-m-d", $user['datereg']) . '</li>';
-echo '<li><span class="gray">' . ($user['sex'] == 'm' ? '在线时长' : '在线时长') . '：</span> ' . timecount($user['total_on_site']) . '</li>';
+echo '<li><span class="gray">注册时间：</span> ' . date("Y-m-d", $user['datereg']) . '</li>';
+echo '<li><span class="gray">在线时长：</span> ' . timecount($user['total_on_site']) . '</li>';
 echo '<li><a href="my_stat.php?id=' . $user['id'] . '">活跃统计</a></li>';
 echo '<li><a href="my_stat.php?act=forum' . ($id ? '&amp;id=' . $id : '') . '">最近发言</a></li>';
 $ban = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();

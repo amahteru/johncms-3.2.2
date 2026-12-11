@@ -53,11 +53,11 @@ db_query("UPDATE `users` SET `place` = ?, `lastdate` = ? WHERE `id` = ?", array 
 
 switch ($act) {
     case "room" :
+        require_once ("../incfiles/head.php");
         if (($rights == 2 || $rights >= 6) && $id) {
             $typ = db_query("SELECT * FROM `chat` WHERE `id` = ? LIMIT 1", array ($id));
             $ms = $typ->fetch();
             if (($ms['type'] ?? null) != "r") {
-                require_once ("../incfiles/head.php");
                 echo "错误！<br/><a href='index.php?'>返回聊天室</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
@@ -67,7 +67,6 @@ switch ($act) {
                 header("Location: $home/chat/index.php?id=$id");
             }
             else {
-                require_once ("../incfiles/head.php");
                 echo '<p>确定要清空该房间吗？<br/><a href="index.php?act=room&amp;id=' . $id . '&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="index.php?id=' . $id . '">否</a></p>';
             }
         }
@@ -82,10 +81,10 @@ switch ($act) {
         if ($mod2 != 0) {
             while ($mod1 = $mod->fetch()) {
                 if ($login != $mod1['name']) {
-                    echo "<a href='../str/anketa.php?id=" . $mod1['id'] . "'><font color=''>$mod1[name]</font></a>";
+                    echo "<a href='../str/anketa.php?id=" . $mod1['id'] . "'>$mod1[name]</a>";
                 }
                 else {
-                    echo "<font color=''>$mod1[name]</font>";
+                    echo $mod1['name'];
                 }
                 $ontime = $mod1['lastdate'];
                 $ontime2 = $ontime + 300;
@@ -145,23 +144,8 @@ switch ($act) {
 						`lastpost` = ?
 						WHERE `id` = ?", array ($fpst, $realtime, $user_id));
                     if ($type1['dpar'] == "vik") {
-                        $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
-                        $prr = array();
-                        while ($protv2 = $protv->fetch()) {
-                            $prr[] = $protv2['id'];
-                        }
-                        if (!empty($prr)) {
-                            $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
-                            $protv1 = $pro->fetch();
-                        }
-                        else {
-                            $protv1 = false;
-                        }
-                        $prr = array();
-                        $ans = $protv1['realid'] ?? null;
-                        $vopr = db_query("select * from `vik` where id=?", array ($ans));
-                        $vopr1 = $vopr->fetch();
-                        $answer = $vopr1['otvet'] ?? null;
+                        $protv1 = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc LIMIT 1")->fetch();
+                        $answer = $protv1 ? db_query("select `otvet` from `vik` where id=?", array ($protv1['realid']))->fetchColumn() : '';
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (mb_stripos($msg, $answer) !== false) {
                                 $itg = $datauser['otvetov'] + 1;
@@ -181,14 +165,7 @@ switch ($act) {
                                 }
                                 $balans = $datauser['balans'] + $bls;
                                 $otvtime = $realtime - $protv1['time'];
-                                if ($datauser['sex'] == "m") {
-                                    $tx =
-                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
-                                }
-                                else {
-                                    $tx =
-                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
-                                }
+                                $tx = "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
                                 $mtim = $realtime + 1;
                                 db_query("INSERT INTO `chat` VALUES(
 '0',?,'','m',?,'智多星',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($id, $mtim, $login, $tx));
@@ -244,23 +221,8 @@ switch ($act) {
                     }
                     db_query("update `users` set  postchat=? where id=?", array ($fpst, intval($_SESSION['uid'])));
                     if (($th1['dpar'] ?? null) == "vik") {
-                        $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
-                        $prr = array();
-                        while ($protv2 = $protv->fetch()) {
-                            $prr[] = $protv2['id'];
-                        }
-                        if (!empty($prr)) {
-                            $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
-                            $protv1 = $pro->fetch();
-                        }
-                        else {
-                            $protv1 = false;
-                        }
-                        $prr = array();
-                        $ans = $protv1['realid'] ?? null;
-                        $vopr = db_query("select * from `vik` where id=?", array ($ans));
-                        $vopr1 = $vopr->fetch();
-                        $answer = $vopr1['otvet'] ?? null;
+                        $protv1 = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc LIMIT 1")->fetch();
+                        $answer = $protv1 ? db_query("select `otvet` from `vik` where id=?", array ($protv1['realid']))->fetchColumn() : '';
                         if (!empty ($msg) && !empty ($answer) && $protv1['otv'] != 1) {
                             if (mb_stripos($msg, $answer) !== false) {
                                 $itg = $datauser['otvetov'] + 1;
@@ -280,14 +242,7 @@ switch ($act) {
                                 }
                                 $balans = $datauser['balans'] + $bls;
                                 $otvtime = $realtime - $protv1['time'];
-                                if ($datauser['sex'] == "m") {
-                                    $tx =
-                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
-                                }
-                                else {
-                                    $tx =
-                                    "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
-                                }
+                                $tx = "太棒了！你用时 {$otvtime} 秒（{$pods}）答对了正确答案：{$answer}，获得 {$bls} 积分。累计答对：<b>{$itg}</b> 题，当前游戏积分：{$balans} 分。";
                                 $mtim = $realtime + 1;
                                 db_query("INSERT INTO `chat` VALUES(
 '0',?,'','m',?,'智多星',?,'', ?, '127.0.0.1', 'Nokia3310', '','')", array ($th, $mtim, $login, $tx));
@@ -309,13 +264,13 @@ switch ($act) {
                         $ontime = $udat['lastdate'];
                         $ontime2 = $ontime + 300;
                         if ($realtime > $ontime2) {
-                            echo "<font color=''> [离线]</font><br/>";
+                            echo " [离线]<br/>";
                         }
                         else {
-                            echo "<font color=''> [在线]</font><br/>";
+                            echo " [在线]<br/>";
                         }
                         if ($udat['dayb'] == $day && $udat['monthb'] == $mon) {
-                            echo "<font color=''>今日寿星！！！</font><br/>";
+                            echo "今日寿星！！！<br/>";
                         }
                         switch ($udat['rights']) {
                             case 7 :
@@ -355,9 +310,6 @@ switch ($act) {
                         }
                         if (!empty ($udat['balans'])) {
                             echo "游戏积分：$udat[balans] 分<br/>";
-                        }
-                        if ((($udat['ban'] ?? null) == "1" && ($udat['bantime'] ?? 0) > $realtime) || ($udat['ban'] ?? null) == "2") {
-                            echo "<font color=''>已封禁！</font><br/>";
                         }
                     }
                     echo "在房间 <b>" . ($th1['text'] ?? '') . "</b> 中发言<br />回复 <b>$type1[from]</b>（最多 500 字）：<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";

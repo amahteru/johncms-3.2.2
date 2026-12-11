@@ -53,7 +53,7 @@ if ($search && !$error) {
     }
     echo '<div class="phdr">共找到：' . $total . '</div>';
     if ($total > $kmess) {
-        echo '<p>' . pagenav('index.php?act=usr_search_nick&amp;' . (!empty($search_t) ? 't=1&amp;' : '') . 'search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
+        echo '<p>' . pagenav('index.php?act=usr_search_nick&amp;search=' . rawurlencode($search) . '&amp;', $start, $total, $kmess) . '</p>';
         echo '<p><form action="index.php?act=usr_search_nick" method="post"><input type="hidden" name="search" value="' . checkout($search) . '" /><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
     }
     echo '<p><a href="index.php?act=usr_search_nick">重新搜索</a></p>';

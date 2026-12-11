@@ -19,7 +19,7 @@ defined('_IN_JOHNCMS') or die('禁止直接访问');
 $headmod = 'forummod';
 require_once ("../incfiles/head.php");
 if (empty ($_GET['id'])) {
-    echo "<font color=''>各分区版主</font><hr/>";
+    echo "各分区版主<hr/>";
     $f = db_query("select * from `forum` where type='f'  order by realid");
     while ($f1 = $f->fetch()) {
         $mod = db_query("select * from `forum` where type='a' and refid=?", array ($f1['id']));
@@ -31,7 +31,7 @@ if (empty ($_GET['id'])) {
                 $uz1 = $uz->fetch();
                 if ($uz1['rights'] == 3) {
                     if ((!empty ($_SESSION['uid'])) && ($login != $mod1['from'])) {
-                        echo "<a href='../str/anketa.php?id=" . $uz1['id'] . "'><font color=''>$mod1[from]</font></a>";
+                        echo "<a href='../str/anketa.php?id=" . $uz1['id'] . "'>$mod1[from]</a>";
                     }
                     else {
                         echo $mod1['from'];
@@ -39,10 +39,10 @@ if (empty ($_GET['id'])) {
                     $ontime = $uz1['lastdate'];
                     $ontime2 = $ontime + 300;
                     if ($realtime > $ontime2) {
-                        echo "<font color=''> [离线]</font><br/>";
+                        echo " [离线]<br/>";
                     }
                     else {
-                        echo "<font color=''> [在线]</font><br/>";
+                        echo " [在线]<br/>";
                     }
                 }
             }
@@ -80,7 +80,7 @@ else {
     }
     $mod = db_query("select * from `forum` where type='a' and refid=?", array ($mid));
     $mod2 = $mod->rowCount();
-    echo "分区版主 <font color=''>$pfr</font><br/><br/>";
+    echo "分区版主 $pfr<br/><br/>";
     if ($mod2 != 0) {
         while ($mod1 = $mod->fetch()) {
             $uz = db_query("select * from `users` where name=?", array ($mod1['from']));

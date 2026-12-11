@@ -40,13 +40,7 @@ switch ($tip) {
                 db_query("INSERT INTO `chat` VALUES(
 '0', ?,'', 'm', ?,'智多星','','vop','问答开始', '127.0.0.1', 'Nokia3310','','5')", array ($id, $realtime));
             }
-            $protv = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc");
-            while ($protv1 = $protv->fetch()) {
-                $prr[] = $protv1['id'];
-            }
-            $pro = db_query("select * from `chat` where dpar='vop' and type='m' and id=?", array ($prr[0]));
-            $prov = $pro->fetch();
-            $prr = array();
+            $prov = db_query("select * from `chat` where dpar='vop' and type='m' order by time desc LIMIT 1")->fetch();
 
             if ($prov['otv'] == "2" && $prov['time'] < intval($realtime - 50))
 
@@ -156,14 +150,14 @@ switch ($tip) {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     if ($mass['from'] != "智多星") {
                         if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
-                            echo "<a href='index.php?act=say&amp;id=" . $mass['id'] . "'><b><font color=''>$mass[from]</font></b></a> ";
+                            echo "<a href='index.php?act=say&amp;id=" . $mass['id'] . "'><b>$mass[from]</b></a> ";
                         }
                         else {
-                            echo "<b><font color=''>$mass[from]</font></b>";
+                            echo "<b>$mass[from]</b>";
                         }
                     }
                     else {
-                        echo "<b><font color=''>$mass[from]</font></b>";
+                        echo "<b>$mass[from]</b>";
                     }
                     $vrp = $mass['time'] + $set_user['sdvig'] * 3600;
                     $vr = date("H:i", $vrp);
@@ -185,18 +179,18 @@ switch ($tip) {
                     }
                     echo "($vr): ";
                     if (!empty ($mass['nas'])) {
-                        echo "<font color=''>$mass[nas]</font><br/>";
+                        echo "$mass[nas]<br/>";
                     }
                     if ($mass['dpar'] == 1) {
-                        echo "<font color=''>[私]</font>";
+                        echo "[私]";
                     }
                     if (!empty ($mass['to'])) {
                         if ($mass['to'] == $login) {
-                            echo "<font color=''><b>";
+                            echo "<b>";
                         }
                         echo "$mass[to], ";
                         if ($mass['to'] == $login) {
-                            echo "</b></font>";
+                            echo "</b>";
                         }
                     }
                     $text = tags($mass['text']);
