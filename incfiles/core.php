@@ -83,6 +83,9 @@ $emailadmina = $set['emailadmina'];
 $sdvigclock = $set['sdvigclock'];
 $copyright = $set['copyright'];
 $home = $set['homeurl'];
+if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'http') {
+    $home = preg_replace('~^https://~i', 'http://', $home);
+}
 $ras_pages = 'txt';
 $admp = $set['admp'];
 $flsz = $set['flsz'];
