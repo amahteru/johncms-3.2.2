@@ -44,7 +44,7 @@ if ($rights == 5 || $rights >= 6) {
             if ($fname != "") {
                 if (!file_name_ok($fname)) {
                     echo
-                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
+                    "文件名 <b>" . check($fname) . "</b> 中包含不允许的字符<br/>仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;
@@ -106,7 +106,7 @@ if ($rights == 5 || $rights >= 6) {
                 $ftip = strtolower(format($tmp_name));
                 if (!file_name_ok($tmp_name)) {
                     echo
-                    "文件名 <b>$fname</b> 中包含不允许的字符<br/>仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
+                    "文件名 <b>" . check($tmp_name) . "</b> 中包含不允许的字符<br/>仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br /><a href='index.php?act=load&amp;id="
                     . $id . "'>重试</a><br/>";
                     require_once ('../incfiles/end.php');
                     exit;

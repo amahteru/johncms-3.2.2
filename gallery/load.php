@@ -58,7 +58,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             require_once ('../incfiles/end.php');
             exit;
         }
-        if ($fsize >= 1024 * $ftsz) {
+        if ($fsize >= 1024 * $ftsz || empty ($_FILES['fail']['tmp_name'])) {
             echo "文件大小超过 $ftsz KB<br/>
 <a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
@@ -70,7 +70,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             exit;
         }
         if (!file_name_ok($fname)) {
-            echo "图片名称 $fname 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "图片名称 " . check($fname) . " 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -99,7 +99,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         if (strlen($uploadedfile) > 0) {
             $array = explode('file=', $uploadedfile);
             $tmp_name = $array [0];
-            $filebase64 = $array [1] ?? '';
+            $filedata = base64_decode($array [1] ?? '');
         }
         $ffail = strtolower($tmp_name);
         $fftip = format($ffail);
@@ -108,7 +108,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (strlen(base64_decode($filebase64)) >= 1024 * $ftsz) {
+        if (strlen($filedata) >= 1024 * $ftsz) {
             echo "文件大小超过 $ftsz KB<br/>
 <a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
@@ -120,13 +120,13 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             exit;
         }
         if (!file_name_ok($tmp_name)) {
-            echo "图片名称 $tmp_name 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
+            echo "图片名称 " . check($tmp_name) . " 包含非法字符<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (strlen($filebase64) > 0) {
-            $info = @getimagesizefromstring(base64_decode($filebase64));
-            if (!$info || $info[2] !== $img_types[$fftip] || !@imagecreatefromstring(base64_decode($filebase64))) {
+        if (isset ($array [1])) {
+            $info = @getimagesizefromstring($filedata);
+            if (!$info || $info[2] !== $img_types[$fftip] || !@imagecreatefromstring($filedata)) {
                 echo "文件不是有效的图片<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
@@ -136,7 +136,6 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             }
 
             $FileName = "foto/$tmp_name";
-            $filedata = base64_decode($filebase64);
             $fid = @ fopen($FileName, "wb");
 
             if ($fid) {
