@@ -236,7 +236,10 @@ function tags($var = '') {
 
 function highlight($php) {
     $php = strtr($php, array (
-        '<br />' => '',
+        "<br />\r\n" => "\n",
+        "<br />\n" => "\n",
+        '<br />' => "\n",
+        '<br/>' => "\n",
         '\\' => 'slash_JOHNCMS'
     ));
     $php = html_entity_decode(trim($php), ENT_QUOTES, 'UTF-8');
@@ -246,7 +249,8 @@ function highlight($php) {
         'slash_JOHNCMS' => '&#92;',
         ':' => '&#58;',
         '[' => '&#91;',
-        '&nbsp;' => ' '
+        '&nbsp;' => ' ',
+        "\n" => '<br />'
     ));
     return '<div class="phpcode">' . $php . '</div>';
 }
@@ -513,14 +517,22 @@ function nick_chars_ok($nick) {
 }
 
 function user_rename_data($old, $new, $uid) {
-    foreach (array ('user', 'author', 'me', 'cont', 'ignor') as $col)
-        db_query("UPDATE `privat` SET `" . $col . "` = ? WHERE `" . $col . "` = ?", array ($new, $old));
+    $names = array (
+        'privat' => array ('user', 'author', 'me', 'cont', 'ignor'),
+        'chat' => array ('from', 'to'),
+        'gallery' => array ('avtor'),
+        'lib' => array ('avtor'),
+        'download' => array ('avtor'),
+        'news' => array ('avt')
+    );
+    foreach ($names as $table => $cols) {
+        foreach ($cols as $col)
+            db_query("UPDATE `" . $table . "` SET `" . $col . "` = ? WHERE `" . $col . "` = ?", array ($new, $old));
+    }
     db_query("UPDATE `gallery` SET `text` = ? WHERE `type` = 'al' AND `text` = ?", array ($new, $old));
-    db_query("UPDATE `gallery` SET `avtor` = ? WHERE `avtor` = ?", array ($new, $old));
-    db_query("UPDATE `lib` SET `avtor` = ? WHERE `avtor` = ?", array ($new, $old));
-    db_query("UPDATE `forum` SET `from` = ? WHERE `user_id` = ?", array ($new, $uid));
-    db_query("UPDATE `chat` SET `from` = ? WHERE `from` = ?", array ($new, $old));
-    db_query("UPDATE `chat` SET `to` = ? WHERE `to` = ?", array ($new, $old));
+    db_query("UPDATE `forum` SET `from` = ? WHERE `user_id` = ? OR (`type` = 'a' AND `from` = ?)", array ($new, $uid, $old));
+    db_query("UPDATE `guest` SET `name` = ? WHERE `user_id` = ?", array ($new, $uid));
+    db_query("UPDATE `karma_users` SET `name` = ? WHERE `user_id` = ?", array ($new, $uid));
 }
 
 function rus_lat($str) {
@@ -860,7 +872,7 @@ function lib_pages($text, $size) {
     $pos = 0;
     do {
         $string = mb_substr($text, $pos, $size);
-        $end = $pos + $size < $len ? mb_strrpos($string, "\n", intdiv($size, 2)) ?: mb_strrpos($string, " ") : 0;
+        $end = $pos + $size < $len ? mb_strrpos($string, "\n", intdiv($size, 2)) ?: mb_strrpos($string, " ", intdiv($size, 2)) : 0;
         $pages[$pos] = $end ? mb_substr($string, 0, $end) : $string;
         $pos += $end ? $end + 1 : $size;
     } while ($pos < $len);
