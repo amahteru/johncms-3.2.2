@@ -32,8 +32,8 @@ if (isset ($_POST['submit'])) {
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'flsz'", array (intval($_POST['flsz'])));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'gzip'", array (intval($_POST['gz'] ?? 0)));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'fmod'", array (intval($_POST['fm'] ?? 0)));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_key'", array (check($_POST['meta_key'])));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_desc'", array (check($_POST['meta_desc'])));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_key'", array (check(preg_replace('/\s+/', ' ', $_POST['meta_key']))));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_desc'", array (check(preg_replace('/\s+/', ' ', $_POST['meta_desc']))));
     $req = db_query("SELECT * FROM `cms_settings`");
     $set = array();
     while ($res = $req->fetch(PDO::FETCH_NUM)) $set[$res[0]] = $res[1];

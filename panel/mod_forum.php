@@ -444,8 +444,8 @@ switch ($mod) {
             }
             echo '<div class="phdr">总计：' . $total . '</div>';
             if ($total > $kmess) {
-                echo '<p>' . pagenav('index.php?act=mod_forum&amp;mod=htopics&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="index.php?act=mod_forum&amp;mod=htopics" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
+                echo '<p>' . pagenav('index.php?act=mod_forum&amp;mod=htopics' . $link . '&amp;', $start, $total, $kmess) . '</p>';
+                echo '<p><form action="index.php?act=mod_forum&amp;mod=htopics' . $link . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
             }
         }
         break;
@@ -514,8 +514,8 @@ switch ($mod) {
             }
             echo '<div class="phdr">总计：' . $total . '</div>';
             if ($total > $kmess) {
-                echo '<p>' . pagenav('index.php?act=mod_forum&amp;mod=hposts&amp;', $start, $total, $kmess) . '</p>';
-                echo '<p><form action="index.php?act=mod_forum&amp;mod=hposts" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
+                echo '<p>' . pagenav('index.php?act=mod_forum&amp;mod=hposts' . $link . '&amp;', $start, $total, $kmess) . '</p>';
+                echo '<p><form action="index.php?act=mod_forum&amp;mod=hposts' . $link . '" method="post"><input type="text" name="page" size="2"/><input type="submit" value="跳转 &gt;&gt;"/></form></p>';
             }
         }
         break;

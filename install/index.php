@@ -99,7 +99,7 @@ switch ($act) {
             echo '<span class="green">OK</span> - 管理员已配置<br />';
 
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='emailadmina'", array ($meil));
-            db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='copyright'", array (trim($_POST['wcopyright'] ?? '')));
+            db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='copyright'", array (check($_POST['wcopyright'] ?? '')));
             db_query("UPDATE `cms_settings` SET `val`=? WHERE `key`='homeurl'", array ($hom));
             echo '<span class="green">OK</span> - 系统设置已导入<br />';
 

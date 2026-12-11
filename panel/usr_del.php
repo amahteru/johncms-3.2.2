@@ -79,7 +79,7 @@ if (!$error) {
                 db_query("OPTIMIZE TABLE `gallery`");
             }
             db_query("DELETE FROM `privat` WHERE `user` = ?", array ($user['name']));
-            db_query("DELETE FROM `privat` WHERE `author` = ? AND `type` = 'out' AND `chit` = 'no'", array ($user['name']));
+            db_query("DELETE FROM `privat` WHERE (`author` = ? AND `type` = 'out') OR `me` = ?", array ($user['name'], $user['name']));
             db_query("OPTIMIZE TABLE `privat`");
             db_query("DELETE FROM `karma_users` WHERE `karma_user` = ?", array ($user['id']));
             if ($comm_count && isset ($_POST['comments'])) {
