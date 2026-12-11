@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
-if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_gal_comm'] || $rights >= 7)) {
+if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['14']) && ($set['mod_gal_comm'] || $rights >= 7)) {
     if ($_GET['id'] == "") {
         echo "未选择照片<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
@@ -35,8 +35,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_gal_comm'] |
             require_once ('../incfiles/end.php');
             exit;
         }
-        $msg = check(trim($_POST['msg']));
-        $msg = mb_substr($msg, 0, 500);
+        $msg = check(mb_substr(trim($_POST['msg']), 0, 500));
         $agn = strtok($agn, ' ');
         db_query("insert into `gallery` values(0,?,?,'km',?,?,'','',?,?)", array ($id, $realtime, $login, $msg, $ipp, $agn));
         if (empty ($datauser['komm'])) {

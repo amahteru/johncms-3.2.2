@@ -75,7 +75,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
             exit;
         }
         $info = @getimagesize($_FILES['fail']['tmp_name']);
-        if (!$info || $info[2] !== $img_types[$formfail]) {
+        if (!$info || $info[2] !== $img_types[$formfail] || !@imagecreatefromstring(file_get_contents($_FILES['fail']['tmp_name']))) {
             echo "文件不是有效的图片<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -126,7 +126,7 @@ if ((!empty ($_SESSION['uid']) && $rz1['user'] == 1 && $ms['text'] == $login) ||
         }
         if (strlen($filebase64) > 0) {
             $info = @getimagesizefromstring(base64_decode($filebase64));
-            if (!$info || $info[2] !== $img_types[$fftip]) {
+            if (!$info || $info[2] !== $img_types[$fftip] || !@imagecreatefromstring(base64_decode($filebase64))) {
                 echo "文件不是有效的图片<br/><a href='index.php?act=upl&amp;id=" . $id . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;

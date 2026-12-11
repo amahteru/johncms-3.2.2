@@ -36,8 +36,8 @@ if ($rights >= 6) {
         header("location: index.php?id=$ms[refid]");
     }
     else {
-        echo "编辑说明<br/><form action='index.php?act=edf&amp;id=" . $id . "' method='post'><input type='text' name='text' value='" . $ms['text'] .
-        "'/><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
+        echo "编辑说明<br/><form action='index.php?act=edf&amp;id=" . $id . "' method='post'><textarea rows='3' name='text'>" . str_replace('<br />', "\r\n", $ms['text']) .
+        "</textarea><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
     }
 }
 else {

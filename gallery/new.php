@@ -49,74 +49,7 @@ if ($totalnew != 0) {
                 $div = "<div class='b'>";
             }
             echo "$div<br/>&nbsp;<a href='index.php?id=" . $newf['id'] . "'>";
-            $infile = "foto/$newf[name]";
-            if (!empty ($_SESSION['frazm'])) {
-                $razm = $_SESSION['frazm'];
-            }
-            else {
-                $razm = 50;
-            }
-            $sizs = GetImageSize($infile);
-            $width = $sizs[0];
-            $height = $sizs[1];
-            $quality = 100;
-            $x_ratio = $razm / $width;
-            $y_ratio = $razm / $height;
-            if (($width <= $razm) && ($height <= $razm)) {
-                $tn_width = $width;
-                $tn_height = $height;
-            }
-            else
-                if (($x_ratio * $height) < $razm) {
-                    $tn_height = ceil($x_ratio * $height);
-                    $tn_width = $razm;
-                }
-                else {
-                    $tn_width = ceil($y_ratio * $width);
-                    $tn_height = $razm;
-            }
-            $format = format($infile);
-            switch ($format) {
-                case "gif" :
-                    $im = ImageCreateFromGIF($infile);
-                    break;
-                case "jpg" :
-                    $im = ImageCreateFromJPEG($infile);
-                    break;
-                case "jpeg" :
-                    $im = ImageCreateFromJPEG($infile);
-                    break;
-                case "png" :
-                    $im = ImageCreateFromPNG($infile);
-                    break;
-            }
-            $im1 = imagecreatetruecolor($tn_width, $tn_height);
-            $namefile = "$newf[name]";
-            imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
-            switch ($format) {
-                case "gif" :
-                    $imagnam = "temp/$namefile.temp.gif";
-                    ImageGif($im1, $imagnam);
-                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                    break;
-                case "jpg" :
-                    $imagnam = "temp/$namefile.temp.jpg";
-                    imageJpeg($im1, $imagnam, $quality);
-                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                    break;
-                case "jpeg" :
-                    $imagnam = "temp/$namefile.temp.jpg";
-                    imageJpeg($im1, $imagnam, $quality);
-                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-                    break;
-                case "png" :
-                    $imagnam = "temp/$namefile.temp.png";
-                    imagePng($im1, $imagnam);
-                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-                    break;
-            }
+            echo gallery_image($newf['name'], '.temp', 100, $_SESSION['frazm'] ?? 50);
             $vrf = $newf['time'] + $set_user['sdvig'] * 3600;
             $vrf1 = date("Y-m-d H:i", $vrf);
             $kom = db_query("select * from `gallery` where type='km' and refid=?", array ($newf['id']));

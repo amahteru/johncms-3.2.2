@@ -197,74 +197,7 @@ else {
                             $div = "<div class='b'>";
                         }
                         echo "$div&nbsp;<a href='index.php?id=" . $fot1['id'] . "'>";
-                        $infile = "foto/$fot1[name]";
-                        if (!empty ($_SESSION['frazm'])) {
-                            $razm = $_SESSION['frazm'];
-                        }
-                        else {
-                            $razm = 50;
-                        }
-                        $sizs = GetImageSize($infile);
-                        $width = $sizs[0];
-                        $height = $sizs[1];
-                        $quality = 80;
-                        $x_ratio = $razm / $width;
-                        $y_ratio = $razm / $height;
-                        if (($width <= $razm) && ($height <= $razm)) {
-                            $tn_width = $width;
-                            $tn_height = $height;
-                        }
-                        else
-                            if (($x_ratio * $height) < $razm) {
-                                $tn_height = ceil($x_ratio * $height);
-                                $tn_width = $razm;
-                            }
-                            else {
-                                $tn_width = ceil($y_ratio * $width);
-                                $tn_height = $razm;
-                        }
-                        $format = format($infile);
-                        switch ($format) {
-                            case "gif" :
-                                $im = ImageCreateFromGIF($infile);
-                                break;
-                            case "jpg" :
-                                $im = ImageCreateFromJPEG($infile);
-                                break;
-                            case "jpeg" :
-                                $im = ImageCreateFromJPEG($infile);
-                                break;
-                            case "png" :
-                                $im = ImageCreateFromPNG($infile);
-                                break;
-                        }
-                        $im1 = imagecreatetruecolor($tn_width, $tn_height);
-                        $namefile = "$fot1[name]";
-                        imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
-                        switch ($format) {
-                            case "gif" :
-                                $imagnam = "temp/$namefile.temp.gif";
-                                ImageGif($im1, $imagnam);
-                                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                                break;
-                            case "jpg" :
-                                $imagnam = "temp/$namefile.temp.jpg";
-                                imageJpeg($im1, $imagnam, $quality);
-                                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                                break;
-                            case "jpeg" :
-                                $imagnam = "temp/$namefile.temp.jpg";
-                                imageJpeg($im1, $imagnam, $quality);
-                                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-                                break;
-                            case "png" :
-                                $imagnam = "temp/$namefile.temp.png";
-                                imagePng($im1, $imagnam);
-                                echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-                                break;
-                        }
+                        echo gallery_image($fot1['name'], '.temp', 80, $_SESSION['frazm'] ?? 50);
                         $fotsz = filesize("foto/$ms[name]");
                         $vrf = $fot1['time'] + $set_user['sdvig'] * 3600;
                         $vrf1 = date("Y-m-d H:i", $vrf);
@@ -361,60 +294,7 @@ else {
 
             case "ft" :
                 echo "<br/>&nbsp;";
-                $infile = "foto/$ms[name]";
-
-                if (!empty ($_SESSION['frazm'])) {
-                    $razm = $_SESSION['frazm'];
-                }
-                else {
-                    $razm = 50;
-                }
-                $sizs = GetImageSize($infile);
-                $width = $sizs[0];
-                $height = $sizs[1];
-                $quality = 85;
-                $format = format($infile);
-                switch ($format) {
-                    case "gif" :
-                        $im = ImageCreateFromGIF($infile);
-                        break;
-                    case "jpg" :
-                        $im = ImageCreateFromJPEG($infile);
-                        break;
-                    case "jpeg" :
-                        $im = ImageCreateFromJPEG($infile);
-                        break;
-                    case "png" :
-                        $im = ImageCreateFromPNG($infile);
-                        break;
-                }
-                $im1 = imagecreatetruecolor($width, $height);
-                $namefile = "$ms[name]";
-                imagecopy($im1, $im, 0, 0, 0, 0, $width, $height);
-                switch ($format) {
-                    case "gif" :
-                        $imagnam = "temp/$namefile.gif";
-                        ImageGif($im1, $imagnam);
-                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                        break;
-                    case "jpg" :
-                        $imagnam = "temp/$namefile.jpg";
-                        imageJpeg($im1, $imagnam, $quality);
-                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
-                        break;
-                    case "jpeg" :
-                        $imagnam = "temp/$namefile.jpg";
-                        imageJpeg($im1, $imagnam, $quality);
-                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-                        break;
-                    case "png" :
-                        $imagnam = "temp/$namefile.png";
-                        imagePng($im1, $imagnam);
-                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
-
-                        break;
-                }
+                echo gallery_image($ms['name'], '', 85);
                 $fotsz = filesize("foto/$ms[name]");
                 $fotsz = round($fotsz / 1024, 2);
                 $sizs = GetImageSize("foto/$ms[name]");
