@@ -133,7 +133,7 @@ if ($rights == 4 || $rights >= 6) {
         "' method='post' enctype='multipart/form-data'>
          选择文件（最大 320*320）：<br/>
          <input type='file' name='screens'/><hr/>
-适用于 Opera Mini：<br/><input name='fail1' value =''/>&nbsp;<br/>
+Opera Mini 专用：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a><hr/>
 <input type='submit' name='submit' value='上传'/><br/>
          </form>";

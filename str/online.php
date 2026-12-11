@@ -20,7 +20,7 @@ $textl = '在线用户';
 require_once('../incfiles/core.php');
 require_once('../incfiles/head.php');
 echo '<div class="phdr"><b>当前在线</b></div>';
-echo '<div class="bmenu">' . ($act == 'guest' ? '访客' : '在线会员') . '列表</div>';
+echo '<div class="bmenu">' . ($act == 'guest' ? '游客' : '在线会员') . '列表</div>';
 $onltime = $realtime - 300;
 $total = db_query("SELECT COUNT(*) FROM `" . ($act == 'guest' ? 'cms_guests' : 'users') . "` WHERE `lastdate` > ?", array ($onltime))->fetchColumn();
 if ($total) {
@@ -114,7 +114,7 @@ if ($total > 10) {
         '<input type="submit" value="跳转 &gt;&gt;"/></form></p>';
 }
 if ($user_id)
-    echo '<p><a href="online.php' . ($act == 'guest' ? '">查看在线会员' : '?act=guest">查看在线访客') . '</a></p>';
+    echo '<p><a href="online.php' . ($act == 'guest' ? '">查看在线会员' : '?act=guest">查看在线游客') . '</a></p>';
 require_once('../incfiles/end.php');
 
 ?>

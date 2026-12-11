@@ -31,7 +31,7 @@ switch ($act) {
         break;
 
     case 'users' :
-        echo '<div class="phdr"><b>活跃会员</b></div>';
+        echo '<div class="phdr"><b>社区成员</b></div>';
         echo '<div class="menu"><a href="str/users_search.php">查找用户</a></div>';
         echo '<div class="menu"><a href="str/users.php">用户列表</a> (' . kuser() . ')</div>';
         $mon = date("m", $realtime);
@@ -121,7 +121,7 @@ switch ($act) {
             if ($reg_total > 0)
                 echo '<li><a href="' . $admp . '/index.php?act=usr_reg">待审核注册</a> (' . $reg_total . ')</li>';
             if ($ban_total > 0)
-                echo '<li><a href="' . $admp . '/index.php?act=usr_ban">封禁中用户</a> (' . $ban_total . ')</li>';
+                echo '<li><a href="' . $admp . '/index.php?act=usr_ban">被封禁用户</a> (' . $ban_total . ')</li>';
             $total_libmod = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = 0")->fetchColumn();
             if ($total_libmod > 0)
                 echo '<li><a href="library/index.php?act=moder">文库待审</a> (' . $total_libmod . ')</li>';

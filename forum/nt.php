@@ -51,7 +51,7 @@ if (isset($_POST['submit'])) {
         $th = check(mb_substr($th, 0, 100));
         $msg = preg_replace_callback('~\\[url=(http://.+?)\\](.+?)\\[/url\\]|(http://(www.)?[0-9a-zA-Z\.-]+\.[0-9a-zA-Z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'forum_link', $msg);
         if (db_query("SELECT COUNT(*) FROM `forum` WHERE `type` = 't' AND `refid` = ? AND `text` = ?", array ($id, $th))->fetchColumn() > 0)
-            $error = '该板块中已存在同名主题';
+            $error = '该版块中已存在同名主题';
         $req = db_query("SELECT * FROM `forum` WHERE `user_id` = ? AND `type` = 'm' ORDER BY `time` DESC", array ($user_id));
         if ($req->rowCount() > 0) {
             $res = $req->fetch();
@@ -101,11 +101,11 @@ if (isset($_POST['submit'])) {
             exit;
         }
     }
-    echo '<div class="phdr">发表新主题</div><div class="menu">板块：' . $type1['text'] . '</div>';
+    echo '<div class="phdr">发表新主题</div><div class="menu">版块：' . $type1['text'] . '</div>';
     echo '<form action="index.php?act=nt&amp;id=' . $id . '" method="post">';
     echo '<div class="gmenu"><p>标题（最多 100 字）：<br/><input type="text" size="20" maxlength="100" name="th"/><br/>';
     echo '内容：<br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br />';
-    echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件';
+    echo '<input type="checkbox" name="addfiles" value="1" /> 添加附件';
     echo '</p><p><input type="submit" name="submit" value="发送"/></p></div></form>';
     echo '<div class="phdr"><a href="../str/smile.php">表情</a></div>';
     echo '<p><a href="?id=' . $id . '">返回</a></p>';

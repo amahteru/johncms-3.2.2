@@ -36,7 +36,7 @@ switch ($mod) {
         $req = db_query("SELECT * FROM `forum` WHERE `id` = ? AND (`type` = 'f' OR `type` = 'r') LIMIT 1", array ($id));
         if ($req->rowCount()) {
             $res = $req->fetch();
-            echo '<div class="phdr"><b>删除' . ($res['type'] == 'r' ? '版块' : '分类') . '：</b>' . $res['text'] . '</div>';
+            echo '<div class="phdr"><b>删除' . ($res['type'] == 'r' ? '版块' : '分区') . '：</b>' . $res['text'] . '</div>';
             $total = db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND (`type` = 'f' OR `type` = 'r' OR `type` = 't')", array ($id))->fetchColumn();
             if ($total) {
                 if ($res['type'] == 'f') {
@@ -49,7 +49,7 @@ switch ($mod) {
                         }
                         $check = db_query("SELECT COUNT(*) FROM `forum` WHERE `id` = ? AND `type` = 'f' LIMIT 1", array ($category))->fetchColumn();
                         if (!$check) {
-                            echo display_error('所选分类无效');
+                            echo display_error('所选分区无效');
                             require_once ('../incfiles/end.php');
                             exit;
                         }
@@ -62,15 +62,15 @@ switch ($mod) {
                         }
                         db_query("UPDATE `cms_forum_files` SET `cat` = ? WHERE `cat` = ?", array ($category, $id));
                         db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
-                        echo '<div class="rmenu"><p><h3>分类已删除</h3>';
-                        echo '下属版块和文件已移动至<a href="../forum/index.php?id=' . $category . '">所选分类</a>。';
+                        echo '<div class="rmenu"><p><h3>分区已删除</h3>';
+                        echo '下属版块和文件已移动至<a href="../forum/index.php?id=' . $category . '">所选分区</a>。';
                         echo '</p></div>';
                     }
                     else {
-                        echo '<form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><div class="rmenu"><p><h3>注意！</h3>该分类下仍有下属版块。<br />必须先将其移动到其他分类</p><p><h3>选择目标分类</h3><select name="category" size="1">';
+                        echo '<form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><div class="rmenu"><p><h3>注意！</h3>该分区下仍有下属版块。<br />必须先将其移动到其他分区</p><p><h3>选择目标分区</h3><select name="category" size="1">';
                         $req_c = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `id` != ? ORDER BY `realid` ASC", array ($id));
                         while ($res_c = $req_c->fetch()) echo '<option value="' . $res_c['id'] . '">' . $res_c['text'] . '</option>';
-                        echo '</select><br /><small>所有版块、主题和文件都将移动至所选分类。<br />原分类将被删除</small></p><p><input type="submit" name="submit" value="移动" /></p></div>';
+                        echo '</select><br /><small>所有版块、主题和文件都将移动至所选分区。<br />原分区将被删除</small></p><p><input type="submit" name="submit" value="移动" /></p></div>';
                         if ($rights == 9) {
                             echo '<div class="rmenu"><p><h3>彻底删除</h3>如需删除全部内容，请先删除<a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $id . '">下属版块</a>。</p>';
                             echo '</div>';
@@ -121,7 +121,7 @@ switch ($mod) {
                         db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
                         db_query("OPTIMIZE TABLE `cms_forum_files` , `cms_forum_rdm` , `forum` , `forum_vote` , `forum_vote_us`");
                         echo '<div class="rmenu"><p>版块及其所有主题和文件均已删除<br /><a href="index.php?act=mod_forum&amp;mod=cat&amp;id=' . $res['refid'] .
-                        '">返回所属分类</a></p></div>';
+                        '">返回所属分区</a></p></div>';
                     }
                     else {
                         echo '<form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><div class="rmenu"><p><h3>注意！</h3>该版块下仍有主题。<br />必须先将其移动到其他版块</p><p><h3>选择目标版块</h3>';
@@ -131,7 +131,7 @@ switch ($mod) {
                         while ($res_r = $req_r->fetch()) {
                             echo '<input type="radio" name="subcat" value="' . $res_r['id'] . '" />&nbsp;' . $res_r['text'] . '<br />';
                         }
-                        echo '</p><p><h3>其他分类</h3><ul>';
+                        echo '</p><p><h3>其他分区</h3><ul>';
                         $req_c = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `id` != ? ORDER BY `realid` ASC", array ($ref));
                         while ($res_c = $req_c->fetch()) {
                             echo '<li><a href="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '&amp;cat=' . $res_c['id'] . '">' . $res_c['text'] . '</a></li>';
@@ -148,10 +148,10 @@ switch ($mod) {
             else {
                 if (isset ($_POST['submit'])) {
                     db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
-                    echo '<div class="rmenu"><p>' . ($res['type'] == 'r' ? '版块已删除' : '分类已删除') . '</p></div>';
+                    echo '<div class="rmenu"><p>' . ($res['type'] == 'r' ? '版块已删除' : '分区已删除') . '</p></div>';
                 }
                 else {
-                    echo '<div class="rmenu"><p>确定要删除此' . ($res['type'] == 'r' ? '版块' : '分类') . '吗？';
+                    echo '<div class="rmenu"><p>确定要删除此' . ($res['type'] == 'r' ? '版块' : '分区') . '吗？';
                     echo '</p><p><form action="index.php?act=mod_forum&amp;mod=del&amp;id=' . $id . '" method="POST"><input type="submit" name="submit" value="删除" /></form>';
                     echo '</p></div>';
                 }
@@ -207,8 +207,8 @@ switch ($mod) {
             }
         }
         else {
-            echo '<div class="phdr"><b>添加' . ($id ? '版块' : '分类') . '</b></div>';
-            echo '<div class="bmenu">所属分类：' . ($cat_name ?? '') . '</div>';
+            echo '<div class="phdr"><b>添加' . ($id ? '版块' : '分区') . '</b></div>';
+            echo '<div class="bmenu">所属分区：' . ($cat_name ?? '') . '</div>';
             echo '<form action="index.php?act=mod_forum&amp;mod=add' . ($id ? '&amp;id=' . $id : '') . '" method="post"><div class="gmenu"><p>';
             echo '<b>名称：</b><br /><input type="text" name="name" /><br /><small>最少 2 个字符，最多 30 个字符</small><br />';
             echo '<b>描述：</b><br /><textarea name="desc" cols="24" rows="4"></textarea><br /><small>最少 2 个字符，最多 500 个字符<br />描述为选填项</small><br />';
@@ -233,9 +233,9 @@ switch ($mod) {
                     $category = isset ($_POST['category']) ? intval($_POST['category']) : 0;
                     $error = array();
                     if ($res['type'] == 'r' && !$category)
-                        $error[] = '未选择分类';
+                        $error[] = '未选择分区';
                     elseif ($res['type'] == 'r' && !db_query("SELECT COUNT(*) FROM `forum` WHERE `id` = ? AND `type` = 'f' LIMIT 1", array ($category))->fetchColumn())
-                        $error[] = '所选分类无效';
+                        $error[] = '所选分区无效';
                     if (!$name)
                         $error[] = '请输入名称';
                     if ($name && (mb_strlen($name) < 2 || mb_strlen($name) > 30))
@@ -261,13 +261,13 @@ switch ($mod) {
                     }
                 }
                 else {
-                    echo '<div class="phdr"><b>编辑' . ($res['type'] == 'r' ? '版块' : '分类') . '</b></div>';
+                    echo '<div class="phdr"><b>编辑' . ($res['type'] == 'r' ? '版块' : '分区') . '</b></div>';
                     echo '<form action="index.php?act=mod_forum&amp;mod=edit&amp;id=' . $id . '" method="post"><div class="gmenu"><p>';
                     echo '<b>名称：</b><br /><input type="text" name="name" value="' . $res['text'] . '"/><br /><small>最少 2 个字符，最多 30 个字符</small><br />';
                     echo '<b>描述：</b><br /><textarea name="desc" cols="24" rows="4">' . str_replace('<br />', "\r\n", $res['soft']) .
                     '</textarea><br /><small>最少 2 个字符，最多 500 个字符<br />描述为选填项</small><br />';
                     if ($res['type'] == 'r') {
-                        echo '</p><p><b>分类：</b><br /><select name="category" size="1">';
+                        echo '</p><p><b>分区：</b><br /><select name="category" size="1">';
                         $req_c = db_query("SELECT * FROM `forum` WHERE `type` = 'f' ORDER BY `realid` ASC");
                         while ($res_c = $req_c->fetch()) {
                             echo '<option value="' . $res_c['id'] . '"' . ($res_c['id'] == $res['refid'] ? ' selected="selected"' : '') . '>' . $res_c['text'] . '</option>';
@@ -359,7 +359,7 @@ switch ($mod) {
             }
         }
         else {
-            echo '<div class="bmenu">分类列表</div>';
+            echo '<div class="bmenu">分区列表</div>';
             $req = db_query("SELECT * FROM `forum` WHERE `type` = 'f' ORDER BY `realid` ASC");
             $i = 0;
             while ($res = $req->fetch()) {
@@ -375,7 +375,7 @@ switch ($mod) {
             }
         }
         echo '<div class="gmenu"><form action="index.php?act=mod_forum&amp;mod=add' . ($id ? '&amp;id=' . $id : '') . '" method="post"><input type="submit" value="添加" /></form></div>';
-        echo '<div class="phdr">' . ($mod == 'cat' && $id ? '<a href="index.php?act=mod_forum&amp;mod=cat">返回分类列表</a>' : '<a href="index.php?act=mod_forum">论坛管理</a>') . '</div>';
+        echo '<div class="phdr">' . ($mod == 'cat' && $id ? '<a href="index.php?act=mod_forum&amp;mod=cat">返回分区列表</a>' : '<a href="index.php?act=mod_forum">论坛管理</a>') . '</div>';
         break;
 
     case 'htopics' :
@@ -562,7 +562,7 @@ switch ($mod) {
                     require_once ("../incfiles/end.php");
                     exit;
                 }
-                echo '<div class="phdr"><b>分配版主</b> — 分类：'.$ms['text'].'</div>';
+                echo '<div class="phdr"><b>分配版主</b> — 分区：'.$ms['text'].'</div>';
                 echo '<form action="index.php?act=mod_forum&amp;mod=moders&amp;id=' . $id . '" method="post">';
                 $q = db_query("SELECT * FROM `users` WHERE `rights` = '3'");
                 $i = 0;
@@ -580,11 +580,11 @@ switch ($mod) {
                     ++$i;
                 }
                 echo '<div class="gmenu"><input type="submit" name="submit" value="保存"/></div></form>';
-                echo '<div class="phdr"><a href="index.php?act=mod_forum&amp;mod=moders">选择分类</a></div>';
+                echo '<div class="phdr"><a href="index.php?act=mod_forum&amp;mod=moders">选择分区</a></div>';
             }
             else {
                 echo '<div class="phdr"><a href="index.php?act=mod_forum"><b>论坛管理</b></a> | 版主</div>';
-                echo '<div class="bmenu">请选择分类</div>';
+                echo '<div class="bmenu">请选择分区</div>';
                 $q = db_query("select * from `forum` where type='f' order by realid");
                 $i = 0;
                 while ($q1 = $q->fetch()) {
@@ -608,7 +608,7 @@ switch ($mod) {
         $total_votes = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type` = '1'")->fetchColumn();
         echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 论坛管理</div>';
         echo '<div class="gmenu"><p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;统计数据</h3><ul>';
-        echo '<li>分类：&nbsp;' . $total_cat . '</li>';
+        echo '<li>分区：&nbsp;' . $total_cat . '</li>';
         echo '<li>版块：&nbsp;' . $total_sub . '</li>';
         echo '<li>主题：&nbsp;' . $total_thm . '&nbsp;/&nbsp;<span class="red">' . $total_thm_del . '</span></li>';
         echo '<li>帖子：&nbsp;' . $total_msg . '&nbsp;/&nbsp;<span class="red">' . $total_msg_del . '</span></li>';

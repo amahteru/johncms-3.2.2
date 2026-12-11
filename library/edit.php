@@ -52,7 +52,7 @@ if ($rights == 5 || $rights >= 6) {
 				`text` = ?,
 				`avtor` = ?,
 				`count` = ?
-				WHERE `id` = ?", array (mb_substr(trim($_POST['name']), 0, 100), $anons, $text, $autor, $count, $id));
+				WHERE `id` = ?", array (mb_substr(trim($_POST['name']), 0, 50), $anons, $text, $autor, $count, $id));
                 array_map('unlink', glob('files/' . $id . '.ja[rd]'));
                 header('location: index.php?id=' . $id);
                 break;
@@ -86,7 +86,7 @@ if ($rights == 5 || $rights >= 6) {
             case 'bk' :
                 echo '<div class="phdr"><b>编辑文章</b></div>';
                 echo '<form action="index.php?act=edit&amp;id=' . $id . '" method="post">';
-                echo '<div class="menu"><p><u>标题</u><br /><input type="text" name="name" value="' . htmlentities($ms['name'], ENT_QUOTES, 'UTF-8') . '"/></p>';
+                echo '<div class="menu"><p><u>标题</u><br /><input type="text" name="name" maxlength="50" value="' . htmlentities($ms['name'], ENT_QUOTES, 'UTF-8') . '"/></p>';
                 echo '<p><u>摘要</u><br /><small>如果留空，系统将自动生成摘要</small><br/><input type="text" name="anons" value="' . htmlentities($ms
                 ['announce'], ENT_QUOTES, 'UTF-8') . '"/></p>';
                 echo '<p><u>正文</u><br/><textarea rows="5" name="text">' . htmlentities($ms['text'], ENT_QUOTES, 'UTF-8') . '</textarea></p></div>';
@@ -97,12 +97,12 @@ if ($rights == 5 || $rights >= 6) {
                 break;
 
             case "komm" :
-                echo "编辑评论<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'>编辑：<br/><textarea rows='3' name='text'>" . str_replace('<br />', "\r\n", $ms['text']) .
+                echo "编辑评论<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'>修改：<br/><textarea rows='3' name='text'>" . str_replace('<br />', "\r\n", $ms['text']) .
                 "</textarea><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
                 break;
 
             case "cat" :
-                echo "编辑分类<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'>编辑：<br/><input type='text' name='text' value='" . $ms['text'] .
+                echo "编辑分类<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'>修改：<br/><input type='text' name='text' value='" . $ms['text'] .
                 "'/><br/>分类类型（为避免异常，更改类型前请先清空该分类！！！）：<br/><select name='mod'>";
                 if ($ms['ip'] == 1) {
                     echo "<option value='1'>分类</option><option value='0'>文章</option>";

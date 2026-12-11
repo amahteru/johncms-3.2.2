@@ -29,7 +29,7 @@ if (empty ($_GET['id'])) {
 $old = ($rights > 0) ? 10 : 60;
 if ($datauser['lastpost'] > ($realtime - $old)) {
     require_once ("../incfiles/head.php");
-    echo '<p><b>防刷屏限制！</b><br />请等待 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
+    echo '<p><b>防灌水限制！</b><br />请等待 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
     require_once ("../incfiles/end.php");
     exit;
 }

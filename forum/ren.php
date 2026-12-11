@@ -45,7 +45,7 @@ if ($rights == 3 || $rights >= 6) {
         $pt = db_query("select * from `forum` where type='t' and refid=? and text=?", array ($ms['refid'], $nn));
         if ($pt->rowCount() != 0) {
             require_once ("../incfiles/head.php");
-            echo "错误！该板块中已存在同名主题<br/><a href='index.php?act=ren&amp;id=" . $id . "'>重试</a><br/>";
+            echo "错误！该版块中已存在同名主题<br/><a href='index.php?act=ren&amp;id=" . $id . "'>重试</a><br/>";
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -54,7 +54,7 @@ if ($rights == 3 || $rights >= 6) {
     }
     else {
         require_once ("../incfiles/head.php");
-        echo "<form action='index.php?act=ren&amp;id=" . $id . "' method='post'>重命名主题：<br/><input type='text' name='nn' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='Ok!'/></form>";
+        echo "<form action='index.php?act=ren&amp;id=" . $id . "' method='post'>重命名主题：<br/><input type='text' name='nn' value='" . $ms['text'] . "'/><br/><input type='submit' name='submit' value='确定'/></form>";
     }
 }
 else {

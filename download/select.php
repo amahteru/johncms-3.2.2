@@ -27,7 +27,7 @@ if (!empty ($_GET['cat'])) {
          <input type='file' name='fail'/><br/>
          截图：<br/>
          <input type='file' name='screens'/><hr/>
-适用于 Opera Mini：<br/><input name='fail1' value =''/>&nbsp;<br/>
+Opera Mini 专用：<br/><input name='fail1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择文件</a>
 <br/><input name='screens1' value =''/>&nbsp;<br/>
 <a href='op:fileselect'>选择图片</a><hr/>

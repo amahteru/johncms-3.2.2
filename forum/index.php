@@ -253,7 +253,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 forum_new(1);
                 if ($rights < 7 && $type1['close'] == 1) {
-                    echo '<div class="rmenu"><p>主题已删除！<br/><a href="?id=' . $type1['refid'] . '">返回板块</a></p></div>';
+                    echo '<div class="rmenu"><p>主题已删除！<br/><a href="?id=' . $type1['refid'] . '">返回版块</a></p></div>';
                     require_once("../incfiles/end.php");
                     exit;
                 }
@@ -348,7 +348,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo '<div class="gmenu"><form action="index.php?act=say&amp;id=' . $id . '" method="post">';
                     if ($set_forum['farea']) {
                         echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
-                        echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
+                        echo '<input type="checkbox" name="addfiles" value="1" /> 添加附件<br/>';
                     }
                     echo '<input type="submit" name="submit" value="回复"/>';
                     echo '</form></div>';
@@ -473,7 +473,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo '<div class="gmenu"><form action="index.php?act=say&amp;id=' . $id . '" method="post">';
                     if ($set_forum['farea']) {
                         echo '<textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
-                        echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
+                        echo '<input type="checkbox" name="addfiles" value="1" /> 添加附件<br/>';
                     }
                     echo '<input type="submit" name="submit" value="回复"/>';
                     echo '</form></div>';
@@ -492,7 +492,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         : '<a href="index.php?act=addvote&amp;id=' . $id . '">添加投票</a><br/>';
                     echo "<a href='index.php?act=ren&amp;id=" . $id . "'>重命名主题</a><br/>";
                     if ($type1['edit'] == 1)
-                        echo "<a href='index.php?act=close&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>开放主题</a><br/>";
+                        echo "<a href='index.php?act=close&amp;id=" . $id . "&amp;token=" . csrf_token() . "'>打开主题</a><br/>";
                     else
                         echo "<a href='index.php?act=close&amp;id=" . $id . "&amp;closed&amp;token=" . csrf_token() . "'>关闭主题</a><br/>";
                     if ($type1['close'] == 1)
@@ -554,7 +554,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
     } elseif ($id && $tip == 'r') {
         $count = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE `subcat` = ?" . $sql, array ($id))->fetchColumn();
         if ($count > 0)
-            echo '<p><a href="index.php?act=files&amp;s=' . $id . '">子分区文件</a>&nbsp;(' . $count . ')</p>';
+            echo '<p><a href="index.php?act=files&amp;s=' . $id . '">版块文件</a>&nbsp;(' . $count . ')</p>';
         else
             echo '<p>暂无附件</p>';
     } elseif ($id && $tip == 't') {
@@ -575,7 +575,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
     if (!$id) {
         echo '<br /><a href="index.php?act=read">论坛规则</a><br/>';
         echo '<a href="index.php?act=moders&amp;id=' . $id . '">版主列表</a><br />';
-        echo '<a href="index.php?act=faq">FAQ</a>';
+        echo '<a href="index.php?act=faq">论坛帮助</a>';
     }
     echo '</p>';
     if (!$user_id) {

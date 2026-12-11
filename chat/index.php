@@ -114,7 +114,7 @@ switch ($act) {
         $old = ($rights) ? 5 : 10;
         if ($datauser['lastpost'] > ($realtime - $old)) {
             require_once ("../incfiles/head.php");
-            echo '<p><b>防刷屏限制！</b><br />您发言过于频繁<br/>间隔需满 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
+            echo '<p><b>防灌水限制！</b><br />您发言过于频繁<br/>间隔需满 ' . $old . ' 秒<br/><br/><a href="index.php?id=' . $id . '">返回</a></p>';
             require_once ("../incfiles/end.php");
             exit;
         }
@@ -198,7 +198,7 @@ switch ($act) {
                     $af1 = $af->rowCount();
                     if ($af1 != 0) {
                         require_once ("../incfiles/head.php");
-                        echo "防刷屏限制！您发言过于频繁<br/>间隔需满 10 秒<br/><a href='index.php?id=" . $th . "'>返回</a><br/>";
+                        echo "防灌水限制！您发言过于频繁<br/>间隔需满 10 秒<br/><a href='index.php?id=" . $th . "'>返回</a><br/>";
                         require_once ("../incfiles/end.php");
                         exit;
                     }
@@ -328,7 +328,7 @@ switch ($act) {
 <option value='[害羞地] '>害羞地</option>
 <option value='[撒娇地] '>撒娇地</option>
 <option value='[委屈地] '>委屈地</option>
-<option value='[坚持地] '>坚持地</option>
+<option value='[执着地] '>执着地</option>
 <option value='[小声地] '>小声地</option>
 <option value='[凶狠地] '>凶狠地</option>
 <option value='[震惊地] '>震惊地</option>

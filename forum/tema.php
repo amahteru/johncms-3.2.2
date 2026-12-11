@@ -123,7 +123,7 @@ else {
     "' method='post'><br/><select name='mod'>
 	<option value='1'>.txt</option>
 	<option value='2'>.htm</option>
-	</select><input type='submit' name='submit' value='Ok!'/><br/></form></p>";
+	</select><input type='submit' name='submit' value='确定'/><br/></form></p>";
 }
 
 ?>

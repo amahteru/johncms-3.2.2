@@ -228,7 +228,7 @@ switch ($from) {
  </div>
   <div class="phdr">
 
-     <input type="submit" name="submit" value="编辑" />
+     <input type="submit" name="submit" value="修改" />
    </div>
   </form>';
             $_SESSION['ads_prd'] = $ref;

@@ -57,7 +57,7 @@ else {
         $req = db_query("SELECT * FROM `download` WHERE `type` = 'cat' AND `id` = ? LIMIT 1", array ($cat));
         $res = $req->fetch();
         if ($req->rowCount() == 0 || !is_dir($res['adres'] . '/' . $res['name'])) {
-            echo '<p>错误！<br />目录不存在<br /><a href="index.php">返回</a></p>';
+            echo '<p>错误！<br />文件夹不存在<br /><a href="index.php">返回</a></p>';
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -164,9 +164,9 @@ else {
             $delcat = db_query("select * from `download` where type = 'cat' and refid = ?", array ($cat));
             $delcat1 = $delcat->rowCount();
             if ($delcat1 == 0) {
-                echo "<a href='?act=delcat&amp;cat=" . $cat . "&amp;token=" . csrf_token() . "'>删除目录</a><br/>";
+                echo "<a href='?act=delcat&amp;cat=" . $cat . "&amp;token=" . csrf_token() . "'>删除文件夹</a><br/>";
             }
-            echo "<a href='?act=ren&amp;cat=" . $cat . "'>重命名目录</a><br/>";
+            echo "<a href='?act=ren&amp;cat=" . $cat . "'>重命名文件夹</a><br/>";
             echo "<a href='?act=select&amp;cat=" . $cat . "'>上传文件</a><br/>";
             echo "<a href='?act=import&amp;cat=" . $cat . "'>导入文件</a><br/>";
         }

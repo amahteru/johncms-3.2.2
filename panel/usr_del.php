@@ -30,7 +30,7 @@ if ($id && $id != $user_id) {
         if ($user['rights'] > $datauser['rights'])
             $error = '您无法删除权限高于自己的用户';
         if ($user['immunity'])
-            $error = '该用户拥有豁免权。';
+            $error = '该用户拥有免封禁保护。';
     }
     else {
         $error = '该用户不存在';

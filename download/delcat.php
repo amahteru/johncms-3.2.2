@@ -34,7 +34,7 @@ if (($rights == 4 || $rights >= 6) && !empty ($_GET['cat']) && csrf_check()) {
         }
         db_query("DELETE FROM `download` WHERE `type` = 'file' AND `refid` = ?", array ($cat));
         db_query("DELETE FROM `download` WHERE `type` = 'cat' AND `id` = ?", array ($cat));
-        echo "目录已删除<br/>";
+        echo "文件夹已删除<br/>";
     }
 }
 echo "&#187;<a href='?'>返回分类</a><br/>";

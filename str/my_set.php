@@ -87,7 +87,7 @@ switch ($act) {
 
     case 'chat' :
         $mood = array("平静", "精神抖擞", "极佳", "开心", "沮丧", "天使般", "暴躁", "惊讶", "愤怒", "生气",
-        "困倦", "恼火", "无聊", "兴奋", "阴郁", "沉思", "忙碌", "傲慢", "冷漠", "害羞", "酷炫",
+        "困倦", "恼火", "无聊", "兴奋", "阴郁", "沉思", "忙碌", "嚣张", "冷漠", "害羞", "酷炫",
         "恶魔般", "爱发牢骚", "幸福", "火热", "恋爱中", "纯真", "充满灵感", "孤独", "隐蔽", "若有所思",
         "迷幻", "放松", "难过", "害怕", "震惊", "震撼", "狡黠", "疲惫", "精疲力竭");
         $set_chat = $datauser['set_chat'] ? unserialize($datauser['set_chat']) : array ();
@@ -156,7 +156,7 @@ switch ($act) {
 
     default :
         $set_user = $datauser['set_user'] ? unserialize($datauser['set_user']) : array ();
-        echo '<div class="phdr"><b>通用设置</b></div>';
+        echo '<div class="phdr"><b>常规设置</b></div>';
         echo '<div class="bmenu"><small>这些设置将作用于整个网站及其所有模块</small></div>';
         if (isset ($_POST['submit'])) {
             $set_user['sdvig'] = isset ($_POST['sdvig']) ? intval($_POST['sdvig']) : 0;
@@ -205,7 +205,7 @@ switch ($act) {
             echo '<div class="rmenu">已恢复默认设置</div>';
         }
         echo '<form action="my_set.php" method="post" ><div class="menu"><p><h3>时间设置</h3>';
-        echo '<input type="text" name="sdvig" size="2" maxlength="2" value="' . $set_user['sdvig'] . '"/> 时区偏移（±12 小时）<br />';
+        echo '<input type="text" name="sdvig" size="2" maxlength="2" value="' . $set_user['sdvig'] . '"/> 时差偏移（±12 小时）<br />';
         echo '<span style="font-weight:bold; background-color:#CCC">' . date("H:i", $realtime + $set_user['sdvig'] * 3600) . '</span> 系统时间';
         echo '</p><p><h3>系统功能</h3>';
         echo '<input name="avatar" type="checkbox" value="1" ' . ($set_user['avatar'] ? 'checked="checked"' : '') . ' />&nbsp;头像<br/>';
@@ -213,7 +213,7 @@ switch ($act) {
         echo '<input name="digest" type="checkbox" value="1" ' . ($set_user['digest'] ? 'checked="checked"' : '') . ' />&nbsp;动态摘要';
         echo '</p><p><h3>界面外观</h3>';
         echo '<input type="text" name="kmess" size="2" maxlength="2" value="' . $set_user['kmess'] . '"/> 每页显示条数（5-99）<br />';
-        echo '<input name="quick_go" type="checkbox" value="1" ' . ($set_user['quick_go'] ? 'checked="checked"' : '') . ' />&nbsp;快捷跳转菜单<br />';
+        echo '<input name="quick_go" type="checkbox" value="1" ' . ($set_user['quick_go'] ? 'checked="checked"' : '') . ' />&nbsp;快速跳转菜单<br />';
         echo '<input name="gzip" type="checkbox" value="1" ' . ($set_user['gzip'] ? 'checked="checked"' : '') . ' />&nbsp;页面压缩率<br />';
         echo '<input name="online" type="checkbox" value="1" ' . ($set_user['online'] ? 'checked="checked"' : '') . ' />&nbsp;在线时长<br />';
         echo '<input name="movings" type="checkbox" value="1" ' . ($set_user['movings'] ? 'checked="checked"' : '') . ' />&nbsp;页面跳转计数';

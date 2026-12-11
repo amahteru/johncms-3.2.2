@@ -58,7 +58,7 @@ if ($rights == 4 || $rights >= 6) {
             }
         }
         else {
-            echo "错误：该目录中已存在同名文件<br/>";
+            echo "错误：该文件夹中已存在同名文件<br/>";
         }
     }
     else {

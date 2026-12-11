@@ -42,7 +42,7 @@ if ($rights == 4 || $rights >= 6) {
         $str = str_replace("<br />", "\r\n", $adrfile['text']);
         echo "<form action='?act=opis&amp;file=" . $file . "' method='post'>";
         echo '描述：<br/><textarea cols="20" rows="4" name="newt">' . $str . '</textarea><br/>';
-        echo "<input type='submit' name='submit' value='编辑'/></form><br/>";
+        echo "<input type='submit' name='submit' value='修改'/></form><br/>";
     }
 }
 else {

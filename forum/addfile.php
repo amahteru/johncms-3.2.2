@@ -96,10 +96,10 @@ switch ($res['type']) {
                 if ($do_file) {
                     if ((move_uploaded_file($_FILES["fail"]["tmp_name"], "files/$fname")) == true) {
                         @ chmod("files/$fname", 0777);
-                        echo '文件已添加！<br/>';
+                        echo '附件已添加！<br/>';
                     }
                     else {
-                        echo '添加文件出错。<br/><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a><br/>';
+                        echo '添加附件出错。<br/><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a><br/>';
                         require_once ('../incfiles/end.php');
                         exit;
                     }
@@ -117,10 +117,10 @@ switch ($res['type']) {
                             fclose($fid);
                         }
                         if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
-                            echo '文件已添加。<br/>';
+                            echo '附件已添加。<br/>';
                         }
                         else {
-                            echo '添加文件出错。<br/><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a><br/>';
+                            echo '添加附件出错。<br/><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a><br/>';
                             require_once ('../incfiles/end.php');
                             exit;
                         }
@@ -167,7 +167,7 @@ switch ($res['type']) {
             echo "<br/><a href='index.php?id=" . $res['refid'] . "&amp;page=" . $page . "'>继续</a><br/>";
         }
         else {
-            echo '<div class="phdr"><b>添加文件</b></div>';
+            echo '<div class="phdr"><b>添加附件</b></div>';
             echo '<div class="gmenu"><form action="index.php?act=addfile&amp;id=' . $id . '" method="post" enctype="multipart/form-data"><p>';
             if (stripos($agn, 'Opera/8.01') === false) {
                 echo '<input type="file" name="fail"/>';

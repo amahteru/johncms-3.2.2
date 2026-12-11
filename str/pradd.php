@@ -44,7 +44,7 @@ if ($user_id) {
             $old = ($rights > 0) ? 10 : 30;
             if ($datauser['lastpost'] > ($realtime - $old)) {
                 require_once ("../incfiles/head.php");
-                echo "<p><b>防刷屏限制！</b><br />发送过于频繁<br/>请等待 $old 秒<br/><br/><a href='../index.php?act=cab'>返回</a></p>";
+                echo "<p><b>防灌水限制！</b><br />发送过于频繁<br/>请等待 $old 秒<br/><br/><a href='../index.php?act=cab'>返回</a></p>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
@@ -228,7 +228,7 @@ if ($user_id) {
             $old = ($rights > 0) ? 10 : 30;
             if ($datauser['lastpost'] > ($realtime - $old)) {
                 require_once ("../incfiles/head.php");
-                echo "<p><b>防刷屏限制！</b><br />发送过于频繁<br/>请等待 $old 秒<br/><br/><a href='../index.php?act=cab'>返回</a></p>";
+                echo "<p><b>防灌水限制！</b><br />发送过于频繁<br/>请等待 $old 秒<br/><br/><a href='../index.php?act=cab'>返回</a></p>";
                 require_once ("../incfiles/end.php");
                 exit;
             }

@@ -82,7 +82,7 @@ if ($rights == 3 || $rights >= 6) {
             for ($i = 0; $vote = $vote_result->fetch(); ++$i) {
                 echo '选项 ' . ($i + 1) . '（最多 30 字）：<br/><input type="text" maxlength="30" name="' . $vote['id'] . 'vote" value="' . htmlentities($vote['name'], ENT_QUOTES, 'UTF-8') . '"/>';
                 if ($countvote > 2)
-                    echo '[<a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote['id'] . '&amp;delvote">del</a>]';
+                    echo '[<a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote['id'] . '&amp;delvote">删除</a>]';
                 echo '<br/>';
             }
             for ($vote = $i; $vote < 8; $vote++) {

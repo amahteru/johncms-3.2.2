@@ -16,7 +16,7 @@
 
 define('_IN_JOHNCMS', 1);
 
-$textl = '网站新闻';
+$textl = '站点新闻';
 $headmod = "news";
 require_once ("../incfiles/core.php");
 require_once ("../incfiles/head.php");
@@ -30,7 +30,7 @@ switch ($do
                 echo '<div class="phdr">发布新闻</div>';
                 $old = 20;
                 if ($datauser['lastpost'] > ($realtime - $old)) {
-                    echo '<p><b>防刷屏限制！</b><br />发言过于频繁<br/>请等待 ' . $old . ' 秒<br/><br/><a href="news.php">返回</a></p>';
+                    echo '<p><b>防灌水限制！</b><br />发言过于频繁<br/>请等待 ' . $old . ' 秒<br/><br/><a href="news.php">返回</a></p>';
                     require_once ("../incfiles/end.php");
                     exit;
                 }
@@ -200,7 +200,7 @@ switch ($do
         break;
 
     default :
-        echo '<div class="phdr">网站新闻</div>';
+        echo '<div class="phdr">站点新闻</div>';
         $req = db_query("SELECT COUNT(*) FROM `news`");
         $total = $req->fetchColumn();
         $req = db_query("SELECT * FROM `news` ORDER BY `time` DESC LIMIT " . $start . "," . $kmess . "");

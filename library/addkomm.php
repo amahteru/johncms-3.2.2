@@ -32,13 +32,13 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['15']) && ($
     $flood = antiflood();
     if ($flood){
         require_once ('../incfiles/head.php');
-        echo display_error('您不能如此频繁地发表消息<br />请等待 ' . $flood . ' 秒。', '<a href="?act=komm&amp;id=' . $id . '">返回</a>');
+        echo display_error('您发表评论过于频繁<br />请等待 ' . $flood . ' 秒。', '<a href="?act=komm&amp;id=' . $id . '">返回</a>');
         require_once ('../incfiles/end.php');
         exit;
     }
     if (isset ($_POST['submit'])) {
         if ($_POST['msg'] == "") {
-            echo "您未输入消息！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
+            echo "您未输入评论！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -63,7 +63,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['15']) && ($
     else {
         echo "<p>撰写评论<br/><br/><form action='?act=addkomm&amp;id=" . $id .
         "' method='post'>
-消息（最多 500 字符）<br/>
+评论（最多 500 字）<br/>
 <textarea rows='3' name='msg'></textarea><br/><br/>
 <input type='submit' name='submit' value='添加' />
   </form><br/>";

@@ -228,7 +228,7 @@ switch ($act) {
             }
             $total = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `user_id` = ?", array ($user['id']))->fetchColumn();
             echo '<div class="phdr">违规记录总计：' . $total . '</div>';
-            echo '<p>' . ($total ? '<a href="users_ban.php?id=' . $user['id'] . '">违规历史</a><br />' : '') . '<a href="../' . $admp . '/index.php?act=usr_ban">封禁管理面板</a></p>';
+            echo '<p>' . ($total ? '<a href="users_ban.php?id=' . $user['id'] . '">违规历史</a><br />' : '') . '<a href="../' . $admp . '/index.php?act=usr_ban">封禁管理</a></p>';
         } else {
             echo display_error('仅超级管理员可以清空违规历史');
         }
@@ -282,7 +282,7 @@ switch ($act) {
         }
         echo '<div class="phdr">违规记录总计：' . $total . '</div>';
         echo '<p>' . ($rights == 9 && $total ? '<a href="users_ban.php?act=delhist&amp;id=' . $user['id'] . '">清空违规历史</a><br />' : '') . ($rights >= 6 ? '<a href="../' . $admp .
-            '/index.php?act=usr_ban">封禁管理面板</a>' : '') . '</p>';
+            '/index.php?act=usr_ban">封禁管理</a>' : '') . '</p>';
 }
 
 require_once('../incfiles/end.php');

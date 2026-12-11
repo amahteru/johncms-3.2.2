@@ -28,7 +28,7 @@ switch ($tip) {
             if (empty ($_SESSION['intim'])) {
                 require_once ("../incfiles/head.php");
                 echo "<form action='index.php?act=pass&amp;id=" . $id .
-                "' method='post'><br/>密码（最多 10 位）：<br/><input type='text' name='parol' size='10' maxlength='10'/><input type='submit' name='submit' value='Ok!'/></form><p><a href='index.php'>返回大厅</a></p>";
+                "' method='post'><br/>密码（最多 10 位）：<br/><input type='text' name='parol' size='10' maxlength='10'/><input type='submit' name='submit' value='确定'/></form><p><a href='index.php'>返回大厅</a></p>";
                 require_once ("../incfiles/end.php");
                 exit;
             }

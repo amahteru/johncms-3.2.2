@@ -160,13 +160,13 @@ if (!empty($out)) {
 echo '<p><h3><img src="../images/rate.gif" width="16" height="16" class="left" />&nbsp;统计信息</h3><ul>';
 if ($rights >= 7) {
     if (!$user['preg'] && empty($user['regadm']))
-        echo '<li>等待审核注册</li>';
+        echo '<li>注册待审核</li>';
     elseif (!$user['preg'] && !empty($user['regadm']))
         echo '<li>注册已被 ' . $user['regadm'] . ' 拒绝</li>';
     elseif ($user['preg'] && !empty($user['regadm']))
         echo '<li>注册已由 ' . $user['regadm'] . ' 审核通过</li>';
     else
-        echo '<li>自由注册</li>';
+        echo '<li>免审核注册</li>';
 }
 echo '<li><span class="gray">注册时间：</span> ' . date("Y-m-d", $user['datereg']) . '</li>';
 echo '<li><span class="gray">在线时长：</span> ' . timecount($user['total_on_site']) . '</li>';

@@ -33,7 +33,7 @@ function regform() {
     echo '<b>用户名：</b><br/><input type="text" name="nick" maxlength="15" value="' . check($_POST['nick'] ?? '') . '" /><br />';
     echo '<small>最少 2 个，最多 15 个字符。<br />允许使用汉字、英文字母、<br />数字和符号 - = @ ! ? ~ _ ( ) [ ] *</small></p>';
     echo '<p><b>密码：</b><br/><input type="text" name="password" maxlength="10" /><br/>';
-    echo '<small>最少 3 个，最多 10 个字符。<br />仅允许使用拉丁字母和数字。</small></p>';
+    echo '<small>最少 3 个，最多 10 个字符。<br />仅允许使用英文字母和数字。</small></p>';
     echo '<p><b>性别：</b><br/><select name="sex"><option value="?">-?-</option><option value="m">男</option><option value="zh">女</option></select></p></div>';
     echo '<div class="menu"><p>姓名：<br/><input type="text" name="imname" maxlength="20" value="' . check($_POST['imname'] ?? '') . '" /><br />';
     echo '<small>最多 20 个字符。</small></p>';

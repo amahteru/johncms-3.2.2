@@ -38,7 +38,7 @@ switch ($mod) {
                             db_query("UPDATE `cms_ban_users` SET `ban_time`=?, `ban_raz`='--大赦--' WHERE `id` = ?", array ($realtime, $res['id']));
                         }
                     }
-                    echo '<div class="gmenu"><p>已解封所有处于生效期封禁的用户（“直至撤销”的封禁除外）</p></div>';
+                    echo '<div class="gmenu"><p>已解封所有处于生效期封禁的用户（“直至解除”的封禁除外）</p></div>';
                 }
             }
             else {

@@ -41,7 +41,7 @@ elseif ($s) {
     $type = 'r';
     $lnk = '&amp;s=' . $s;
     $sql = " AND `subcat` = '" . $s . "'";
-    $caption = '<b>子分区文件</b>：';
+    $caption = '<b>版块文件</b>：';
     $input = '<input type="hidden" name="s" value="' . $s . '"/>';
 }
 elseif ($t) {
@@ -66,7 +66,7 @@ if ($c || $s || $t) {
         $caption .= $res['text'];
     }
     else {
-        echo '<div class="rmenu"><p><b>错误！</b><br />分类不存在<br /><a href="index.php">返回论坛</a></p></div>';
+        echo '<div class="rmenu"><p><b>错误！</b><br />分区不存在<br /><a href="index.php">返回论坛</a></p></div>';
         require_once ('../incfiles/end.php');
         exit;
     }

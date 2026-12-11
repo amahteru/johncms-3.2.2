@@ -25,7 +25,7 @@ if (!isset ($_GET['id']) || $_GET['id'] === "") {
 $old = ($rights > 0) ? 5 : 60;
 if ($user_id && $datauser['lastpost'] > ($realtime - $old)) {
     require_once ("../incfiles/head.php");
-    echo '<p><b>防刷屏限制！</b><br />您不能如此频繁地发布内容<br/>间隔限制为 ' . $old . ' 秒<br/><br/><a href ="index.php?id=' . $id . '">返回</a></p>';
+    echo '<p><b>防灌水限制！</b><br />您不能如此频繁地发布内容<br/>间隔限制为 ' . $old . ' 秒<br/><br/><a href ="index.php?id=' . $id . '">返回</a></p>';
     require_once ("../incfiles/end.php");
     exit;
 }
@@ -73,21 +73,21 @@ if (empty ($ms['ip'])) {
 			`avtor` = ?,
 			`ip` = ?,
 			`soft` = ?,
-			`moder` = ?", array ($id, $realtime, mb_substr(trim($_POST['name']), 0, 100), $anons, $text, $login, $ipp, $agn, $md));
+			`moder` = ?", array ($id, $realtime, mb_substr(trim($_POST['name']), 0, 50), $anons, $text, $login, $ipp, $agn, $md));
             $cid = $db->lastInsertId();
             if ($md == 1) {
                 echo '<p>文章已添加</p>';
             }
             else {
                 echo
-                '<p>文章已添加<br/>感谢您的投稿。</p><p>经审核人员审核通过后，您的文章将发布在文库中。</p>';
+                '<p>文章已添加<br/>感谢您的投稿。</p><p>经版主审核后，您的文章将发布在文库中。</p>';
             }
             db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
             echo '<p><a href="index.php?id=' . $cid . '">查看文章</a></p>';
         }
         else {
             echo '添加文章<br/><form action="index.php?act=write&amp;id=' . $id . '" method="post">';
-            echo '输入标题（最多 100 字符）：<br/><input type="text" name="name"/><br/>';
+            echo '输入标题（最多 50 字符）：<br/><input type="text" name="name" maxlength="50"/><br/>';
             echo '摘要（最多 100 字符）：<br/><input type="text" name="anons"/><br/>';
             echo '输入正文：<br/><textarea name="text" cols="20" rows="5"></textarea><br/>';
             echo '<input type="submit" name="submit" value="确定"/><br/>';

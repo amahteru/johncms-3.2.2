@@ -285,6 +285,7 @@ function notags($var = '') {
 function antilink($var) {
     $var = strtr($var, array (
         ".ru" => "***",
+        ".cn" => "***",
         ".com" => "***",
         ".net" => "***",
         ".org" => "***",

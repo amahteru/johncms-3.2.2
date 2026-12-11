@@ -95,7 +95,7 @@ if ($id) {
                     break;
 
                 case 'forumfaq':
-                    $place = '<a href="index.php?act=faq">正在查看 FAQ</a>';
+                    $place = '<a href="index.php?act=faq">正在查看论坛帮助</a>';
                     break;
 
                 default:
@@ -107,11 +107,11 @@ if ($id) {
                             $link = '<a href="index.php?id=' . $where[1] . '">' . $res_t['text'] . '</a>';
                             switch ($res_t['type']) {
                                 case 'f':
-                                    $place = '在分类“' . $link . '”';
+                                    $place = '在分区“' . $link . '”';
                                     break;
 
                                 case 'r':
-                                    $place = '在板块“' . $link . '”';
+                                    $place = '在版块“' . $link . '”';
                                     break;
 
                                 case 't':

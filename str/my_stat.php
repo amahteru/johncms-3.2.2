@@ -121,7 +121,7 @@ if ($req_u->rowCount()) {
             echo '<li>论坛发帖数：' . $res_u['postforum'] . '</li>';
             echo '<li>留言板留言数：' . $res_u['postguest'] . '</li>';
             echo '<li>聊天室消息数：' . $res_u['postchat'] . '</li>';
-            echo '<li>竞猜回答数：' . $res_u['otvetov'] . '</li>';
+            echo '<li>问答答对数：' . $res_u['otvetov'] . '</li>';
             echo '<li>游戏积分余额：' . $res_u['balans'] . '</li>';
             echo '<li>评论数：' . $res_u['komm'] . '</li>';
             echo '</ul></p></div>';

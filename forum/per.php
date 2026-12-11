@@ -71,15 +71,15 @@ if ($rights == 3 || $rights >= 6) {
             exit;
         }
         echo '<div class="phdr"><b>移动主题</b></div>';
-        echo '<div class="bmenu">分类：' . $fr1['text'] . '</div>';
-        echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>选择板块：<br/>';
+        echo '<div class="bmenu">分区：' . $fr1['text'] . '</div>';
+        echo '<form action="index.php?act=per&amp;id=' . $id . '" method="post"><div class="gmenu"><p>选择版块：<br/>';
         echo "<select name='razd'>";
         $raz = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'r' AND `id` != ? ORDER BY `realid` ASC", array ($other, $ms['refid']));
         while ($raz1 = $raz->fetch()) {
             echo '<option value="' . $raz1['id'] . '">' . $raz1['text'] . '</option>';
         }
         echo '</select><br/><input type="submit" name="submit" value="移动"/></p></div></form>';
-        echo '<div class="phdr">其他分类</div>';
+        echo '<div class="phdr">其他分区</div>';
         $frm = db_query("SELECT * FROM `forum` WHERE `type` = 'f' AND `id` != ? ORDER BY `realid` ASC", array ($other));
         $i = 0;
         while ($frm1 = $frm->fetch()) {

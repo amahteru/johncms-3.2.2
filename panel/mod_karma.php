@@ -49,13 +49,13 @@ if (isset($_POST['submit'])) {
 }
 $settings['karma_time'] = $settings['time'] ? $settings['karma_time'] / 3600 : $settings['karma_time'] / 86400;
 echo '<form action="index.php?act=mod_karma" method="post"><div class="menu">';
-echo '<p><h3>每日投票次数</h3><input type="text" name="karma_points" value="' . $settings['karma_points'] . '"/></p>';
-echo '<p><h3>投票条件限制</h3><input type="text" name="forum" value="' . $settings['forum'] . '" size="4"/>&nbsp;论坛发帖数<br />
+echo '<p><h3>每日评价次数</h3><input type="text" name="karma_points" value="' . $settings['karma_points'] . '"/></p>';
+echo '<p><h3>评价条件限制</h3><input type="text" name="forum" value="' . $settings['forum'] . '" size="4"/>&nbsp;论坛发帖数<br />
         <input type="text" name="karma_time" value="' . $settings['karma_time'] . '" size="4"/>&nbsp;在线时长<br />';
 echo '&nbsp;<input name="time" type="radio" value="1"' . ($settings['time'] ? ' checked="checked"' : '') . '/>&nbsp;小时<br />';
 echo '&nbsp;<input name="time" type="radio" value="0"' . (!$settings['time'] ? ' checked="checked"' : '') . '/>&nbsp;天</p>';
 echo '<p><h3>基本设置</h3><input type="checkbox" name="on"' . ($settings['on'] ? ' checked="checked"' : '') . '/> 启用模块<br />';
-echo '<input type="checkbox" name="adm"' . ($settings['adm'] ? ' checked="checked"' : '') . '/> 禁止给管理团队投票</p>';
+echo '<input type="checkbox" name="adm"' . ($settings['adm'] ? ' checked="checked"' : '') . '/> 禁止评价管理团队</p>';
 echo '<p><input type="submit" value="保存" name="submit" /></p></div>';
 echo '</form><div class="phdr">' . ($rights == 9 ? '<a href="index.php?act=mod_karma&amp;do=clean">重置声望</a>' : '<br />') . '</div>';
 echo '<p><a href="index.php">管理面板</a></p>';

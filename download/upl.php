@@ -90,7 +90,7 @@ if ($rights == 4 || $rights >= 6) {
             exit;
         }
         if (file_exists("$loaddir/$newname.$ftip")) {
-            echo "错误：该目录中已存在同名文件<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+            echo "错误：该文件夹中已存在同名文件<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -153,7 +153,7 @@ if ($rights == 4 || $rights >= 6) {
             exit;
         }
         if (file_exists("$loaddir/$newname.$ftip")) {
-            echo "错误：该目录中已存在同名文件<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+            echo "错误：该文件夹中已存在同名文件<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }

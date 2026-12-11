@@ -50,7 +50,7 @@ switch ($tip) {
                 $res = $req->fetch();
                 if ($msg == $res['text']) {
                     require_once ('../incfiles/head.php');
-                    echo '<div class="rmenu"><p>防刷屏提示！<br />请勿重复发送相同内容<br /><a href="?id=' . $id . '&amp;start=' . $start . '">返回</a></p></div>';
+                    echo '<div class="rmenu"><p>防灌水提示！<br />请勿重复发送相同内容<br /><a href="?id=' . $id . '&amp;start=' . $start . '">返回</a></p></div>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -93,7 +93,7 @@ switch ($tip) {
                 echo '<div class="rmenu">发表回复后，按作者筛选帖子功能将自动关闭</div>';
             echo '<form action="index.php?act=say&amp;id=' . $id . '&amp;start=' . $start . '" method="post"><div class="gmenu">';
             echo '<b>内容：</b><br /><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br />';
-            echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
+            echo '<input type="checkbox" name="addfiles" value="1" /> 添加附件<br/>';
             echo '<input type="submit" name="submit" value="发送"/>';
             echo '</div></form>';
         }
@@ -152,7 +152,7 @@ switch ($tip) {
                 $res = $req->fetch();
                 if ($msg == $res['text']) {
                     require_once ('../incfiles/head.php');
-                    echo '<div class="rmenu"><p>防刷屏提示！<br />请勿重复发送相同内容<br /><a href="?id=' . $th . '&amp;start=' . $start . '">返回</a></p></div>';
+                    echo '<div class="rmenu"><p>防灌水提示！<br />请勿重复发送相同内容<br /><a href="?id=' . $th . '&amp;start=' . $start . '">返回</a></p></div>';
                     require_once ('../incfiles/end.php');
                     exit;
                 }
@@ -217,7 +217,7 @@ switch ($tip) {
                 echo '</div>';
             }
             echo '<div class="gmenu"><b>内容：</b><br/><textarea cols="' . $set_forum['farea_w'] . '" rows="' . $set_forum['farea_h'] . '" name="msg"></textarea><br/>';
-            echo '<input type="checkbox" name="addfiles" value="1" /> 添加文件<br/>';
+            echo '<input type="checkbox" name="addfiles" value="1" /> 添加附件<br/>';
             echo '<input type="submit" name="submit" value="发送"/></div></form>';
         }
         echo '<div class="phdr"><a href="../str/smile.php">表情</a></div>';
