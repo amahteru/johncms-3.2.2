@@ -37,8 +37,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
             require_once ('../incfiles/end.php');
             exit;
         }
-        $msg = check(trim($_POST['msg']));
-        $msg = mb_substr($msg, 0, 500);
+        $msg = check(mb_substr(trim($_POST['msg']), 0, 500));
         $agn = strtok($agn, ' ');
         db_query("insert into `download` values(0,?,'',?,'','komm',?,?,?,?,'')", array ($id, $realtime, $login, $ipp, $agn, $msg));
         $fpst = $datauser['komm'] + 1;

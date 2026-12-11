@@ -40,7 +40,10 @@ if (($file2 == 0) || (!is_file("$adrfile[adres]/$adrfile[name]"))) {
 }
 $zip = new ZipArchive();
 if ($zip->open("$adrfile[adres]/$adrfile[name]") !== true) {
-    die("错误：无法打开压缩包");
+    require_once ("../incfiles/head.php");
+    echo "错误：无法打开压缩包<br/><a href='?'>返回分类</a><br/>";
+    require_once ('../incfiles/end.php');
+    exit;
 }
 $sizelist = '';
 $sizelist2 = 0;

@@ -41,7 +41,7 @@ if ($rights == 4 || $rights >= 6) {
     $img_types = array('gif' => IMAGETYPE_GIF, 'jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG, 'png' => IMAGETYPE_PNG);
     if ($fname != "") {
         if (empty ($_POST['newname'])) {
-            $newname = str_replace(".$ftip", "", $fname);
+            $newname = substr($fname, 0, -strlen($ftip) - 1);
         }
         else {
             $newname = check(trim($_POST['newname']));
@@ -89,6 +89,11 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
+        if (file_exists("$loaddir/$newname.$ftip")) {
+            echo "错误：该目录中已存在同名文件<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+            require_once ('../incfiles/end.php');
+            exit;
+        }
         if (isset($img_types[$ftip])) {
             $finfo = empty($_FILES['fail']['tmp_name']) ? false : @getimagesize($_FILES['fail']['tmp_name']);
             if (!$finfo || $finfo[2] !== $img_types[$ftip]) {
@@ -97,8 +102,8 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
         }
-        if (!empty($_FILES['screens']['tmp_name']) && (move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$newname.$ftip.$formfot")) == true) {
-            $ch1 = "$newname.$ftip.$formfot";
+        if (!empty($_FILES['screens']['tmp_name']) && (move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$cat.$newname.$ftip.$formfot")) == true) {
+            $ch1 = "$cat.$newname.$ftip.$formfot";
             @ chmod("$screenroot/$ch1", 0777);
             echo "截图上传成功！<br/>";
         }
@@ -122,7 +127,7 @@ if ($rights == 4 || $rights >= 6) {
         }
         $ftip = format($tmp_name);
         if (empty ($_POST['newname'])) {
-            $newname = str_replace(".$ftip", "", $tmp_name);
+            $newname = substr($tmp_name, 0, -strlen($ftip) - 1);
         }
         else {
             $newname = check(trim($_POST['newname']));
@@ -144,6 +149,11 @@ if ($rights == 4 || $rights >= 6) {
         }
         if (!download_name_ok($newname, $ftip)) {
             echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
+            require_once ('../incfiles/end.php');
+            exit;
+        }
+        if (file_exists("$loaddir/$newname.$ftip")) {
+            echo "错误：该目录中已存在同名文件<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
         }
@@ -172,7 +182,7 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             if (strlen($filebas64) > 0) {
-                $FileName1 = "$uploaddir1/$newname.$ftip.$formfot";
+                $FileName1 = "$uploaddir1/$cat.$newname.$ftip.$formfot";
                 $filedata1 = base64_decode($filebas64);
                 $fid1 = @ fopen($FileName1, "wb");
                 if ($fid1) {
@@ -200,7 +210,7 @@ if ($rights == 4 || $rights >= 6) {
                     }
                     echo '截图上传成功！<br/>';
 
-                    $ch1 = "$newname.$ftip.$formfot";
+                    $ch1 = "$cat.$newname.$ftip.$formfot";
 
                 }
                 else {
@@ -230,7 +240,7 @@ if ($rights == 4 || $rights >= 6) {
             if (file_exists($FileName) && filesize($FileName) == strlen($filedata)) {
                 $siz = filesize("$FileName");
                 $siz = round($siz / 1024, 2);
-                if ($siz >= 1024 * $flsz) {
+                if ($siz >= $flsz) {
                     echo "文件大小超过 $flsz KB<br/>
 <a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
                     unlink("$FileName");

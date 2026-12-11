@@ -57,7 +57,7 @@ if ($rights == 4 || $rights >= 6) {
                 require_once ('../incfiles/end.php');
                 exit;
             }
-            $filnam = "$adrfile[name]";
+            $filnam = "$adrfile[refid].$adrfile[name]";
             if ((move_uploaded_file($_FILES["screens"]["tmp_name"], "$screenroot/$filnam.$formfot")) == true) {
                 $ch1 = "$filnam.$formfot";
                 if ($adrfile['screen'] !== '' && $adrfile['screen'] !== $ch1 && is_file("$screenroot/$adrfile[screen]"))
@@ -92,7 +92,7 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             if (strlen($filebase64) > 0) {
-                $filnam = "$adrfile[name]";
+                $filnam = "$adrfile[refid].$adrfile[name]";
                 $FileName = "$uploaddir/$filnam.$formfot";
                 $filedata = base64_decode($filebase64);
                 $sizsf = @getimagesizefromstring($filedata);

@@ -70,7 +70,7 @@ while ($mass = $mess->fetch()) {
         $uz = db_query("select * from `users` where name=?", array (check($mass['avtor'])));
         $mass1 = $uz->fetch();
         echo "$div";
-        if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
+        if ($mass1 && $user_id && $user_id != $mass1['id']) {
             echo "<a href='../str/anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";
         }
         else {
@@ -78,7 +78,7 @@ while ($mass = $mess->fetch()) {
         }
         $vr = $mass['time'] + $set_user['sdvig'] * 3600;
         $vr1 = date("Y-m-d H:i", $vr);
-        switch ($mass1['rights']) {
+        switch ($mass1['rights'] ?? 0) {
             case 7 :
                 echo ' [管理] ';
                 break;
@@ -92,7 +92,7 @@ while ($mass = $mess->fetch()) {
                 echo ' [执法] ';
                 break;
         }
-        $ontime = $mass1['lastdate'];
+        $ontime = $mass1['lastdate'] ?? 0;
         $ontime2 = $ontime + 300;
         if ($realtime > $ontime2) {
             echo " [离线]";
@@ -101,18 +101,7 @@ while ($mass = $mess->fetch()) {
             echo " [在线]";
         }
         echo "($vr1)<br/>";
-        $mass['text'] = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class=\'d\'>\1<br/></div>', $mass['text']);
-        $mass['text'] = preg_replace('#\[b\](.*?)\[/b\]#si', '<b>\1</b>', $mass['text']);
-        $mass['text'] = preg_replace('#\[l\]([[:alnum:]_=:/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+.&_=/%]*)?)?)\[l/\]((.*)?)\[/l\]#si', '<a href=\'http://$1\'>$6</a>', $mass['text']);
-
-        if (stristr($mass['text'], "<a href=")) {
-            $mass['text'] = preg_replace(
-            '#<a href=\'((https?|ftp)://)([[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)\'>[[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?</a>#i',
-            '<a href=\'$1$3\'>$3</a>', $mass['text']);
-        }
-        else {
-            $mass['text'] = preg_replace('#((https?|ftp)://)([[:alnum:]_=/-]+(\.[[:alnum:]_=/-]+)*(/[[:alnum:]+&._=/~%]*(\?[[:alnum:]?+&_=/%]*)?)?)#i', '<a href=\'$1$3\'>$3</a>', $mass['text']);
-        }
+        $mass['text'] = tags($mass['text']);
         if ($set_user['smileys']) {
             $tekst = smileys($mass['text'], ($mass1['rights'] ?? null) >= 1 ? 1 : 0);
         }
@@ -147,11 +136,11 @@ if ($countm > $kmess) {
     $paa2 = $page + floor($page2 / 3);
     $paa3 = $page + (floor($page2 / 3) * 2);
     if ($page > 13) {
-        echo ' <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . $paa . '">' . $paa . '</a> <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . ($paa + 1) . '">' . ($paa + 1) . '</a> .. <a href="?id=' . $id . '&amp;page='
-        . ($paa * 2) . '">' . ($paa * 2) . '</a> <a href="?id=' . $id . '&amp;page=' . ($paa * 2 + 1) . '">' . ($paa * 2 + 1) . '</a> .. ';
+        echo ' <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . $paa . '">' . $paa . '</a> <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . ($paa + 1) . '">' . ($paa + 1) . '</a> .. <a href="index.php?act=komm&amp;id=' . $id . '&amp;page='
+        . ($paa * 2) . '">' . ($paa * 2) . '</a> <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . ($paa * 2 + 1) . '">' . ($paa * 2 + 1) . '</a> .. ';
     }
     elseif ($page > 7) {
-        echo ' <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . $pa . '">' . $pa . '</a> <a href="?id=' . $id . '&amp;page=' . ($pa + 1) . '">' . ($pa + 1) . '</a> .. ';
+        echo ' <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . $pa . '">' . $pa . '</a> <a href="index.php?act=komm&amp;id=' . $id . '&amp;page=' . ($pa + 1) . '">' . ($pa + 1) . '</a> .. ';
     }
     for ($i = $asd; $i < $asd2;) {
         if ($i < $countm && $i >= 0) {
