@@ -38,7 +38,7 @@ else {
     if ($regtotal)
         echo '<li><span class="red"><b><a href="index.php?act=usr_reg">待审核注册</a>&nbsp;(' . $regtotal . ')</b></span></li>';
     echo '<li><a href="index.php?act=usr_adm">管理团队</a>&nbsp;(' . db_query("SELECT COUNT(*) FROM `users` WHERE `rights` >= '1'")->fetchColumn() . ')</li>';
-    echo '<li><a href="index.php?act=usr_list">用户列表</a>&nbsp;(' . db_query("SELECT COUNT(*) FROM `users`")->fetchColumn() . ')</li>';
+    echo '<li><a href="index.php?act=usr_list">用户列表</a>&nbsp;(' . db_query("SELECT COUNT(*) FROM `users` WHERE `preg` = 1")->fetchColumn() . ')</li>';
     $bantotal = db_query("SELECT COUNT(*) FROM `cms_ban_users` WHERE `ban_time` > ?", array ($realtime))->fetchColumn();
     echo '<li><a href="index.php?act=usr_ban">封禁管理</a>&nbsp;(' . $bantotal . ')</li>';
     echo '</ul></p><p><h3><img src="../images/search.png" width="16" height="16" class="left" />&nbsp;搜索</h3><ul>';
@@ -65,7 +65,8 @@ else {
         echo '<li><a href="index.php?act=sys_smileys">更新表情</a></li>';
         echo '</ul></p>';
         echo '<p><h3><img src="../images/admin.png" width="16" height="16" class="left" />&nbsp;安全</h3><ul>';
-        echo '<li><a href="index.php?act=sys_flood">防灌水</a></li>';
+        if ($rights == 9)
+            echo '<li><a href="index.php?act=sys_flood">防灌水</a></li>';
         echo '<li><a href="index.php?act=sys_access">访问权限</a></li>';
         echo '<li><a href="index.php?act=sys_antispy">安全扫描</a></li>';
         if ($rights == 9)

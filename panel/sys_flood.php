@@ -15,8 +15,11 @@
 */
 
 defined('_IN_JOHNADM') or die('禁止直接访问');
-if ($rights != 9)
-    die('禁止直接访问');
+if ($rights != 9) {
+    echo display_error('无权访问');
+    require_once ('../incfiles/end.php');
+    exit;
+}
 
 $set_af = isset($set['antiflood']) ? unserialize($set['antiflood']) : array ();
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 防灌水设置</div>';

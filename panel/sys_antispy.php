@@ -17,8 +17,11 @@
 defined('_IN_JOHNADM') or die('禁止直接访问');
 define('ROOT_DIR', '..');
 
-if ($rights < 7)
-    die('禁止直接访问');
+if ($rights < 7) {
+    echo display_error('无权访问');
+    require_once ('../incfiles/end.php');
+    exit;
+}
 
 class scaner {
     public $scan_folders = array (
@@ -370,7 +373,7 @@ switch ($mod) {
             echo '<div class="bmenu">创建快照</div>';
             echo
                 '<div class="rmenu"><b>注意！</b><br />继续前请确保在“<a href="index.php?act=sys_antispy&amp;mod=scan">发行版校验</a>”和“<a href="index.php?act=sys_antispy&amp;mod=snapscan">快照校验</a>”中发现的所有文件都是可信的，且不包含未经授权的修改。</div>';
-            echo '<div class="menu"><p>此操作将记录站点中所有脚本文件的列表并计算其校验和，保存至数据库中以供后续比对。</p>';
+            echo '<div class="menu"><p>此操作将记录站点中所有脚本文件的列表并计算其校验和，保存至缓存文件以供后续比对。</p>';
             echo '<p><form action="index.php?act=sys_antispy&amp;mod=snap" method="post"><input type="submit" name="submit" value="创建快照" /></form></p></div>';
             echo '<div class="phdr"><a href="index.php?act=sys_antispy">返回</a>（取消）</div>';
         }
@@ -384,7 +387,7 @@ switch ($mod) {
         echo '<small>将当前文件列表和校验和与之前保存的快照进行比对。<br />';
         echo '可用于发现未知文件及未经授权的修改。</small></li>';
         echo '<li><a href="index.php?act=sys_antispy&amp;mod=snap">创建快照</a><br />';
-        echo '<small>为站点中所有脚本文件生成“快照”，计算其校验和并保存至数据库</small></li>';
+        echo '<small>为站点中所有脚本文件生成“快照”，计算其校验和并保存至缓存文件</small></li>';
         echo '</ul></p></div><div class="phdr">&nbsp;</div>';
 }
 

@@ -35,14 +35,14 @@ switch ($sort) {
         echo 'ID | <a href="index.php?act=usr_list&amp;sort=nick">昵称</a> | <a href="index.php?act=usr_list&amp;sort=ip">IP</a></p></div>';
         $order = '`id` ASC';
 }
-$req = db_query("SELECT COUNT(*) FROM `users`");
+$req = db_query("SELECT COUNT(*) FROM `users` WHERE `preg` = 1");
 $total = $req->fetchColumn();
 $req = db_query("SELECT * FROM `users` WHERE `preg` = 1 ORDER BY " . $order . " LIMIT " . $start . "," . $kmess);
 $i = 0;
 while ($res = $req->fetch()) {
     $link = '';
     if($rights >= 7)
-        $link .= '<a href="../str/my_data.php?id=' . $res['id'] . '">编辑</a> | <a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">删除</a> | ';
+        $link .= '<a href="../str/my_data.php?id=' . $res['id'] . '">编辑</a> | ' . ($rights == 9 ? '<a href="index.php?act=usr_del&amp;id=' . $res['id'] . '">删除</a> | ' : '');
     $link .= '<a href="../str/users_ban.php?act=ban&amp;id=' . $res['id'] . '">封禁</a>';
     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
     echo show_user($res, 0, 2, ' ID:' . $res['id'], '', $link);

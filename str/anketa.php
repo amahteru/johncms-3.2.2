@@ -181,7 +181,7 @@ if ($id && !$user['immunity'] && $id != $user_id && $rights > $user['rights']) {
     if ($rights >= 7)
         echo ' | ';
     echo '<a href="users_ban.php?act=ban&amp;id=' . $user['id'] . '">封禁</a>';
-    if ($rights >= 7)
+    if ($rights == 9)
         echo ' | <a href="../' . $admp . '/index.php?act=usr_del&amp;id=' . $user['id'] . '">删除</a><br/>';
 }
 echo '</div>';

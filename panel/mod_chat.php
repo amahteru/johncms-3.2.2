@@ -16,8 +16,11 @@
 
 defined('_IN_JOHNADM') or die('禁止直接访问');
 
-if ($rights < 7)
-    die('禁止直接访问');
+if ($rights < 7) {
+    echo display_error('无权访问');
+    require_once ('../incfiles/end.php');
+    exit;
+}
 
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 聊天室管理</div>';
 switch ($mod) {

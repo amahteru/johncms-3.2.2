@@ -16,8 +16,11 @@
 
 defined('_IN_JOHNADM') or die('禁止直接访问');
 
-if ($rights < 7)
-    die('禁止直接访问');
+if ($rights < 7) {
+    echo display_error('无权访问');
+    require_once ('../incfiles/end.php');
+    exit;
+}
 if ($rights == 9 && $do == 'clean') {
     if (isset($_GET['yes']) && csrf_check()) {
         db_query("TRUNCATE TABLE `karma_users`");

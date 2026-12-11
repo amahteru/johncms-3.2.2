@@ -408,6 +408,9 @@ switch ($mod) {
                     db_query("DELETE FROM `cms_forum_files` WHERE `topic` = ?", array ($res['id']));
                 }
                 db_query("DELETE FROM `forum` WHERE `type` = 'm' AND `refid` = ?", array ($res['id']));
+                db_query("DELETE FROM `forum_vote` WHERE `topic` = ?", array ($res['id']));
+                db_query("DELETE FROM `forum_vote_us` WHERE `topic` = ?", array ($res['id']));
+                db_query("DELETE FROM `cms_forum_rdm` WHERE `topic_id` = ?", array ($res['id']));
             }
             $req = db_query("DELETE FROM `forum` WHERE `type` = 't' AND `close` = '1' " . $sort);
             header('Location: index.php?act=mod_forum&mod=htopics');
