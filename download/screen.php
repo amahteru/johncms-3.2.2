@@ -53,7 +53,7 @@ if ($rights == 4 || $rights >= 6) {
                 exit;
             }
             if (!file_name_ok($scrname)) {
-                echo "图片名称 $scrname 中包含非法字符<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
+                echo "图片名称 " . check($scrname) . " 中包含非法字符<br/><a href='?act=screen&amp;file=" . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }
@@ -77,8 +77,8 @@ if ($rights == 4 || $rights >= 6) {
             }
             if (!file_name_ok($tmp_name)) {
                 echo
-                "文件名 <b>$tmp_name</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=screen&amp;file="
-                . $file . "'>重试</a></div>";
+                "文件名 <b>" . check($tmp_name) . "</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=screen&amp;file="
+                . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
             }

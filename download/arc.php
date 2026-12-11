@@ -80,5 +80,9 @@ if (download_name_ok($fname, $tfl)) {
         header("location: $filesroot/arctemp/" . rawurlencode($fname));
     }
 }
+else {
+    require_once ("../incfiles/head.php");
+    echo "不允许下载此文件<br/><a href='?act=zip&amp;file=" . $file . "'>返回压缩包</a><br/>";
+}
 
 ?>

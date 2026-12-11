@@ -16,33 +16,22 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 require_once ("../incfiles/head.php");
-if (!empty ($_GET['srh'])) {
-    $srh = check(trim($_GET['srh']));
+$srh = trim($_GET['srh'] ?? $_POST['srh'] ?? '');
+if ($srh === '') {
+    echo "您尚未输入搜索关键词！<br/><a href='?'>返回下载区</a><br/>";
+    require_once ('../incfiles/end.php');
+    exit;
 }
-else {
-    if (empty($_POST['srh'])) {
-        echo "您尚未输入搜索关键词！<br/><a href='?'>返回下载区</a><br/>";
-        require_once ('../incfiles/end.php');
-        exit;
-    }
-    $srh = check(trim($_POST['srh']));
-}
-if (!empty ($_GET['srh'])) {
-    $srh = check(trim($_GET['srh']));
-}
+$srh_url = urlencode($srh);
+$srh_html = check($srh);
 $psk = db_query("select * from `download` where  type='file' ");
-if (empty ($_GET['start']))
-    $start = 0;
-else
-    $start = $_GET['start'];
-
 $res = array();
 while ($array = $psk->fetch()) {
     if (stristr($array ['name'], $srh)) {
-        $res[] = "按名称匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>";
+        $res[] = "按名称匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>" . htmlentities($array['name'], ENT_QUOTES, 'UTF-8') . "</a><br/>";
     }
-    if (stristr($array ['text'], $srh)) {
-        $res[] = "按描述匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>$array[name]</a><br/>$array[text]<br/>";
+    if (stristr($array ['text'], $srh_html)) {
+        $res[] = "按描述匹配：<br/><a href='?act=view&amp;file=" . $array ['id'] . "'>" . htmlentities($array['name'], ENT_QUOTES, 'UTF-8') . "</a><br/>$array[text]<br/>";
     }
 }
 $g = count($res);
@@ -87,10 +76,10 @@ if ($g > 10) {
     $asd2 = $start + 20;
 
     if ($start != 0) {
-        echo '<a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($page - 1) . '">&lt;&lt;</a> ';
+        echo '<a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($page - 1) . '">&lt;&lt;</a> ';
     }
     if ($asd < $g && $asd > 0) {
-        echo ' <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=1&amp;">1</a> .. ';
+        echo ' <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=1&amp;">1</a> .. ';
     }
     $page2 = $ba - $page;
     $pa = ceil($page / 2);
@@ -99,11 +88,11 @@ if ($g > 10) {
     $paa2 = $page + floor($page2 / 3);
     $paa3 = $page + (floor($page2 / 3) * 2);
     if ($page > 13) {
-        echo ' <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . $paa . '">' . $paa . '</a> <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($paa + 1) . '">' . ($paa + 1) .
-        '</a> .. <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($paa * 2) . '">' . ($paa * 2) . '</a> <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($paa * 2 + 1) . '">' . ($paa * 2 + 1) . '</a> .. ';
+        echo ' <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . $paa . '">' . $paa . '</a> <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($paa + 1) . '">' . ($paa + 1) .
+        '</a> .. <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($paa * 2) . '">' . ($paa * 2) . '</a> <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($paa * 2 + 1) . '">' . ($paa * 2 + 1) . '</a> .. ';
     }
     elseif ($page > 7) {
-        echo ' <a href="?id=' . $id . '&amp;page=' . $pa . '">' . $pa . '</a> <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($pa + 1) . '">' . ($pa + 1) . '</a> .. ';
+        echo ' <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . $pa . '">' . $pa . '</a> <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($pa + 1) . '">' . ($pa + 1) . '</a> .. ';
     }
     for ($i = $asd; $i < $asd2;) {
         if ($i < $g && $i >= 0) {
@@ -113,25 +102,25 @@ if ($g > 10) {
                 echo " <b>$ii</b>";
             }
             else {
-                echo ' <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . $ii . '">' . $ii . '</a> ';
+                echo ' <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . $ii . '">' . $ii . '</a> ';
             }
         }
         $i = $i + 10;
     }
     if ($page2 > 12) {
-        echo ' .. <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . $paa2 . '">' . $paa2 . '</a> <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($paa2 + 1) . '">' . ($paa2 + 1) .
-        '</a> .. <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($paa3) . '">' . ($paa3) . '</a> <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($paa3 + 1) . '">' . ($paa3 + 1) . '</a> ';
+        echo ' .. <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . $paa2 . '">' . $paa2 . '</a> <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($paa2 + 1) . '">' . ($paa2 + 1) .
+        '</a> .. <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($paa3) . '">' . ($paa3) . '</a> <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($paa3 + 1) . '">' . ($paa3 + 1) . '</a> ';
     }
     elseif ($page2 > 6) {
-        echo ' .. <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . $pa2 . '">' . $pa2 . '</a> <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($pa2 + 1) . '">' . ($pa2 + 1) . '</a> ';
+        echo ' .. <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . $pa2 . '">' . $pa2 . '</a> <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($pa2 + 1) . '">' . ($pa2 + 1) . '</a> ';
     }
     if ($asd2 < $g) {
-        echo ' .. <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . $ba . '">' . $ba . '</a>';
+        echo ' .. <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . $ba . '">' . $ba . '</a>';
     }
     if ($g > $start + 10) {
-        echo ' <a href="index.php?act=search&amp;srh=' . $srh . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
+        echo ' <a href="index.php?act=search&amp;srh=' . $srh_url . '&amp;page=' . ($page + 1) . '">&gt;&gt;</a>';
     }
-    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh .
+    echo "<form action='index.php'>跳转到页：<br/><input type='hidden' name='act' value='search'/><input type='hidden' name='srh' value='" . $srh_html .
     "'/><input type='text' name='page' title='请输入页码'/><br/><input type='submit' title='点击跳转' value='跳转'/></form>";
 }
 if ($g != 0) {

@@ -50,7 +50,7 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     if ($muz1) {
         $result = $id3->read("$muz1[adres]/$muz1[name]");
         $result = $id3->study();
-        echo "剪辑文件 $muz1[name]<br/>";
+        echo "剪辑文件 " . htmlentities($muz1['name'], ENT_QUOTES, 'UTF-8') . "<br/>";
         if ($id3->getTag('bitrate') == "0") {
             echo "无法识别编码格式<br/>仅支持按大小剪辑<br/>";
         }
@@ -146,15 +146,15 @@ else {
                 print "文件剪辑成功！<br/>链接有效期为 5 分钟<br/>
 <a href='?act=mp3&amp;r=" . $randint . "'>下载</a><br/>";
 
-                echo "<a href='?act=cut'>再剪一个！</a><br/>";
+                echo "<a href='?act=cut&amp;id=$fid'>再剪一个！</a><br/>";
                 unset ($_SESSION['rand']);
             }
             else {
-                print "错误！<br/> <a href='?act=cut'>返回</a><br/>";
+                print "错误！<br/> <a href='?act=cut&amp;id=$fid'>返回</a><br/>";
             }
         }
         else {
-            print "无法读取文件！ <a href='?act=cut'>返回</a><br/>";
+            print "无法读取文件！ <a href='?act=cut&amp;id=$fid'>返回</a><br/>";
         }
     }
 }

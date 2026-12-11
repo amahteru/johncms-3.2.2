@@ -47,16 +47,18 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        $rn = rename("$adrfile[adres]/$adrfile[name]", "$adrfile[adres]/$newf.$tf");
-        if ($rn == true) {
-            $ch = "$newf.$tf";
+        $ch = "$newf.$tf";
+        if ($ch !== $adrfile['name'] && file_exists("$adrfile[adres]/$ch")) {
+            echo "错误：该目录中已存在同名文件<br/>";
+        }
+        elseif (rename("$adrfile[adres]/$adrfile[name]", "$adrfile[adres]/$ch")) {
             echo "文件已重命名<br/>";
             db_query("update `download` set name=? where id=?", array ($ch, $file));
         }
     }
     else {
         echo "<form action='?act=renf&amp;file=" . $file . "' method='post'>";
-        echo "名称（不含扩展名）：<br/><input type='text' name='newf' value='" . $stn . "'/><br/>";
+        echo "名称（不含扩展名）：<br/><input type='text' name='newf' value='" . htmlentities($stn, ENT_QUOTES, 'UTF-8') . "'/><br/>";
         echo "<input type='submit' name='submit' value='编辑'/></form><br/>";
     }
 }

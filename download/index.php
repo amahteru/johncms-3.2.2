@@ -132,8 +132,8 @@ else {
                 echo '<img src="' . $filesroot . '/img/' . $imt . '" alt=""/><a href="?act=view&amp;file=' . $zap2['id'] . '">' . htmlentities($zap2['name'], ENT_QUOTES, 'UTF-8') . '</a>';
                 if ($zap2['text'] != "") {
                     $tx = $zap2['text'];
-                    if (mb_strlen($tx) > 100) {
-                        $tx = mb_substr($tx, 0, 90);
+                    if (mb_strlen(html_entity_decode(strip_tags($tx), ENT_QUOTES, 'UTF-8')) > 100) {
+                        $tx = htmlentities(mb_substr(html_entity_decode(str_replace('<br />', ' ', $tx), ENT_QUOTES, 'UTF-8'), 0, 90), ENT_QUOTES, 'UTF-8');
                         $tx .= '...';
                     }
                     echo '<div class="sub">' . $tx . '</div>';

@@ -54,7 +54,7 @@ $siz = filesize("$adrfile[adres]/$adrfile[name]");
 $siz = round($siz / 1024, 2);
 $filtime = filemtime("$adrfile[adres]/$adrfile[name]");
 $filtime = date("Y-m-d", $filtime);
-echo "文件：$adrfile[name]<br/>大小：$siz KB<br/>上传日期：$filtime<br/>";
+echo "文件：" . htmlentities($adrfile['name'], ENT_QUOTES, 'UTF-8') . "<br/>大小：$siz KB<br/>上传日期：$filtime<br/>";
 $graf = array("gif", "jpg", "png");
 $prg = strtolower(format($adrfile['name']));
 if (in_array($prg, $graf)) {
@@ -103,18 +103,18 @@ if (in_array($prg, $graf)) {
                 case "gif" :
                     $imagnam = "$path/$namefile.temp.gif";
                     ImageGif($im1, $imagnam);
-                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                    echo "<img src='$path/" . rawurlencode(basename($imagnam)) . "' alt=''/><br/>";
                     break;
                 case "jpg" :
                 case "jpeg" :
                     $imagnam = "$path/$namefile.temp.jpg";
                     imageJpeg($im1, $imagnam, $quality);
-                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                    echo "<img src='$path/" . rawurlencode(basename($imagnam)) . "' alt=''/><br/>";
                     break;
                 case "png" :
                     $imagnam = "$path/$namefile.temp.png";
                     imagePng($im1, $imagnam);
-                    echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                    echo "<img src='$path/" . rawurlencode(basename($imagnam)) . "' alt=''/><br/>";
                     break;
             }
             @ chmod("$imagnam", 0644);
@@ -236,18 +236,18 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
                     case "gif" :
                         $imagnam = "$path/$namefile.temp.gif";
                         ImageGif($im1, $imagnam);
-                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                        echo "<img src='$path/" . rawurlencode(basename($imagnam)) . "' alt=''/><br/>";
                         break;
                     case "jpg" :
                     case "jpeg" :
                         $imagnam = "$path/$namefile.temp.jpg";
                         imageJpeg($im1, $imagnam, $quality);
-                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                        echo "<img src='$path/" . rawurlencode(basename($imagnam)) . "' alt=''/><br/>";
                         break;
                     case "png" :
                         $imagnam = "$path/$namefile.temp.png";
                         imagePng($im1, $imagnam);
-                        echo "<img src='" . $imagnam . "' alt=''/><br/>";
+                        echo "<img src='$path/" . rawurlencode(basename($imagnam)) . "' alt=''/><br/>";
                         break;
                 }
             }

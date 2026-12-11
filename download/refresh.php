@@ -28,7 +28,7 @@ if (($rights == 4 || $rights >= 6) && csrf_check()) {
             }
             if (!in_array($file1, $drt)) {
                 if (is_dir("$loadroot/$file1")) {
-                    db_query("insert into `download` values(0,'',?,?,?,'cat','','','',?,'')", array ($loadroot, $realtime, $file1, $file1));
+                    db_query("insert into `download` values(0,'',?,?,?,'cat','','','',?,'')", array ($loadroot, $realtime, $file1, check($file1)));
                 }
             }
             $drt = array();
@@ -44,14 +44,14 @@ if (($rights == 4 || $rights >= 6) && csrf_check()) {
                 if ($file != "." && $file != ".." && $file != "index.php") {
                     $pap = "$obn1[adres]/$obn1[name]";
                     $fod = array();
-                    $obn2 = db_query("select * from `download` where name = ? and adres = ? ", array (check(trim($file)), $pap));
+                    $obn2 = db_query("select * from `download` where name = ? and adres = ? ", array ($file, $pap));
 
                     while ($obndir = $obn2->fetch()) {
                         $fod[] = $obndir['name'];
                     }
                     if (!in_array($file, $fod)) {
                         if (is_dir("$dirop/$file")) {
-                            db_query("insert into `download` values(0,?,?,?,?,'cat','','','',?,'')", array ($obn1['id'], $pap, $realtime, $file, $file));
+                            db_query("insert into `download` values(0,?,?,?,?,'cat','','','',?,'')", array ($obn1['id'], $pap, $realtime, $file, check($file)));
                         }
                         if (is_file("$dirop/$file")) {
                             db_query("insert into `download` values(0,?,?,?,?,'file','','0','','','')", array ($obn1['id'], $pap, $realtime, $file));
