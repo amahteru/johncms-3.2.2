@@ -20,6 +20,7 @@ Error_Reporting(E_ALL & ~ E_NOTICE);
 mb_internal_encoding('UTF-8');
 @ ini_set('arg_separator.output', '&amp;');
 @ ini_set('session.use_trans_sid', '0');
+array_walk_recursive($_POST, function (&$val) { $val = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xEF\xBF[\xBE\xBF]/', '', $val); });
 
 if (!isset ($rootpath))
     $rootpath = '../';

@@ -76,6 +76,7 @@ if (!$error && $user_pass && $user_login) {
                         setcookie("cuid", $cuid, $cookie);
                         setcookie("cups", $cups, $cookie);
                     }
+                    session_regenerate_id(true);
                     $_SESSION['uid'] = $user['id'];
                     $_SESSION['ups'] = $user['password'];
                     db_query("UPDATE `users` SET `sestime` = ? WHERE `id` = ?", array ($realtime, $user['id']));
@@ -102,7 +103,7 @@ if (!$error && $user_pass && $user_login) {
 if ($display_form) {
     if ($error)
         echo display_error($error);
-    echo '<div class="gmenu"><form action="login.php" method="post">用户名：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="20"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
+    echo '<div class="gmenu"><form action="login.php" method="post">用户名：<br/><input type="text" name="n" value="' . htmlentities($user_login ?? '', ENT_QUOTES, 'UTF-8') . '" maxlength="20"/><br/>密码：<br/><input type="password" name="p" maxlength="15"/><br/><input type="checkbox" name="mem" value="1" checked="checked"/>记住我<br/><input type="submit" value="登录"/></form></div><div class="phdr"><a href="str/skl.php?continue">忘记密码？</a></div>';
 }
 
 require_once('incfiles/end.php');

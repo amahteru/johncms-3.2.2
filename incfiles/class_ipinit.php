@@ -33,8 +33,10 @@ class ipinit {
         $this->key = crc32($bin === false ? $this->ip : $bin);
         if ($this->flood_chk) {
             $this->requests = $this->reqcount();
-            if ($this->requests > $this->flood_limit)
+            if ($this->requests > $this->flood_limit) {
+                http_response_code(429);
                 die('访问过于频繁，请稍后再试');
+            }
         }
     }
 

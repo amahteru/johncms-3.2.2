@@ -123,24 +123,24 @@ function wfrm() {
 }
 
 function dload() {
-    global $realtime;
+    global $realtime, $home;
     $total = db_query("SELECT COUNT(*) FROM `download` WHERE `type` = 'file'")->fetchColumn();
     $old = $realtime - (3 * 24 * 3600);
     $new = db_query("SELECT COUNT(*) FROM `download` WHERE `time` > ? AND `type` = 'file'", array ($old))->fetchColumn();
     if ($new > 0)
-        $total .= '&nbsp;/&nbsp;<span class="red"><a href="/download/?act=new">+' . $new . '</a></span>';
+        $total .= '&nbsp;/&nbsp;<span class="red"><a href="' . $home . '/download/?act=new">+' . $new . '</a></span>';
     return $total;
 }
 
 function fgal($mod = 0) {
-    global $realtime;
+    global $realtime, $home;
     $old = $realtime - (3 * 24 * 3600);
     $new = db_query("SELECT COUNT(*) FROM `gallery` WHERE `time` > ? AND `type` = 'ft'", array ($old))->fetchColumn();
     if ($mod == 0) {
         $total = db_query("SELECT COUNT(*) FROM `gallery` WHERE `type` = 'ft'")->fetchColumn();
         $out = $total;
         if ($new > 0)
-            $out .= '&nbsp;/&nbsp;<span class="red"><a href="/gallery/index.php?act=new">+' . $new . '</a></span>';
+            $out .= '&nbsp;/&nbsp;<span class="red"><a href="' . $home . '/gallery/index.php?act=new">+' . $new . '</a></span>';
     } else {
         $out = $new;
     }
@@ -154,7 +154,7 @@ function stlib() {
     $countf1 = db_query("SELECT COUNT(*) FROM `lib` WHERE `time` > ? AND `type` = 'bk' AND `moder` = '1'", array ($old))->fetchColumn();
     $out = $countf;
     if ($countf1 > 0)
-        $out = $out . '&nbsp;/&nbsp;<span class="red"><a href="/library/index.php?act=new">+' . $countf1 . '</a></span>';
+        $out = $out . '&nbsp;/&nbsp;<span class="red"><a href="' . $home . '/library/index.php?act=new">+' . $countf1 . '</a></span>';
     $countm = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'bk' AND `moder` = '0'")->fetchColumn();
 
     if (($rights == 5 || $rights >= 6) && $countm > 0)
@@ -190,15 +190,47 @@ function gbook($mod = 0) {
 
 function tags($var = '') {
     $var = preg_replace_callback('#\[php\](.*?)\[\/php\]#s', function ($m) { return highlight($m[1]); }, str_replace("]\n", "]", $var));
-    $var = preg_replace('#\[b\](.*?)\[/b\]#si', '<span style="font-weight: bold;">\1</span>', $var);
-    $var = preg_replace('#\[i\](.*?)\[/i\]#si', '<span style="font-style:italic;">\1</span>', $var);
-    $var = preg_replace('#\[u\](.*?)\[/u\]#si', '<span style="text-decoration:underline;">\1</span>', $var);
-    $var = preg_replace('#\[s\](.*?)\[/s\]#si', '<span style="text-decoration: line-through;">\1</span>', $var);
-    $var = preg_replace('#\[red\](.*?)\[/red\]#si', '<span style="color:red">\1</span>', $var);
-    $var = preg_replace('#\[green\](.*?)\[/green\]#si', '<span style="color:green">\1</span>', $var);
-    $var = preg_replace('#\[blue\](.*?)\[/blue\]#si', '<span style="color:blue">\1</span>', $var);
-    $var = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class="quote">\1</div>', $var);
-    $var = preg_replace_callback('~\\[url=(https?://.+?)\\](.+?)\\[/url\\]|(https?://(www.)?[0-9a-z\.-]+\.[0-9a-z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*)~', 'url_replace', $var);
+    $html = array (
+        'b' => '<span style="font-weight: bold;">',
+        'i' => '<span style="font-style:italic;">',
+        'u' => '<span style="text-decoration:underline;">',
+        's' => '<span style="text-decoration: line-through;">',
+        'red' => '<span style="color:red">',
+        'green' => '<span style="color:green">',
+        'blue' => '<span style="color:blue">',
+        'c' => '<div class="quote">'
+    );
+    $parts = preg_split('~(\[(?:/?(?:b|i|u|s|red|green|blue|c)|url=https?://[^\[\]<>]+|/url)\])~i', $var, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $total = count($parts);
+    $open = array ();
+    $opened = array ();
+    for ($i = 1; $i < $total; $i += 2) {
+        preg_match('~^\[(/?)([a-z]+)~i', $parts[$i], $m);
+        $tag = strtolower($m[2]);
+        if (!$m[1]) {
+            $open[] = array ($tag, $i);
+            $opened[$tag] = ($opened[$tag] ?? 0) + 1;
+            continue;
+        }
+        if (empty($opened[$tag]))
+            continue;
+        do {
+            list($name, $n) = array_pop($open);
+            --$opened[$name];
+        } while ($name != $tag);
+        if ($tag == 'url') {
+            for ($k = $n + 1; $k < $i; $k += 2)
+                $parts[$k] = str_replace(':', '&#58;', $parts[$k]);
+            $parts[$n] = '<a href="' . str_replace(':', '&#58;', substr($parts[$n], 5, -1)) . '">';
+            $parts[$i] = '</a>';
+        } else {
+            $parts[$n] = $html[$tag];
+            $parts[$i] = $tag == 'c' ? '</div>' : '</span>';
+        }
+    }
+    for ($i = 0; $i < $total; $i += 2)
+        $parts[$i] = preg_replace_callback('~https?://(www.)?[0-9a-z\.-]+\.[0-9a-z]{2,6}[0-9a-zA-Z/\?\.\~&amp;_=/%-:#]*~', 'url_replace', $parts[$i]);
+    $var = implode('', $parts);
     return $var;
 }
 
@@ -220,12 +252,8 @@ function highlight($php) {
 }
 
 function url_replace($m) {
-    if (!isset($m[3]))
-        return '<a href="' . str_replace(':', '&#58;', $m[1]) . '">' . str_replace(':', '&#58;', $m[2]) . '</a>';
-    else {
-        $m[3] = str_replace(':', '&#58;', $m[3]);
-        return '<a href="' . $m[3] . '">' . $m[3] . '</a>';
-    }
+    $url = str_replace(':', '&#58;', $m[0]);
+    return '<a href="' . $url . '">' . $url . '</a>';
 }
 
 function notags($var = '') {
@@ -343,7 +371,9 @@ function check($str) {
         chr(28)=> '',
         chr(29)=> '',
         chr(30)=> '',
-        chr(31)=> ''
+        chr(31)=> '',
+        "\u{FFFE}" => '',
+        "\u{FFFF}" => ''
     ));
     $str = str_replace("\'", "&#39;", $str);
     $str = str_replace('\\', "&#92;", $str);
@@ -395,7 +425,9 @@ function checkout($str, $br = 0, $tags = 0) {
         chr(28)=> '',
         chr(29)=> '',
         chr(30)=> '',
-        chr(31)=> ''
+        chr(31)=> '',
+        "\u{FFFE}" => '',
+        "\u{FFFF}" => ''
     ));
     return $str;
 }
@@ -477,7 +509,7 @@ function display_error($error = false, $link = '') {
 }
 
 function nick_chars_ok($nick) {
-    return !preg_match('/[^0-9a-z\-\@\*\(\)\?\!\~\_\=\[\]\p{Han}]/u', rus_lat(mb_strtolower($nick, 'UTF-8')));
+    return mb_check_encoding($nick, 'UTF-8') && !preg_match('/[^0-9a-z\-\@\*\(\)\?\!\~\_\=\[\]\p{Han}]/u', rus_lat(mb_strtolower($nick, 'UTF-8')));
 }
 
 function user_rename_data($old, $new, $uid) {
@@ -794,6 +826,45 @@ function to_utf8($str) {
 function zip_name_utf8($zip, $i) {
     $name = to_utf8($zip->getNameIndex($i, ZipArchive::FL_ENC_RAW));
     return $name === false ? $zip->getNameIndex($i) : $name;
+}
+
+function gallery_image($name, $suffix, $quality, $max = 0) {
+    $im = @imagecreatefromstring(file_get_contents('foto/' . $name));
+    if (!$im)
+        return '图片已损坏<br/>';
+    $width = imagesx($im);
+    $height = imagesy($im);
+    $ratio = $max ? min(1, $max / $width, $max / $height) : 1;
+    $tn_width = (int) ceil(round($width * $ratio, 6));
+    $tn_height = (int) ceil(round($height * $ratio, 6));
+    $im1 = imagecreatetruecolor($tn_width, $tn_height);
+    imagecopyresized($im1, $im, 0, 0, 0, 0, $tn_width, $tn_height, $width, $height);
+    $format = format($name);
+    $file = 'temp/' . $name . $suffix . '.' . ($format == 'jpeg' ? 'jpg' : $format);
+    switch ($format) {
+        case 'gif' :
+            imagegif($im1, $file);
+            break;
+        case 'png' :
+            imagepng($im1, $file);
+            break;
+        default :
+            imagejpeg($im1, $file, $quality);
+    }
+    return "<img src='" . $file . "' alt=''/><br/>";
+}
+
+function lib_pages($text, $size) {
+    $pages = array ();
+    $len = mb_strlen($text);
+    $pos = 0;
+    do {
+        $string = mb_substr($text, $pos, $size);
+        $end = $pos + $size < $len ? mb_strrpos($string, "\n", intdiv($size, 2)) ?: mb_strrpos($string, " ") : 0;
+        $pages[$pos] = $end ? mb_substr($string, 0, $end) : $string;
+        $pos += $end ? $end + 1 : $size;
+    } while ($pos < $len);
+    return $pages;
 }
 
 function format($name) {
