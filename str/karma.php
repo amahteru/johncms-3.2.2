@@ -23,7 +23,7 @@ require_once('../incfiles/head.php');
 if ($set_karma['on'] && $user_id) {
     switch ($act) {
         case 'user':
-            if (!$datauser['karma_off']) {
+            if (!$datauser['karma_off'] && empty($ban['1'])) {
                 $error = array ();
                 $req = db_query("SELECT `ip`, `name`, `karma`, `plus_minus`, `rights` FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
                 if (!$req->rowCount() || $id == $user_id)

@@ -131,8 +131,7 @@ switch ($act) {
                         require_once ("../incfiles/end.php");
                         exit;
                     }
-                    $msg = check(trim($_POST['msg']));
-                    $msg = mb_substr($msg, 0, 500);
+                    $msg = check(mb_substr(trim($_POST['msg']), 0, 500));
                     $agn = strtok($agn, ' ');
                     db_query("insert into `chat` values(0,?,'','m',?,?,'','0',?,?,?,'','')", array ($id, $realtime, $login, $msg, $ipp, $agn));
                     if (empty ($datauser['postchat'])) {
@@ -235,8 +234,7 @@ switch ($act) {
                     $to = $type1['from'];
                     $priv = intval($_POST['priv'] ?? 0);
                     $nas = check($_POST['nas'] ?? '');
-                    $msg = check(trim($_POST['msg']));
-                    $msg = mb_substr($msg, 0, 500);
+                    $msg = check(mb_substr(trim($_POST['msg']), 0, 500));
                     db_query("insert into `chat` values(0,?,'','m',?,?,?,?,?,?,?,?,'')", array ($th, $realtime, $login, $to, $priv, $msg, $ipp, $agn, $nas));
                     if (empty ($datauser['postchat'])) {
                         $fpst = 1;
@@ -361,13 +359,6 @@ switch ($act) {
                         if ((($udat['ban'] ?? null) == "1" && ($udat['bantime'] ?? 0) > $realtime) || ($udat['ban'] ?? null) == "2") {
                             echo "<font color=''>已封禁！</font><br/>";
                         }
-                        if (empty ($udat['nastroy'])) {
-                            $nstr = "无心情";
-                        }
-                        else {
-                            $nstr = $udat['nastroy'];
-                        }
-                        echo "心情：$nstr<br/>";
                     }
                     echo "在房间 <b>" . ($th1['text'] ?? '') . "</b> 中发言<br />回复 <b>$type1[from]</b>（最多 500 字）：<br/><form action='index.php?act=say&amp;id=" . $id . "' method='post'>";
                     echo "<textarea cols='40' rows='3' title='输入回复内容' name='msg'></textarea><br/>";

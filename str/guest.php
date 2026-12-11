@@ -136,7 +136,7 @@ switch ($act) {
             if ($res && $rights >= $res['rights']) {
                 if (isset($_POST['submit'])) {
                     $edit_count = $res['edit_count'] + 1;
-                    $msg = mb_substr($_POST['msg'] ?? '', 0, 500);
+                    $msg = mb_substr($_POST['msg'] ?? '', 0, 5000);
                     db_query("UPDATE `guest` SET
                     `text`=?,
                     `edit_who`=?,

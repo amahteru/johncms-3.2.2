@@ -130,7 +130,7 @@ switch ($act) {
             echo '</p><p><input type="submit" name="submit" value="上传" />';
             echo '</p></div></form>';
             echo '<div class="phdr"><small>支持上传 JPG、JPEG、PNG、GIF 格式图片<br />文件大小不得超过 ' . $flsz . ' KB。<br />';
-            echo '无论原图分辨率如何，都会自动调整至不超过 640×480 像素<br />';
+            echo '无论原图分辨率如何，宽度都会自动调整为 320 像素<br />';
             echo '新图片将替换原有照片（如有）</small></div>';
         }
         break;

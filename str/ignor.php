@@ -133,6 +133,9 @@ if (!empty ($_SESSION['uid'])) {
             break;
     }
 }
+else {
+    echo '<p>';
+}
 
 echo "<a href='../index.php?act=cab'>个人中心</a></p>";
 require_once ("../incfiles/end.php");

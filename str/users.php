@@ -22,7 +22,7 @@ require_once("../incfiles/core.php");
 require_once("../incfiles/head.php");
 
 echo '<div class="phdr"><b>用户列表</b></div>';
-$req = db_query("SELECT COUNT(*) FROM `users`");
+$req = db_query("SELECT COUNT(*) FROM `users` WHERE `preg` = 1");
 $total = $req->fetchColumn();
 $req = db_query("SELECT `id`, `name`, `sex`, `lastdate`, `datereg`, `status`, `rights`, `ip`, `browser`, `rights` FROM `users` WHERE `preg` = 1 ORDER BY `datereg` DESC LIMIT " . $start . ", " . $kmess);
 $i = 0;

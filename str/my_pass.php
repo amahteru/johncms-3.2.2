@@ -82,7 +82,7 @@ switch ($act) {
             echo '</p></div>';
         }
         else {
-            $error[] = '<div><a href="my_pass.php">重试</a></div>';
+            $error[] = '<div><a href="my_pass.php' . ($id ? '?id=' . $id : '') . '">重试</a></div>';
             echo display_error($error);
         }
         break;

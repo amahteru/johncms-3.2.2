@@ -61,7 +61,7 @@ switch ($act) {
                 $reason = !empty($_POST['reason']) ? trim($_POST['reason']) : '';
                 if (empty($reason))
                     $reason = '未注明原因';
-                if (empty($term) || empty($timeval) || empty($time) || $timeval < 1)
+                if (!isset($ban_term[$term]) || empty($timeval) || empty($time) || $timeval < 1)
                     $error = '缺少必要参数';
                 if ($rights == 1 && $term != 14 || $rights == 2 && $term != 12 || $rights == 3 && $term != 11 || $rights == 4 && $term != 16 || $rights == 5 && $term != 15)
                     $error = '您无权在非管辖版块执行封禁';

@@ -128,7 +128,9 @@ if ($user_id) {
                                 echo '附件上传成功！<br/>';
                             }
                             else {
-                                echo '附件上传失败。<br/>';
+                                echo '附件上传失败。<br/><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a><br/>';
+                                require_once ('../incfiles/end.php');
+                                exit;
                             }
                         }
                         elseif ($do_file_mini) {
@@ -147,7 +149,9 @@ if ($user_id) {
                                     echo '附件上传成功。<br/>';
                                 }
                                 else {
-                                    echo '附件上传失败。<br/>';
+                                    echo '附件上传失败。<br/><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a><br/>';
+                                    require_once ('../incfiles/end.php');
+                                    exit;
                                 }
                             }
                         }

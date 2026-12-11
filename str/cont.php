@@ -94,7 +94,7 @@ if (!empty ($_SESSION['uid'])) {
                 $messages = db_query("select * from `users` where id=?", array (intval($_GET['user'])));
                 $userr = $messages->fetch();
                 if (!$userr) {
-                    echo "该用户不存在<br/><a href='?'>返回联系人</a><br/>";
+                    echo "<p>该用户不存在<br/><a href='?'>返回联系人</a><br/>";
                     break;
                 }
                 $adresat = $userr['name'];
@@ -156,6 +156,9 @@ if (!empty ($_SESSION['uid'])) {
             echo '<p><a href="?act=add">添加联系人</a><br />';
             break;
     }
+}
+else {
+    echo '<p>';
 }
 
 echo "<a href='../index.php?act=cab'>个人中心</a></p>";

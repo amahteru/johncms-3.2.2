@@ -169,10 +169,10 @@ echo '<small><a href="my_images.php?act=up_photo&amp;id=' . $user['id'] . '">上
 echo '</ul></p></div>';
 echo '<div class="menu"><p><h3><img src="../images/contacts.png" width="16" height="16" class="left" />&nbsp;基本信息</h3><ul>';
 echo '<li><span class="gray">姓名：</span><br /><input type="text" value="' . $user['imname'] . '" name="imname" /></li>';
-echo '<li><span class="gray">出生日期（日.月.年）</span><br />';
-echo '<input type="text" value="' . $user['dayb'] . '" size="2" maxlength="2" name="dayb" />.';
+echo '<li><span class="gray">出生日期（年.月.日）</span><br />';
+echo '<input type="text" value="' . $user['yearofbirth'] . '" size="4" maxlength="4" name="yearofbirth" />.';
 echo '<input type="text" value="' . $user['monthb'] . '" size="2" maxlength="2" name="monthb" />.';
-echo '<input type="text" value="' . $user['yearofbirth'] . '" size="4" maxlength="4" name="yearofbirth" /></li>';
+echo '<input type="text" value="' . $user['dayb'] . '" size="2" maxlength="2" name="dayb" /></li>';
 echo '<li><span class="gray">城市：</span><br /><input type="text" value="' . $user['live'] . '" name="live" /></li>';
 echo '<li><span class="gray">个人简介：</span><br /><textarea cols="20" rows="4" name="about">' . str_replace('<br />', "\r\n", $user['about']) . '</textarea></li>';
 echo '</ul></p>';

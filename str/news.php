@@ -109,7 +109,7 @@ switch ($do
         if ($rights >= 6) {
             echo '<div class="phdr">编辑新闻</div>';
             if (empty ($_GET['id'])) {
-                echo "错误！<br/><a href='news.php'>返回新闻列表</a><br>";
+                echo "错误！<br/><a href='news.php'>返回新闻列表</a><br/>";
                 require_once ("../incfiles/end.php");
                 exit;
             }
