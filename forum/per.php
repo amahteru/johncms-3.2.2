@@ -90,5 +90,8 @@ if ($rights == 3 || $rights >= 6) {
         echo '<div class="phdr"><a href="index.php">返回论坛</a></div>';
     }
 }
+else {
+    header('location: ../index.php?err');
+}
 
 ?>

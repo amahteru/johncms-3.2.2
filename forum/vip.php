@@ -36,5 +36,8 @@ if ($rights == 3 || $rights >= 6) {
         exit;
     }
 }
+else {
+    header('location: ../index.php?err');
+}
 
 ?>

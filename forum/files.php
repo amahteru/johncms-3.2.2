@@ -30,6 +30,7 @@ $do
     = isset ($_GET['do']) && intval($_GET['do']) > 0 && intval($_GET['do']) < 10 ? intval($_GET['do']) : 0;
 if ($c) {
     $id = $c;
+    $type = 'f';
     $lnk = '&amp;c=' . $c;
     $sql = " AND `cat` = '" . $c . "'";
     $caption = '<b>分区文件</b>：';
@@ -37,6 +38,7 @@ if ($c) {
 }
 elseif ($s) {
     $id = $s;
+    $type = 'r';
     $lnk = '&amp;s=' . $s;
     $sql = " AND `subcat` = '" . $s . "'";
     $caption = '<b>子分区文件</b>：';
@@ -44,6 +46,7 @@ elseif ($s) {
 }
 elseif ($t) {
     $id = $t;
+    $type = 't';
     $lnk = '&amp;t=' . $t;
     $sql = " AND `topic` = '" . $t . "'";
     $caption = '<b>主题文件</b>：';
@@ -57,7 +60,7 @@ else {
     $input = '';
 }
 if ($c || $s || $t) {
-    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'") . " LIMIT 1", array ($id));
+    $req = db_query("SELECT `text` FROM `forum` WHERE `id` = ? AND `type` = ?" . ($rights >= 7 ? '' : " AND `close` != '1'") . " LIMIT 1", array ($id, $type));
     if ($req->rowCount() > 0) {
         $res = $req->fetch();
         $caption .= $res['text'];
@@ -71,7 +74,7 @@ if ($c || $s || $t) {
 
 if ($do
         || isset ($_GET['new'])) {
-        $total = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE " . (isset ($_GET['new']) ? " `time` > '$new'" : " `filetype` = '$do'") . $sql)->fetchColumn();
+        $total = db_query("SELECT COUNT(*) FROM `cms_forum_files` WHERE " . (isset ($_GET['new']) ? " `time` > '$new'" : " `filetype` = '$do'") . ($rights >= 7 ? '' : " AND `del` != '1'") . $sql)->fetchColumn();
     if ($total > 0) {
         echo '<div class="phdr">' . $caption . (isset ($_GET['new']) ? '<br />最近 24 小时内的新文件' : '') . ($do
             ? '<br />' . $types[$do

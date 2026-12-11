@@ -52,7 +52,7 @@ if ($rights == 3 || $rights >= 6) {
     }
     else {
         echo '<form action="index.php?act=addvote&amp;id=' . $id . '" method="post">';
-        echo '<br />投票问题（最多 150 字）：<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($_POST['name_vote'] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
+        echo '<br />投票问题（最多 50 字）：<br/><input type="text" size="20" maxlength="50" name="name_vote" value="' . htmlentities($_POST['name_vote'] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
         $_POST['count_vote'] = isset ($_POST['count_vote']) ? intval($_POST['count_vote']) : 0;
         if (isset ($_POST['plus']))
             ++$_POST['count_vote'];
@@ -61,9 +61,9 @@ if ($rights == 3 || $rights >= 6) {
         if ($_POST['count_vote'] < 2 || empty ($_POST['count_vote']))
             $_POST['count_vote'] = 2;
         elseif ($_POST['count_vote'] > 8)
-            $_POST['n'] = 8;
+            $_POST['count_vote'] = 8;
         for ($vote = 0; $vote < $_POST['count_vote']; $vote++) {
-            echo '选项 ' . ($vote + 1) . '（最多 50 字）：<br/><input type="text" name="' . $vote . '" value="' . htmlentities($_POST[$vote] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
+            echo '选项 ' . ($vote + 1) . '（最多 30 字）：<br/><input type="text" maxlength="30" name="' . $vote . '" value="' . htmlentities($_POST[$vote] ?? '', ENT_QUOTES, 'UTF-8') . '"/><br/>';
         }
         echo '<input type="hidden" name="count_vote" value="' . abs(intval($_POST['count_vote'])) . '"/>';
         echo ($_POST['count_vote'] < 8) ? '<br/><input type="submit" name="plus" value="添加选项"/>' : '';

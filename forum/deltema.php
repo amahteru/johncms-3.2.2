@@ -42,6 +42,9 @@ if ($rights == 3 || $rights >= 6) {
             db_query("OPTIMIZE TABLE `cms_forum_files`");
         }
         db_query("DELETE FROM `forum` WHERE `refid` = ?", array ($id));
+        db_query("DELETE FROM `forum_vote` WHERE `topic` = ?", array ($id));
+        db_query("DELETE FROM `forum_vote_us` WHERE `topic` = ?", array ($id));
+        db_query("DELETE FROM `cms_forum_rdm` WHERE `topic_id` = ?", array ($id));
         db_query("DELETE FROM `forum` WHERE `id`=?", array ($id));
         header('Location: ?id=' . $res['refid']);
     }
@@ -66,6 +69,7 @@ if ($rights == 3 || $rights >= 6) {
     echo '<div class="phdr">&nbsp;</div>';
 }
 else {
+    require_once ("../incfiles/head.php");
     echo '<p>无权访问！</p>';
 }
 

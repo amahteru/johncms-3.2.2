@@ -95,16 +95,9 @@ if (empty($id)) {
 } else {
     $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ?" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($id));
     $res = $req->fetch() ?: array ('text' => '论坛');
-    $hdr = strtr($res['text'], array (
-        '&quot;' => '',
-        '&amp;' => '',
-        '&lt;' => '',
-        '&gt;' => '',
-        '&#039;' => ''
-    ));
-    $hdr = mb_substr($hdr, 0, 30);
-    $hdr = checkout($hdr);
-    $textl = mb_strlen($res['text']) > 30 ? $hdr . '...' : $hdr;
+    $title = html_entity_decode($res['text'], ENT_QUOTES, 'UTF-8');
+    $hdr = checkout(mb_substr($title, 0, 30));
+    $textl = mb_strlen($title) > 30 ? $hdr . '...' : $hdr;
 }
 
 $array = array (

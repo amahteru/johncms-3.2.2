@@ -18,7 +18,7 @@ defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 require_once ('../incfiles/head.php');
 
-if (!$user_id || !$id) {
+if (!$user_id || !$id || !empty($ban['1']) || !empty($ban['11'])) {
     echo display_error('数据不正确');
     require_once ('../incfiles/end.php');
     exit;
@@ -27,7 +27,7 @@ $req = db_query("SELECT * FROM `forum` WHERE `id` = ? AND `type` = 'm' " . ($rig
 if ($req->rowCount()) {
     $res = $req->fetch();
     $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">=" : "<=") . " ?" . ($rights < 7 ? " AND `close` != '1'" : ''), array ($res['refid'], $id))->fetchColumn() / $kmess);
-    $posts = db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `close` != '1'", array ($res['refid']))->fetchColumn();
+    $posts = db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` != ? AND `close` != '1'", array ($res['refid'], $id))->fetchColumn();
     $link = 'index.php?id=' . $res['refid'] . '&amp;page=' . $page;
     $error = false;
     if ($rights == 3 || $rights >= 6) {
@@ -92,7 +92,7 @@ if (!$error) {
                 }
                 $page = ceil(db_query("SELECT COUNT(*) FROM `forum` WHERE `refid` = ? AND `id` " . ($set_forum['upfp'] ? ">" : "<") . " ?", array ($res['refid'], $id))->fetchColumn() / $kmess);
                 db_query("DELETE FROM `forum` WHERE `id` = ? LIMIT 1", array ($id));
-                if ($posts < 2) {
+                if (!$posts) {
                     header('Location: index.php?act=deltema&id=' . $res['refid']);
                 }
                 else {
@@ -104,7 +104,7 @@ if (!$error) {
                 if ($req_f->rowCount()) {
                     db_query("UPDATE `cms_forum_files` SET `del` = '1' WHERE `post` = ? LIMIT 1", array ($id));
                 }
-                if ($posts == 1) {
+                if (!$posts) {
                     $res_l = db_query("SELECT `refid` FROM `forum` WHERE `id` = ? LIMIT 1", array ($res['refid']))->fetch();
                     db_query("UPDATE `forum` SET `close` = '1', `close_who` = ? WHERE `id` = ? AND `type` = 't' LIMIT 1", array ($login, $res['refid']));
                     header('Location: index.php?id=' . $res_l['refid']);
@@ -119,7 +119,7 @@ if (!$error) {
         case 'del' :
             echo '<div class="phdr"><b>论坛：</b>删除帖子</div>';
             echo '<div class="rmenu"><p>';
-            if ($posts == 1)
+            if (!$posts)
                 echo '注意！<br />这是该主题的最后一个帖子。如果将其删除，主题本身也将被' . ($rights >= 7 ? '隐藏' : '删除') . '<br />';
             echo '您确定要删除吗？';
             echo '</p><p><a href="' . $link . '">不删除</a> | <a href="index.php?act=editpost&amp;do=delete&amp;id=' . $id . '&amp;token=' . csrf_token() . '">删除</a>';

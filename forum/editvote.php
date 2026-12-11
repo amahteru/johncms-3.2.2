@@ -77,16 +77,16 @@ if ($rights == 3 || $rights >= 6) {
             $countvote = db_query("SELECT COUNT(*) FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id))->fetchColumn();
             $topic_vote = db_query("SELECT `name` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
             echo '<form action="index.php?act=editvote&amp;id=' . $id . '" method="post">';
-            echo '<br />投票问题（最多 150 字）：<br/><input type="text" size="20" maxlength="150" name="name_vote" value="' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
+            echo '<br />投票问题（最多 50 字）：<br/><input type="text" size="20" maxlength="50" name="name_vote" value="' . htmlentities($topic_vote['name'], ENT_QUOTES, 'UTF-8') . '"/><br/>';
             $vote_result = db_query("SELECT `id`, `name` FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id));
             for ($i = 0; $vote = $vote_result->fetch(); ++$i) {
-                echo '选项 ' . ($i + 1) . '（最多 50 字）：<br/><input type="text" name="' . $vote['id'] . 'vote" value="' . htmlentities($vote['name'], ENT_QUOTES, 'UTF-8') . '"/>';
+                echo '选项 ' . ($i + 1) . '（最多 30 字）：<br/><input type="text" maxlength="30" name="' . $vote['id'] . 'vote" value="' . htmlentities($vote['name'], ENT_QUOTES, 'UTF-8') . '"/>';
                 if ($countvote > 2)
                     echo '[<a href="index.php?act=editvote&amp;id=' . $id . '&amp;vote=' . $vote['id'] . '&amp;delvote">del</a>]';
                 echo '<br/>';
             }
             for ($vote = $i; $vote < 8; $vote++) {
-                echo '选项 ' . ($vote + 1) . '（最多 50 字）：<br/><input type="text" name="' . $vote . '"/><br/>';
+                echo '选项 ' . ($vote + 1) . '（最多 30 字）：<br/><input type="text" maxlength="30" name="' . $vote . '"/><br/>';
             }
             echo '<p><input type="submit" name="submit" value="发送"/></p></form>';
             echo '<a href="?id=' . $id . '">返回主题</a>';

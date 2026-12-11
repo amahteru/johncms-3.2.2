@@ -42,5 +42,8 @@ if ($rights == 3 || $rights >= 6) {
         echo '<p>您确定要删除所选帖子吗？<br/><a href="index.php?act=massdel&amp;yes&amp;token=' . csrf_token() . '">是</a> | <a href="' . htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') . '">否</a></p>';
     }
 }
+else {
+    header('location: ../index.php?err');
+}
 
 ?>

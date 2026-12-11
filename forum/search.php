@@ -48,8 +48,6 @@ echo '<input name="t" type="checkbox" value="1" ' . ($search_t ? 'checked="check
 echo '</p></form></div>';
 
 $error = false;
-if ($search && mb_strlen(trim($search)) < 2)
-    $error = '搜索关键词不能少于 2 个字符。';
 if ($search && mb_strlen($search) > 64)
     $error = '搜索关键词总长度不能超过 64 个字符。';
 
@@ -84,7 +82,6 @@ if ($search && !$error) {
             echo ' <span class="gray">(' . date("Y-m-d H:i", $res['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
             $text = $search_t ? ($res_p ? $res_p['text'] : '') : $res['text'];
             $text = checkout(mb_substr($text, 0, 400), 2, 1);
-            $text = preg_replace('#\[c\](.*?)\[/c\]#si', '<div class="quote">\1</div>', $text);
             echo $text;
             if (mb_strlen($res['text']) > 400)
                 echo '...<a href="index.php?act=post&amp;id=' . $res['id'] . '">阅读全文 &gt;&gt;</a>';
@@ -106,7 +103,7 @@ else {
     if ($error)
         echo '<div class="rmenu"><p>错误！<br />' . $error . '</p></div>';
     echo
-    '<div class="phdr"><small>关键词长度：最少 2 个字符，最多 64 个字符<br />多个关键词用空格分隔，须同时出现<br />搜索不区分字母大小写，结果按时间从新到旧显示</small></div>';
+    '<div class="phdr"><small>关键词长度：最多 64 个字符<br />多个关键词用空格分隔，须同时出现<br />搜索不区分字母大小写，结果按时间从新到旧显示</small></div>';
 }
 
 echo '<p>' . ($search ? '<a href="search.php">重新搜索</a><br />' : '') . '<a href="index.php">返回论坛</a></p>';

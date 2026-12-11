@@ -59,7 +59,7 @@ if ($rights == 3 || $rights >= 6) {
 }
 else {
     require_once ("../incfiles/head.php");
-    echo "无权访问！<br>";
+    echo "无权访问！<br/>";
 }
 echo "<a href='index.php?'>返回论坛</a><br/>";
 

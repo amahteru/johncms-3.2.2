@@ -17,7 +17,7 @@
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 require_once ("../incfiles/head.php");
-if (!$id || !$user_id) {
+if (!$id || !$user_id || !empty($ban['1']) || !empty($ban['11'])) {
     echo "错误！<br/><a href='index.php?'>返回论坛</a><br/>";
     require_once ("../incfiles/end.php");
     exit;
@@ -85,7 +85,7 @@ switch ($res['type']) {
                 }
                 if (!file_name_ok($fname)) {
                     echo '<p><b>错误！</b></p><p>文件名包含不允许的字符。<br />';
-                    echo '仅允许使用拉丁字母、数字及部分符号（ .()+_- ）<br />禁止包含空格。';
+                    echo '仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br />禁止包含空格。';
                     echo '</p><p><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a></p>';
                     require_once ('../incfiles/end.php');
                     exit;
@@ -99,7 +99,9 @@ switch ($res['type']) {
                         echo '文件已添加！<br/>';
                     }
                     else {
-                        echo '添加文件出错。<br/>';
+                        echo '添加文件出错。<br/><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a><br/>';
+                        require_once ('../incfiles/end.php');
+                        exit;
                     }
                 }
                 elseif ($do_file_mini) {
@@ -118,7 +120,9 @@ switch ($res['type']) {
                             echo '文件已添加。<br/>';
                         }
                         else {
-                            echo '添加文件出错。<br/>';
+                            echo '添加文件出错。<br/><a href="index.php?act=addfile&amp;id=' . $id . '">重试</a><br/>';
+                            require_once ('../incfiles/end.php');
+                            exit;
                         }
                     }
                 }
