@@ -55,9 +55,9 @@ switch ($act) {
             echo '<div class="rmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
             if (isset($_POST['submit'])) {
                 $error = false;
-                $term = isset($_POST['term']) ? intval($_POST['term']) : '';
-                $timeval = isset($_POST['timeval']) ? intval($_POST['timeval']) : '';
-                $time = isset($_POST['time']) ? intval($_POST['time']) : '';
+                $term = isset($_POST['term']) ? intval($_POST['term']) : 0;
+                $timeval = isset($_POST['timeval']) ? intval($_POST['timeval']) : 0;
+                $time = isset($_POST['time']) ? intval($_POST['time']) : 0;
                 $reason = !empty($_POST['reason']) ? trim($_POST['reason']) : '';
                 if (empty($reason))
                     $reason = '未注明原因';

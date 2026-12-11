@@ -41,7 +41,7 @@ if ($req->rowCount() > 0) {
 <title>新闻：' . $xml_esc($res['name']) . '</title>
 <link>' . $rss_home . '/str/news.php</link>
 <author>' . $xml_esc($res['avt']) . '</author>
-<description>' . $xml_esc($res['text']) . '</description>
+<description>' . htmlspecialchars($res['text'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</description>
 <pubDate>' . date('r', $res['time']) .
         '</pubDate>
 	</item>';

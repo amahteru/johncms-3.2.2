@@ -32,8 +32,8 @@ if ($id && $id != $user_id && $rights >= 7) {
     $req = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($id));
     if ($req->rowCount()) {
         $user = $req->fetch();
-        if ($user['rights'] >= $datauser['rights']) {
-            echo display_error('您无权编辑职位高于您的用户的资料');
+        if ($user['rights'] > $datauser['rights'] || ($user['rights'] == $datauser['rights'] && $rights < 9)) {
+            echo display_error('您无权编辑职位不低于您的用户的资料');
             require_once ('../incfiles/end.php');
             exit;
         }

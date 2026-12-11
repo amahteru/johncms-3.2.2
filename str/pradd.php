@@ -33,9 +33,9 @@ function pm_delete($rows) {
 }
 
 if ($user_id) {
-    $msg = check(trim($_POST['msg'] ?? ''));
+    $msg = check(mb_substr(trim($_POST['msg'] ?? ''), 0, 5000));
     $foruser = check(trim($_POST['foruser'] ?? ''));
-    $tem = check(trim($_POST['tem'] ?? ''));
+    $tem = check(mb_substr(trim($_POST['tem'] ?? ''), 0, 100));
     $idm = intval($_POST['idm'] ?? 0);
     $act = isset ($_GET['act']) ? $_GET['act'] : '';
     switch ($act) {
@@ -48,9 +48,12 @@ if ($user_id) {
                 require_once ("../incfiles/end.php");
                 exit;
             }
-            if (!empty($ban['1']) || !empty($ban['3']))
-                exit;
             require_once ("../incfiles/head.php");
+            if (!empty($ban['1']) || !empty($ban['3'])) {
+                echo display_error('您已被禁止发送私信', '<a href="../index.php?act=cab">返回</a>');
+                require_once ("../incfiles/end.php");
+                exit;
+            }
             $ign = db_query("select * from `privat` where me=? and ignor=?", array ($foruser, $login));
             $ign1 = $ign->rowCount();
             if ($ign1 != 0) {
@@ -216,8 +219,12 @@ if ($user_id) {
             break;
 
         case 'write' :
-            if (!empty($ban['1']) || !empty($ban['3']))
+            require_once ("../incfiles/head.php");
+            if (!empty($ban['1']) || !empty($ban['3'])) {
+                echo display_error('您已被禁止发送私信', '<a href="../index.php?act=cab">返回</a>');
+                require_once ("../incfiles/end.php");
                 exit;
+            }
             $old = ($rights > 0) ? 10 : 30;
             if ($datauser['lastpost'] > ($realtime - $old)) {
                 require_once ("../incfiles/head.php");
