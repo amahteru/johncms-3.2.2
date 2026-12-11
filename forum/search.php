@@ -38,7 +38,7 @@ echo '<div class="phdr"><b>搜索论坛</b></div>';
 
 $search = isset ($_POST['search']) ? trim($_POST['search']) : '';
 $search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
-$search = preg_replace("/[^\w\x7F-\xFF\s]/", " ", $search);
+$search = trim(preg_replace("/[^\w\x7F-\xFF\s]/", " ", $search));
 $search_t = isset ($_REQUEST['t']) ? 1 : 0;
 
 echo '<div class="gmenu"><form action="search.php" method="post"><p>';
@@ -53,7 +53,7 @@ if ($search && mb_strlen($search) > 64)
 
 if ($search && !$error) {
     echo '<div class="bmenu">搜索结果</div>';
-    $terms = array_slice(array_unique(preg_split('/\s+/', trim($search))), 0, 5);
+    $terms = array_slice(array_unique(preg_split('/\s+/', $search)), 0, 5);
     $where = implode(' AND ', array_fill(0, count($terms), '`f`.`text` LIKE ?'));
     $params = array ();
     foreach ($terms as $term)

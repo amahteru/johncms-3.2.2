@@ -93,7 +93,7 @@ $headmod = $id ? 'forum,' . $id : 'forum';
 if (empty($id)) {
     $textl = '论坛';
 } else {
-    $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ?" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($id));
+    $req = db_query("SELECT `f`.`text` FROM `forum` AS `f` LEFT JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' WHERE `f`.`id` = ?" . ($rights >= 7 ? "" : " AND `f`.`close` != '1' AND NOT (`t`.`close` <=> 1)") . " LIMIT 1", array ($id));
     $res = $req->fetch() ?: array ('text' => '论坛');
     $title = html_entity_decode($res['text'], ENT_QUOTES, 'UTF-8');
     $hdr = checkout(mb_substr($title, 0, 30));
@@ -269,11 +269,10 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     echo '<div class="gmenu"><small>主题恢复者：<b>' . $type1['close_who'] . '</b></small></div>';
                 if ($type1['edit'])
                     echo '<div class="rmenu">主题已关闭</div>';
-                if ($type1['realid']) {
+                $topic_vote = $type1['realid'] ? db_query("SELECT `name`, `time`, `count` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch() : false;
+                if ($topic_vote) {
                     $clip_forum = isset($_GET['clip']) ? '&amp;clip' : '';
                     $vote_user = db_query("SELECT COUNT(*) FROM `forum_vote_us` WHERE `user`=? AND `topic`=?", array ($user_id, $id))->fetchColumn();
-                    $topic_vote = db_query("SELECT `name`, `time`, `count` FROM `forum_vote` WHERE `type`='1' AND `topic`=? LIMIT 1", array ($id))->fetch();
-                    if ($topic_vote) {
                     echo '<div  class="gmenu"><b>' . checkout($topic_vote['name']) . '</b><br />';
                     $vote_result = db_query("SELECT `id`, `name`, `count` FROM `forum_vote` WHERE `type`='2' AND `topic`=? ORDER BY `id` ASC", array ($id));
                     if (!isset($_GET['vote_result']) && $user_id && $vote_user == 0) {
@@ -299,7 +298,6 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                         if ($user_id && $vote_user == 0)
                             echo '<div class="bmenu"><a href="index.php?id=' . $id . '&amp;start=' . $start . $clip_forum . '">投票</a></div>';
                     }
-                    }
                 }
                 if (($set_forum['postclip'] == 2 && ($set_forum['upfp'] ? $start < (ceil($colmes - $kmess)) : $start > 0)) || isset($_GET['clip'])) {
                     $postreq = db_query("SELECT `forum`.*, `users`.`sex`, `users`.`rights`, `users`.`lastdate`, `users`.`status`, `users`.`datereg`
@@ -307,34 +305,34 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                     WHERE `forum`.`type` = 'm' AND `forum`.`refid` = ?" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . " ORDER BY `forum`.`id` LIMIT 1", array ($id));
                     $postres = $postreq->fetch();
                     if ($postres) {
-                    echo '<div class="clip">';
-                    if ($postres['sex'])
-                        echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($postres['sex'] == 'm' ? 'm' : 'w') . ($postres['datereg'] > $realtime - 86400 ? '_new' : '') . '.png" width="16" height="16" align="middle" />&nbsp;';
-                    else
-                        echo '<img src="../images/del.png" width="10" height="10" />&nbsp;';
-                    if ($user_id && $user_id != $postres['user_id']) {
-                        echo '<a href="../str/anketa.php?id=' . $postres['user_id'] . '&amp;fid=' . $postres['id'] . '"><b>' . $postres['from'] . '</b></a> ';
-                        echo '<a href="index.php?act=say&amp;id=' . $postres['id'] . '&amp;start=' . $start . '"> [回]</a> <a href="index.php?act=say&amp;id=' . $postres['id'] . '&amp;start=' . $start . '&amp;cyt"> [引]</a> ';
-                    } else {
-                        echo '<b>' . $postres['from'] . '</b> ';
-                    }
-                    $user_rights = array (
-                        1 => '[执法]',
-                        3 => '[论坛版主]',
-                        6 => '[超版]',
-                        7 => '[管理]',
-                        9 => '[超管]'
-                    );
-                    echo $user_rights[$postres['rights'] ?? 0] ?? '';
-                    echo ($realtime > $postres['lastdate'] + 300 ? '<span class="red"> [离线]</span>' : '<span class="green"> [在线]</span>');
-                    echo ' <span class="gray">(' . date("Y-m-d H:i", $postres['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
-                    if ($postres['close']) {
-                        echo '<span class="red">帖子已删除！</span><br/>';
-                    }
-                    echo checkout(mb_substr($postres['text'], 0, 500), 0, 2);
-                    if (mb_strlen($postres['text']) > 500)
-                        echo '...<a href="index.php?act=post&amp;id=' . $postres['id'] . '">阅读全文</a>';
-                    echo '</div>';
+                        echo '<div class="clip">';
+                        if ($postres['sex'])
+                            echo '<img src="../theme/' . $set_user['skin'] . '/images/' . ($postres['sex'] == 'm' ? 'm' : 'w') . ($postres['datereg'] > $realtime - 86400 ? '_new' : '') . '.png" width="16" height="16" align="middle" />&nbsp;';
+                        else
+                            echo '<img src="../images/del.png" width="10" height="10" />&nbsp;';
+                        if ($user_id && $user_id != $postres['user_id']) {
+                            echo '<a href="../str/anketa.php?id=' . $postres['user_id'] . '&amp;fid=' . $postres['id'] . '"><b>' . $postres['from'] . '</b></a> ';
+                            echo '<a href="index.php?act=say&amp;id=' . $postres['id'] . '&amp;start=' . $start . '"> [回]</a> <a href="index.php?act=say&amp;id=' . $postres['id'] . '&amp;start=' . $start . '&amp;cyt"> [引]</a> ';
+                        } else {
+                            echo '<b>' . $postres['from'] . '</b> ';
+                        }
+                        $user_rights = array (
+                            1 => '[执法]',
+                            3 => '[论坛版主]',
+                            6 => '[超版]',
+                            7 => '[管理]',
+                            9 => '[超管]'
+                        );
+                        echo $user_rights[$postres['rights'] ?? 0] ?? '';
+                        echo ($realtime > $postres['lastdate'] + 300 ? '<span class="red"> [离线]</span>' : '<span class="green"> [在线]</span>');
+                        echo ' <span class="gray">(' . date("Y-m-d H:i", $postres['time'] + $set_user['sdvig'] * 3600) . ')</span><br/>';
+                        if ($postres['close']) {
+                            echo '<span class="red">帖子已删除！</span><br/>';
+                        }
+                        echo checkout(mb_substr($postres['text'], 0, 500), 0, 2);
+                        if (mb_strlen($postres['text']) > 500)
+                            echo '...<a href="index.php?act=post&amp;id=' . $postres['id'] . '">阅读全文</a>';
+                        echo '</div>';
                     }
                 }
                 if ($filter)
@@ -490,7 +488,7 @@ if (in_array($act, $array) && file_exists($act . '.php')) {
                 }
                 if ($rights == 3 || $rights >= 6) {
                     echo '<p><div class="func">';
-                    echo !empty($topic_vote) ? '<a href="index.php?act=editvote&amp;id=' . $id . '">编辑投票</a><br/><a href="index.php?act=delvote&amp;id=' . $id . '">删除投票</a><br/>'
+                    echo $topic_vote ? '<a href="index.php?act=editvote&amp;id=' . $id . '">编辑投票</a><br/><a href="index.php?act=delvote&amp;id=' . $id . '">删除投票</a><br/>'
                         : '<a href="index.php?act=addvote&amp;id=' . $id . '">添加投票</a><br/>';
                     echo "<a href='index.php?act=ren&amp;id=" . $id . "'>重命名主题</a><br/>";
                     if ($type1['edit'] == 1)

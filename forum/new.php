@@ -121,7 +121,7 @@ if ($user_id) {
                     if ($colmes1 > 1) {
                         echo '&nbsp;/&nbsp;' . $nick['from'];
                     }
-                    echo ' <font color="#777777">' . date("Y-m-d H:i", $nick['time']) . '</font>';
+                    echo ' <font color="#777777">' . date("Y-m-d H:i", $nick['time'] ?? $res['time']) . '</font>';
                     echo '</div></div>';
                     ++$i;
                 }
@@ -147,7 +147,7 @@ if ($user_id) {
             $total = forum_new();
             if ($total > 0) {
                 echo '<div class="phdr"><b>未读主题</b></div>';
-                $req = db_query("SELECT * FROM `forum`
+                $req = db_query("SELECT `forum`.* FROM `forum`
                 LEFT JOIN `cms_forum_rdm` ON `forum`.`id` = `cms_forum_rdm`.`topic_id` AND `cms_forum_rdm`.`user_id` = ?
                 WHERE `forum`.`type`='t'" . ($rights >= 7 ? "" : " AND `forum`.`close` != '1'") . "
                 AND (`cms_forum_rdm`.`topic_id` Is Null
@@ -182,7 +182,7 @@ if ($user_id) {
                     if ($colmes1 > 1) {
                         echo '&nbsp;/&nbsp;' . $nick['from'];
                     }
-                    echo ' <font color="#777777">' . date("Y-m-d H:i", $nick['time']) . '</font>';
+                    echo ' <font color="#777777">' . date("Y-m-d H:i", $nick['time'] ?? $res['time']) . '</font>';
                     echo '</div></div>';
                     ++$i;
                 }
@@ -225,7 +225,7 @@ else {
         if (!empty ($nam['from'])) {
             echo '&nbsp;/&nbsp;' . $nam['from'];
         }
-        echo ' <font color="#777777">' . date("Y-m-d H:i", $nam['time']) . '</font>';
+        echo ' <font color="#777777">' . date("Y-m-d H:i", $nam['time'] ?? $arr['time']) . '</font>';
         echo '</div></div>';
         $i++;
     }
