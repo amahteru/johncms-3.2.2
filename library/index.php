@@ -40,8 +40,8 @@ else {
     $zag = $req->fetch();
     if ($zag && $zag['type'] == 'bk' && !$zag['moder'] && $rights != 5 && $rights < 6 && (!$user_id || $zag['avtor'] !== $login))
         $zag = false;
-    $title = ($zag['type'] ?? null) == 'bk' ? $zag['name'] : ($zag['text'] ?? '');
-    $hdr = htmlentities(mb_substr($title, 0, 30), ENT_QUOTES, 'UTF-8');
+    $title = ($zag['type'] ?? null) == 'bk' ? $zag['name'] : html_entity_decode($zag['text'] ?? '', ENT_QUOTES, 'UTF-8');
+    $hdr = checkout(mb_substr($title, 0, 30));
     $textl = mb_strlen($title) > 30 ? $hdr . '...' : $hdr;
 }
 require_once ("../incfiles/head.php");
@@ -117,7 +117,7 @@ else {
                     echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';
                     $vr = $bk1['time'] + $set_user['sdvig'] * 3600;
                     $vr = date("Y-m-d H:i", $vr);
-                    echo '<b><a href="index.php?id=' . $bk1['id'] . '">' . htmlentities($bk1['name'], ENT_QUOTES, 'UTF-8') . '</a></b><br/>';
+                    echo '<b><a href="index.php?id=' . $bk1['id'] . '">' . checkout($bk1['name']) . '</a></b><br/>';
                     echo htmlentities($bk1['announce'], ENT_QUOTES, 'UTF-8') . '<br />';
                     echo '发布者：' . $bk1['avtor'] . ' (' . $vr . ')<br />';
                     echo '阅读次数：' . $bk1['count'] . '</div>';
@@ -195,10 +195,8 @@ else {
                 $libcount = intval($zag['count']) + 1;
                 db_query("UPDATE `lib` SET  `count` = ? WHERE `id` = ?", array ($libcount, $id));
             }
-            echo '<p><b>' . htmlentities($zag['name'], ENT_QUOTES, 'UTF-8') . '</b></p>';
+            echo '<p><b>' . checkout($zag['name']) . '</b></p>';
             $tx = $zag['text'];
-            $tx_len = mb_strlen($tx);
-            $simvol = max(1, $simvol);
             if (isset ($_GET['page'])) {
                 $page = abs(intval($_GET['page']));
                 if ($page == 0)
@@ -208,14 +206,7 @@ else {
             else {
                 $page = $start + 1;
             }
-            $strings = array ();
-            $t_si = 0;
-            do {
-                $string = mb_substr($tx, $t_si, $simvol);
-                $t_ki = $t_si + $simvol < $tx_len ? mb_strrpos($string, "\n", intdiv($simvol, 2)) ?: mb_strrpos($string, " ") : 0;
-                $strings[] = $t_ki ? mb_substr($string, 0, $t_ki) : $string;
-                $t_si += $t_ki ? $t_ki + 1 : $simvol;
-            } while ($t_si < $tx_len);
+            $strings = array_values(lib_pages($tx, max(1, $simvol)));
             $pages = count($strings);
             $start = min($start, $pages - 1);
             $page_text = $strings[$start];

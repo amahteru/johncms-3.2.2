@@ -69,7 +69,7 @@ if ($rights == 5 || $rights >= 6) {
     }
 }
 else {
-    echo "无权访问！<br/>";
+    echo "<p>无权访问！<br/>";
 }
 echo '<a href="?">返回文库</a></p>';
 

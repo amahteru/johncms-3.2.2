@@ -36,7 +36,7 @@ if (!$article || (!$article['moder'] && $rights != 5 && $rights < 6 && (!$user_i
 $req = db_query("SELECT COUNT(*) FROM `lib` WHERE `type` = 'komm' AND `refid` = ?", array ($id));
 $countm = $req->fetchColumn();
 echo '<div class="phdr">文章评论：<br /><b>' . htmlentities($article['name'], ENT_QUOTES, 'UTF-8') . '</b></div>';
-if ($user_id && empty($ban['1']) && empty($ban['10'])) {
+if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['15'])) {
     echo '<div class="gmenu"><a href="index.php?act=addkomm&amp;id=' . $id . '">发表评论</a></div>';
 }
 $mess = db_query("SELECT * FROM `lib` WHERE `type` = 'komm' AND `refid` = ? ORDER BY `time` DESC LIMIT " . $start . "," . $kmess, array ($id));
@@ -45,7 +45,7 @@ while ($mass = $mess->fetch()) {
     echo ($i % 2) ? '<div class="list2">' : '<div class="list1">';
     $uz = db_query("select * from `users` where name=?", array (check($mass['avtor'])));
     $mass1 = $uz->fetch();
-    if ((!empty ($_SESSION['uid'])) && ($_SESSION['uid'] != $mass1['id'])) {
+    if ($mass1 && $user_id && $user_id != $mass1['id']) {
         echo "<a href='../str/anketa.php?id=" . $mass1['id'] . "'>$mass[avtor]</a>";
     }
     else {
@@ -53,7 +53,7 @@ while ($mass = $mess->fetch()) {
     }
     $vr = $mass['time'] + $set_user['sdvig'] * 3600;
     $vr1 = date("Y-m-d H:i", $vr);
-    switch ($mass1['rights']) {
+    switch ($mass1['rights'] ?? 0) {
         case 7 :
             echo ' [管理] ';
             break;
@@ -67,7 +67,7 @@ while ($mass = $mess->fetch()) {
             echo ' [执法] ';
             break;
     }
-    $ontime = $mass1['lastdate'];
+    $ontime = $mass1['lastdate'] ?? 0;
     $ontime2 = $ontime + 300;
     if ($realtime > $ontime2) {
         echo '<font color="#FF0000"> [离线]</font>';

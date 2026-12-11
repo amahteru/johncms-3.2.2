@@ -38,7 +38,7 @@ if ($id != 0 && (!$ms || $ms['type'] != "cat")) {
     exit;
 }
 if (empty ($ms['ip'])) {
-    if (($rights == 5 || $rights >= 6) || (!empty ($ms['soft']) && !empty ($_SESSION['uid']))) {
+    if (($rights == 5 || $rights >= 6) || (!empty ($ms['soft']) && $user_id && empty($ban['1']) && empty($ban['15']))) {
         if (isset ($_POST['submit'])) {
             if (empty ($_POST['name'])) {
                 echo "您未输入标题！<br/><a href='index.php?act=write&amp;id=" . $id . "'>重试</a><br/>";

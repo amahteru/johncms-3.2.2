@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
-if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] || $rights >= 7)) {
+if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['15']) && ($set['mod_lib_comm'] || $rights >= 7)) {
     if (!$id) {
         echo "未选择文章<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
@@ -42,8 +42,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_lib_comm'] |
             require_once ('../incfiles/end.php');
             exit;
         }
-        $msg = check(trim($_POST['msg']));
-        $msg = mb_substr($msg, 0, 500);
+        $msg = check(mb_substr(trim($_POST['msg']), 0, 500));
         $agn = strtok($agn, ' ');
         db_query("INSERT INTO `lib` SET
         `refid` = ?,

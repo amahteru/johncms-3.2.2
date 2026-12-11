@@ -97,8 +97,8 @@ if ($rights == 5 || $rights >= 6) {
                 break;
 
             case "komm" :
-                echo "编辑评论<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'>编辑：<br/><input type='text' name='text' value='" . $ms['text'] .
-                "'/><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
+                echo "编辑评论<br/><form action='index.php?act=edit&amp;id=" . $id . "' method='post'>编辑：<br/><textarea rows='3' name='text'>" . str_replace('<br />', "\r\n", $ms['text']) .
+                "</textarea><br/><input type='submit' name='submit' value='确定'/></form><br/><a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
                 break;
 
             case "cat" :

@@ -23,11 +23,6 @@ if ($srh === '') {
     require_once ('../incfiles/end.php');
     exit;
 }
-if (mb_strlen($srh) < 2) {
-    echo "搜索关键词不能少于 2 个字符。<br/><a href='?'>返回分类</a><br/>";
-    require_once ('../incfiles/end.php');
-    exit;
-}
 $mod = intval($_POST['mod'] ?? $_GET['mod'] ?? 1);
 $srh_url = urlencode($srh);
 $srh_html = htmlentities($srh, ENT_QUOTES, 'UTF-8');
@@ -48,28 +43,17 @@ while ($array = $psk->fetch()) {
                 $simvol = $_SESSION['symb'];
             }
             else {
-                $simvol = 600;
+                $simvol = 2000;
             }
             $tx = $array ['text'];
-            if (stristr($tx, $srh)) {
+            $a = mb_stripos($tx, $srh);
+            if ($a !== false) {
                 $arrname = htmlentities($array ['name'], ENT_QUOTES, 'UTF-8');
-                $tx = htmlentities($tx, ENT_QUOTES, 'UTF-8');
-                $a = (int) mb_stripos($tx, $srh_html);
-                $page = ceil($a / $simvol) + 1;
-                if ($a > 100) {
-                    $a1 = $a - 100;
-                    $a2 = 200;
-                }
-                else {
-                    $a1 = 0;
-                    $a2 = 100;
-                }
-                $tx = mb_substr($tx, $a1, $a2);
-                $b = mb_strpos($tx, " ");
-                $b2 = mb_strrpos($tx, " ");
-                if ($b !== false && $b2 > $b)
-                    $tx = mb_substr($tx, $b, $b2 - $b);
-                $tx = str_ireplace($srh_html, "<b>$srh_html</b>", $tx);
+                $page = count(array_filter(array_keys(lib_pages($tx, max(1, $simvol))), function ($pos) use ($a) { return $pos <= $a; }));
+                $parts = preg_split('/(' . preg_quote($srh, '/') . ')/iu', mb_substr($tx, max(0, $a - 100), 200), -1, PREG_SPLIT_DELIM_CAPTURE);
+                $tx = '';
+                foreach ($parts as $n => $part)
+                    $tx .= $n % 2 ? '<b>' . htmlentities($part, ENT_QUOTES, 'UTF-8') . '</b>' : htmlentities($part, ENT_QUOTES, 'UTF-8');
                 $tx = "...$tx...";
                 $res[] = "<a href='?id=" . $array ['id'] . "&amp;page=" . $page . "'>$arrname</a><br/>$tx<br/>";
             }
