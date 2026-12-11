@@ -155,26 +155,28 @@ switch ($act) {
         break;
 
     case "admin" :
-        $dhost = trim($_POST['host'] ?? '');
-        $duser = trim($_POST['user'] ?? '');
-        $dpass = trim($_POST['pass'] ?? '');
-        $dname = trim($_POST['name'] ?? '');
-        $text = "<?php\r\n\r\n"
-            . "defined('_IN_JOHNCMS') or die ('禁止直接访问');\r\n\r\n"
-            . '$db_host = ' . var_export($dhost, true) . ";\r\n"
-            . '$db_user = ' . var_export($duser, true) . ";\r\n"
-            . '$db_pass = ' . var_export($dpass, true) . ";\r\n"
-            . '$db_name = ' . var_export($dname, true) . ";\r\n"
-            . "\r\n?>";
-        $fp = @ fopen("../incfiles/db.php", "w");
-        if ($fp === false) {
-            echo '<p><span class="red">错误！</span>无法写入 <b>incfiles/db.php</b>，请检查 <b>incfiles</b> 目录权限。</p>';
-            echo '<p><a class="button" href="index.php?act=db">返回重试</a></p>';
-            break;
+        if (isset ($_POST['host'])) {
+            $dhost = trim($_POST['host'] ?? '');
+            $duser = trim($_POST['user'] ?? '');
+            $dpass = trim($_POST['pass'] ?? '');
+            $dname = trim($_POST['name'] ?? '');
+            $text = "<?php\r\n\r\n"
+                . "defined('_IN_JOHNCMS') or die ('禁止直接访问');\r\n\r\n"
+                . '$db_host = ' . var_export($dhost, true) . ";\r\n"
+                . '$db_user = ' . var_export($duser, true) . ";\r\n"
+                . '$db_pass = ' . var_export($dpass, true) . ";\r\n"
+                . '$db_name = ' . var_export($dname, true) . ";\r\n"
+                . "\r\n?>";
+            $fp = @ fopen("../incfiles/db.php", "w");
+            if ($fp === false) {
+                echo '<p><span class="red">错误！</span>无法写入 <b>incfiles/db.php</b>，请检查 <b>incfiles</b> 目录权限。</p>';
+                echo '<p><a class="button" href="index.php?act=db">返回重试</a></p>';
+                break;
+            }
+            fputs($fp, $text);
+            fclose($fp);
+            $_SESSION['install'] = 1;
         }
-        fputs($fp, $text);
-        fclose($fp);
-        $_SESSION['install'] = 1;
         echo '<p>创建系统管理员</p>';
         echo '<form method="post" action="index.php?act=set">';
         echo '<p><b>管理员昵称</b><br/><input name="wnickadmina" maxlength="20" value="Admin" /></p>';
