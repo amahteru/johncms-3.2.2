@@ -34,7 +34,7 @@ if ($error) {
     exit;
 }
 
-$set_chat = empty($datauser['set_chat']) ? array() : (unserialize($datauser['set_chat']) ?: array());
+$set_chat = $datauser['set_chat'] ? unserialize($datauser['set_chat']) : array ();
 if (empty ($set_chat)) {
     $set_chat['refresh'] = 20;
     $set_chat['chmes'] = 10;
@@ -44,19 +44,12 @@ if (empty ($set_chat)) {
     $set_chat['mood'] = '平静';
 }
 
-$where = 'chat';
-if (!empty ($id)) {
-    $place_row = db_query("SELECT `type`, `refid` FROM `chat` WHERE `id` = ? LIMIT 1", array ($id))->fetch();
-    if ($place_row && $place_row['type'] === 'r') {
-        $where = 'chat,' . $id;
-    }
-    elseif ($place_row && $place_row['type'] === 'm' && intval($place_row['refid']) > 0) {
-        $where = 'chat,' . intval($place_row['refid']);
-    }
+if ($id) {
+    $room = db_query("SELECT IF(`type` = 'r', `id`, `refid`) FROM `chat` WHERE `id` = ? LIMIT 1", array ($id))->fetchColumn();
+    if ($room)
+        $headmod = 'chat,' . $room;
 }
-$headmod = $where;
-if ($user_id)
-    db_query("UPDATE `users` SET `place` = ?, `lastdate` = ? WHERE `id` = ?", array ($where, $realtime, $user_id));
+db_query("UPDATE `users` SET `place` = ?, `lastdate` = ? WHERE `id` = ?", array ($headmod, $realtime, $user_id));
 
 switch ($act) {
     case "room" :

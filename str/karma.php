@@ -169,7 +169,7 @@ if ($set_karma['on'] && $user_id) {
             }
             $exp = explode('|', $user['plus_minus']);
             echo '<p>';
-            $type = abs(intval($_GET['type'] ?? null));
+            $type = abs(intval($_GET['type'] ?? 0));
             $sql = '';
             switch ($type) {
                 case 2:

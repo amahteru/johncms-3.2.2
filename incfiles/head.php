@@ -16,7 +16,6 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
-$headmod = $headmod ?? '';
 if ($headmod == 'mainpage')
     $textl = $copyright;
 

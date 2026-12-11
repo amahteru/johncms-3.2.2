@@ -20,7 +20,6 @@ if (!empty ($cms_ads[2]))
     echo '<div class="gmenu">' . $cms_ads[2] . '</div>';
 
 echo '</div><div class="fmenu">';
-$headmod = $headmod ?? '';
 if ($headmod != "mainpage" || ($headmod == 'mainpage' && $act))
     echo '<a href=\'' . $home . '\'>返回首页</a><br/>';
 

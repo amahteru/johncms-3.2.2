@@ -38,10 +38,7 @@ if ($rights == 5 || $rights >= 6) {
                     db_query("delete from `lib` where `id`=?", array ($km1['id']));
                 }
                 db_query("delete from `lib` where `id`=?", array ($id));
-                if (is_file('files/' . $id . '.jar'))
-                    unlink('files/' . $id . '.jar');
-                if (is_file('files/' . $id . '.jad'))
-                    unlink('files/' . $id . '.jad');
+                array_map('unlink', glob('files/' . $id . '.ja[rd]'));
                 header("location: index.php?id=$rid");
                 break;
             case "cat" :
@@ -60,10 +57,7 @@ if ($rights == 5 || $rights >= 6) {
                     }
 
                     db_query("delete from `lib` where `id`=?", array ($st1['id']));
-                    if (is_file('files/' . $st1['id'] . '.jar'))
-                        unlink('files/' . $st1['id'] . '.jar');
-                    if (is_file('files/' . $st1['id'] . '.jad'))
-                        unlink('files/' . $st1['id'] . '.jad');
+                    array_map('unlink', glob('files/' . $st1['id'] . '.ja[rd]'));
                 }
                 db_query("delete from `lib` where `id`=?", array ($id));
                 header("location: index.php?id=$rid");

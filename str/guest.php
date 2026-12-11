@@ -36,7 +36,7 @@ switch ($act) {
         if ($rights >= 6 && $id) {
             $req = db_query("SELECT `users`.`rights` FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`id` = ? LIMIT 1", array ($id));
             $res = $req->fetch();
-            if ($res && $rights >= (int) $res['rights']) {
+            if ($res && $rights >= $res['rights']) {
                 if (isset($_GET['yes']) && csrf_check()) {
                     db_query("DELETE FROM `guest` WHERE `id`=? LIMIT 1", array ($id));
                     header("Location: guest.php");
@@ -133,7 +133,7 @@ switch ($act) {
         if ($rights >= 6 && $id) {
             $req = db_query("SELECT `guest`.*, `users`.`rights` FROM `guest` LEFT JOIN `users` ON `guest`.`user_id` = `users`.`id` WHERE `guest`.`id` = ? LIMIT 1", array ($id));
             $res = $req->fetch();
-            if ($res && $rights >= (int) $res['rights']) {
+            if ($res && $rights >= $res['rights']) {
                 if (isset($_POST['submit'])) {
                     $edit_count = $res['edit_count'] + 1;
                     $msg = mb_substr($_POST['msg'] ?? '', 0, 500);

@@ -65,12 +65,8 @@ if ($user_id && $user_ps) {
             require_once ("../incfiles/end.php");
             exit;
         }
-        if (is_file($jad))
-            unlink($jad);
-    }
-
-    if (!is_file($jad))
         file_put_contents($jad, $manifest . "MIDlet-Jar-Size: " . filesize($jar) . "\r\nMIDlet-Jar-URL: " . $home . '/library/' . $jar . "\r\n", LOCK_EX);
+    }
 
     echo '您可以在本页下载包含所需文章的 Java（J2ME）电子书，适用于支持 Java 的功能机及安卓上的 J2ME 模拟器（如 J2ME Loader）。<br /><br />';
     echo '标题：' . htmlentities($res['name'], ENT_QUOTES, 'UTF-8') . '<br />';

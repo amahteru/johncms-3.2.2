@@ -17,9 +17,8 @@
 define('_IN_JOHNCMS', 1);
 require_once('../incfiles/core.php');
 
-if ($user_id)
-    $set_forum = $datauser['set_forum'] ? unserialize($datauser['set_forum']) : false;
-if (!isset($set_forum) || empty($set_forum))
+$set_forum = $user_id && $datauser['set_forum'] ? unserialize($datauser['set_forum']) : array ();
+if (!$set_forum)
     $set_forum = array (
         'farea' => 0,
         'upfp' => 0,
@@ -95,9 +94,7 @@ if (empty($id)) {
     $textl = '论坛';
 } else {
     $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ?" . ($rights >= 7 ? "" : " AND `close` != '1'") . " LIMIT 1", array ($id));
-    $res = $req->fetch();
-    if (!$res)
-        $res = array ('text' => '论坛');
+    $res = $req->fetch() ?: array ('text' => '论坛');
     $hdr = strtr($res['text'], array (
         '&quot;' => '',
         '&amp;' => '',

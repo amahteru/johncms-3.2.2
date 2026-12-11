@@ -20,7 +20,7 @@ $error = array ();
 $search = isset($_POST['search']) ? trim($_POST['search']) : '';
 $search = $search ? $search : rawurldecode(trim($_GET['search'] ?? ''));
 if (isset($_GET['ip']))
-    $search = trim((string) $_GET['ip']);
+    $search = trim($_GET['ip']);
 
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 按 IP 搜索</div>';
 echo '<form action="index.php?act=usr_search_ip" method="post"><div class="gmenu"><p>';

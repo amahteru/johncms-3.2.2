@@ -22,7 +22,7 @@ require_once ("../incfiles/core.php");
 function pm_delete($rows) {
     $files = array ();
     foreach ($rows as $row) {
-        db_query("DELETE FROM `privat` WHERE `id` = ? LIMIT 1", array (intval($row['id'])));
+        db_query("DELETE FROM `privat` WHERE `id` = ? LIMIT 1", array ($row['id']));
         if (!empty ($row['attach']))
             $files[$row['attach']] = 1;
     }
@@ -36,7 +36,7 @@ if ($user_id) {
     $msg = check(trim($_POST['msg'] ?? ''));
     $foruser = check(trim($_POST['foruser'] ?? ''));
     $tem = check(trim($_POST['tem'] ?? ''));
-    $idm = intval($_POST['idm'] ?? null);
+    $idm = intval($_POST['idm'] ?? 0);
     $act = isset ($_GET['act']) ? $_GET['act'] : '';
     switch ($act) {
         case 'send' :
@@ -291,7 +291,7 @@ if ($user_id) {
                 unset($_SESSION['pm_dc'], $_SESSION['pm_prd']);
                 $rows = array();
                 foreach ($dc as $delid) {
-                    $row = db_query("SELECT * FROM `privat` WHERE `id` = ? AND ((`type` = 'in' AND `user` = ?) OR (`type` = 'out' AND `author` = ?)) LIMIT 1", array (intval($delid), $login, $login))->fetch();
+                    $row = db_query("SELECT * FROM `privat` WHERE `id` = ? AND ((`type` = 'in' AND `user` = ?) OR (`type` = 'out' AND `author` = ?)) LIMIT 1", array ($delid, $login, $login))->fetch();
                     if ($row)
                         $rows[] = $row;
                 }
@@ -304,12 +304,8 @@ if ($user_id) {
                     require_once ("../incfiles/end.php");
                     exit;
                 }
-                $dc = array();
-                foreach ($_POST['delch'] as $v) {
-                    $dc[] = intval($v);
-                }
-                $_SESSION['pm_dc'] = $dc;
-                $_SESSION['pm_prd'] = (string) getenv("HTTP_REFERER");
+                $_SESSION['pm_dc'] = array_map('intval', $_POST['delch']);
+                $_SESSION['pm_prd'] = getenv("HTTP_REFERER");
                 echo "确定要删除选中的私信吗？<br/><a href='pradd.php?act=delch&amp;yes&amp;token=" . csrf_token() . "'>是</a> | <a href='" . htmlspecialchars(getenv("HTTP_REFERER"), ENT_QUOTES, 'UTF-8') . "'>否</a><br/>";
             }
             break;

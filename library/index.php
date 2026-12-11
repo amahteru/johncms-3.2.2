@@ -198,7 +198,7 @@ else {
             echo '<p><b>' . htmlentities($zag['name'], ENT_QUOTES, 'UTF-8') . '</b></p>';
             $tx = $zag['text'];
             $tx_len = mb_strlen($tx);
-            $simvol = max(1, intval($simvol));
+            $simvol = max(1, $simvol);
             if (isset ($_GET['page'])) {
                 $page = abs(intval($_GET['page']));
                 if ($page == 0)
@@ -208,43 +208,17 @@ else {
             else {
                 $page = $start + 1;
             }
-            if ($tx_len > $simvol) {
-                $strings = array();
-                $pages = 0;
-                $t_si = 0;
-                while ($t_si < $tx_len) {
-                    $string = mb_substr($tx, $t_si, $simvol);
-                    $chunk_len = mb_strlen($string);
-                    if ($t_si + $chunk_len < $tx_len) {
-                        $t_ki = mb_strrpos($string, "\n", intdiv($simvol, 2)) ?: mb_strrpos($string, " ");
-                        if ($t_ki !== false && $t_ki > 0) {
-                            $string = mb_substr($string, 0, $t_ki);
-                            $step = $t_ki + 1;
-                        }
-                        else {
-                            $step = $chunk_len;
-                        }
-                    }
-                    else {
-                        $step = $chunk_len;
-                    }
-                    if ($step <= 0) {
-                        break;
-                    }
-                    $pages++;
-                    $strings[$pages] = $string;
-                    $t_si += $step;
-                }
-                if ($page > $pages) {
-                    $page = $pages;
-                    $start = $page - 1;
-                }
-                $page_text = $strings[$page];
-            }
-            else {
-                $pages = 1;
-                $page_text = $tx;
-            }
+            $strings = array ();
+            $t_si = 0;
+            do {
+                $string = mb_substr($tx, $t_si, $simvol);
+                $t_ki = $t_si + $simvol < $tx_len ? mb_strrpos($string, "\n", intdiv($simvol, 2)) ?: mb_strrpos($string, " ") : 0;
+                $strings[] = $t_ki ? mb_substr($string, 0, $t_ki) : $string;
+                $t_si += $t_ki ? $t_ki + 1 : $simvol;
+            } while ($t_si < $tx_len);
+            $pages = count($strings);
+            $start = min($start, $pages - 1);
+            $page_text = $strings[$start];
             $page_text = htmlentities($page_text, ENT_QUOTES, 'UTF-8');
             echo '<p>' . nl2br($page_text) . '</p>';
             echo '<hr /><p>';

@@ -56,26 +56,17 @@ if ($search && mb_strlen($search) > 64)
 if ($search && !$error) {
     echo '<div class="bmenu">搜索结果</div>';
     $terms = array_slice(array_unique(preg_split('/\s+/', trim($search))), 0, 5);
-    $col = ($search_t || $rights >= 7) ? '`text`' : '`f`.`text`';
-    $where = implode(' AND ', array_fill(0, count($terms), $col . ' LIKE ?'));
+    $where = implode(' AND ', array_fill(0, count($terms), '`f`.`text` LIKE ?'));
     $params = array ();
     foreach ($terms as $term)
         $params[] = '%' . addcslashes($term, '%_\\') . '%';
-    if ($search_t) {
-        $sql_from = "FROM `forum` WHERE " . $where . " AND `type` = 't'" . ($rights >= 7 ? "" : " AND `close` != '1'");
-        $sql_select = "SELECT * ";
-    }
-    elseif ($rights >= 7) {
-        $sql_from = "FROM `forum` WHERE " . $where . " AND `type` = 'm'";
-        $sql_select = "SELECT * ";
-    }
-    else {
-        $sql_from = "FROM `forum` AS `f` INNER JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' WHERE " . $where . " AND `f`.`type` = 'm' AND `f`.`close` != '1' AND `t`.`close` != '1'";
-        $sql_select = "SELECT `f`.* ";
-    }
+    $sql_from = "FROM `forum` AS `f`";
+    if (!$search_t && $rights < 7)
+        $sql_from .= " INNER JOIN `forum` AS `t` ON `t`.`id` = `f`.`refid` AND `t`.`type` = 't' AND `t`.`close` != '1'";
+    $sql_from .= " WHERE " . $where . " AND `f`.`type` = '" . ($search_t ? 't' : 'm') . "'" . ($rights >= 7 ? "" : " AND `f`.`close` != '1'");
     $total = db_query("SELECT COUNT(*) " . $sql_from, $params)->fetchColumn();
     if ($total) {
-        $req = db_query($sql_select . $sql_from . " ORDER BY " . ($search_t || $rights >= 7 ? "`id`" : "`f`.`id`") . " DESC LIMIT " . $start . ", " . $kmess, $params);
+        $req = db_query("SELECT `f`.* " . $sql_from . " ORDER BY `f`.`id` DESC LIMIT " . $start . ", " . $kmess, $params);
         $i = 0;
         while ($res = $req->fetch()) {
             echo is_int($i / 2) ? '<div class="list1">' : '<div class="list2">';

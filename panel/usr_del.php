@@ -59,7 +59,7 @@ if (!$error) {
     echo '<div class="rmenu"><p>' . show_user($user, 0, 1) . '</p></div>';
     switch ($mod) {
         case 'del' :
-            if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_check()) {
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_check()) {
                 echo display_error('无效的请求或安全令牌校验失败', '<a href="index.php?act=usr_del&amp;id=' . $user['id'] . '">返回</a>');
                 break;
             }

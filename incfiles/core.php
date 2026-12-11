@@ -23,6 +23,8 @@ mb_internal_encoding('UTF-8');
 
 if (!isset ($rootpath))
     $rootpath = '../';
+$headmod = $headmod ?? '';
+$cookie_path = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], substr_count($rootpath, '../') + 1));
 
 $id = isset ($_REQUEST['id']) ? abs(intval($_REQUEST['id'])) : false;
 $page = isset ($_REQUEST['page']) && intval($_REQUEST['page']) > 0 ? intval($_REQUEST['page']) : 1;
@@ -126,10 +128,10 @@ if ($user_id && $user_ps) {
     $datauser = db_query("SELECT * FROM `users` WHERE `id` = ? LIMIT 1", array ($user_id))->fetch();
     if ($datauser && isset ($cookauth)) {
         $_SESSION['uid'] = $user_id;
-        $_SESSION['ups'] = $user_ps = hash_equals(md5($datauser['password']), (string) $user_ps) ? $datauser['password'] : false;
+        $_SESSION['ups'] = $user_ps = hash_equals(md5($datauser['password']), $user_ps) ? $datauser['password'] : false;
     }
     if ($datauser && $user_ps === $datauser['password']) {
-        $set_user = empty($datauser['set_user']) ? array() : (unserialize($datauser['set_user']) ?: array());
+        $set_user = $datauser['set_user'] ? unserialize($datauser['set_user']) : array ();
         if (empty ($set_user)) {
             $set_user['avatar'] = 1;
             $set_user['smileys'] = 1;
@@ -151,16 +153,13 @@ if ($user_id && $user_ps) {
             $rights = 0;
             $ban = array_fill_keys($req->fetchAll(PDO::FETCH_COLUMN), 1);
         }
-        if ($datauser['lastdate'] < ($realtime - 3600) && $set_user['digest'] && ($headmod ?? null) == 'mainpage')
+        if ($datauser['lastdate'] < ($realtime - 3600) && $set_user['digest'] && $headmod == 'mainpage')
             header('Location: ' . $home . '/index.php?act=digest&last=' . $datauser['lastdate']);
     }
     else {
         unset ($_SESSION['uid']);
         unset ($_SESSION['ups']);
-        $cpath = dirname($_SERVER['SCRIPT_NAME'] ?? '/');
-        for ($n = substr_count($rootpath, '../'); $n > 0; $n--)
-            $cpath = dirname($cpath);
-        $cookie = array ('expires' => time() - 3600, 'path' => str_replace('\\', '/', $cpath), 'samesite' => 'Lax', 'httponly' => true);
+        $cookie = array ('expires' => time() - 3600, 'path' => $cookie_path, 'samesite' => 'Lax', 'httponly' => true);
         setcookie('cuid', '', $cookie);
         setcookie('cups', '', $cookie);
         $user_id = false;

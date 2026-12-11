@@ -72,14 +72,14 @@ if (!$error && $user_pass && $user_login) {
                     if (($_POST['mem'] ?? null) == 1) {
                         $cuid = base64_encode($user['id']);
                         $cups = md5($user['password']);
-                        $cookie = array ('expires' => time() + 3600 * 24 * 365, 'path' => str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), 'samesite' => 'Lax', 'httponly' => true);
+                        $cookie = array ('expires' => time() + 3600 * 24 * 365, 'path' => $cookie_path, 'samesite' => 'Lax', 'httponly' => true);
                         setcookie("cuid", $cuid, $cookie);
                         setcookie("cups", $cups, $cookie);
                     }
                     $_SESSION['uid'] = $user['id'];
                     $_SESSION['ups'] = $user['password'];
                     db_query("UPDATE `users` SET `sestime` = ? WHERE `id` = ?", array ($realtime, $user['id']));
-                    $set_user = empty($user['set_user']) ? array() : unserialize($user['set_user']);
+                    $set_user = $user['set_user'] ? unserialize($user['set_user']) : array ();
                     if ($user['lastdate'] < ($realtime - 3600) && !empty($set_user['digest']))
                         header('Location: ' . $home . '/index.php?act=digest&last=' . $user['lastdate']);
                     else

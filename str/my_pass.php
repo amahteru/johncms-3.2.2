@@ -76,7 +76,7 @@ switch ($act) {
             if ($user['id'] == $user_id) {
                 $_SESSION['ups'] = $newhash;
                 if (isset ($_COOKIE['cuid']) && isset ($_COOKIE['cups']))
-                    setcookie('cups', md5($newhash), array ('expires' => time() + 3600 * 24 * 365, 'path' => str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))), 'samesite' => 'Lax', 'httponly' => true));
+                    setcookie('cups', md5($newhash), array ('expires' => time() + 3600 * 24 * 365, 'path' => $cookie_path, 'samesite' => 'Lax', 'httponly' => true));
             }
             echo '<div class="gmenu"><p><b>密码修改成功</b><br />';
             echo '</p></div>';

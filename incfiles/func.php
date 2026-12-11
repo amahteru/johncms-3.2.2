@@ -477,7 +477,7 @@ function display_error($error = false, $link = '') {
 }
 
 function nick_chars_ok($nick) {
-    return !preg_match('/[^0-9a-z\-\@\*\(\)\?\!\~\_\=\[\]\p{Han}]/u', rus_lat(mb_strtolower((string) $nick, 'UTF-8')));
+    return !preg_match('/[^0-9a-z\-\@\*\(\)\?\!\~\_\=\[\]\p{Han}]/u', rus_lat(mb_strtolower($nick, 'UTF-8')));
 }
 
 function user_rename_data($old, $new, $uid) {
@@ -593,7 +593,7 @@ function show_user($user = array (), $status = 0, $ip = 0, $str = '', $text = ''
 }
 
 function ip_hex($ip) {
-    $bin = @inet_pton(trim((string) $ip));
+    $bin = @inet_pton(trim($ip));
     if ($bin === false)
         return false;
     if (strlen($bin) == 4)
@@ -602,7 +602,6 @@ function ip_hex($ip) {
 }
 
 function ip_str($hex) {
-    $hex = (string) $hex;
     if (!preg_match('/^[0-9a-f]{32}$/', $hex))
         return '';
     $bin = hex2bin($hex);
@@ -612,7 +611,7 @@ function ip_str($hex) {
 }
 
 function ip_range($s) {
-    $s = trim((string) $s);
+    $s = trim($s);
     if (strpos($s, '-') !== false) {
         $p = explode('-', $s, 2);
         $a = ip_hex($p[0]);
@@ -775,16 +774,14 @@ function download_name_ok($name, $ext) {
         'jar', 'jad', 'sis', 'sisx', 'apk', 'thm', 'nth',
         'exe', 'msi'
     );
-    $name = (string) $name;
-    return $name !== '' && $name[0] !== '.' && in_array(strtolower((string) $ext), $allowed, true);
+    return $name !== '' && $name[0] !== '.' && in_array($ext, $allowed, true);
 }
 
 function file_name_ok($name) {
-    return preg_match('/^[\p{L}\p{N}.()+_-]+$/u', (string) $name) === 1;
+    return preg_match('/^[\p{L}\p{N}.()+_-]+$/u', $name) === 1;
 }
 
 function to_utf8($str) {
-    $str = (string) $str;
     if (strncmp($str, "\xEF\xBB\xBF", 3) === 0)
         $str = substr($str, 3);
     elseif (strncmp($str, "\xFF\xFE", 2) === 0 || strncmp($str, "\xFE\xFF", 2) === 0)
@@ -796,14 +793,14 @@ function to_utf8($str) {
 
 function zip_name_utf8($zip, $i) {
     $name = to_utf8($zip->getNameIndex($i, ZipArchive::FL_ENC_RAW));
-    return $name === false ? (string) $zip->getNameIndex($i) : $name;
+    return $name === false ? $zip->getNameIndex($i) : $name;
 }
 
 function format($name) {
-    $f1 = strrpos((string) $name, ".");
+    $f1 = strrpos($name, ".");
     if ($f1 === false)
         return '';
-    return strtolower(substr((string) $name, $f1 + 1));
+    return strtolower(substr($name, $f1 + 1));
 }
 
 ?>

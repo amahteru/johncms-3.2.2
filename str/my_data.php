@@ -73,8 +73,8 @@ if (isset($_GET['delavatar']) && csrf_check()) {
     $user['mibile'] = isset($_POST['mibile']) ? check(mb_substr($_POST['mibile'], 0, 40)) : '';
     $user['mail'] = isset($_POST['mail']) ? check(mb_substr($_POST['mail'], 0, 40)) : '';
     $user['mailvis'] = isset($_POST['mailvis']) ? 1 : 0;
-    $user['qq'] = trim((string) ($_POST['qq'] ?? ''));
-    $user['wechat'] = trim((string) ($_POST['wechat'] ?? ''));
+    $user['qq'] = trim($_POST['qq'] ?? '');
+    $user['wechat'] = trim($_POST['wechat'] ?? '');
     $user['www'] = isset($_POST['www']) ? check(mb_substr($_POST['www'], 0, 40)) : '';
     $old_name = $user['name'];
     $user['name'] = isset($_POST['name']) ? check(mb_substr($_POST['name'], 0, 20)) : $user['name'];

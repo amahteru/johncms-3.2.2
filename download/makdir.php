@@ -21,11 +21,9 @@ if ($rights == 4 || $rights >= 6) {
     $cat = !empty ($_GET['cat']) ? intval(trim($_GET['cat'])) : 0;
     if (isset ($_POST['submit'])) {
         if (empty ($cat)) {
-            $cat = 0;
             $droot = $loadroot;
         }
         else {
-            $cat = intval(trim($cat));
             provcat($cat);
             $cat1 = db_query("select * from `download` where type = 'cat' and id = ?", array ($cat));
             $adrdir = $cat1->fetch();

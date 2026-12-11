@@ -21,7 +21,7 @@ define('_IN_JOHNCMS', 1);
 require_once ("../incfiles/core.php");
 header('content-type: application/rss+xml');
 $xml_esc = function ($v) {
-    return htmlspecialchars(html_entity_decode(strip_tags((string) $v), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(html_entity_decode(strip_tags($v), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_XML1 | ENT_QUOTES, 'UTF-8');
 };
 $rss_home = $xml_esc($home);
 echo '<?xml version="1.0" encoding="utf-8"?>

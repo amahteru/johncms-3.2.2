@@ -26,9 +26,9 @@ if ($rights < 7) {
 $array = array(2 => 'font-weight: bold;', 3 => 'font-style:italic;', 4 => 'text-decoration:underline;', 5 => 'font-weight: bold;font-style:italic;', 6 => 'font-weight: bold;text-decoration:underline;', 7 =>
 'font-style:italic;text-decoration:underline;', 9 => 'font-weight: bold;font-style:italic;text-decoration:underline;');
 $from = isset ($_GET['from']) ? $_GET['from'] : '';
-$ref = trim((string) ($_SERVER['HTTP_REFERER'] ?? ''));
-$home_prefix = rtrim($home, '/') . '/';
-if ($ref === '' || strpos($ref, $home_prefix) !== 0 || preg_match('/[\r\n]/', $ref))
+$back = $_SESSION['ads_prd'] ?? 'index.php?act=mod_ads';
+$ref = $_SERVER['HTTP_REFERER'] ?? '';
+if (strpos($ref, $home . '/') !== 0)
     $ref = 'index.php?act=mod_ads';
 switch ($from) {
     case 'recovery' :
@@ -41,7 +41,7 @@ switch ($from) {
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='0' WHERE `id`=?", array ($id));
-            header('Location: ' . (!empty($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads'));
+            header('Location: ' . $back);
             exit;
         }
         else {
@@ -62,7 +62,7 @@ switch ($from) {
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("UPDATE `cms_ads` SET `to`='1' WHERE `id`=?", array ($id));
-            header('Location: ' . (!empty($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads'));
+            header('Location: ' . $back);
             exit;
         }
         else {
@@ -83,7 +83,7 @@ switch ($from) {
         }
         if (isset ($_GET['yes']) && csrf_check()) {
             db_query("DELETE FROM `cms_ads` WHERE `id`=?", array ($id));
-            header('Location: ' . (!empty($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads'));
+            header('Location: ' . $back);
             exit;
         }
         else {
@@ -142,7 +142,7 @@ switch ($from) {
             $font_2 = isset ($_POST['font_2']) ? 3 : 0;
             $font_3 = isset ($_POST['font_3']) ? 4 : 0;
             $font = $font_1 + $font_2 + $font_3;
-            $view = isset ($_POST['view']) ? abs(intval($_POST['view'])) : intval($arr['view']);
+            $view = isset ($_POST['view']) ? abs(intval($_POST['view'])) : 0;
             $day = isset ($_POST['day']) ? abs(intval($_POST['day'])) : 0;
             $count = isset ($_POST['count']) ? abs(intval($_POST['count'])) : 0;
             $layout = isset ($_POST['layout']) ? abs(intval($_POST['layout'])) : 0;
@@ -171,7 +171,6 @@ switch ($from) {
                `to`='0',
               `time`=? WHERE `id` = ?", array ($type, $view, $font, $mesto, $link, $name, $color, $count, $day, $layout, $realtime, $id));
             db_query("UPDATE `users` SET `lastpost` = ? WHERE `id` = ?", array ($realtime, $user_id));
-            $back = !empty ($_SESSION['ads_prd']) ? $_SESSION['ads_prd'] : 'index.php?act=mod_ads';
             echo '链接修改成功<br /><a href="' . htmlspecialchars($back, ENT_QUOTES, 'UTF-8') . '">继续</a>';
         }
         else {

@@ -2402,12 +2402,8 @@ class upload {
                 if ($this->mime_fileinfo) {
                     $this->log .= '- Checking MIME type with Fileinfo PECL extension<br />';
                     if (function_exists('finfo_open')) {
-                        $path = is_string($this->mime_fileinfo) ? $this->mime_fileinfo : '';
-                        $f = $path !== '' ? @finfo_open(FILEINFO_MIME, $path) : false;
-                        if (!($f instanceof finfo)) {
-                            $f = @finfo_open(FILEINFO_MIME);
-                        }
-                        if ($f instanceof finfo) {
+                        $f = @finfo_open(FILEINFO_MIME);
+                        if ($f) {
                             $mime = finfo_file($f, realpath($this->file_src_pathname));
                             $this->file_src_mime = $mime;
                             $this->log .= '&nbsp;&nbsp;&nbsp;&nbsp;MIME type detected as ' . $this->file_src_mime . ' by Fileinfo PECL extension<br />';

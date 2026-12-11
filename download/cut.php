@@ -16,9 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
-if (!class_exists('MP3_Id')) {
-    require_once ("../incfiles/mp3.php");
-}
+require_once ("../incfiles/mp3.php");
 require_once ("../incfiles/head.php");
 $mp = array();
 $delmp3 = opendir("$filesroot/mp3temp");
@@ -78,114 +76,81 @@ if (!isset ($_POST['a']) || empty ($_POST['a'])) {
     }
 }
 else {
-    $a = check(trim($_POST['a'] ?? ''));
-    $s_raw = trim($_POST['s'] ?? '');
-    $p_raw = trim($_POST['p'] ?? '');
-    $s = intval($s_raw);
-    $p = intval($p_raw);
+    $s = intval($_POST['s'] ?? 0);
+    $p = intval($_POST['p'] ?? 0);
     $way = check(trim($_POST['way'] ?? ''));
     $error = 0;
-    $local_file = false;
-    if ($fid > 0) {
-        $muz = db_query("select * from `download` where type = 'file' and id = ?", array ($fid));
-        $muz1 = $muz->fetch();
-        if ($muz1 && format($muz1['name']) === 'mp3' && is_file("$muz1[adres]/$muz1[name]")) {
-            $local_file = "$muz1[adres]/$muz1[name]";
-        }
-    }
-    if ($local_file === false) {
+    $muz1 = db_query("select * from `download` where type = 'file' and id = ?", array ($fid))->fetch();
+    $local_file = $muz1 ? "$muz1[adres]/$muz1[name]" : '';
+    if (format($local_file) != 'mp3' || !is_file($local_file)) {
         print "这不是 MP3 文件！<br/>";
         $error = 1;
     }
-    if ($a != "信息") {
-        if ($s_raw === '' || $s < 0) {
-            print "您尚未输入起始数值！<br/> ";
-            $error = 2;
-        }
-        if ($p_raw === '' || $p <= 0) {
-            print "您尚未输入结束数值！<br/> ";
-            $error = 2;
-        }
-        if ($error == 2) {
-            echo "<a href='?act=cut&amp;id=" . $fid . "'>修改！</a><br/>";
-        }
+    if (trim($_POST['s'] ?? '') === '' || $s < 0) {
+        print "您尚未输入起始数值！<br/> ";
+        $error = 2;
+    }
+    if ($p <= 0) {
+        print "您尚未输入结束数值！<br/> ";
+        $error = 2;
+    }
+    if ($error == 2) {
+        echo "<a href='?act=cut&amp;id=" . $fid . "'>修改！</a><br/>";
     }
     if ($error == 0) {
         $randint = rand(10000000, 99999999);
         $randintval = "$randint.mp3";
         $randintval = "$filesroot/mp3temp/$randintval";
         if (copy($local_file, $randintval)) {
-            if ($a == "信息") {
-                if (!empty ($_POST['fid'])) {
-                    $fid = intval($_POST['fid']);
+            $fp = fopen($randintval, "rb");
+            $raz = filesize($randintval);
+            if ($way == "size") {
+                $s = $s * 1024;
+                $p = $p * 1024;
+                if ($s > $raz || $s < 0) {
+                    $s = 0;
                 }
+                if ($p > $raz || $p < $s) {
+                    $p = $raz;
+                }
+            }
+            else {
                 $id3 = new MP3_Id();
                 $result = $id3->read($randintval);
                 $result = $id3->study();
-                print $id3->getTag('mode') . "<br/>
-<u>大小：</u> " . round($id3->getTag('filesize') / 1024) . " KB<br/>
-<u>比特率：</u> " . $id3->getTag('bitrate') . " kbps<br/>
-<u>时长：</u> "
-                . $id3->getTag('length') . "<br/>
-<u>采样率：</u> " . $id3->getTag('frequency') . " Hz<br/>
-<a href='?act=cut&amp;id=" . $fid . "'>返回</a><br/>";
-            }
-            else {
-                $fp = fopen($randintval, "rb");
-                $raz = filesize($randintval);
-                if ($way == "size") {
-                    $s = $s * 1024;
-                    $p = $p * 1024;
-                    if ($s > $raz || $s < 0) {
+                $byterate = $id3->getTag('bitrate') / 8;
+                if ($byterate > 0) {
+                    $secbit = $raz / 1024 / $byterate;
+                    if ($s > $secbit || $s < 0) {
                         $s = 0;
                     }
-                    if ($p > $raz || $p < $s) {
-                        $p = $raz;
+                    if ($p > $secbit || $p < $s) {
+                        $p = $secbit;
                     }
+                    $s = $s * $byterate * 1024;
+                    $p = $p * $byterate * 1024;
                 }
                 else {
-                    $id3 = new MP3_Id();
-                    $result = $id3->read($randintval);
-                    $result = $id3->study();
-                    $byterate = $id3->getTag('bitrate') / 8;
-                    if ($byterate > 0) {
-                        $secbit = $raz / 1024 / $byterate;
-                        if ($s > $secbit || $s < 0) {
-                            $s = 0;
-                        }
-                        if ($p > $secbit || $p < $s) {
-                            $p = $secbit;
-                        }
-                        $s = $s * $byterate * 1024;
-                        $p = $p * $byterate * 1024;
-                    }
-                    else {
-                        $s = 0;
-                        $p = $raz;
-                    }
+                    $s = 0;
+                    $p = $raz;
                 }
-                $s = intval($s);
-                $p = intval($p - $s);
-                fseek($fp, $s);
-                $filefp = $p > 0 ? fread($fp, $p) : '';
-                fclose($fp);
-                unlink($randintval);
-                if (!empty ($_SESSION['rand'])) {
-                    $fp = fopen($randintval, "xb");
-                    if ($fp) {
-                        if (fwrite($fp, $filefp) !== false) {
-                            print "文件剪辑成功！<br/>链接有效期为 5 分钟<br/>
+            }
+            $s = intval($s);
+            $p = intval($p - $s);
+            fseek($fp, $s);
+            $filefp = $p > 0 ? fread($fp, $p) : '';
+            fclose($fp);
+            unlink($randintval);
+            if (!empty ($_SESSION['rand'])) {
+                file_put_contents($randintval, $filefp);
+                print "文件剪辑成功！<br/>链接有效期为 5 分钟<br/>
 <a href='?act=mp3&amp;r=" . $randint . "'>下载</a><br/>";
 
-                            echo "<a href='?act=cut'>再剪一个！</a><br/>";
-                            unset ($_SESSION['rand']);
-                        }
-                        fclose($fp);
-                    }
-                }
-                else {
-                    print "错误！<br/> <a href='?act=cut'>返回</a><br/>";
-                }
+                echo "<a href='?act=cut'>再剪一个！</a><br/>";
+                unset ($_SESSION['rand']);
+            }
+            else {
+                print "错误！<br/> <a href='?act=cut'>返回</a><br/>";
             }
         }
         else {

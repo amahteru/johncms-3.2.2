@@ -20,7 +20,6 @@ require_once ("../incfiles/head.php");
 $cat = 0;
 if ($rights == 4 || $rights >= 6) {
     if (empty ($_GET['cat'])) {
-        $cat = 0;
         $loaddir = $loadroot;
     }
     else {

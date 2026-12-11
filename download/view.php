@@ -127,10 +127,10 @@ if ($prg == "mp3") {
     $result = $id3->study();
 
     echo '<p>';
-    echo '艺术家：<b>' . htmlspecialchars((string) to_utf8($id3->artists), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
-    echo '专辑：<b>' . htmlspecialchars((string) to_utf8($id3->album), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
-    echo '发行年份：<b>' . htmlspecialchars((string) to_utf8($id3->year), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
-    echo '曲目：<b>' . htmlspecialchars((string) to_utf8($id3->name), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b>';
+    echo '艺术家：<b>' . htmlspecialchars(to_utf8($id3->artists), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
+    echo '专辑：<b>' . htmlspecialchars(to_utf8($id3->album), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
+    echo '发行年份：<b>' . htmlspecialchars(to_utf8($id3->year), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b><br />';
+    echo '曲目：<b>' . htmlspecialchars(to_utf8($id3->name), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</b>';
     echo '</p>';
 
     echo "声道：" . $id3->getTag('mode') . "<br/>";
@@ -181,7 +181,7 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
             $quality = 100;
             $angle = 0;
             $fontsiz = 20;
-            $tekst = preg_match('/^[\x20-\x7E]+$/', $copyright) ? $copyright : (string) parse_url($home, PHP_URL_HOST);
+            $tekst = preg_match('/^[\x20-\x7E]+$/', $copyright) ? $copyright : parse_url($home, PHP_URL_HOST);
             $x_ratio = $razm / $width;
             $y_ratio = $razm / $height;
             if (($width <= $razm) && ($height <= $razm)) {
@@ -225,8 +225,7 @@ if ((!in_array($prg, $graf)) && ($prg != "mp3")) {
                 $ii = rand(0, $it - 1);
                 $fontus = "$filesroot/fonts/$arr[$ii]";
                 $font_size = ceil(($width + $height) / 15);
-                if (preg_match('/^[\x20-\x7E]+$/', $tekst))
-                    imagettftext($im, $font_size, $angle, '10', $height - 10, $color, $fontus, $tekst);
+                imagettftext($im, $font_size, $angle, '10', $height - 10, $color, $fontus, $tekst);
 
                 $im1 = imagecreatetruecolor($tn_width, $tn_height);
                 $namefile = "$adrfile[name]";

@@ -17,7 +17,7 @@
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 $_SESSION['lib'] = rand(1000, 9999);
-$srh = trim((string) ($_POST['srh'] ?? $_GET['srh'] ?? ''));
+$srh = trim($_POST['srh'] ?? $_GET['srh'] ?? '');
 if ($srh === '') {
     echo "您未输入搜索条件！<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');

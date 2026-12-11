@@ -16,21 +16,6 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
-define('PEAR_MP3_ID_FNO', 1);
-define('PEAR_MP3_ID_RE', 2);
-define('PEAR_MP3_ID_TNF', 3);
-define('PEAR_MP3_ID_NOMP3', 4);
-class MP3_Id_Error
-{
-    var $message;
-    var $code;
-    function __construct($message, $code = null)
-    {
-        $this->message = $message;
-        $this->code = $code;
-    }
-}
-
 class MP3_Id
 {
     var $file = false;
@@ -176,12 +161,12 @@ class MP3_Id
 
         if (!($f = @fopen($this->file, 'rb')))
         {
-            return new MP3_Id_Error("Unable to open " . $this->file, PEAR_MP3_ID_FNO);
+            return false;
         }
 
         if (fseek($f, -128, SEEK_END) == -1)
         {
-            return new MP3_Id_Error('Unable to see to end - 128 of ' . $this->file, PEAR_MP3_ID_RE);
+            return false;
         }
 
         $r = fread($f, 128);
@@ -195,7 +180,7 @@ class MP3_Id
 
         $id3tag = $this->_decode_v1($r);
 
-        if (!($id3tag instanceof MP3_Id_Error))
+        if ($id3tag !== false)
         {
             $this->id3v1 = true;
 
@@ -255,7 +240,7 @@ class MP3_Id
             $id3tag['GENRE'] = $this->getgenre($id3tag['GENRENO']);
         } else
         {
-            $id3tag = new MP3_Id_Error('TAG not found', PEAR_MP3_ID_TNF);
+            $id3tag = false;
         }
         if ($this->debug)
             print ($this->debugend);
@@ -271,12 +256,12 @@ class MP3_Id
 
         if (!($f = @fopen($file, 'r+b')))
         {
-            return new MP3_Id_Error("Unable to open " . $file, PEAR_MP3_ID_FNO);
+            return false;
         }
 
         if (fseek($f, -128, SEEK_END) == -1)
         {
-            return new MP3_Id_Error("Unable to see to end - 128 of " . $file, PEAR_MP3_ID_RE);
+            return false;
         }
 
         $this->genreno = $this->getgenreno($this->genre, $this->genreno);
@@ -285,18 +270,18 @@ class MP3_Id
 
         $r = fread($f, 128);
 
-        if (!($this->_decode_v1($r) instanceof MP3_Id_Error))
+        if ($this->_decode_v1($r) !== false)
         {
             if (fseek($f, -128, SEEK_END) == -1)
             {
-                return new MP3_Id_Error("Unable to see to end - 128 of " . $file, PEAR_MP3_ID_RE);
+                return false;
             }
             fwrite($f, $newtag);
         } else
         {
             if (fseek($f, 0, SEEK_END) == -1)
             {
-                return new MP3_Id_Error("Unable to see to end of " . $file, PEAR_MP3_ID_RE);
+                return false;
             }
             fwrite($f, $newtag);
         }
@@ -342,18 +327,18 @@ class MP3_Id
 
         if (!($f = fopen($file, 'r+b')))
         {
-            return new MP3_Id_Error("Unable to open " . $file, PEAR_MP3_ID_FNO);
+            return false;
         }
 
         if (fseek($f, -128, SEEK_END) == -1)
         {
-            return new MP3_Id_Error('Unable to see to end - 128 of ' . $file, PEAR_MP3_ID_RE);
+            return false;
         }
 
         $r = fread($f, 128);
 
         $success = false;
-        if (!($this->_decode_v1($r) instanceof MP3_Id_Error))
+        if ($this->_decode_v1($r) !== false)
         {
             $size = filesize($this->file) - 128;
             if ($this->debug)
@@ -381,7 +366,7 @@ class MP3_Id
         {
             if ($this->debug)
                 print ($this->debugend);
-            return new MP3_Id_Error("Unable to open " . $file, PEAR_MP3_ID_FNO);
+            return false;
         }
 
         $this->filesize = filesize($file);
@@ -396,7 +381,7 @@ class MP3_Id
                 {
                     if ($this->debug)
                         print ($this->debugend);
-                    return new MP3_Id_Error("No mpeg frame found", PEAR_MP3_ID_NOMP3);
+                    return false;
                 }
             }
             fseek($f, ftell($f) - 1);
@@ -406,7 +391,7 @@ class MP3_Id
             $r = fread($f, 4);
             if (strlen($r) < 4) {
                 fclose($f);
-                return new MP3_Id_Error("No mpeg frame found", PEAR_MP3_ID_NOMP3);
+                return false;
             }
             $bits = sprintf("%'08b%'08b%'08b%'08b", ord($r[0]), ord($r[1]), ord($r[2]), ord($r[3]));
         } while (!$bits[8] and !$bits[9] and !$bits[10]);
@@ -558,7 +543,7 @@ class MP3_Id
         $layer = array(array(0, 3), array(2, 1), );
         $this->layer = $layer[$bits[13]][$bits[14]];
         if (!$this->layer)
-            return new MP3_Id_Error("No mpeg frame found", PEAR_MP3_ID_NOMP3);
+            return false;
         if ($this->debug)
             print ('layer: ' . $this->layer . "\n");
 

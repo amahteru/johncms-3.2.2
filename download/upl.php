@@ -84,7 +84,7 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (!download_name_ok($fname, $ftip) || !download_name_ok($newname, $ftip)) {
+        if (!download_name_ok($newname, $ftip)) {
             echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
@@ -142,7 +142,7 @@ if ($rights == 4 || $rights >= 6) {
             require_once ('../incfiles/end.php');
             exit;
         }
-        if (!download_name_ok($tmp_name, $ftip) || !download_name_ok($newname, $ftip)) {
+        if (!download_name_ok($newname, $ftip)) {
             echo "不允许上传此类型的文件。<br/><a href='?act=select&amp;cat=" . $cat . "'>重试</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
