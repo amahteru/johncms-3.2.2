@@ -18,7 +18,7 @@ defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 require_once ("../incfiles/head.php");
 if ($rights == 4 || $rights >= 6) {
-    if ($_GET['file'] == "") {
+    if (empty ($_GET['file'])) {
         echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
         exit;

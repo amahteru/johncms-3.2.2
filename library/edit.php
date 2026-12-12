@@ -17,7 +17,7 @@
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if ($rights == 5 || $rights >= 6) {
-    if ($_GET['id'] == "" || $_GET['id'] == "0") {
+    if (empty ($_GET['id'])) {
         echo "错误<br/><a href='index.php?'>返回文库</a><br/>";
         require_once ('../incfiles/end.php');
         exit;

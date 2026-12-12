@@ -17,7 +17,7 @@
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['14']) && ($set['mod_gal_comm'] || $rights >= 7)) {
-    if ($_GET['id'] == "") {
+    if (empty ($_GET['id'])) {
         echo "未选择照片<br/><a href='index.php'>返回相册</a><br/>";
         require_once ('../incfiles/end.php');
         exit;
@@ -30,7 +30,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['14']) && ($
         exit;
     }
     if (isset ($_POST['submit'])) {
-        if ($_POST['msg'] == "") {
+        if (($_POST['msg'] ?? '') === '') {
             echo "您未输入评论！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;

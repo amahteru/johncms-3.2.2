@@ -17,7 +17,7 @@
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] || $rights >= 7)) {
-    if ($_GET['id'] == "") {
+    if (empty ($_GET['id'])) {
         require_once ("../incfiles/head.php");
         echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
         require_once ('../incfiles/end.php');
@@ -31,7 +31,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && ($set['mod_down_comm'] 
             require_once ('../incfiles/end.php');
             exit;
         }
-        if ($_POST['msg'] == "") {
+        if (($_POST['msg'] ?? '') === '') {
             require_once ("../incfiles/head.php");
             echo "您尚未输入评论！<br/><a href='?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');

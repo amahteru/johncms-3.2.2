@@ -34,7 +34,7 @@ for ($imi = 0; $imi < $totalim; $imi++) {
         unlink("$filesroot/graftemp/$im[$imi]");
     }
 }
-if ($_GET['file'] == "") {
+if (empty ($_GET['file'])) {
     echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;

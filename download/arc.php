@@ -16,14 +16,14 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
-if ($_GET['file'] == "") {
+if (empty ($_GET['file'])) {
     require_once ("../incfiles/head.php");
     echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;
 }
 $file = intval(trim($_GET['file']));
-if ($_GET['f'] == "") {
+if (($_GET['f'] ?? '') === '') {
     require_once ("../incfiles/head.php");
     echo "未选择压缩包内的文件<br/><a href='?act=zip&amp;file=" . $file . "'>返回压缩包</a><br/>";
     require_once ('../incfiles/end.php');

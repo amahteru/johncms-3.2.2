@@ -17,7 +17,7 @@
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
 require_once ("../incfiles/head.php");
-if ($_GET['id'] == "") {
+if (empty ($_GET['id'])) {
     echo "未选择文件<br/><a href='?'>返回分类</a><br/>";
     require_once ('../incfiles/end.php');
     exit;

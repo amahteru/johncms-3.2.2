@@ -37,7 +37,7 @@ if ($user_id && empty($ban['1']) && empty($ban['10']) && empty($ban['15']) && ($
         exit;
     }
     if (isset ($_POST['submit'])) {
-        if ($_POST['msg'] == "") {
+        if (($_POST['msg'] ?? '') === '') {
             echo "您未输入评论！<br/><a href='index.php?act=komm&amp;id=" . $id . "'>返回评论</a><br/>";
             require_once ('../incfiles/end.php');
             exit;
