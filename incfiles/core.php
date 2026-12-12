@@ -20,7 +20,6 @@ Error_Reporting(E_ALL & ~ E_NOTICE);
 mb_internal_encoding('UTF-8');
 @ ini_set('arg_separator.output', '&amp;');
 @ ini_set('session.use_trans_sid', '0');
-array_walk_recursive($_POST, function (&$val) { $val = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xEF\xBF[\xBE\xBF]/', '', $val); });
 
 if (!isset ($rootpath))
     $rootpath = '../';
@@ -82,10 +81,7 @@ $set = $db->query("SELECT `key`, `val` FROM `cms_settings`")->fetchAll(PDO::FETC
 $emailadmina = $set['emailadmina'];
 $sdvigclock = $set['sdvigclock'];
 $copyright = $set['copyright'];
-$home = $set['homeurl'];
-if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'http') {
-    $home = preg_replace('~^https://~i', 'http://', $home);
-}
+$home = (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? $_SERVER['REQUEST_SCHEME'] ?? '') === 'https' ? 'https://' : 'http://') . preg_replace('~^[a-z]+://~i', '', $set['homeurl']);
 $ras_pages = 'txt';
 $admp = $set['admp'];
 $flsz = $set['flsz'];
@@ -180,5 +176,8 @@ if ($set['gzip'] && @ extension_loaded('zlib')) {
 else {
     ob_start();
 }
+ob_start(function ($out) {
+    return preg_match('~^content-type:.*xml~im', implode("\n", headers_list())) ? preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xEF\xBF[\xBE\xBF]/', '', $out) : $out;
+});
 
 ?>

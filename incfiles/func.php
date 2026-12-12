@@ -376,9 +376,7 @@ function check($str) {
         chr(28)=> '',
         chr(29)=> '',
         chr(30)=> '',
-        chr(31)=> '',
-        "\u{FFFE}" => '',
-        "\u{FFFF}" => ''
+        chr(31)=> ''
     ));
     $str = str_replace("\'", "&#39;", $str);
     $str = str_replace('\\', "&#92;", $str);
@@ -430,9 +428,7 @@ function checkout($str, $br = 0, $tags = 0) {
         chr(28)=> '',
         chr(29)=> '',
         chr(30)=> '',
-        chr(31)=> '',
-        "\u{FFFE}" => '',
-        "\u{FFFF}" => ''
+        chr(31)=> ''
     ));
     return $str;
 }
@@ -755,7 +751,7 @@ function forum_link($m) {
     }
     else {
         $p = parse_url($m[3]);
-        if ('http://' . $p['host'] . $p['path'] . '?id=' == $home . '/forum/index.php?id=') {
+        if ('//' . $p['host'] . ($p['path'] ?? '') . '?id=' == strstr($home, '//') . '/forum/index.php?id=') {
             $thid = abs(intval(preg_replace('/(.*?)id=/si', '', $m[3])));
             $req = db_query("SELECT `text` FROM `forum` WHERE `id`= ? AND `type` = 't' AND `close` != '1'", array ($thid));
             if ($req->rowCount() > 0) {
