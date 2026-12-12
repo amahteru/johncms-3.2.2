@@ -104,7 +104,7 @@ DROP TABLE IF EXISTS `cms_guests`;
 CREATE TABLE `cms_guests` (
   `session_id` char(32) NOT NULL,
   `ip` varchar(32) NOT NULL default '',
-  `browser` tinytext NOT NULL,
+  `browser` text NOT NULL,
   `lastdate` int(11) NOT NULL,
   `sestime` int(11) NOT NULL,
   `movings` int(11) NOT NULL default '0',
@@ -259,7 +259,7 @@ CREATE TABLE `guest` (
   `name` varchar(25) NOT NULL,
   `text` text NOT NULL,
   `ip` varchar(32) NOT NULL default '',
-  `browser` tinytext NOT NULL,
+  `browser` text NOT NULL,
   `admin` varchar(25) NOT NULL,
   `otvet` text NOT NULL,
   `otime` int(11) NOT NULL,

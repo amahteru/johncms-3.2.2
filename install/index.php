@@ -79,7 +79,7 @@ switch ($act) {
             $par1 = password_hash($par, PASSWORD_DEFAULT);
             $meil = trim($_POST['wemailadmina'] ?? '');
             $hom = trim($_POST['whome'] ?? '');
-            $brow = $_SERVER["HTTP_USER_AGENT"] ?? '';
+            $brow = htmlentities(substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255), ENT_QUOTES);
             $ip = ip_hex($_SERVER["REMOTE_ADDR"] ?? '') ?: '';
 
             db_query("insert into `users` set

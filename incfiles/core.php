@@ -42,7 +42,7 @@ $start = isset ($_GET['start']) ? abs(intval($_GET['start'])) : 0;
 $act = isset ($_GET['act']) ? trim($_GET['act']) : '';
 $mod = isset ($_GET['mod']) ? trim($_GET['mod']) : '';
 $do = isset ($_GET['do']) ? trim($_GET['do']) : '';
-$agn = htmlentities(substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 100), ENT_QUOTES);
+$agn = htmlentities(substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255), ENT_QUOTES);
 
 require_once ($rootpath . 'incfiles/class_ipinit.php');
 $ipinit = new ipinit();
