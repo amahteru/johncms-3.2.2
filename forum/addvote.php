@@ -26,7 +26,7 @@ if ($rights == 3 || $rights >= 6) {
         exit;
     }
     if (isset ($_POST['submit'])) {
-        $vote_name = mb_substr(trim($_POST['name_vote']), 0, 50);
+        $vote_name = mb_substr(trim($_POST['name_vote'] ?? ''), 0, 50);
         if (!empty ($vote_name) && !empty ($_POST[0]) && !empty ($_POST[1]) && !empty ($_POST['count_vote'])) {
             db_query("INSERT INTO `forum_vote` SET `name`=?, `time`=?, `type` = '1', `topic`=?", array ($vote_name, $realtime, $id));
             db_query("UPDATE `forum` SET  `realid` = '1'  WHERE `id` = ?", array ($id));

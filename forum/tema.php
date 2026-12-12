@@ -48,7 +48,7 @@ if (!$type1 || $type1['type'] != "t" || ($type1['close'] == 1 && $rights < 7)) {
 }
 if (isset ($_POST['submit'])) {
     $tema = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'm'" . ($rights >= 7 ? '' : " AND `close` != '1'") . " ORDER BY `id` ASC", array ($id));
-    $mod = intval($_POST['mod']);
+    $mod = intval($_POST['mod'] ?? 0);
     switch ($mod) {
         case 1 :
             $text = $type1['text'] . "\r\n\r\n";

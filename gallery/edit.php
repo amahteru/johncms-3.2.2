@@ -28,7 +28,7 @@ if ($rights >= 6) {
     switch ($ms['type']) {
         case "al" :
             if (isset ($_POST['submit'])) {
-                $text = check($_POST['text']);
+                $text = check($_POST['text'] ?? '');
                 db_query("update `gallery` set text=? where id=?", array ($text, $id));
                 header("location: index.php?id=$id");
             }
@@ -40,7 +40,7 @@ if ($rights >= 6) {
 
         case "rz" :
             if (isset ($_POST['submit'])) {
-                $text = check($_POST['text']);
+                $text = check($_POST['text'] ?? '');
                 if (!empty ($_POST['user'])) {
                     $user = intval($_POST['user']);
                 }

@@ -24,16 +24,16 @@ if ($rights != 9) {
 
 echo '<div class="phdr"><a href="index.php"><b>管理面板</b></a> | 系统设置</div>';
 if (isset ($_POST['submit'])) {
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'skindef'", array (check($_POST['skindef'])));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'emailadmina'", array (htmlspecialchars($_POST['madm'], ENT_QUOTES, 'UTF-8')));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'sdvigclock'", array (intval($_POST['sdvigclock'])));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'copyright'", array (check($_POST['copyright'])));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'homeurl'", array (check($_POST['homeurl'])));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'flsz'", array (intval($_POST['flsz'])));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'skindef'", array (check($_POST['skindef'] ?? '')));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'emailadmina'", array (htmlspecialchars($_POST['madm'] ?? '', ENT_QUOTES, 'UTF-8')));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'sdvigclock'", array (intval($_POST['sdvigclock'] ?? 0)));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'copyright'", array (check($_POST['copyright'] ?? '')));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'homeurl'", array (check($_POST['homeurl'] ?? '')));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'flsz'", array (intval($_POST['flsz'] ?? 0)));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'gzip'", array (intval($_POST['gz'] ?? 0)));
     db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'fmod'", array (intval($_POST['fm'] ?? 0)));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_key'", array (check(preg_replace('/\s+/', ' ', $_POST['meta_key']))));
-    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_desc'", array (check(preg_replace('/\s+/', ' ', $_POST['meta_desc']))));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_key'", array (check(preg_replace('/\s+/', ' ', $_POST['meta_key'] ?? ''))));
+    db_query("UPDATE `cms_settings` SET `val`=? WHERE `key` = 'meta_desc'", array (check(preg_replace('/\s+/', ' ', $_POST['meta_desc'] ?? ''))));
     $req = db_query("SELECT * FROM `cms_settings`");
     $set = array();
     while ($res = $req->fetch(PDO::FETCH_NUM)) $set[$res[0]] = $res[1];

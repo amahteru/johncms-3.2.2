@@ -34,7 +34,7 @@ if ($rights == 4 || $rights >= 6) {
     }
     $stt = "$adrfile[text]";
     if (isset ($_POST['submit'])) {
-        $newt = check(trim($_POST['newt']));
+        $newt = check(trim($_POST['newt'] ?? ''));
         db_query("update `download` set `text`=? where `id`=?", array ($newt, $file));
         echo "描述已修改<br/>";
     }

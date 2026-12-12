@@ -16,7 +16,7 @@
 
 defined('_IN_JOHNCMS') or die('禁止直接访问');
 
-$r = intval($_GET['r']);
+$r = intval($_GET['r'] ?? 0);
 if (is_file("$filesroot/mp3temp/$r.mp3")) {
     header("location: $filesroot/mp3temp/$r.mp3");
 }

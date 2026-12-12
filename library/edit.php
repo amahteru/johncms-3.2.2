@@ -58,14 +58,14 @@ if ($rights == 5 || $rights >= 6) {
                 break;
 
             case "cat" :
-                $text = check($_POST['text']);
+                $text = check($_POST['text'] ?? '');
                 if (!empty ($_POST['user'])) {
                     $user = intval($_POST['user']);
                 }
                 else {
                     $user = 0;
                 }
-                $mod = intval($_POST['mod']);
+                $mod = intval($_POST['mod'] ?? 0);
                 db_query("UPDATE `lib` SET
 				`text` = ?,
 				`ip` = ?,
@@ -75,7 +75,7 @@ if ($rights == 5 || $rights >= 6) {
                 break;
 
             default :
-                $text = check($_POST['text']);
+                $text = check($_POST['text'] ?? '');
                 db_query("update `lib` set text=? where id=?", array ($text, $id));
                 header('location: index.php?id=' . ($ms['refid'] ?? 0));
                 break;

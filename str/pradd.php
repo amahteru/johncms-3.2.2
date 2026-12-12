@@ -394,7 +394,7 @@ if ($user_id) {
 
         case 'readmess' :
             require_once ("../incfiles/head.php");
-            $id = intval($_GET['id']);
+            $id = intval($_GET['id'] ?? 0);
             $messages1 = db_query("select * from `privat` where user=? and type='in' and id=?", array ($login, $id));
             $massiv1 = $messages1->fetch();
             if (!$massiv1) {

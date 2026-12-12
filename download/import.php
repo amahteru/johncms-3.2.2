@@ -30,9 +30,9 @@ if ($rights == 4 || $rights >= 6) {
         $loaddir = "$adrdir[adres]/$adrdir[name]";
     }
     if (isset ($_POST['submit'])) {
-        $url = trim($_POST['url']);
-        $opis = check(trim($_POST['opis']));
-        $newn = check(trim($_POST['newn']));
+        $url = trim($_POST['url'] ?? '');
+        $opis = check(trim($_POST['opis'] ?? ''));
+        $newn = check(trim($_POST['newn'] ?? ''));
         $tipf = format($url);
         if (!file_name_ok($newn)) {
             echo

@@ -54,7 +54,7 @@ if ($rights == 3 || $rights >= 6) {
     }
     else
         if (isset ($_POST['submit'])) {
-            $vote_name = mb_substr(trim($_POST['name_vote']), 0, 50);
+            $vote_name = mb_substr(trim($_POST['name_vote'] ?? ''), 0, 50);
             if (!empty ($vote_name))
                 db_query("UPDATE `forum_vote` SET  `name`=?  WHERE `topic` = ? AND `type` = '1'", array ($vote_name, $id));
             $vote_result = db_query("SELECT `id` FROM `forum_vote` WHERE `type`='2' AND `topic`=?", array ($id));

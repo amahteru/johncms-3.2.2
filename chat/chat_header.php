@@ -26,7 +26,7 @@ echo "\n" . '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="zh-CN">';
 echo "\n" . '<head>';
 echo "\n" . '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />';
 if (!empty($arefresh))
-    echo "\n" . '<meta http-equiv="refresh" content="' . $set_chat['refresh'] . ';URL=index.php?id=' . intval($_GET['id']) . '&amp;refr=' . $refr . '"/>';
+    echo "\n" . '<meta http-equiv="refresh" content="' . $set_chat['refresh'] . ';URL=index.php?id=' . intval($_GET['id'] ?? 0) . '&amp;refr=' . $refr . '"/>';
 echo "\n" . '<link rel="shortcut icon" href="' . $home . '/favicon.ico" />';
 echo "\n" . '<title>' . $textl . '</title>';
 

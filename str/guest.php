@@ -108,7 +108,7 @@ switch ($act) {
     case 'otvet':
         if ($rights >= 6 && $id) {
             if (isset($_POST['submit'])) {
-                $otv = mb_substr($_POST['otv'], 0, 5000);
+                $otv = mb_substr($_POST['otv'] ?? '', 0, 5000);
                 db_query("UPDATE `guest` SET
                 `admin` = ?,
                 `otvet` = ?,

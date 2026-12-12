@@ -32,7 +32,7 @@ if ($rights >= 6) {
     }
 
     if (isset ($_POST['submit'])) {
-        $text = check($_POST['text']);
+        $text = check($_POST['text'] ?? '');
         db_query("insert into `gallery` values(0,?,?,'al','',?,'','','','')", array ($id, $realtime, $text));
         header("location: index.php?id=$id");
     }

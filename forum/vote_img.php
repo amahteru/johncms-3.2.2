@@ -1,6 +1,6 @@
 <?php
 
-$vote = abs(intval($_GET['img']));
+$vote = abs(intval($_GET['img'] ?? 0));
 if ($vote > 100)
     $vote = 100;
 header("Content-type: image/gif");

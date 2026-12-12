@@ -31,7 +31,7 @@ if ($rights >= 6) {
         exit;
     }
     if (isset ($_POST['submit'])) {
-        $text = check($_POST['text']);
+        $text = check($_POST['text'] ?? '');
         db_query("update `gallery` set text=? where id=?", array ($text, $id));
         header("location: index.php?id=$ms[refid]");
     }

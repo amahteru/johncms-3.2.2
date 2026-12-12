@@ -19,7 +19,7 @@ defined('_IN_JOHNCMS') or die('禁止直接访问');
 if ($rights >= 6) {
     if (isset ($_POST['submit'])) {
         $user = intval($_POST['user'] ?? 0);
-        $text = check($_POST['text']);
+        $text = check($_POST['text'] ?? '');
         db_query("insert into `gallery` values(0,'0',?,'rz','',?,'',?,'','')", array ($realtime, $text, $user));
         header("location: index.php");
     }

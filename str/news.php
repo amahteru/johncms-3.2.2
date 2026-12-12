@@ -50,7 +50,7 @@ switch ($do
                     $rid = '';
                     if (!empty ($_POST['pf']) && ($_POST['pf'] != '0')) {
                         $pf = intval($_POST['pf']);
-                        $rz = $_POST['rz'];
+                        $rz = $_POST['rz'] ?? array ();
                         $arr = array();
                         $pr = db_query("SELECT * FROM `forum` WHERE `refid` = ? AND `type` = 'r'", array ($pf));
                         while ($pr1 = $pr->fetch()) {

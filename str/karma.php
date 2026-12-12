@@ -50,9 +50,9 @@ if ($set_karma['on'] && $user_id) {
                     echo display_error($error);
                 } else {
                     if (isset($_POST['submit'])) {
-                        $text = trim($_POST['text']);
-                        $type = intval($_POST['type']) ? 1 : 0;
-                        $points = abs(intval($_POST['points']));
+                        $text = trim($_POST['text'] ?? '');
+                        $type = intval($_POST['type'] ?? 0) ? 1 : 0;
+                        $points = abs(intval($_POST['points'] ?? 0));
                         if (!$points || $points > ($set_karma['karma_points'] - $sum))
                             $points = 1;
                         $text = mb_substr($text, 0, 500);
