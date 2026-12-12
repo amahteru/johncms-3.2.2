@@ -20,6 +20,16 @@ Error_Reporting(E_ALL & ~ E_NOTICE);
 mb_internal_encoding('UTF-8');
 @ ini_set('arg_separator.output', '&amp;');
 @ ini_set('session.use_trans_sid', '0');
+foreach (array (&$_GET, &$_POST, &$_COOKIE, &$_REQUEST) as &$input) {
+    foreach ($input as $key => $val) {
+        if (is_array($val) !== in_array($key, array ('delch', 'moder', 'users', 'rz'), true))
+            unset ($input[$key]);
+        elseif (is_array($val))
+            $input[$key] = array_filter($val, 'is_scalar');
+    }
+}
+unset ($input);
+$_FILES = array_filter($_FILES, function ($file) { return !is_array($file['name']); });
 
 if (!isset ($rootpath))
     $rootpath = '../';

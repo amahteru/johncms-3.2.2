@@ -53,30 +53,18 @@ if ($zip->open("$adrfile[adres]/$adrfile[name]") !== true) {
     require_once ('../incfiles/end.php');
     exit;
 }
-$sizelist = '';
-$sizelist2 = 0;
-$savelist = '';
+$names = array ();
+$sizes = array ();
 for ($i = 0; $i < $zip->numFiles; $i++) {
-    $stat = $zip->statIndex($i);
-    $sizelist .= $stat['size'] . '|';
-    $sizelist2 += $stat['size'];
-    $savelist .= zip_name_utf8($zip, $i) . '|';
+    $names[] = zip_name_utf8($zip, $i);
+    $sizes[] = $zip->statIndex($i)['size'];
 }
 $zip->close();
-$obkb = round($sizelist2 / 1024, 2);
+$obkb = round(array_sum($sizes) / 1024, 2);
 
-$preview = "$savelist";
-$preview = explode("|", $preview);
-
-$count = count($preview) - 1;
+$count = count($names);
 echo '<b>' . htmlentities($adrfile['name'], ENT_QUOTES, 'UTF-8') . '</b>' . "<br/>文件总数：$count<br/>解压后大小：$obkb KB<br/>您可以从此压缩包中单独下载文件<hr/>";
 
-if (empty ($_GET['page'])) {
-    $page = 1;
-}
-else {
-    $page = intval($_GET['page']);
-}
 $start = $page * 10 - 10;
 if ($count < $start + 10) {
     $end = $count;
@@ -85,9 +73,7 @@ else {
     $end = $start + 10;
 }
 for ($i = $start; $i < $end; $i++) {
-    $sizefiles = explode("|", $sizelist);
-    $selectfile = explode("|", $savelist);
-    $path = $selectfile[$i];
+    $path = $names[$i];
     $fname = preg_replace('#.*[\\\\/]#', '', $path);
     $zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
     $tfl = strtolower(format($fname));
@@ -97,8 +83,8 @@ for ($i = $start; $i < $end; $i++) {
     else {
         echo htmlspecialchars($zdir, ENT_QUOTES, 'UTF-8') . '/<a href="?act=arc&amp;file=' . $file . '&amp;f=' . $i . '&amp;start=' . $start . '">' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</a>';
     }
-    if ($sizefiles[$i] != "0") {
-        $sizekb = round($sizefiles[$i] / 1024, 2);
+    if ($sizes[$i]) {
+        $sizekb = round($sizes[$i] / 1024, 2);
         echo " ($sizekb KB)";
     }
 

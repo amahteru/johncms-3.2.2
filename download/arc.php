@@ -45,22 +45,8 @@ if ($zip->open("$adrfile[adres]/$adrfile[name]") !== true) {
     require_once ('../incfiles/end.php');
     exit;
 }
-$sizelist = '';
-$sizelist2 = 0;
-$savelist = '';
-for ($i = 0; $i < $zip->numFiles; $i++) {
-    $stat = $zip->statIndex($i);
-    $sizelist .= $stat['size'] . '|';
-    $sizelist2 += $stat['size'];
-    $savelist .= zip_name_utf8($zip, $i) . '|';
-}
-$obkb = round($sizelist2 / 1024, 2);
-$preview = "$savelist";
-$preview = explode("|", $preview);
-$sizefiles = explode("|", $sizelist);
-$selectfile = explode("|", $savelist);
 $f = intval($_GET['f']);
-$path = $selectfile[$f] ?? '';
+$path = $f >= 0 && $f < $zip->numFiles ? zip_name_utf8($zip, $f) : '';
 $fname = preg_replace('#.*[\\\\/]#', '', $path);
 $zdir = preg_replace('#[\\\\/]?[^\\\\/]*$#', '', $path);
 $tfl = strtolower(format($fname));
