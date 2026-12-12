@@ -311,7 +311,7 @@ else {
                 echo "大小：$fotsz KB<br/>";
                 echo "上传时间：$vrf1<br/>";
                 echo "上传者：$ms[avtor]<br/>";
-                echo "<a href='foto/$ms[name]'>下载</a><br /><br />";
+                echo "<a href='foto/" . rawurlencode($ms['name']) . "'>下载</a><br /><br />";
                 echo "<a href='index.php?id=" . $ms['refid'] . "'>返回</a><br/>";
                 echo "<a href='index.php'>返回相册</a></p>";
                 break;

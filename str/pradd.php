@@ -117,7 +117,7 @@ if ($user_id) {
                         }
                         if (!file_name_ok($fname)) {
                             echo '<p><b>错误！</b></p><p>文件名“<b>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</b>”包含不允许的字符。<br />';
-                            echo '仅允许使用中英文字母、数字及部分符号 ( .()+_- )<br />禁止包含空格。';
+                            echo '仅允许使用中英文字母、数字、空格及部分符号 ( .()+_- )<br />禁止包含空格。';
                             echo '</p><p><a href="pradd.php?act=write&amp;adr=' . $adres . '">重试</a></p>';
                             require_once ('../incfiles/end.php');
                             exit;

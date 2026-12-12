@@ -819,7 +819,7 @@ function download_name_ok($name, $ext) {
 }
 
 function file_name_ok($name) {
-    return preg_match('/^[\p{L}\p{N}.()+_-]+$/u', $name) === 1;
+    return preg_match('/^[\p{L}\p{N}.()+_-](?:[\p{L}\p{N} .()+_-]*[\p{L}\p{N}.()+_-])?$/u', $name) === 1;
 }
 
 function to_utf8($str) {
@@ -860,7 +860,7 @@ function gallery_image($name, $suffix, $quality, $max = 0) {
         default :
             imagejpeg($im1, $file, $quality);
     }
-    return "<img src='" . $file . "' alt=''/><br/>";
+    return "<img src='temp/" . rawurlencode(basename($file)) . "' alt=''/><br/>";
 }
 
 function lib_pages($text, $size) {

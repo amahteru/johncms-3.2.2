@@ -77,7 +77,7 @@ if ($rights == 4 || $rights >= 6) {
             }
             if (!file_name_ok($tmp_name)) {
                 echo
-                "文件名 <b>" . check($tmp_name) . "</b> 中包含非法字符<br/>仅允许使用中英文字母、数字及部分符号（ .()+_- ）<br /><a href='?act=screen&amp;file="
+                "文件名 <b>" . check($tmp_name) . "</b> 中包含非法字符<br/>仅允许使用中英文字母、数字、空格及部分符号（ .()+_- ）<br /><a href='?act=screen&amp;file="
                 . $file . "'>重试</a><br/>";
                 require_once ('../incfiles/end.php');
                 exit;
