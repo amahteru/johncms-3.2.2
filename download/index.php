@@ -83,7 +83,7 @@ else {
     $totalfile = $req->fetchColumn();
     $total = $totalcat + $totalfile;
     if ($total > 0) {
-        $zap = db_query("SELECT * FROM `download` WHERE `refid` = ? ORDER BY `type` ASC, `text` ASC, `name` ASC LIMIT " . $start . "," . $kmess, array ($cat));
+        $zap = db_query("SELECT * FROM `download` WHERE `refid` = ? ORDER BY `type` ASC, CASE WHEN `type` = 'cat' THEN `text` END ASC, `name` ASC LIMIT " . $start . "," . $kmess, array ($cat));
         $i = 0;
         while ($zap2 = $zap->fetch()) {
             if ($totalcat > 0 && $zap2['type'] == 'cat') {
